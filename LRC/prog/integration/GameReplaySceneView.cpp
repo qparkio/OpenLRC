@@ -137,14 +137,8 @@ void __fastcall UpdateReplayScene00509D94(NativeReplaySceneActivation* scene) {
         return;
 
     const auto& replay = ScoreReplayServices::Required().NativeState();
-    using ReadWriterData = std::uint8_t* (__thiscall*)(NativeReplayWriter*);
-    const auto readWriterData = reinterpret_cast<ReadWriterData>(&lrcFn_007382ec);
-    for (std::size_t read = 0; read < 2; ++read) {
-        auto* writer = ReplayStorage(replay).playerWriter;
-        if (!writer)
-            throw std::logic_error("Active replay scene requires its player writer");
-        readWriterData(writer);
-    }
+    if (!ReplayStorage(replay).playerWriter)
+        throw std::logic_error("Active replay scene requires its player writer");
 }
 
 void __fastcall RenderReplaySceneOverlay00509C74(NativeReplaySceneActivation*) {

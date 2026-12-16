@@ -48,8 +48,6 @@ void DrawNativeGameSceneAdditionalGeometryPrefix(
 //and the genuine sky body0042E6DC. ONE CityScenes map, World Registry, live
 //streaming configuration, Portal camera and Batch are borrowed. No World,
 //physics, driver, texture, shader, camera or resource owner is created here.
-//This bridge does not assert complete game-frame/race readiness: the separate
-//GameApplicationSceneStubs and populated LensFlares dependencies remain.
 class GameProcessApplicationSceneEngine final:public GameApplicationSceneEngine {
 public:
     GameProcessApplicationSceneEngine(GameProcessFoundation&,

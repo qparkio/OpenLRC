@@ -1,3 +1,4 @@
+#include "GameDynamicActors.h"
 #include "GameRaceComposition.h"
 #include "GameLiftedTraffic.h"
 
@@ -52,7 +53,7 @@ public:
     void PrepareTrafficActors() override { __asm call lrcFn_00406084 }
     void ClearTrafficActors() override { __asm call lrcFn_00405af4 }
     void InitializeCheckpointActors() override { __asm call lrcFn_004075b4 }
-    void ClearCheckpointActors() override { __asm call lrcFn_00407158 }
+    void ClearCheckpointActors() override { lrc::game::ClearCheckpointActors(); }
     void BeginNetworkRace() override { __asm call lrcFn_00543d94 }
     void StopReplayPlayback(std::uint8_t resumeGame) override { //00510b34, native CL
         __asm { movzx ecx, resumeGame
@@ -186,6 +187,10 @@ void RunLiftedStaticInitializers() {
     __asm call lrcFn_00415188 //pause module00930284 and both saved module Tabs, allocator009b6a30
     __asm call lrcFn_005146f0 //EndRace scene00932240, random state009322a0 and original exit callback
     initialized = true;
+}
+
+void ModeOwnerCall0050dde4() {
+    GameRaceReplayLifecycleServices::Required().UnregisterDefaultHandlers(DefaultReplayHandlers());
 }
 
 void ComposeRaceSession(GameRaceCompositionInputs& in) {

@@ -2,6 +2,11 @@
 #include "GameProcessPhysics.h"
 #include "GameProcessPhysicalControls.h"
 #include "game/GameCarPlayer.h"
+#include "game/GameVehiclePhysicalRuntime.h"
+#include "game/GameVehicleObjectSounds.h"
+#include "game/GameVehicleSceneServices.h"
+#include "game/GameVehicleFactory.h"
+#include "GameEditorEnvironmentCameraBodies.h"
 #include "game/ScoreReplayServices.h"
 #include "core/ConsoleValues.h"
 #include "LrcLog.h"
@@ -252,8 +257,14 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
         unavailable("Physical console reloadexplodefx requires genuine explosion-effects00417328 owner");
     if(!std::strcmp(name,"ph") && count>=2) {
         const auto* operation=argument(arguments,1);
-        if(!std::strcmp(operation,"d")) unavailable("Physical console ph d requires canonical debugGeometry00931304 scene/runtime owner");
-        if(!std::strcmp(operation,"hide")) unavailable("Physical console ph hide requires canonical renderSuppressed009317ec scene/runtime owner");
+        if (!std::strcmp(operation, "d")) {
+            toggleOrParse(GameVehiclePhysicalRuntime::Required().state.debugGeometry, arguments, count);
+            return 1;
+        }
+        if (!std::strcmp(operation, "hide")) {
+            toggleOrParse(GameVehiclePhysicalRuntime::Required().state.renderSuppressed, arguments, count);
+            return 1;
+        }
         if(!std::strcmp(operation,"lod_range")) {
             if(count>=3) world.state.distanceCoefficient=static_cast<float>(console::ParseReal(argument(arguments,2)));
             return 1;
@@ -278,14 +289,21 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
     if(!std::strcmp(name,"expl")) unavailable("Physical console expl requires real local player physical car/position0048297c");
     if(!std::strcmp(name,"kill")) unavailable("Physical console kill requires real local physical car and damage004c76f4 owner");
     if(!std::strcmp(name,"dpr")) unavailable("Physical console dpr requires genuine physical car visual/controller0041bb58 and console output0067c0f0");
-    if(!std::strcmp(name,"l2d")) unavailable("Physical console l2d requires canonical interpolateLighting009306a4 GameVehicleSceneServices owner");
+    if (!std::strcmp(name, "l2d")) {
+        auto& enabled = GameVehicleSceneServices::Required().state.interpolateLighting;
+        enabled = count > 1 ? console::ParseBoolean(argument(arguments, 1)) : !enabled;
+        return 1;
+    }
     if(!std::strcmp(name,"tp")) {
         requireNoOtherPlayerVehicle("Physical console tp requires genuine AI physical cars/transform004864e8/full native camera state");
         return 1;
     }
     if(!std::strcmp(name,"transport")) {
         if(!current) return 1;
-        unavailable("Physical console transport requires full canonical inverse camera009799fc..00979a28 and actual car004864e8");
+        const auto pose = GameEditorEnvironmentCameraServices::Required().state.camera.inverse;
+        const NativeScoreVector stopped{};
+        SetPhysicalVehicleTransformAndVelocity(current, &pose, &stopped);
+        return 1;
     }
     if(!std::strcmp(name,"breakwin")) {
         std::int32_t mode=1;
@@ -301,7 +319,14 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
     if(!std::strcmp(name,"ai_enable")) unavailable("Physical console ai_enable requires genuine AI00450e40 owner");
     if(!std::strcmp(name,"tune")) unavailable("Physical console tune requires genuine current vehicle tuner0049ae28 owner");
     if(!std::strcmp(name,"paint")) unavailable("Physical console paint requires genuine current physical car/model/palette00499c50 owner");
-    if(!std::strcmp(name,"alarm")) unavailable("Physical console alarm requires genuine current vehicle alarm00499bb8 owner");
+    if (!std::strcmp(name, "alarm")) {
+        if (current) {
+            const bool enabled = count > 1 ? console::ParseBoolean(argument(arguments, 1))
+                                           : !VehicleAlarmPlaying(current);
+            SetVehicleAlarm(current, nullptr, enabled);
+        }
+        return 1;
+    }
     return 0; //also native advertised tile/tdv/tuner and bare ph
 }
 const NativePhysicalConsoleProcessorMethods& PhysicalConsoleProcessorMethods() noexcept {return methods;}

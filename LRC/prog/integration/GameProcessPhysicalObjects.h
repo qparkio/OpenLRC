@@ -15,8 +15,8 @@ struct NativePlacementObjectFactory;
 struct NativePlacementObjectClassMethods {
     void (__thiscall* destroy)(NativePlacementObjectClass*); //+00,004ad4a0,RET0
     std::uint32_t (__thiscall* query04)(NativePlacementObjectClass*,void*,void*,void*); //00492ed0,RET0c
-    NativeScoreVehicle* (__thiscall* instantiate)(NativePlacementObjectClass*,
-        const NativeScoreTransform*,foundation::IniReader*,const char*,std::uint32_t); //004ad4ac,RET10
+    void* (__thiscall* instantiate)(NativePlacementObjectClass*,
+        const NativeScoreTransform*,const foundation::IniSection*,const char*,std::uint32_t); //004ad4ac,RET10
     std::uint32_t (__thiscall* query0c)(NativePlacementObjectClass*,void*,void*,void*); //0069a658,RET0c
     const char* (__thiscall* name)(NativePlacementObjectClass*); //004ad884,RET0
 };
@@ -66,6 +66,9 @@ public:
     NativePlacementObjectRegistryState Registry() noexcept;
     NativePlacementObjectFactory& Factory() noexcept; //one00931860 identity
     void RegisterFactory(NativePlacementObjectFactory*); //00699ba0,dedup/insert0/grow16
+    void RegisterSpectatorFactory();
+    bool LoadObjectPlacements(foundation::ByteInput&);
+    void PlaceObject(const foundation::IniSection&, const NativeScoreTransform&, const char*, std::int32_t);
     void RegisterPhysicalFactory(); //004adf34
     bool AddClass(const foundation::IniSection&); //00699ca8,first matching factory
     void AddClasses(foundation::IniReader&); //00699c58,whole document

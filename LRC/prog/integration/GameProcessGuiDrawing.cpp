@@ -1,3 +1,4 @@
+#include "GameShopLua.h"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -327,7 +328,7 @@ void GameProcessGuiDrawing::Activate() {
 }
 void GameProcessGuiDrawing::Shutdown() {
     auto& s=*state_;if(!s.initialized)return;
-    End();s.ReleaseFonts();s.pictureCatalog.Clear();
+    End();s.ReleaseFonts();ReleaseGaragePreview();s.pictureCatalog.Clear();
     for(auto i=s.pictureExits.rbegin();i!=s.pictureExits.rend();++i)i->callback(i->context);s.pictureExits.clear();
     s.pictures={};s.pictureTextures={};s.freePictures={};s.missingPicture={};
     for(auto i=s.retained.begin();i!=s.retained.end();) {auto* raw=i->first;i=s.retained.erase(i);raw->methods->Release(raw);}

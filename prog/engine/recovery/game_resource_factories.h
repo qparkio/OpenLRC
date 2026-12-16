@@ -128,13 +128,16 @@ private:
 class DefaultResourceFactories {
 public:
     DefaultResourceFactories(GameResources& resources, ResourceTextureHost& textures)
-        : resources_(resources), textures_(textures) {}
+        : resources_(resources), textures_(&textures) {}
+    DefaultResourceFactories(GameResources& resources, TextureResourceFactory& existing)
+        : resources_(resources), externalTexture_(&existing) {}
     TextureResourceFactory& RegisterTexture(); // 006BF36C
     EffectResourceFactory& RegisterEffects(); // 006C0044
     EffectPrototypeRegistry* EffectPrototypes() noexcept; // 006C0034
 private:
     GameResources& resources_;
-    ResourceTextureHost& textures_;
+    ResourceTextureHost* textures_ = nullptr;
+    TextureResourceFactory* externalTexture_ = nullptr;
     std::unique_ptr<TextureResourceFactory> textureFactory_;
     std::unique_ptr<EffectResourceFactory> effectFactory_;
 };

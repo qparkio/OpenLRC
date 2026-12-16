@@ -1,5 +1,6 @@
 ﻿#include <cstdio>
 #include "GameVehicleFactory.h"
+#include "integration/GameApplicationSceneLoadingCalls.h"
 #include "GameVehiclePhysicalMethods.h"
 #include "PlayerTab.h"
 #include "car/VehicleScoreDamage.h"
@@ -21,7 +22,6 @@ namespace {
 using namespace lrc::game;
 GameVehicleFactory* activeFactory;
 NativeVehiclePlacementRegistry* exitPlacementRegistry;
-float* lrcVehicleFactoryTimestep;
 
 // The same physical address has the extended factory-facing output/set slots.
 // This is a borrowed view, separate from the old C++ Vehicle facade.
@@ -98,12 +98,6 @@ __declspec(naked) static void __fastcall placementTransform(NativeVehiclePlaceme
 #include "GameVehicleNative005043e4.inc"
     }
 }
-__declspec(naked) static void __fastcall setTransformHistory(NativeScoreVehicle*,
-    void*, const NativeScoreTransform*, const NativeScoreVector*) {
-    __asm {
-#include "GameVehicleNative004864e8.inc"
-    }
-}
 __declspec(naked) static NativeScoreVehicle* __fastcall createAt(const char*,
     const NativeScoreTransform*, std::uint32_t, std::uint32_t) {
     __asm {
@@ -177,11 +171,10 @@ void GameVehicleFactory::Activate() {
     if (exitPlacementRegistry && exitPlacementRegistry != &state.placementRegistry)
         throw std::logic_error("Native placement storage must retain its CRT lifetime");
     activeFactory = this;
-    lrcVehicleFactoryTimestep = &state.timestep;
     BindPhysicalLifecycleOwners();
 }
 void GameVehicleFactory::Deactivate() noexcept {
-    if (activeFactory == this) { activeFactory = nullptr; lrcVehicleFactoryTimestep = nullptr; }
+    if (activeFactory == this) activeFactory = nullptr;
 }
 GameVehicleFactory& GameVehicleFactory::Required() {
     if (!activeFactory) throw std::logic_error("The native physical vehicle factory is not active");
@@ -330,8 +323,9 @@ NativeScoreVehicle* GameVehicleFactory::InstantiateModel(NativeScoreEquipment& m
 }
 void SetPhysicalVehicleTransformAndVelocity(NativeScoreVehicle* vehicle,
     const NativeScoreTransform* transform, const NativeScoreVector* velocity) {
-    GameVehicleFactory::Required();
-    setTransformHistory(vehicle, nullptr, transform, velocity);
+    const auto& step = GameVehicleFactory::Required().state.timestep;
+    SetSceneVehicleTransform00486438(vehicle, nullptr, transform);
+    SetSceneVehicleMotion(*vehicle, *velocity, step);
 }
 
 }

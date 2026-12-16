@@ -9,185 +9,19 @@ static_assert(offsetof(NativeGameSectorNode, local) == 0x14);
 static_assert(offsetof(NativeGameSectorNode, world) == 0x44);
 static_assert(offsetof(NativeGameSectorNode, flags) == 0x84);
 
-// 006d6fbf..006d7167, the parent branch of UpdateWorld006d6f88.
-// ECX is the node, EDX its parent. Keep the original x87 stack operations,
-// float scratch stores and final DWORD copies in their original order.
-// The caller's floating-point control word is used without modification.
-__declspec(naked) void __fastcall EvaluateSectorNodeParentWorld(
-    NativeGameSectorNode*, NativeGameSectorNode*) {
-    __asm {
-        PUSH EBX
-        SUB ESP,0x34
-        MOV EBX,ECX
-
-        FLD dword ptr [EDX + 0x44]
-        FLD ST(0)
-        FLD dword ptr [EBX + 0x14]
-        FMUL st(0), ST(1)
-        FLD dword ptr [EDX + 0x50]
-        FLD ST(0)
-        FLD dword ptr [EBX + 0x18]
-        FMUL st(0), ST(1)
-        FXCH
-        FADDP ST(4),ST(0)
-        FLD dword ptr [EDX + 0x5c]
-        FLD ST(0)
-        FLD ST(1)
-        FXCH
-        FMUL dword ptr [EBX + 0x1c]
-        FADDP ST(6),ST(0)
-        FLD ST(3)
-        FXCH ST(6)
-        FSTP dword ptr [ESP]
-        FLD ST(6)
-        FMUL dword ptr [EBX + 0x20]
-        FXCH ST(6)
-        FMUL dword ptr [EBX + 0x24]
-        FADDP ST(6),ST(0)
-        FLD ST(1)
-        FMUL dword ptr [EBX + 0x28]
-        FADDP ST(6),ST(0)
-        FLD ST(6)
-        FXCH ST(6)
-        FSTP dword ptr [ESP + 0xc]
-        FLD ST(3)
-        FXCH ST(6)
-        FMUL dword ptr [EBX + 0x2c]
-        FXCH ST(6)
-        FMUL dword ptr [EBX + 0x30]
-        FADDP ST(6),ST(0)
-        FLD dword ptr [EBX + 0x34]
-        FMUL st(0), ST(1)
-        FXCH
-        FADDP ST(6),ST(0)
-        FXCH ST(5)
-        FSTP dword ptr [ESP + 0x18]
-        FLD dword ptr [EBX + 0x38]
-        FMUL st(0), ST(6)
-        FXCH ST(6)
-        FADD dword ptr [EDX + 0x68]
-        FXCH ST(3)
-        FMUL dword ptr [EBX + 0x3c]
-        FADDP ST(3),ST(0)
-        FMUL dword ptr [EBX + 0x40]
-        FADDP ST(2),ST(0)
-        FXCH
-        FSTP dword ptr [ESP + 0x24]
-        FLD dword ptr [EDX + 0x48]
-        FLD ST(0)
-        FMULP ST(3),ST(0)
-        FLD dword ptr [EDX + 0x54]
-        FLD ST(0)
-        FMULP ST(3),ST(0)
-        FXCH ST(2)
-        FADDP ST(3),ST(0)
-        FLD ST(1)
-        FLD dword ptr [EDX + 0x60]
-        FLD ST(0)
-        FMUL dword ptr [EBX + 0x1c]
-        FADDP ST(5),ST(0)
-        FLD ST(3)
-        FXCH ST(5)
-        FSTP dword ptr [ESP + 0x4]
-        FLD ST(2)
-        FMUL dword ptr [EBX + 0x20]
-        FXCH ST(5)
-        FMUL dword ptr [EBX + 0x24]
-        FADDP ST(5),ST(0)
-        FLD ST(0)
-        FMUL dword ptr [EBX + 0x28]
-        FADDP ST(5),ST(0)
-        FLD ST(2)
-        FXCH ST(5)
-        FSTP dword ptr [ESP + 0x10]
-        FXCH ST(2)
-        FMUL st(0), ST(6)
-        FXCH ST(4)
-        FMUL dword ptr [EBX + 0x2c]
-        FLD dword ptr [EBX + 0x30]
-        FMUL st(0), ST(2)
-        FXCH ST(2)
-        FADDP st(1), st(0)
-        FLD ST(2)
-        FMUL st(0), ST(6)
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 0x1c]
-        FXCH ST(3)
-        FADD dword ptr [EDX + 0x6c]
-        FXCH ST(2)
-        FMUL dword ptr [EBX + 0x3c]
-        FADDP ST(2),ST(0)
-        FMUL dword ptr [EBX + 0x40]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 0x28]
-        FLD dword ptr [EDX + 0x4c]
-        FLD dword ptr [EDX + 0x58]
-        FMUL st(0), ST(2)
-        FLD dword ptr [EBX + 0x14]
-        FMUL st(0), ST(2)
-        FLD dword ptr [EBX + 0x18]
-        FMUL st(0), ST(2)
-        FADDP st(1), st(0)
-        FLD dword ptr [EDX + 0x64]
-        FMUL st(0), ST(5)
-        FLD dword ptr [EBX + 0x1c]
-        FMUL st(0), ST(1)
-        FADDP ST(2),ST(0)
-        FXCH
-        FSTP dword ptr [ESP + 0x8]
-        FLD dword ptr [EBX + 0x20]
-        FMUL st(0), ST(3)
-        FLD dword ptr [EBX + 0x24]
-        FMUL st(0), ST(3)
-        FADDP st(1), st(0)
-        FLD dword ptr [EBX + 0x28]
-        FMUL st(0), ST(2)
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 0x14]
-        FLD dword ptr [EBX + 0x2c]
-        FMUL st(0), ST(3)
-        FADDP ST(4),ST(0)
-        FXCH ST(4)
-        FADDP ST(3),ST(0)
-        FXCH ST(2)
-        FSTP dword ptr [ESP + 0x20]
-        FMULP ST(3),ST(0)
-        FXCH ST(2)
-        FADD dword ptr [EDX + 0x70]
-        MOV EDX,dword ptr [ESP]
-        FXCH ST(2)
-        FMUL dword ptr [EBX + 0x3c]
-        FADDP ST(2),ST(0)
-        FMUL dword ptr [EBX + 0x40]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 0x2c]
-        MOV dword ptr [EBX + 0x44],EDX
-        MOV EDX,dword ptr [ESP + 0x4]
-        MOV dword ptr [EBX + 0x48],EDX
-        MOV EDX,dword ptr [ESP + 0x8]
-        MOV dword ptr [EBX + 0x4c],EDX
-        MOV EDX,dword ptr [ESP + 0xc]
-        MOV dword ptr [EBX + 0x50],EDX
-        MOV EDX,dword ptr [ESP + 0x10]
-        MOV dword ptr [EBX + 0x54],EDX
-        MOV EDX,dword ptr [ESP + 0x14]
-        MOV dword ptr [EBX + 0x58],EDX
-        MOV EDX,dword ptr [ESP + 0x18]
-        MOV dword ptr [EBX + 0x5c],EDX
-        MOV EDX,dword ptr [ESP + 0x1c]
-        MOV dword ptr [EBX + 0x60],EDX
-        MOV EDX,dword ptr [ESP + 0x20]
-        MOV dword ptr [EBX + 0x64],EDX
-        MOV EDX,dword ptr [ESP + 0x24]
-        MOV dword ptr [EBX + 0x68],EDX
-        MOV EDX,dword ptr [ESP + 0x28]
-        MOV dword ptr [EBX + 0x6c],EDX
-        MOV EDX,dword ptr [ESP + 0x2c]
-        MOV dword ptr [EBX + 0x70],EDX
-
-        ADD ESP,0x34
-        POP EBX
-        RET
+// Matrices store three basis columns followed by translation.
+void EvaluateSectorNodeParentWorld(NativeGameSectorNode* node, const NativeGameSectorNode* parent) {
+    const auto& m = parent->world.columns;
+    const auto& local = node->local.columns;
+    for (int column = 0; column < 4; ++column) {
+        const int base = 3 * column;
+        for (int row = 0; row < 3; ++row) {
+            const double translation = column == 3 ? m[9 + row] : 0;
+            node->world.columns[base + row] = static_cast<float>(
+                static_cast<double>(m[row]) * local[base] +
+                static_cast<double>(m[3 + row]) * local[base + 1] +
+                static_cast<double>(m[6 + row]) * local[base + 2] + translation);
+        }
     }
 }
 

@@ -8,20 +8,20 @@ class GameProcessBinaryDumpResources;
 class GameProcessStreamingEnvironmentData;
 class GameProcessStreamingEnvironment;
 class GameProcessPhysicalObjects;
+class GameProcessActorEngine;
+class GameProcessCarModelVisual;
+class GameProcessTextureResources;
+class GameProcessShaderLibrary;
+class GameSceneEffectResources;
 
-//Concrete GameApplicationSceneLoadingEngine for the path the ORIGINAL executes
-//on the Moscow scene: InitializeScene0042f328 -> loadStandardScene with
-//[scene]streaming_scene -> 006bcebc(World variant) -> 006bc0c4 -> 006a40d8,
-//plus 0067e4f0, 006c4394/006c456c, 006a7158, 00699c58 and the shutdown pair
-//006a088c/006a69a0. Dynamic evidence: tools/trace/FINDINGS_20261011.md (every
-//address was hooked in the original and counted). Every other endpoint was
-//never reached by the original on this scene; it throws a named logic_error
-//instead of reporting a fabricated success, so a different scene fails loudly.
+// The Moscow streaming path uses the world dump listener. Static DAG files
+// supply sectors, track cameras and placement scripts. Separate scene effects
+// and sky loaders have their own entry points.
 class GameProcessSceneLoadingEngine final:public GameApplicationSceneLoadingEngine {
 public:
     GameProcessSceneLoadingEngine(GameProcessBinaryDumpResources&,
         GameProcessStreamingEnvironmentData&,GameProcessStreamingEnvironment&,
-        GameProcessPhysicalObjects&,float& farPlane,std::int32_t& lensFlareCount,
+        GameProcessPhysicalObjects&,GameSceneEffectResources&,float& farPlane,std::int32_t& lensFlareCount,
         void*& lensFlareRenderer) noexcept;
 
     void* LoadBinaryDump(const char*,GameApplicationBinaryDumpListener&,
@@ -66,25 +66,19 @@ private:
     GameProcessStreamingEnvironmentData& environmentData_;
     GameProcessStreamingEnvironment& environment_;
     GameProcessPhysicalObjects& objects_;
+    GameSceneEffectResources& effects_;
     float& farPlane_; //0092cfec
     std::int32_t& lensFlareCount_; //009a156c
     void*& lensFlareRenderer_; //009a1578
     std::uint32_t sunFlarePass_=0; //009b2640
-    std::uint8_t visibilityClipUse_=0; //0092d2b4
-    std::uint8_t visibilityClipEnable_=0; //009a1864
-    std::uint8_t visibilityClipZTest_=1; //0092d2a8
 };
 
-//InitializeScene's effect-plugin branch (effectPluginsPending, 0092a664) needs the
-//semantic DefaultResourceFactories and CollisionFxInterface. Those depend on a
-//texture codec and a dynamic-buffer host that the process does not compose yet.
-//These hosts throw when used, so the branch fails loudly instead of succeeding.
-class GameUnavailableEffectOwners final {
+class GameSceneEffectResources final {
 public:
-    explicit GameUnavailableEffectOwners(resources::GameResources&);
-    ~GameUnavailableEffectOwners();
-    GameUnavailableEffectOwners(const GameUnavailableEffectOwners&)=delete;
-    GameUnavailableEffectOwners& operator=(const GameUnavailableEffectOwners&)=delete;
+    GameSceneEffectResources(resources::GameResources&, GameProcessTextureResources&,
+        GameProcessActorEngine&, GameProcessCarModelVisual&, GameProcessShaderLibrary&);
+    ~GameSceneEffectResources();
+    void RegisterBuiltinEffects();
     resources::DefaultResourceFactories& Factories() noexcept;
     physics::CollisionFxInterface& CollisionEffects() noexcept;
 private:

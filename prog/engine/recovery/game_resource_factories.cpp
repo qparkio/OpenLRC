@@ -146,7 +146,13 @@ void EffectResourceFactory::CreateResource(std::int32_t id, std::int32_t canonic
         static_cast<std::int32_t>(data->parameters.size()), resolver);
 }
 TextureResourceFactory& DefaultResourceFactories::RegisterTexture() {
-    if (!textureFactory_) textureFactory_ = std::make_unique<TextureResourceFactory>(resources_, textures_);
+    // The game already registered this factory during engine startup.
+    // Keep a single registry entry and a single cache of managed IDs.
+    if (externalTexture_) {
+        resources_.RegisterFactory(externalTexture_);
+        return *externalTexture_;
+    }
+    if (!textureFactory_) textureFactory_ = std::make_unique<TextureResourceFactory>(resources_, *textures_);
     resources_.RegisterFactory(textureFactory_.get());
     return *textureFactory_;
 }

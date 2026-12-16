@@ -64,6 +64,8 @@ void __fastcall SetVehicleObjectSoundVelocity(NativeVehicleObjectSound*, void*, 
 void __fastcall SetVehicleObjectSoundVolume(NativeVehicleObjectSound*, void*, float); //00691018 RET4
 std::uint8_t __fastcall IsVehicleObjectSoundPlaying(NativeVehicleObjectSound*); //006918a0
 void __fastcall StopVehicleObjectSound(NativeVehicleObjectSound*); //00692698
+void __fastcall SetVehicleAlarm(NativeScoreVehicle*, void*, std::uint8_t enabled); //00499bb8
+bool VehicleAlarmPlaying(NativeScoreVehicle*);
 NativeVehicleObjectSound* __fastcall SelectPhysicalMaterialSound(NativePhysicalMaterialSelector*,
     void*, std::int32_t classIndex, float volume, const NativeScoreVector* position,
     const NativeScoreVector* velocity, std::uint8_t exclusive); //00691640 RET14

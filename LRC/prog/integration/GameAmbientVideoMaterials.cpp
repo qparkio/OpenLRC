@@ -1,4 +1,8 @@
 #include "GameAmbientVideoMaterials.h"
+#include "GameShopLua.h"
+extern "C" {
+#include "ScriptSys/vendor/lua-5.0.2/include/lua.h"
+}
 #include "GameActorEngine.h"
 #include "GameOggVideo.h"
 #include "GameApplicationWorld.h"
@@ -177,6 +181,22 @@ void __stdcall AdvanceGameAmbientVideoMaterials(float deltaTime) { //0040fbf8
         }
     }
 }
+int GameShopLua::shop_forceScreenPicture(lua_State* lua) { // 00529778, 0040fde4
+    auto& state = GameAmbientVideoMaterialServices::Required().state;
+    auto& video = state.playback;
+    if (!video.enabled) return 0;
+    const bool hold = lua_toboolean(lua, 1) != 0;
+    if (hold) {
+        setMaterialTexture(state, video.heldTextureId);
+        video.elapsed = video.interval;
+        video.waiting = 1;
+        video.playing = 0;
+        if (video.video) video.video->methods->stop(video.video, 1);
+    }
+    video.suppressed = hold;
+    return 0;
+}
+
 void ShutdownGameAmbientVideoMaterials() { //0040fe78
     auto& services = GameAmbientVideoMaterialServices::Required();
     auto& state = services.state;

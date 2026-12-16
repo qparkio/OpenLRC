@@ -1,3 +1,4 @@
+#include "ReplaySampling.h"
 #include "ScoreReplayServices.h"
 #include "recovery/foundation.h"
 #include "recovery/foundation_datablock.h"
@@ -548,22 +549,10 @@ NativeReplaySample* ScoreReplayServices::Sample(std::int32_t frame, NativeScoreV
 }
 NativeReplaySample* ScoreReplayServices::SampleFromStorage(NativeReplayStorage* explicitStorage,
     std::int32_t frame, NativeScoreVehicle* vehicle, std::uint32_t parameter) const {
-    if (!replayEligible(vehicle)) return &state_.fallbackSample;
-    auto& storage = *explicitStorage;
-    std::int32_t keyIndex = -1;
-    for (std::int32_t index = 0; index < storage.keys.count; ++index) {
-        const auto& key = storage.keys.entries[index];
-        if (key.vehicle == vehicle && key.parameter == parameter) {
-            keyIndex = index;
-            break;
-        }
+    if (vehicle && replayEligible(vehicle)) {
+        if (auto* sample = FindReplaySample(explicitStorage, frame, vehicle, parameter)) return sample;
     }
-    const auto row = static_cast<std::uint32_t>(storage.vehicleSampleCount) *
-                     static_cast<std::uint32_t>(frame);
-    const auto offset = (row + static_cast<std::uint32_t>(keyIndex)) * 0x30u;
-    const auto address = reinterpret_cast<std::uintptr_t>(storage.vehicleWriter->data) + offset;
-    // No native range check or substitution for a missing eligible key.
-    return reinterpret_cast<NativeReplaySample*>(address);
+    return &state_.fallbackSample;
 }
 
 std::int32_t ScoreReplayServices::ResetTransition(NativeScoreVehicle* vehicle) const {

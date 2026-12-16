@@ -308,8 +308,13 @@ bool NativeSavedProfiles::Select(std::int32_t index) {
         lrc_score_host::assignString(&NativeSavedSession().last, track_storage::Text(selected->filename));
         return true;
     }
-    //0050286e destroys a failed selection but leaves its table entry intact.
-    if (selected) { selected->Destroy(1); selected = nullptr; }
+    // Detach the failed record before releasing it. Clear() owns every
+    // remaining entry. The profile file itself stays available for reload.
+    if (selected) {
+        records.erase(index);
+        selected = nullptr;
+        candidate->Destroy(1);
+    }
     return false;
 }
 bool NativeSavedProfiles::Save(std::uint8_t networkOnly) {
@@ -338,10 +343,7 @@ bool NativeSavedProfiles::Remove(std::int32_t index) {
         if (records.entries[item] == record) { at = item; break; }
     if (at >= 0 && at < records.count) {
         if (records.entries[at]) records.entries[at]->Destroy(1);
-        //The native memcpy boundary is invoked only for a nonempty tail.
-        const auto tail = records.count - at - 1;
-        if (tail > 0) std::memcpy(records.entries + at, records.entries + at + 1, tail * 4);
-        --records.count;
+        records.erase(at);
     }
     return true;
 }

@@ -6,6 +6,7 @@
 #include "GameProcessCityTextures.h"
 #include "GameProcessFoundation.h"
 #include "GameApplicationWorld.h"
+#include "GameApplicationSceneLoading.h"
 #include "GameShaderMaterialBridge.h"
 #include "game/GameTrackStorage.h"
 #include "recovery/lrc_level_pack.h"
@@ -165,7 +166,8 @@ std::string TexturePackPath(resources::ResourcePackInput& input,const NativeCity
     return path;
 }
 bool IsScene(std::uint32_t tag)noexcept{return tag==envi||tag==scn||tag==scnh;}
-void ValidateSupported(std::uint32_t tag) {
+void ValidateSupported(std::uint32_t tag, const GameBinaryDumpListener& listener) {
+    if (tag == 0x534c504fu && listener.HandlesPlacements()) return;
     //These native families have separate create/include/RT/placement readers,
     //not present in this finite owner. Never let a default listener mask them.
     switch(tag){case 0x58455400u:case 0x2e584554u:case 0x434e4900u:
@@ -241,7 +243,7 @@ struct GameProcessBinaryDumpResources::State {
             native->registeredPack=source==BinaryDumpTextureSource::RegisteredPack?owner.lease:nullptr;
         }
     };
-    class WorldListener final:public GameBinaryDumpListener {
+    class WorldListener:public GameBinaryDumpListener {
     public:
         State& owner;NativeGameApplicationWorldIdentity& world;
         WorldListener(State& s,NativeGameApplicationWorldIdentity& w):owner(s),world(w){}
@@ -396,7 +398,7 @@ struct GameProcessBinaryDumpResources::State {
     void Preflight(Graph& graph,GameBinaryDumpListener& listener) {
         RequireFull();listener.ValidateBorrowedOwners(foundation,manager,loading);
         for(const auto& block:graph.envelope.blocks) {
-            ValidateSupported(block.tag);
+            ValidateSupported(block.tag, listener);
             if(block.tag!=end&&block.tag!=texp&&block.tag!=stxp&&!IsScene(block.tag))listener.ValidateExtraBlock(graph.resourceId,block);
         }
         //Reserve before publication so an allocation failure cannot leave a
@@ -541,7 +543,7 @@ void* GameProcessBinaryDumpResources::LoadWithListener(const char* name,GameBina
     //Read and preflight the complete envelope BEFORE any full scene or World
     //tag mutation. Master pack registration is a distinct truthful owner stage.
     const auto begin=opened.input->Tell();auto envelope=ReadNativeCityDbldEnvelope(*opened.input,opened.range.bytes);ValidateEnd(envelope);
-    for(const auto& block:envelope.blocks){ValidateSupported(block.tag);if(block.tag!=end&&block.tag!=texp&&block.tag!=stxp&&!IsScene(block.tag))listener.ValidateExtraBlock(id,block);}
+    for(const auto& block:envelope.blocks){ValidateSupported(block.tag, listener);if(block.tag!=end&&block.tag!=texp&&block.tag!=stxp&&!IsScene(block.tag))listener.ValidateExtraBlock(id,block);}
     const auto* source=TextureBlock(envelope);
     if(source&&source->tag==texp)s.EnsureLease(TexturePackPath(*opened.input,*source));
     const auto actual=source&&source->tag==texp?NativeSceneFlareTextureMap{s.lease->entries,s.lease->count}:context;
@@ -561,6 +563,65 @@ void* GameProcessBinaryDumpResources::Load(const char* name,NativeGameApplicatio
     //Streaming fiber entry 006D2C1C calls the archive-first opener 006BC240.
     State::WorldListener listener(s,*world);return LoadWithListener(name,listener,context,id,progress,BinaryDumpInputPolicy::ArchiveThenDirect);
 }
+void* GameProcessBinaryDumpResources::LoadSingle(const char* path,
+    GameApplicationBinaryDumpListener& listener, std::int32_t resourceId, NativeProcessSceneLoadingJob* job) {
+    // Single-file scenes use the same registry and rollback as World. They
+    // attach projectors and consume their own environment and object blocks.
+    class ApplicationListener final : public State::WorldListener {
+        GameApplicationBinaryDumpListener& target;
+    public:
+        ApplicationListener(State& state, GameApplicationBinaryDumpListener& sink)
+            : WorldListener(state, GameApplicationWorldServices::Required().state.identity), target(sink) {}
+        bool HandlesPlacements() const noexcept override { return true; }
+        void ValidateExtraBlock(std::int32_t id, const NativeCityDbldBlock& block) const override {
+            if (!target.AcceptsScene(id, block.tag)) return;
+            switch (block.tag) {
+            case 0x50564e45u: // ENVP
+                if (block.payloadBytes < 24) Fail("Incomplete ENVP block");
+                break;
+            case 0x534c504fu: // OPLS
+                if (block.payloadBytes < 4) Fail("Missing OPLS count");
+                break;
+            case 0x44324c00u: // L2D
+            case 0x53495650u: // PVIS
+                WorldListener::ValidateExtraBlock(id, block);
+                break;
+            case 0x4d414361u: // aCAM
+            case 0x52414c46u: // FLAR
+            case 0x72704552u: // REpr
+                break;
+            default:
+                Unsupported(block.tag);
+            }
+        }
+        bool FloatingPointTarget() override { return target.FloatingPointTarget() != 0; }
+        std::int32_t TargetMode() override { return target.TargetMode(); }
+        std::uint32_t EnvironmentValue(const char* name) override {
+            return target.UnusedWord(reinterpret_cast<std::uint32_t>(name));
+        }
+        bool Accepts(std::int32_t id, std::uint32_t tag) override {
+            return target.AcceptsScene(id, tag) != 0;
+        }
+        std::uint32_t TexturePathPrefix() override { return target.UnusedLastWord(); }
+        void PublishSky(std::int32_t id, NativeGameShaderScene& sky) override {
+            target.PublishSky(id, &sky);
+        }
+        void AddScene(std::int32_t id, NativeGameShaderScene&, streaming::StreamingScene& scene) override {
+            target.AddScene(id, &scene);
+        }
+        bool ExtraBlock(std::int32_t id, std::uint32_t tag, resources::ResourcePackInput& input,
+                        const NativeSceneFlareTextureMap& textures) override {
+            return target.ExtraBlock(id, tag, input, &textures) != 0;
+        }
+        void Finished(const NativeBinaryDumpEndBounds& bounds) override {
+            target.UnusedWord(reinterpret_cast<std::uint32_t>(&bounds));
+        }
+    };
+    state_->RequireFull();
+    ApplicationListener app(*state_, listener);
+    return LoadWithListener(path, app, {nullptr, 0}, resourceId, job, BinaryDumpInputPolicy::DirectFile);
+}
+
 void* GameProcessBinaryDumpResources::LoadMaster(const char* name,NativeGameApplicationWorldIdentity* world,const NativeSceneFlareTextureMap& context,
     std::int32_t id,NativeProcessSceneLoadingJob* progress) {
     //006BCEBC (only callers 0042F569/00430131) opens the master DBLD with 79CB54(name,0x11) directly;

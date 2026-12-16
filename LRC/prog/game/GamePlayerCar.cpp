@@ -1,3 +1,4 @@
+#include <iterator>
 #include "GamePlayerCar.h"
 #include "ScoreGameplayNative.h"
 #include "ScoreNativeString.h"
@@ -78,25 +79,6 @@ __declspec(naked) float __cdecl garageVelocity(float) {
         ret
     }
 }
-__declspec(naked) std::int32_t __cdecl garageTruncate(float) {
-    // 004fa70d..722: preserve CW, set RC=truncate, FISTP, restore CW. This also
-    // preserves the native integer-indefinite result for NaN/overflow.
-    __asm {
-        sub esp, 12
-        fnstcw word ptr [esp]
-        movzx eax, word ptr [esp]
-        or eax, 0c00h
-        mov word ptr [esp + 2], ax
-        fld dword ptr [esp + 16]
-        fldcw word ptr [esp + 2]
-        fistp dword ptr [esp + 4]
-        fldcw word ptr [esp]
-        mov eax, dword ptr [esp + 4]
-        add esp, 12
-        ret
-    }
-}
-
 void loadDynamicData(NativeGarageDynamicData& data, const foundation::DataBlock& block) {
     data.velocity = garageVelocity(block.GetReal("vel", 0.0f));
     data.acceleration = block.GetReal("acc", 0.0f);
@@ -106,11 +88,16 @@ void loadDynamicData(NativeGarageDynamicData& data, const foundation::DataBlock&
 void loadGearBox(NativeScoreCar& car, const foundation::DataBlock& block) {
     car.haveCustomGearBox = block.GetBool("haveCustomGearBox", 0);
     if (!car.haveCustomGearBox) return;
-    car.gearCount = garageTruncate(block.GetReal("numGears", 0.0f));
-    for (std::int32_t index = 0; index < car.gearCount; index = increment(index)) {
-        const auto argument = increment(index);
-        auto* gear = reinterpret_cast<NativeGarageGear*>(reinterpret_cast<std::uint8_t*>(&car)
-            + 0x0c + static_cast<std::uint32_t>(index) * 12u);
+    const auto count = block.GetReal("numGears", 0.0f);
+    if (!(count >= 1 && count <= std::size(car.gears)) || count != static_cast<int>(count)) {
+        car.haveCustomGearBox = 0;
+        car.gearCount = 0;
+        return;
+    }
+    car.gearCount = static_cast<int>(count);
+    for (int index = 0; index < car.gearCount; ++index) {
+        const auto argument = index + 1;
+        auto* gear = &car.gears[index];
         { GarageFormattedString key(16, "minRpm%d", &argument); gear->minimumRpm = block.GetReal(key.text(), 0.0f); }
         { GarageFormattedString key(16, "maxRpm%d", &argument); gear->maximumRpm = block.GetReal(key.text(), 0.0f); }
         { GarageFormattedString key(16, "k%d", &argument); gear->ratio = block.GetReal(key.text(), 0.0f); }
@@ -126,24 +113,15 @@ __declspec(naked) float __cdecl garageVelocityForSave(float) {
         ret
     }
 }
-__declspec(naked) float __cdecl garageIntegerForSave(std::int32_t) {
-    __asm {
-        fild dword ptr [esp + 4]
-        sub esp, 4
-        fstp dword ptr [esp]
-        fld dword ptr [esp]
-        add esp, 4
-        ret
-    }
-}
 void saveGearBox(const NativeScoreCar& car, foundation::DataBlock& block) {
-    block.SetBool("haveCustomGearBox", car.haveCustomGearBox);
-    if (!car.haveCustomGearBox) return;
-    block.SetReal("numGears", garageIntegerForSave(car.gearCount));
-    for (std::int32_t index = 0; index < car.gearCount; index = increment(index)) {
-        const auto argument = increment(index);
-        auto* gear = reinterpret_cast<const NativeGarageGear*>(reinterpret_cast<const std::uint8_t*>(&car)
-            + 0x0c + static_cast<std::uint32_t>(index) * 12u);
+    const bool custom = car.haveCustomGearBox && car.gearCount > 0 &&
+                        static_cast<unsigned>(car.gearCount) <= std::size(car.gears);
+    block.SetBool("haveCustomGearBox", custom);
+    if (!custom) return;
+    block.SetReal("numGears", static_cast<float>(car.gearCount));
+    for (int index = 0; index < car.gearCount; ++index) {
+        const auto argument = index + 1;
+        auto* gear = &car.gears[index];
         { GarageFormattedString key(16, "minRpm%d", &argument); block.SetReal(key.text(), gear->minimumRpm); }
         { GarageFormattedString key(16, "maxRpm%d", &argument); block.SetReal(key.text(), gear->maximumRpm); }
         { GarageFormattedString key(16, "k%d", &argument); block.SetReal(key.text(), gear->ratio); }

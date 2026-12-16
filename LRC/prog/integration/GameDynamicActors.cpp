@@ -93,6 +93,22 @@ GameDynamicActorServices& GameDynamicActorServices::Required() {
     if (!activeDynamicActors) throw std::logic_error("GameDynamicActorServices not active");
     return *activeDynamicActors;
 }
+void ClearCheckpointActors() {
+    auto& state = GameDynamicActorServices::Required().state;
+    auto& actors = state.actors;
+    for (int index = 0; index < actors.count; ++index) {
+        if (auto* actor = actors.entries[index].actor) {
+            actor->methods->release(actor);
+            actors.entries[index].actor = nullptr;
+        }
+    }
+    actors.release();
+    if (state.finishActor) {
+        if (auto* actor = state.finishActor->actor) actor->methods->release(actor);
+        lrc_score_host::releaseAnyMemory(state.finishActor);
+        state.finishActor = nullptr;
+    }
+}
 void __stdcall AdvanceGameDynamicScene(float deltaTime) { //004071f8
     //The original repeats the local-player getter, allowing its native lazy
     //initialization at each observed call rather than caching its first result.

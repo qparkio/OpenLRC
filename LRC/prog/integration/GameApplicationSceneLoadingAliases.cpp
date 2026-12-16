@@ -161,9 +161,10 @@ void __fastcall ConfigureCarDynamicsTrack004cec48(foundation::IniReader& reader)
     const char* filename=reader.GetString("clip_scene",nullptr);
     if(!filename)return;
     NativeGameSectorTree tree;
-    InitializeGameSectorTree(&tree);
+    auto& sceneEngine = GameApplicationSceneLoadingServices::Required().engine;
+    sceneEngine.InitializeSectorTree(tree);
     try {
-        LoadGameSectorTree(filename,&tree,5,1);
+        sceneEngine.LoadSectorTree(filename,tree,5,1);
         UpdateGameSectorTree(tree.root);
         auto* start=FindGameSectorNode(tree.root,nullptr,"Start");
         auto* finish=FindGameSectorNode(tree.root,nullptr,"Finish");
@@ -173,9 +174,9 @@ void __fastcall ConfigureCarDynamicsTrack004cec48(foundation::IniReader& reader)
             *reinterpret_cast<unsigned char*>(&state.unknown6c)=1; //00931aec low byte
         }
     } catch(...) {
-        DestroyGameSectorTree(&tree);throw;
+        sceneEngine.DestroySectorTree(tree);throw;
     }
-    DestroyGameSectorTree(&tree);
+    sceneEngine.DestroySectorTree(tree);
 }
 
 // The recovered owner identifies 0046a43c as the local CarPlayer class

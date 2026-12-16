@@ -302,10 +302,15 @@ void loadSingleDump(GameApplicationSceneLoadingServices& services,const char* fi
         services.factories.RegisterTexture();
         services.factories.RegisterEffects();
         services.collisionEffects.Shutdown();
-        services.collisionEffects.Initialize();
-        auto* prototypes = services.factories.EffectPrototypes();
-        services.engine.LoadEffectPlugins(*prototypes,"scripts/fx/*.pdl");
-        services.engine.BindEffectPlugins(*prototypes,services.collisionEffects);
+        try {
+            services.collisionEffects.Initialize();
+            auto* prototypes = services.factories.EffectPrototypes();
+            services.engine.LoadEffectPlugins(*prototypes,"scripts/fx/*.pdl");
+            services.engine.BindEffectPlugins(*prototypes,services.collisionEffects);
+        } catch (...) {
+            services.collisionEffects.Shutdown();
+            throw;
+        }
         services.state.effectPluginsPending = 0;
     }
     auto* allocator = services.startup.foundation.TemporaryAllocator(); //direct009b6a38
@@ -524,7 +529,7 @@ std::uint32_t __fastcall SceneProgressScreenLog00435e50(std::uint32_t event,
     if (event==0) return 1;
     if (event!=1) return 0;
     auto& services=GameApplicationSceneLoadingServices::Required();
-    if (!services.scene.state.drawSunFlares) {
+    if (!services.scene.state.drawStreamingRegions) {
         foundation::AssignStringStorage(entry->text,*entry->textAllocator,""); //native String assignment path
     } else {
         std::int32_t arguments[3];

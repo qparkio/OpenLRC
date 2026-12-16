@@ -27,6 +27,12 @@ public:
     ~GameGroundRegistryServices();
     GameGroundRegistryServices(const GameGroundRegistryServices&) = delete;
     GameGroundRegistryServices& operator=(const GameGroundRegistryServices&) = delete;
+    // A second world can own the same layout. Operate on the supplied
+    // tables without switching the active world or taking ownership of it.
+    static void ReleaseMesh(NativeVehicleGroundMeshEntry&, GameFoundationBridge&);
+    static void ClearMeshes(NativeVehicleGroundRegistry&, GameFoundationBridge&);
+    static void RemoveMesh(NativeVehicleGroundRegistry&, GameFoundationBridge&, std::int32_t resourceId);
+    static std::int32_t AcquireSlot(NativeVehicleGroundRegistry&);
     void Initialize(); //006d4e90
     void Clear(); //006d49dc, retains the actual native Tab storage
     void Remove(std::int32_t resourceId); //006d4a90, retains internal holes
@@ -35,9 +41,7 @@ public:
     bool Initialized() const noexcept { return initialized_; }
     NativeVehicleGroundRegistry& Registry() const noexcept { return registry_; }
 private:
-    std::int32_t AcquireSlot(); //006d3b2c
     void ReadEntry(NativeVehicleGroundMeshEntry&, foundation::FileInput&); //00753c7c
-    void DestroyEntry(NativeVehicleGroundMeshEntry&); //00753ee0
     NativeVehicleGroundRegistry& registry_;
     GameFoundationBridge& foundation_;
     GamePhysicalMaterialViews& materials_;

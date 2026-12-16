@@ -15138,7 +15138,7 @@ GameAIStrategyServices& GameAIStrategyServices::Required() {
     return *activeStrategy;
 }
 void BuildAIPlayerStateStack(NativeAIPlayer* value) { //00452afc
-    std::memset(value->preserved154, 0, sizeof value->preserved154);
+    value->targets = {};
     auto kind = StateKind::StandardRaceRoot;
     auto bytes = 0x20u;
     const auto mode = value->raceMode;

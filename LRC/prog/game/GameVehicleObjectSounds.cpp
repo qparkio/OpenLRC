@@ -1,4 +1,6 @@
 #include "GameVehicleObjectSounds.h"
+#include "GameVehiclePhysicalStorage.h"
+#include "ScoreReplayServices.h"
 #include "GamePlayerCar.h"
 #include "GameVehicleFactory.h"
 #include "car/VehicleScoreDamage.h"
@@ -249,5 +251,24 @@ void ConfigurePhysicalMaterialControlSounds(NativePhysicalMaterialControl* contr
         factory.PhysicsConfiguration(), "wheel_rolling_sounds"); //009ca5b0
     ConfigurePhysicalMaterialSoundSelector(control->selectors + 2,
         factory.PhysicsConfiguration(), "wheel_kick_sounds"); //009ca5c8
+}
+}
+
+namespace lrc::game {
+bool VehicleAlarmPlaying(NativeScoreVehicle* vehicle) {
+    auto* sound = reinterpret_cast<NativePhysicalVehicleStorage*>(vehicle)->sounds.alarm;
+    return sound && IsVehicleObjectSoundPlaying(sound);
+}
+
+void __fastcall SetVehicleAlarm(NativeScoreVehicle* vehicle, void*, std::uint8_t enabled) {
+    auto* sound = reinterpret_cast<NativePhysicalVehicleStorage*>(vehicle)->sounds.alarm;
+    if (!sound || (IsVehicleObjectSoundPlaying(sound) != 0) == (enabled != 0)) return;
+    if (enabled) PlayVehicleObjectSound(sound, nullptr, 0);
+    else StopVehicleObjectSound(sound);
+
+    // The original sound notification ends in the empty 0070310c hook.
+    // Preserve the recorder's vehicle lookup, without writing an extra event.
+    auto& recorder = ScoreReplayServices::Required();
+    if (recorder.RecordingEnabled()) recorder.VehicleIndex(vehicle);
 }
 }

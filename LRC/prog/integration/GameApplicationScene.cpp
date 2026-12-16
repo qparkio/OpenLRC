@@ -230,7 +230,7 @@ void GameApplicationSceneServices::Act() { //0042e950, complete native frame seq
         UpdatePhysicalWheelEffects(deltaTime);
         replay.CaptureFrame(deltaTime);
     }
-    AdvanceGameExplosions(deltaTime);
+    AdvanceSceneActors(deltaTime);
     AdvanceGameDynamicScene(deltaTime);
     TickGameMenuTimers(deltaTime);
     AdvanceNewGamePreview(deltaTime);
@@ -280,7 +280,7 @@ void GameApplicationSceneServices::BeforeRender(NativeAdrenalinSceneElement& ele
         PrepareGamePhysicalVehicles(milliseconds);
         PrepareGameDynamicScene(milliseconds);
         PrepareGamePhysicalWheelEffects();
-        PrepareGameExplosions(milliseconds);
+        PrepareSceneActors(milliseconds);
         auto* driver = cube.state.driver;
         const auto* capabilities = dx9::Methods(*driver).GetDriverCapabilities(driver);
         if (capabilities->pixelShaderLevels) { //native capability word+74
@@ -362,7 +362,7 @@ void GameApplicationSceneServices::RenderOpaque() { //0042eee4
             DrawGamePhysicalEnvironment(0);
             DrawGamePhysicalVehiclesOpaque();
         }
-        if (state.drawExplosions) DrawGameExplosionsOpaque();
+        if (state.drawActors) DrawSceneActorsOpaque();
     }
     state.activeSceneContext = nullptr;
     if (!state.renderGate || !state.renderGate->suppressed) {
@@ -379,7 +379,7 @@ void GameApplicationSceneServices::RenderTransparent() { //0042f114
     DrawGameSparkTrails();
     if (state.drawWorld) {
         state.worldScenes.RenderAdditionalPass();
-        if (state.drawSunFlares) DrawGameSunFlares();
+        if (state.drawStreamingRegions) DrawGameStreamingRegions();
         DrawGameDynamicSceneTransparent();
     }
     if (state.drawRoads) {
@@ -388,14 +388,14 @@ void GameApplicationSceneServices::RenderTransparent() { //0042f114
         if (!cube.state.hdr || !cube.state.hdr->fieldc5) DrawGameRoadGeometry();
         if (!cube.state.hdr || !cube.state.hdr->fieldc5) EngineRenderCall0069fcd0();
     }
-    if (state.drawExplosions) DrawGameExplosionsTransparent();
+    if (state.drawActors) DrawSceneActorsTransparent();
     DrawGameLighting2D();
     if (state.drawVehicles) DrawGamePhysicalVehiclesTransparent();
     DrawGameParticles();
     state.activeSceneContext = nullptr;
     RenderNewGamePreview();
     if (state.drawRoads && (!cube.state.hdr || !cube.state.hdr->fieldc5)) engine.DrawSceneAdditionalGeometry();
-    DrawGameSceneProjectors();
+    DrawGameRoadDiagnostics();
     if (state.diagnosticEnvironment) engine.DrawDiagnosticEnvironment(state.diagnosticEnvironment, 2);
     DrawGameSceneResourcesTransparent();
 }

@@ -182,10 +182,11 @@ public:
     void RegisterConstructedVehicle(NativeScoreVehicle*); // 00486fd8, allVehicles plus flag0x100
     void RemoveConstructedVehicleStorage(NativeScoreVehicle*); //004870a4 first loop, partial-ctor cleanup
 
-private:
     void DetachVehicle(NativeScoreVehicle*);     // 00487150
     void RemoveVehicle(NativeScoreVehicle*);     // 004870a4
     void RemoveSpatialVehicle(NativeScoreVehicle*); // 00473d80
+
+private:
     void InitializeModel(NativeScoreEquipment&, const foundation::DataBlock&); // 004fbafc
     void DestroyModel(NativeScoreEquipment&, std::uint32_t); // 004f7c04 / 004f7c24
 

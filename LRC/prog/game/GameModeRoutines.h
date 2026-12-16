@@ -27,7 +27,6 @@ void SaveCareerRaceResult(foundation::DataBlock&, std::uint8_t, std::uint8_t); /
 void ModeOwnerCall00407158();
 void ModeOwnerCall0050dde4();
 void ModeOwnerCall00510d50();
-void ModeOwnerCall00510b34(void*);
 void ModeOwnerCall0050af98();
 void ModeOwnerCall005c05c4();
 void ModeOwnerCall0051fbb8(void*);

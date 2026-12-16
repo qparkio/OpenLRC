@@ -30,7 +30,7 @@ std::uint32_t __fastcall zeroClassQuery(NativePlacementObjectClass*,void*,void*,
     return 0; //actual00492ed0; consumes exactly three stack arguments
 }
 NativeScoreVehicle* __fastcall instantiateBoundary(NativePlacementObjectClass*,void*,
-    const NativeScoreTransform*,foundation::IniReader*,const char*,std::uint32_t) {
+    const NativeScoreTransform*,const foundation::IniSection*,const char*,std::uint32_t) {
     throw std::logic_error("Physical class Instantiate004ad4ac requires actual SceneVehicleResource005489ec, SetSceneVehicleTransform00486438 and Car/model/controller owners");
 }
 std::uint32_t __fastcall unsupportedClassQuery(NativePlacementObjectClass*,void*,void*,void*,void*) {

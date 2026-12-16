@@ -8,6 +8,7 @@
 
 namespace lrc::game {
 class GameProcessCityTextures;
+class GameApplicationBinaryDumpListener;
 struct NativeBinaryDumpPackFactory;
 // Explicit native three-slot bridge. This is NOT a cast of TexturePack's or
 // ManagedTextureFactory's C++ vtable. The original RegisterName slot is a no-op;
@@ -67,6 +68,7 @@ public:
 class GameBinaryDumpListener {
 public:
     virtual ~GameBinaryDumpListener()=default;
+    virtual bool HandlesPlacements() const noexcept { return false; }
     virtual void ValidateBorrowedOwners(GameProcessFoundation&,
         resources::ManagedTextureManager&,resources::ResourceLoadingRuntime&)const=0;
     virtual void ValidateExtraBlock(std::int32_t,const NativeCityDbldBlock&)const=0;
@@ -145,6 +147,8 @@ public:
         resources::ResourceLoadingRuntime&)const override;
     void* Load(const char*,NativeGameApplicationWorldIdentity*,
         const NativeSceneFlareTextureMap&,std::int32_t,NativeProcessSceneLoadingJob*)override;
+    void* LoadSingle(const char*, GameApplicationBinaryDumpListener&,
+        std::int32_t, NativeProcessSceneLoadingJob*);
     void* LoadMaster(const char*,NativeGameApplicationWorldIdentity*,
         const NativeSceneFlareTextureMap&,std::int32_t,NativeProcessSceneLoadingJob*); //006BCEBC direct master DBLD
     void Release(void*,std::uint8_t flags)override;

@@ -193,6 +193,7 @@ GameProcessFoundation* processFoundationOwner = nullptr;
 resources::GameResources* processResources = nullptr;
 bool processExitInProgress = false;
 GameProcessScenePreparation* scenePreparation = nullptr;
+GameSceneEffectResources* sceneEffects = nullptr;
 GameProcessPaletteResources* paletteResources = nullptr;
 GameProcessTunerResources* tunerResources = nullptr;
 GameProcessCarDataResources* carDataResources = nullptr;
@@ -1030,6 +1031,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         if (carDataResources) carDataResources->Shutdown();
         if (tunerResources) tunerResources->Shutdown();
         if (paintResources) paintResources->Shutdown();
+        if (sceneEffects) sceneEffects->CollisionEffects().Shutdown();
         if (shaderMaterials) shaderMaterials->Shutdown();
         if (cityTextures) cityTextures->Shutdown();
         if (asyncFiles) asyncFiles->Shutdown();
@@ -1686,7 +1688,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static void* s_diagnosticEnvironment=nullptr; //00930B80
     static void* s_activeSceneContext=nullptr; //00930B64
     static std::uint8_t s_drawBackground=1,s_drawWorld=1,s_drawVehicles=1;
-    static std::uint8_t s_drawExplosions=1,s_drawRoads=1,s_drawSunFlares=0;
+    static std::uint8_t s_drawActors=1,s_drawRoads=1,s_drawStreamingRegions=0;
     static float s_worldVisibleScale=1.0f; //0092A65C, distinct Cubemap0092B598
     static float s_worldVisibleRange=FLT_MAX; //0092A660, distinct Cubemap0092B59C
     static std::uint8_t s_sceneFogEnabled=1; //0092D17C
@@ -1701,7 +1703,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         s_adrenalinScene,s_sceneBackground,s_renderModules,s_menuGame.AudioState().events,
         s_worldEnvironment,s_worldController,s_diagnosticEnvironment,s_activeSceneContext,
         s_sceneRenderGate,s_applicationWorldEngine.Registry(),
-        s_drawBackground,s_drawWorld,s_drawVehicles,s_drawExplosions,s_drawRoads,s_drawSunFlares,
+        s_drawBackground,s_drawWorld,s_drawVehicles,s_drawActors,s_drawRoads,s_drawStreamingRegions,
         s_worldVisibleScale,s_worldVisibleRange,
         s_sceneFogEnabled,s_sceneFogColor,s_sceneExponentialFog,s_sceneFogDensity,
         s_video.Globals().capability02000000,s_fogColor,s_fogPipeline,
@@ -1936,9 +1938,11 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
             s_video.Driver().current, s_fogPipeline, s_debugSwapRedBlue},
         processFoundation, s_movies.Textures(), s_portalVisibility.Services());
     s_sceneFlares.Activate();
-    static GameUnavailableEffectOwners s_effectOwners(s_resources);
+    static GameSceneEffectResources s_effectOwners(s_resources, s_textureResources,
+        s_actorEngine, s_carModelVisual, s_shaderLibrary);
+    sceneEffects = &s_effectOwners;
     static GameProcessSceneLoadingEngine s_sceneLoadingEngine(s_binaryDumpResources, s_streamingEnvironmentData,
-        s_streamingEnvironment, s_physicalObjects, s_farPlane, s_lensFlareCount, s_lensFlareRenderer);
+        s_streamingEnvironment, s_physicalObjects, s_effectOwners, s_farPlane, s_lensFlareCount, s_lensFlareRenderer);
     static GameApplicationSceneLoadingServices s_sceneLoading(
         GameApplicationSceneLoadingState{
             s_sceneShadowPolicy, s_configuredFog, s_effectPluginsPending, s_rendererFlags, s_nearPlane,

@@ -1,5 +1,5 @@
+#include "GameDynamicActors.h"
 #include "GameShopLua.h"
-#include "GameMeshDagExport.h"
 #include "game/GameModeRoutines.h"
 #include "gui/GameMenuController.h"
 #include "game/GameRendererRoutines.h"
@@ -23,10 +23,8 @@ extern "C" {
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
 }
 
-// Final-link placeholders explicitly approved on 2026-10-10. Keep the
-// canonical declarations and calling conventions. Startup movie/transition
-// endpoints below are now connected to the process owners; the unrelated
-// shop/world/export placeholders remain pending reconstruction.
+#include "GameProcessScreenLog.h"
+
 namespace lrc::game::GameShopLua {
 
 int shop_quitToMainMenu(lua_State*) { //00534dc0
@@ -34,10 +32,6 @@ int shop_quitToMainMenu(lua_State*) { //00534dc0
     GameDeferredActionServices::Required().Enqueue(action);
     return 0;
 }
-int shop_testGearBox(lua_State*) { return 0; }
-int shop_renderCarAdvPicture(lua_State*) { return 0; }
-int shop_freeCarAdvPicture(lua_State*) { return 0; }
-int shop_forceScreenPicture(lua_State*) { return 0; }
 int shop_playMovie(lua_State* state) {
     PlayGameMovie(luaL_checkstring(state, 1));
     return 0;
@@ -117,19 +111,11 @@ void SetupGameShopCamera() { //004e025c
     }
 }
 
-void ModeOwnerCall00407158() { __asm call lrcFn_00407158 }
-void ModeOwnerCall0050dde4() {}
+void ModeOwnerCall00407158() { lrc::game::ClearCheckpointActors(); }
 void ModeOwnerCall00510d50() { StopGameRaceReplayRecording(); }
-void ModeOwnerCall00510b34(void*) {}
-void ModeOwnerCall0050af98() {}
-void ModeOwnerCall005c05c4() {}
+void ModeOwnerCall0050af98() { ClearGameRaceReplayStorage(); }
+void ModeOwnerCall005c05c4() { GameProcessScreenLog::ClearActive(); }
 void ModeOwnerCall00405af4() { __asm call lrcFn_00405af4 }
 void ModeOwnerCall0049d574() {ReleaseGameRacePhysicalScene();}
 
-std::uint32_t __fastcall ExportGameMeshDag(const char*, NativeGameMeshPacking*,
-    const dagor_native::dx9::MatrixTransform*, const char*) {
-    return 0;
 }
-
-}
-

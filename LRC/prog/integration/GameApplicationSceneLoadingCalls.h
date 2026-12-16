@@ -12,6 +12,7 @@ namespace lrc::game {
 // SceneLoadingStubs explicitly records the requested disabled operations.
 NativeScoreVehicle* __fastcall SceneVehicleResource005489ec(const char*);
 void __fastcall SetSceneVehicleTransform00486438(NativeScoreVehicle*, void*, const NativeScoreTransform*);
+void SetSceneVehicleMotion(NativeScoreVehicle&, const NativeScoreVector&, float step);
 void __fastcall InitializeGamePostFX(foundation::IniReader&); //0042a128,actual PostFX owner
 void __fastcall ConfigureSceneTextures0042a490(foundation::IniReader&);
 void ApplyGameReflectionParameters(); //0042a480,shared GamePlayerParameters publication0092a624

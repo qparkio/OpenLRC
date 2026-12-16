@@ -1,4 +1,5 @@
 #include "GamePlayerInput.h"
+#include "GameVehiclePhysicalStorage.h"
 #include "GameAIPlayer.h"
 #include "LadaGameMode.h"
 #include "PlayerTab.h"
@@ -7,44 +8,22 @@
 
 namespace {
 lrc::game::GamePlayerInputServices* activePlayerInput = nullptr;
-
-// The physical vehicle keeps these same words. These source thunks retain
-// native x87 comparison/order without inventing a second physics state.
-const float inputDirectionZero = 0.0f; //008fafac/008fae28
-}
-namespace lrc::game {
-__declspec(naked) std::uint32_t __fastcall PhysicalVehicleDirectionNegative(NativeScoreVehicle*, void*) { //004a20ec
-    __asm {
-        FLD dword ptr [ecx + 0x528]
-        XOR edx, edx
-        FCOMP dword ptr [inputDirectionZero]
-        FNSTSW ax
-        SAHF
-        MOV eax, 1
-        JC negativeDone
-        MOV eax, edx
-    negativeDone:
-        MOVZX eax, al
-        RET
-    }
-}
-__declspec(naked) void __fastcall ReversePhysicalVehicleDirection(NativeScoreVehicle*, void*) { //00492c00
-    __asm {
-        FLD dword ptr [ecx + 0x528]
-        FCHS
-        FST dword ptr [ecx + 0x528]
-        FCOMP dword ptr [inputDirectionZero]
-        FNSTSW ax
-        SAHF
-        JNC directionDone
-        MOV dword ptr [ecx + 0x4f8], 0
-    directionDone:
-        RET
-    }
-}
 }
 
 namespace lrc::game {
+static_assert(offsetof(NativePhysicalVehicleStorage, gearboxRatioIndex) == 0x4f8);
+
+std::uint32_t __fastcall PhysicalVehicleDirectionNegative(NativeScoreVehicle* vehicle, void*) {
+    // The unordered x87 comparison also takes the negative branch.
+    return !(reinterpret_cast<NativePhysicalVehicleStorage*>(vehicle)->replayMultiplier >= 0.0f);
+}
+
+void __fastcall ReversePhysicalVehicleDirection(NativeScoreVehicle* vehicle, void*) {
+    auto& car = *reinterpret_cast<NativePhysicalVehicleStorage*>(vehicle);
+    car.replayMultiplier = -car.replayMultiplier;
+    if (!(car.replayMultiplier >= 0.0f)) car.gearboxRatioIndex = 0;
+}
+
 GamePlayerInputServices::GamePlayerInputServices(NativeGamePlayerInputState state) noexcept : state(state) {}
 GamePlayerInputServices::~GamePlayerInputServices() { Deactivate(); }
 void GamePlayerInputServices::Activate() {

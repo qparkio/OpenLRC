@@ -324,9 +324,7 @@ void SelectAIPlayerOptionalRoad(NativeAIPlayer* value) { //004521ac,plainRET
     auto& roads = ScoreGameplayContext::Required().roads.Registry();
     const auto candidate = aiFindOptionalRoad(&roads, nullptr, value->base.roadPosition90);
     if (candidate <= 0) return;
-    NativeScorePlayer* target;
-    std::memcpy(&target, value->preserved154 + 0x14, 4); //player+168
-    if (!target) std::memcpy(&target, value->preserved154, 4); //fallback+154
+    auto* target = value->targets.attack ? value->targets.attack : value->targets.fallback;
     bool selected = false;
     if (target && target->liveCar) {
         if (value->base.path) {

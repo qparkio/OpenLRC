@@ -207,8 +207,8 @@ int getPlayerGUIColor(lua_State* state) { //00527cdc
     dagor::script::pushColor(state, color);
     return 1;
 }
-int getVersion(lua_State* state) { //00527d6c ->00438374 literal0092a698
-    lua_pushstring(state, "v2.0  [ Oct 11 2026 ]");
+int getVersion(lua_State* state) {
+    lua_pushstring(state, "OpenLRC v.2.1 [17.12.2026]");
     return 1;
 }
 int reloadCarPaints(lua_State*) { return 0; } //007ef7e8: XOR EAX,EAX; RET

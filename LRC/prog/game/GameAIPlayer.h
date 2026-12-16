@@ -44,6 +44,15 @@ struct NativeAITrafficBox {
     NativeScoreVector velocity; //+48
 };
 
+struct NativeAITargets {
+    NativeScorePlayer* fallback;
+    std::uint32_t other[3];
+    NativeScorePlayer* blocking;
+    NativeScorePlayer* attack;
+    std::uint32_t remaining[8];
+};
+static_assert(sizeof(NativeAITargets) == 0x38);
+
 struct NativeAIPlayer { //00451314 allocation0x18c
     NativeGameCarPlayer base;
     NativeScoreVehicle* specialVehicle; //+d0,command(0x10000001) low-byte condition
@@ -68,7 +77,7 @@ struct NativeAIPlayer { //00451314 allocation0x18c
     NativeAISelectAttack* selectAttack; //+148,0x14
     NativeAIWaitForHuman* waitForHuman; //+14c,0x38
     NativeAIAdjustToHuman* adjustToHuman; //+150,0x2c
-    std::uint8_t preserved154[0x38];
+    NativeAITargets targets; // +154
 };
 
 namespace lrc::game {

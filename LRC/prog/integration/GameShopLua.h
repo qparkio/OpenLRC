@@ -49,6 +49,7 @@ public:
     NativeShopLuaState state;
     resources::GameResources& resources;
 };
+void ReleaseGaragePreview();
 void RegisterShopLua(lua_State*); //0052e940, shop then newgame
 void RegisterLadaGameLuaClass(lua_State*); //004ec460, registers Race/GameStage/LadaGame
 namespace GameShopLua {

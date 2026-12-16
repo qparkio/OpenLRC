@@ -17,12 +17,6 @@ extern "C" void __cdecl lrcInitTraffic(void*,int,const char*);
 
 extern "C" {
 void lrcFn_004075b4();
-void lrcFn_00407158();
-void lrcFn_004071f8();
-void lrcFn_00407350();
-void lrcFn_004073b4();
-void lrcFn_0040742c();
-void lrcFn_00426ad8();
 void lrcFn_004db3d4();
 void lrcFn_00510b34();
 void lrcFn_004061fc();
@@ -31,9 +25,7 @@ void lrcFn_00405af4();
 void lrcFn_00543d94();
 void lrcFn_00544244();
 void lrcFn_00542d44();
-void lrcFn_00542d3c();
 void lrcFn_005434e8();
-void lrcFn_005434e0();
 void lrcFn_004c80fc();
 void lrcFn_004c7468();
 void lrcFn_0046125c();
@@ -84,9 +76,6 @@ void lrcFn_005122d8();
 void lrcFn_00512294();
 void lrcFn_005122b0();
 void lrcFn_0040442c();
-void lrcFn_004058ec();
-void lrcFn_00405984();
-void lrcFn_00405a30();
 void lrcFn_00414eac();
 void lrcFn_006a7004();
 void lrcFn_00720848();
@@ -104,10 +93,7 @@ void lrcFn_004a9b38();
 void lrcFn_004c8314();
 void lrcFn_004d25ec();
 void lrcFn_004e2b94();
-void lrcFn_004fb0e4();
-void lrcFn_00503600();
 void lrcFn_005036a0();
-void lrcFn_005098f4();
 void lrcFn_00543c78();
 void lrcFn_006c37e4();
 void lrcFn_00795360();
@@ -125,9 +111,7 @@ void lrcFn_00544528();
 void lrcFn_00696a40();
 void lrcFn_0053f244();
 void lrcFn_00543084();
-void lrcFn_007a33f4();
 void lrcFn_005437d8();
-void lrcFn_0050d9dc();
 void lrcFn_007a1b10();
 void lrcFn_007a29ac();
 void lrcFn_0050d944();
@@ -144,25 +128,18 @@ void lrcFn_0046edbc();
 void lrcFn_00537df4();
 void lrcFn_00619684();
 void lrcFn_006196f8();
-void lrcFn_0059c8ae();
-void lrcFn_0059c8b4();
 void lrcFn_00696ca4();
 void lrcFn_00696d20();
 void lrcFn_0068ea70();
 void lrcFn_005125b0();
 void lrcFn_0061327c();
-void lrcFn_00501720();
-void lrcFn_005022f4();
 void lrcFn_00513160();
 void lrcFn_005170e8();
 void lrcFn_00692e50();
 void lrcFn_004d05d8();
 void lrcFn_0050b04c();
-void lrcFn_00405810();
-void lrcFn_00405848();
 void lrcFn_00422220();
 void lrcFn_0051fcb4();
-void lrcFn_0067fd78();
 void lrcFn_00693784();
 void lrcFn_0041a964();
 void lrcFn_0043962c();
@@ -171,11 +148,7 @@ void lrcFn_004b3f10();
 void lrcFn_006e085c();
 void lrcFn_006e0cf8();
 void lrcFn_0041d8b8();
-void lrcFn_004f8c94();
-void lrcFn_004fae20();
 void lrcFn_0049cad8();
-void lrcFn_004680bc();
-void lrcFn_0046a104();
 void lrcFn_006c107c();
 void lrcFn_006c3ba4();
 void lrcFn_007955c0();
@@ -183,13 +156,10 @@ void lrcFn_00505ec0();
 void lrcFn_0050f5e8();
 void lrcFn_0050f614();
 void lrcFn_00511380();
-void lrcFn_005c0ee4();
 void lrcFn_005c0ef8();
-void lrcFn_005cde48();
 void lrcFn_006db87c();
 void __fastcall EnableReplaySceneShortcuts(void*);
 void lrcFn_006e0784();
-void lrcFn_007382ec();
 void lrcFn_006e7398();
 void lrcFn_0041eba4();
 void lrcFn_00401ccc();
@@ -199,7 +169,6 @@ void lrcFn_007948a8();
 void lrcFn_004a91c4();
 void lrcFn_004c81f4();
 void lrcFn_00544314();
-void lrcFn_007a33e8();
 void lrcFn_004a8fc4();
 void lrcFn_004c8130();
 void lrcFn_007a1a90();
@@ -215,18 +184,14 @@ void lrcFn_004571bc();
 void lrcFn_0045754c();
 void lrcFn_00457844();
 void lrcFn_00457950();
-void lrcFn_00458324();
 void lrcFn_00458e14();
 void lrcFn_00458eb8();
 void lrcFn_00459128();
 void lrcFn_00682160();
 void lrcFn_006931b4();
-void lrcFn_00501750();
 void lrcFn_0050cbd4();
-void lrcFn_008a25d2();
 void lrcFn_006fa1f4();
 void lrcFn_006fa20c();
-void lrcFn_006fa38c();
 void lrcFn_006fa398();
 void lrcFn_0042318c();
 void lrcFn_00439720();
@@ -253,9 +218,7 @@ void lrcFn_0050fae8();
 void lrcFn_005102e8();
 void lrcFn_00510440();
 void lrcFn_00510628();
-void lrcFn_00510b18();
 void lrcFn_005cfc88();
-void lrcFn_00487150();
 void lrcFn_007a2abc();
 void lrcFn_00612fac();
 void lrcFn_0064b84c();
@@ -263,8 +226,6 @@ void lrcFn_0064d090();
 void lrcFn_004562c4();
 void lrcFn_0068e150();
 void lrcFn_006856d8();
-void lrcFn_00456c8c();
-void lrcFn_00458e04();
 void lrcFn_00456178();
 void lrcFn_00458398();
 void lrcFn_00458cdc();
@@ -288,12 +249,9 @@ void lrcFn_0058630c();
 void lrcFn_006dfe18();
 void lrcFn_006f0ce0();
 void lrcFn_00435740();
-void lrcFn_004b5880();
-void lrcFn_00473d80();
 void lrcFn_004562e4();
 void lrcFn_0071a190();
 void lrcFn_0071b2cc();
-void lrcFn_00406d00();
 void lrcFn_00457090();
 void lrcFn_006e0f54();
 void lrcFn_006e1530();
@@ -303,13 +261,11 @@ void lrcFn_00685054();
 void lrcFn_0079cc70();
 void lrcFn_004f9dd8();
 void lrcFn_0068647c();
-void lrcFn_0077c2bc();
 void lrcFn_007a2144();
 void lrcFn_004397b0();
 void lrcFn_00586a60();
 void lrcFn_00430740();
 void lrcFn_0071a1c0();
-void lrcFn_005026ec();
 void lrcFn_0071b2e8();
 void lrcFn_006e1100();
 void lrcFn_006832c0();
@@ -337,17 +293,13 @@ void lrcFn_00680ac8();
 void lrcFn_00680b94();
 void lrcFn_00688090();
 void lrcFn_00687ed4();
-void lrcFn_00680c68();
 void lrcFn_00681fd8();
 void lrcFn_00415254();
 void lrcFn_0041526c();
-void lrcFn_0041bb80();
 void lrcFn_0041e74c();
 void lrcFn_004564ec();
 void lrcFn_00456618();
 void lrcFn_00457044();
-void lrcFn_004db3c4();
-void lrcFn_00501628();
 void lrcFn_00509dc0();
 void lrcFn_00509de8();
 void lrcFn_00514764();
@@ -439,100 +391,48 @@ void lrcFn_007a6a5b();
 void lrcFn_007a69a0();
 void lrcFn_007a6966();
 void lrcFn_007a684f();
-void lrcFn_00807782();
-void lrcFn_0080777a();
-void lrcFn_00807772();
-void lrcFn_0080776a();
-void lrcFn_00807762();
-void lrcFn_0080775a();
-void lrcFn_00807752();
-void lrcFn_0080774a();
 void lrcFn_0040100c();
 void lrcFn_004b3f04();
 void lrcFn_00401248();
 void lrcFn_00401bcc();
-void lrcFn_0046a0c0();
-void lrcFn_0046a01c();
 void lrcFn_0046828c();
-void lrcFn_00469d6c();
-void lrcFn_005942d0();
-void lrcFn_004010c8();
 void lrcFn_00469cf8();
-void lrcFn_00401db4();
 void lrcFn_00401dc4();
-void lrcFn_00401ff4();
 void lrcFn_00401f24();
 void lrcFn_00401f3c();
 void lrcFn_00401dd0();
-void lrcFn_00401f60();
-void lrcFn_00401f78();
 void lrcFn_00401f88();
-void lrcFn_00401f98();
-void lrcFn_00402004();
-void lrcFn_0040204c();
-void lrcFn_0040205c();
-void lrcFn_00401fd0();
 void lrcFn_00402080();
-void lrcFn_00402ba0();
-void lrcFn_00402bb0();
-void lrcFn_00402be8();
-void lrcFn_00402c30();
-void lrcFn_00402c40();
-void lrcFn_00402c64();
-void lrcFn_00402150();
-void lrcFn_0040219c();
-void lrcFn_004021b4();
-void lrcFn_004022d0();
-void lrcFn_00402280();
-void lrcFn_00402308();
-void lrcFn_0040232c();
-void lrcFn_00402338();
 void lrcFn_0040234c();
-void lrcFn_004024cc();
 void lrcFn_004024d8();
 void lrcFn_004025dc();
 void lrcFn_004027b4();
 void lrcFn_004029b0();
-void lrcFn_00402b24();
 void lrcFn_004026b4();
-void lrcFn_0040279c();
 void lrcFn_00402b2c();
-void lrcFn_00402b78();
-void lrcFn_00402b8c();
 void lrcFn_00402fbc();
 void lrcFn_004032b0();
 void lrcFn_004035d8();
 void lrcFn_00403c94();
 void lrcFn_004040e4();
 void lrcFn_004041d8();
-void lrcFn_00404258();
 void lrcFn_004035a4();
-void lrcFn_00402c88();
-void lrcFn_00402cfc();
 void lrcFn_00406c20();
 void lrcFn_00402d10();
-void lrcFn_00402f74();
 void lrcFn_00402f80();
-void lrcFn_00402fa8();
-void lrcFn_00402f94();
 void lrcFn_00404264();
-void lrcFn_00404270();
 void lrcFn_004145d8();
-void lrcFn_004145d0();
 void lrcFn_006881e0();
 void lrcFn_00688280();
-void lrcFn_00688220();
 void lrcFn_0041aa7c();
 void lrcFn_0041aadc();
 void lrcFn_0041b3a0();
-void lrcFn_0041b398();
 void lrcFn_0068bae8();
 void lrcFn_0068b984();
 void lrcFn_0068bf70();
 void lrcFn_0068c9a0();
 void lrcFn_0041ad28();
 void lrcFn_0041b418();
-void lrcFn_0041b410();
 void lrcFn_0041bcf0();
 void lrcFn_0041cde8();
 void lrcFn_0041cb68();
@@ -547,53 +447,28 @@ void lrcFn_007a1ee4();
 void lrcFn_007a2000();
 void lrcFn_007a20a0();
 void lrcFn_007a20e8();
-void lrcFn_00806bbc();
-void lrcFn_0042e398();
-void lrcFn_0042e3b0();
-void lrcFn_0042e3b8();
-void lrcFn_0042e3cc();
 void lrcFn_0042e3e0();
-void lrcFn_0043771c();
-void lrcFn_00437700();
-void lrcFn_004376f4();
-void lrcFn_004354e0();
-void lrcFn_00435500();
 void lrcFn_00439254();
-void lrcFn_00439608();
-void lrcFn_004395d4();
 void lrcFn_00437854();
 void lrcFn_0042e620();
 void lrcFn_00437678();
-void lrcFn_0042e644();
-void lrcFn_0042e63c();
-void lrcFn_0042ec00();
-void lrcFn_0042eee4();
-void lrcFn_0042f114();
-void lrcFn_0042e950();
-void lrcFn_0042e948();
 void lrcFn_004377c0();
 void lrcFn_00437450();
 void lrcFn_0043772c();
 void lrcFn_004373f0();
 void lrcFn_0042e044();
 void lrcFn_00467dd4();
-void lrcFn_00467dec();
 void lrcFn_00468874();
-void lrcFn_004682e4();
 void lrcFn_00467c60();
 void lrcFn_00467e24();
 void lrcFn_00469f7c();
 void lrcFn_00469d2c();
 void lrcFn_00467e0c();
-void lrcFn_00467e4c();
 void lrcFn_0046af44();
-void lrcFn_0046af3c();
 void lrcFn_0046ae40();
 void lrcFn_0046ddf0();
 void lrcFn_0046e744();
 void lrcFn_0048f0a0();
-void lrcFn_0048fe60();
-void lrcFn_0048f1f0();
 void lrcFn_00492ed8();
 void lrcFn_00491630();
 void lrcFn_004910f8();
@@ -605,7 +480,6 @@ void lrcFn_004af5a8();
 void lrcFn_004b5888();
 void lrcFn_004aeca8();
 void lrcFn_004aef64();
-void lrcFn_0048fda0();
 void lrcFn_004b6b0c();
 void lrcFn_004ae364();
 void lrcFn_004afe4c();
@@ -623,7 +497,6 @@ void lrcFn_004b1ad4();
 void lrcFn_004b1b08();
 void lrcFn_004b1018();
 void lrcFn_004ae52c();
-void lrcFn_004c50d0();
 void lrcFn_004b246c();
 void lrcFn_004af568();
 void lrcFn_004b24d8();
@@ -641,31 +514,24 @@ void lrcFn_004c1200();
 void lrcFn_004c27d0();
 void lrcFn_004c19d8();
 void lrcFn_00512214();
-void lrcFn_0051228c();
 void lrcFn_00514040();
 void lrcFn_005140cc();
 void lrcFn_00514660();
 void lrcFn_005a9298();
-void lrcFn_005a9b88();
 void lrcFn_005a92f8();
 void lrcFn_005a9b98();
-void lrcFn_005a9b90();
 void lrcFn_005d3088();
 void lrcFn_00701304();
 void lrcFn_005c9c98();
-void lrcFn_005c9e1c();
 void lrcFn_005c9e24();
 void lrcFn_005e17f4();
 void lrcFn_005d3268();
 void lrcFn_005e17a4();
 void lrcFn_005d2e28();
-void lrcFn_005d3598();
 void lrcFn_005df7e4();
 void lrcFn_005df81c();
 void lrcFn_007066f0();
 void lrcFn_005df874();
-void lrcFn_00706770();
-void lrcFn_0070677c();
 void lrcFn_00706790();
 void lrcFn_005df8e0();
 void lrcFn_005df904();
@@ -678,7 +544,6 @@ void lrcFn_007073e0();
 void lrcFn_00707c54();
 void lrcFn_005e03a4();
 void lrcFn_005d2fd0();
-void lrcFn_00808e9c();
 void lrcFn_005e040c();
 void lrcFn_005e0444();
 void lrcFn_005e0490();
@@ -689,18 +554,14 @@ void lrcFn_005e077c();
 void lrcFn_007068e8();
 void lrcFn_005e07c8();
 void lrcFn_005d2c54();
-void lrcFn_005df22c();
 void lrcFn_005df234();
 void lrcFn_005df264();
 void lrcFn_005df2cc();
 void lrcFn_005df320();
-void lrcFn_007067a4();
 void lrcFn_005df364();
 void lrcFn_005df74c();
 void lrcFn_005d36fc();
 void lrcFn_005d2d54();
-void lrcFn_00806a7c();
-void lrcFn_00806a84();
 void lrcFn_007071cc();
 void lrcFn_005df7bc();
 void lrcFn_00707210();
@@ -709,20 +570,15 @@ void lrcFn_005d2ee0();
 void lrcFn_005e03c4();
 void lrcFn_005d2f58();
 void lrcFn_00739e80();
-void lrcFn_006c4f7c();
 void lrcFn_006c4f90();
 void lrcFn_006c6f1c();
 void lrcFn_006c4fe4();
 void lrcFn_006c523c();
 void lrcFn_006c5314();
-void lrcFn_006c5554();
-void lrcFn_006c5558();
 void lrcFn_006c6790();
 void lrcFn_006c5d9c();
 void lrcFn_006c5560();
 void lrcFn_008013ec();
-void lrcFn_00801504();
-void lrcFn_0080150c();
 void lrcFn_008014cc();
 void lrcFn_00801514();
 void lrcFn_00801528();
@@ -738,11 +594,9 @@ void lrcFn_00806d6c();
 void lrcFn_008008c8();
 void lrcFn_008015e4();
 void lrcFn_008015fc();
-void lrcFn_0080161c();
 void lrcFn_00808e64();
 void lrcFn_00808e7c();
 void lrcFn_00801404();
-void lrcFn_00801bd4();
 void lrcFn_00801be8();
 void lrcFn_00801c08();
 void lrcFn_00801c30();
@@ -753,7 +607,6 @@ void lrcFn_008045ec();
 void lrcFn_008047a8();
 void lrcFn_00803e0c();
 void lrcFn_00803a9c();
-void lrcFn_005447e4();
 void lrcFn_00806ac8();
 void lrcFn_00809104();
 void lrcFn_00809218();
@@ -770,17 +623,10 @@ void lrcFn_00806f88();
 void lrcFn_00806fd4();
 void lrcFn_00807008();
 void lrcFn_0080703c();
-void lrcFn_00803f6c();
 void lrcFn_00803f78();
 void lrcFn_00803f8c();
 void lrcFn_00803fa4();
 void lrcFn_00803fc4();
-void lrcFn_00803fe4();
-void lrcFn_00803fe8();
-void lrcFn_00803fec();
-void lrcFn_00803ff4();
-void lrcFn_0080730c();
-void lrcFn_00807314();
 void lrcFn_0080731c();
 void lrcFn_00807354();
 void lrcFn_00807468();
@@ -812,8 +658,6 @@ void lrcFn_00808f84();
 void lrcFn_00808f64();
 void lrcFn_00808fd8();
 void lrcFn_00803c78();
-void lrcFn_0080418c();
-void lrcFn_00804194();
 void lrcFn_00804154();
 void lrcFn_0080419c();
 void lrcFn_008090bc();
@@ -839,10 +683,8 @@ void lrcFn_005d9770();
 void lrcFn_00881a60();
 void lrcFn_0083d744();
 void lrcFn_0083d8a8();
-void lrcFn_0083d8c8();
 void lrcFn_0083d8d0();
 void lrcFn_008819a0();
-void lrcFn_005e9354();
 void lrcFn_0088274c();
 void lrcFn_00882780();
 void lrcFn_00882814();
@@ -861,7 +703,6 @@ void lrcFn_00883248();
 void lrcFn_008831bc();
 void lrcFn_008836f0();
 void lrcFn_00883a44();
-void lrcFn_00883a64();
 void lrcFn_008835a0();
 void lrcFn_0060cd88();
 void lrcFn_0060d24c();
@@ -887,11 +728,9 @@ void lrcFn_0088c178();
 void lrcFn_0088c28c();
 void lrcFn_0088a0e8();
 void lrcFn_0088a24c();
-void lrcFn_0088a26c();
 void lrcFn_0088a274();
 void lrcFn_0088c08c();
 void lrcFn_008875fc();
-void lrcFn_0088c984();
 void lrcFn_0088c98c();
 void lrcFn_0088c9d8();
 void lrcFn_0088ca34();
@@ -906,14 +745,11 @@ void lrcFn_0088e2ac();
 void lrcFn_0088e2f0();
 void lrcFn_005e7600();
 void lrcFn_005e7698();
-void lrcFn_0088dfb0();
 void lrcFn_0088e4d0();
 void lrcFn_0088dfc0();
 void lrcFn_0088e124();
-void lrcFn_0088e144();
 void lrcFn_0088e14c();
 void lrcFn_0088def0();
-void lrcFn_0080a8cc();
 void lrcFn_0088f400();
 void lrcFn_0088f41c();
 void lrcFn_0088f438();
@@ -921,7 +757,6 @@ void lrcFn_0088f458();
 void lrcFn_0088f5a4();
 void lrcFn_005ec2c8();
 void lrcFn_005ec578();
-void lrcFn_005ec598();
 void lrcFn_0088f754();
 void lrcFn_005e111c();
 void lrcFn_00890014();
@@ -950,8 +785,6 @@ void lrcFn_005eee60();
 void lrcFn_005eedf8();
 void lrcFn_005eee98();
 void lrcFn_005eeec8();
-void lrcFn_0088f8b8();
-void lrcFn_005eef14();
 void lrcFn_005efcb4();
 void lrcFn_0088fbc0();
 void lrcFn_0088f5c4();
@@ -971,13 +804,10 @@ void lrcFn_0089dfd4();
 void lrcFn_0089dfe4();
 void lrcFn_0089e000();
 void lrcFn_0089e044();
-void lrcFn_0089e054();
 void lrcFn_0089e05c();
 void lrcFn_0089e074();
-void lrcFn_0089dfc0();
 void lrcFn_0089cea4();
 void lrcFn_004564f8();
-void lrcFn_00501634();
 void lrcFn_00516774();
 void lrcFn_00612f58();
 void lrcFn_006132a4();
@@ -1025,8 +855,6 @@ void lrcFn_0062165c();
 void lrcFn_00622c0c();
 void lrcFn_006218d4();
 void lrcFn_00621928();
-void lrcFn_008a2783();
-void lrcFn_00467cc0();
 void lrcFn_004d04f4();
 void lrcFn_004d1204();
 void lrcFn_00698f84();
@@ -1034,13 +862,9 @@ void lrcFn_00401c3c();
 void lrcFn_0051fbdc();
 void lrcFn_0048664c();
 void lrcFn_00489d58();
-void lrcFn_00499bb8();
 void lrcFn_004010d0();
 void lrcFn_0049cfec();
-void lrcFn_0046ac7c();
-void lrcFn_00407074();
 void lrcFn_005c06ac();
-void lrcFn_006800f4();
 void lrcFn_0067d8c8();
 void lrcFn_008933ac();
 void lrcFn_008933cc();
@@ -1050,32 +874,17 @@ void lrcFn_0068ba34();
 void lrcFn_0041ad48();
 void lrcFn_0079d01c();
 void lrcFn_0079d004();
-void lrcFn_006a59c8();
-void lrcFn_006a6554();
-void lrcFn_006a66e0();
-void lrcFn_006a61f0();
-void lrcFn_006a67dc();
-void lrcFn_006d4c98();
-void lrcFn_006d4a90();
-void lrcFn_006d49dc();
 void lrcFn_004c5d10();
 void lrcFn_004c5d60();
 void lrcFn_004c6118();
 void lrcFn_00653b4c();
-void lrcFn_00664c4c();
 void lrcFn_006a63d4();
-void lrcFn_0043953c();
 void lrcFn_006a6468();
 void lrcFn_006a6a34();
-void lrcFn_0040fbf8();
 void lrcFn_00474448();
-void lrcFn_0050b07c();
 void lrcFn_00583784();
 void lrcFn_006a5880();
 void lrcFn_00500bb4();
-void lrcFn_00501860();
-void lrcFn_00437ea4();
-void lrcFn_00502718();
 void lrcFn_004d0648();
 void lrcFn_004ff5cc();
 void lrcFn_00454e00();
@@ -1099,8 +908,6 @@ void lrcFn_00492dbc();
 void lrcFn_00492e38();
 void lrcFn_00492e84();
 void lrcFn_004d0440();
-void lrcFn_0051707c();
-void lrcFn_00517084();
 void lrcFn_006dfe58();
 void lrcFn_006e0bec();
 void lrcFn_006f0ad8();
@@ -1203,7 +1010,6 @@ void lrcFn_0065f48c();
 void lrcFn_006f04d8();
 void lrcFn_00892b24();
 void lrcFn_00892d7c();
-void lrcFn_005016c8();
 void lrcFn_00612f90();
 void lrcFn_0061e5dc();
 void lrcFn_00613470();
@@ -1245,16 +1051,11 @@ void lrcFn_004d0534();
 void lrcFn_0055eed4();
 void lrcFn_006f9770();
 void lrcFn_0065136c();
-void lrcFn_0042df98();
-void lrcFn_006d3b2c();
 void lrcFn_00753c7c();
-void lrcFn_00753ee0();
 void lrcFn_00653c0c();
 void lrcFn_00653c80();
 void lrcFn_0068dfe4();
 void lrcFn_004c6514();
-void lrcFn_006539c8();
-void lrcFn_006a58d4();
 void lrcFn_007220a4();
 void lrcFn_0072215c();
 void lrcFn_007221c8();
@@ -1264,21 +1065,13 @@ void lrcFn_0072281c();
 void lrcFn_007229e4();
 void lrcFn_00722c40();
 void lrcFn_0050bc38();
-void lrcFn_0050bc84();
-void lrcFn_0050bd44();
 void lrcFn_0050057c();
-void lrcFn_00437ed4();
-void lrcFn_00500e48();
-void lrcFn_005010b4();
-void lrcFn_00501608();
 void lrcFn_00471fe4();
 void lrcFn_00472328();
-void lrcFn_0049d56c();
 void lrcFn_004a9cc8();
 void lrcFn_005120dc();
 void lrcFn_006d21d4();
 void lrcFn_006daff8();
-void lrcFn_0050a57c();
 void lrcFn_006858a4();
 void lrcFn_006e0628();
 void lrcFn_006e0a98();
@@ -1292,11 +1085,8 @@ void lrcFn_004b9504();
 void lrcFn_004b99fc();
 void lrcFn_004c468c();
 void lrcFn_004ec1f0();
-void lrcFn_004f5d18();
 void lrcFn_004f6e28();
-void lrcFn_004fb144();
 void lrcFn_004fc0bc();
-void lrcFn_00502910();
 void lrcFn_005a9548();
 void lrcFn_005da4d0();
 void lrcFn_00615b14();
@@ -1305,7 +1095,6 @@ void lrcFn_00616f48();
 void lrcFn_00808410();
 void lrcFn_00809c88();
 void lrcFn_005cd420();
-void lrcFn_005cde38();
 void lrcFn_00882624();
 void lrcFn_008826a0();
 void lrcFn_005d98dc();
@@ -1319,7 +1108,6 @@ void lrcFn_00623a6c();
 void lrcFn_00719fe0();
 void lrcFn_00621ae4();
 void lrcFn_006234dc();
-void lrcFn_00623504();
 void lrcFn_00623a3c();
 void lrcFn_00621018();
 void lrcFn_00622324();
@@ -1344,14 +1132,10 @@ void lrcFn_004d0550();
 void lrcFn_0055ef40();
 void lrcFn_006514a4();
 void lrcFn_0065cc0c();
-void lrcFn_007a8884();
 void lrcFn_0071b088();
 void lrcFn_004c6b10();
 void lrcFn_004c6b54();
 void lrcFn_004c6b60();
-void lrcFn_0067fc98();
-void lrcFn_0067fddc();
-void lrcFn_0067fe2c();
 void lrcFn_00722414();
 void lrcFn_00722bac();
 void lrcFn_00722cd0();
@@ -1360,17 +1144,9 @@ void lrcFn_004fd020();
 void lrcFn_004ff64c();
 void lrcFn_004ffb3c();
 void lrcFn_007a0968();
-void lrcFn_00500d94();
 void lrcFn_006db4c0();
-void lrcFn_00504fa8();
 void lrcFn_007a22b4();
-void lrcFn_004f5c94();
-void lrcFn_004f894c();
-void lrcFn_004fba9c();
-void lrcFn_004fb204();
 void lrcFn_004f8144();
-void lrcFn_00500fe4();
-void lrcFn_0053ea2c();
 void lrcFn_006862e4();
 void lrcFn_006da5c0();
 void lrcFn_00698a7c();
@@ -1382,7 +1158,6 @@ void lrcFn_0061ddd8();
 void lrcFn_0061bed0();
 void lrcFn_0061bf10();
 void lrcFn_0055f074();
-void lrcFn_00664f94();
 void lrcFn_00663e98();
 void lrcFn_00675600();
 void lrcFn_0072273c();
@@ -1391,10 +1166,7 @@ void lrcFn_004ffe68();
 void lrcFn_007a88c0();
 void lrcFn_007a8918();
 void lrcFn_004cd4f4();
-void lrcFn_004f8c24();
 void lrcFn_00502f3c();
-void lrcFn_004f9d94();
-void lrcFn_004fba14();
 void lrcFn_004f5f8c();
 void lrcFn_0053eb10();
 void lrcFn_0055f14c();
@@ -1402,7 +1174,6 @@ void lrcFn_0065c544();
 void lrcFn_004fce28();
 void lrcFn_004fd0f0();
 void lrcFn_007a889c();
-void lrcFn_004870a4();
 void lrcFn_004dedd8();
 void lrcFn_004a2558();
 void lrcFn_0055f75c();
@@ -1411,31 +1182,17 @@ void lrcFn_0055f78c();
 void lrcFn_004fce48();
 void lrcFn_004fde88();
 void lrcFn_00462930();
-void lrcFn_00486fd8();
 void lrcFn_004a3250();
-void lrcFn_004c98e8();
 void lrcFn_004cf870();
 void lrcFn_004c8688();
 void lrcFn_0055f90c();
 void lrcFn_004fe4a4();
 void lrcFn_00476efc();
 void lrcFn_00691080();
-void lrcFn_004c9788();
 void lrcFn_004fe9a4();
 void lrcFn_004ff5f8();
-void lrcFn_00437d90();
-void lrcFn_0048f1e4();
 void lrcFn_00490f38();
 void lrcFn_004a2178();
-void lrcFn_004dc884();
-void lrcFn_004dc890();
-void lrcFn_004dc89c();
-void lrcFn_004dc8a8();
-void lrcFn_004dc8b4();
-void lrcFn_004dc8c0();
-void lrcFn_004dc8cc();
-void lrcFn_004dc8d8();
-void lrcFn_004dc8e4();
 void lrcFn_004dc944();
 void lrcFn_004dc968();
 void lrcFn_004dca2c();
@@ -1456,24 +1213,17 @@ void lrcFn_00707108();
 void lrcFn_00707164();
 void lrcFn_0071a120();
 void lrcFn_0071a4bc();
-void lrcFn_007971e0();
 void lrcFn_0088fce8();
-void lrcFn_00899a74();
-void lrcFn_00437d9c();
 void lrcFn_0060b074();
 void lrcFn_0070696c();
 void lrcFn_0071b88c();
 void lrcFn_00708020();
-void lrcFn_0052c1e0();
-void lrcFn_0052c1e8();
 void lrcFn_0052c218();
 void lrcFn_0052c250();
 void lrcFn_0052c25c();
 void lrcFn_0052c278();
 void lrcFn_0052c2b0();
 void lrcFn_0052c2ec();
-void lrcFn_0052c334();
-void lrcFn_0052c344();
 void lrcFn_0052c37c();
 void lrcFn_0052c558();
 void lrcFn_0052c884();
@@ -1481,7 +1231,6 @@ void lrcFn_0052c8f4();
 void lrcFn_0052c92c();
 void lrcFn_0052c990();
 void lrcFn_0052ca8c();
-void lrcFn_0052caa8();
 void lrcFn_0052cab0();
 void lrcFn_0052d014();
 void lrcFn_0052d144();
@@ -1497,7 +1246,6 @@ void lrcFn_00540bcc();
 void lrcFn_00541bb4();
 void lrcFn_006dfd80();
 void lrcFn_0053f31c();
-void lrcFn_00793d6c();
 void lrcFn_007a3390();
 void lrcFn_007a33bc();
 void lrcFn_004dad38();
@@ -1506,13 +1254,10 @@ void lrcFn_004f6250();
 void lrcFn_004f4be0();
 void lrcFn_004f7674();
 void lrcFn_004df1e8();
-void lrcFn_004f48c4();
 void lrcFn_004fa304();
-void lrcFn_004fa61c();
 void lrcFn_00680828();
 void lrcFn_004deabc();
 void lrcFn_004deb2c();
-void lrcFn_004f9cb4();
 void lrcFn_0045ea88();
 void lrcFn_004fa6ac();
 void lrcFn_00503280();
@@ -1584,9 +1329,6 @@ void lrcTarget_004235a0();
 void lrcTarget_00423708();
 void lrcTarget_00423fd0();
 void lrcTarget_00424e30();
-void lrcTarget_00426a98();
-void lrcTarget_00426b20();
-void lrcTarget_00426bc4();
 void lrcTarget_00426e74();
 void lrcTarget_004278d4();
 void lrcTarget_004278f4();
@@ -1636,7 +1378,6 @@ void lrcTarget_004357bc();
 void lrcTarget_00437e0c();
 void lrcTarget_004398b4();
 void lrcTarget_00439cac();
-void lrcTarget_0043c6ac();
 void lrcTarget_0043d018();
 void lrcTarget_0043d020();
 void lrcTarget_0043d11c();
@@ -1940,7 +1681,6 @@ void lrcTarget_0050c9f4();
 void lrcTarget_0050d1b8();
 void lrcTarget_0050d2bc();
 void lrcTarget_0050d7cc();
-void lrcTarget_00510b34();
 void lrcTarget_00510d50();
 void lrcTarget_005124b8();
 void lrcTarget_005140b4();
@@ -2708,12 +2448,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:_lrcExp_00423fd0")
 #pragma comment(linker, "/alternatename:_lrcTarget_00424e30=_lrcExp_00424e30")
 #pragma comment(linker, "/include:_lrcExp_00424e30")
-#pragma comment(linker, "/alternatename:_lrcTarget_00426a98=?AdvanceGameExplosions@game@lrc@@YAXM@Z")
-#pragma comment(linker, "/include:?AdvanceGameExplosions@game@lrc@@YAXM@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_00426b20=?DrawGameExplosionsOpaque@game@lrc@@YAXXZ")
-#pragma comment(linker, "/include:?DrawGameExplosionsOpaque@game@lrc@@YAXXZ")
-#pragma comment(linker, "/alternatename:_lrcTarget_00426bc4=?DrawGameExplosionsTransparent@game@lrc@@YAXXZ")
-#pragma comment(linker, "/include:?DrawGameExplosionsTransparent@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_00426e74=_lrcExp_00426e74")
 #pragma comment(linker, "/include:_lrcExp_00426e74")
 #pragma comment(linker, "/alternatename:_lrcTarget_004278d4=_lrcExp_004278d4")
@@ -2812,8 +2546,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:_lrcExp_004398b4")
 #pragma comment(linker, "/alternatename:_lrcTarget_00439cac=@lrcUnloadGarageVinylTextures@4")
 #pragma comment(linker, "/include:@lrcUnloadGarageVinylTextures@4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0043c6ac=?DrawGameSceneProjectors@game@lrc@@YAXXZ")
-#pragma comment(linker, "/include:?DrawGameSceneProjectors@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_0043d018=?physicalRuntimeDependency0043d018@physical_native@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?physicalRuntimeDependency0043d018@physical_native@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_0043d020=?WriteGameCarPathPosition@game@lrc@@YIXPAUNativeScorePath@@PAXPAUNativeScoreVector@@HM@Z")
@@ -3422,8 +3154,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?ReplayVehicleVelocity@game@lrc@@YIPAUNativeScoreVector@@PAU3@PAUNativeScoreVehicle@@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0050d7cc=?physicalRuntimeDependency0050d7cc@physical_native@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?physicalRuntimeDependency0050d7cc@physical_native@game@lrc@@YAXXZ")
-#pragma comment(linker, "/alternatename:_lrcTarget_00510b34=?ModeOwnerCall00510b34@game@lrc@@YAXPAX@Z")
-#pragma comment(linker, "/include:?ModeOwnerCall00510b34@game@lrc@@YAXPAX@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00510d50=?ModeOwnerCall00510d50@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?ModeOwnerCall00510d50@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_005124b8=?physicalRuntimeDependency005124b8@physical_native@game@lrc@@YAXXZ")
@@ -4690,121 +4420,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:_lrcExp_008d5cfc")
 #pragma comment(linker, "/alternatename:_lrcTarget_008d646c=_lrcExp_008d646c")
 #pragma comment(linker, "/include:_lrcExp_008d646c")
-extern "C" void* lrcPtr_00415254_v = (void*)&lrcFn_00415254;
-extern "C" void* lrcPtr_0041526c_v = (void*)&lrcFn_0041526c;
-extern "C" void* lrcPtr_0041bb80_v = (void*)&lrcFn_0041bb80;
-extern "C" void* lrcPtr_0041e74c_v = (void*)&lrcFn_0041e74c;
-extern "C" void* lrcPtr_00437d90_v = (void*)&lrcFn_00437d90;
-extern "C" void* lrcPtr_00444e88_v = (void*)&lrcTarget_00444e88;
-extern "C" void* lrcPtr_0044f1f4_v = (void*)&lrcTarget_0044f1f4;
-extern "C" void* lrcPtr_004564ec_v = (void*)&lrcFn_004564ec;
-extern "C" void* lrcPtr_00456618_v = (void*)&lrcFn_00456618;
-extern "C" void* lrcPtr_00457044_v = (void*)&lrcFn_00457044;
-extern "C" void* lrcPtr_0048f1e4_v = (void*)&lrcFn_0048f1e4;
-extern "C" void* lrcPtr_00490f38_v = (void*)&lrcFn_00490f38;
-extern "C" void* lrcPtr_0049627c_v = (void*)&lrcTarget_0049627c;
-extern "C" void* lrcPtr_004a2178_v = (void*)&lrcFn_004a2178;
-extern "C" void* lrcPtr_004a221c_v = (void*)&lrcTarget_004a221c;
-extern "C" void* lrcPtr_004db3c4_v = (void*)&lrcFn_004db3c4;
-extern "C" void* lrcPtr_004dc884_v = (void*)&lrcFn_004dc884;
-extern "C" void* lrcPtr_004dc890_v = (void*)&lrcFn_004dc890;
-extern "C" void* lrcPtr_004dc89c_v = (void*)&lrcFn_004dc89c;
-extern "C" void* lrcPtr_004dc8a8_v = (void*)&lrcFn_004dc8a8;
-extern "C" void* lrcPtr_004dc8b4_v = (void*)&lrcFn_004dc8b4;
-extern "C" void* lrcPtr_004dc8c0_v = (void*)&lrcFn_004dc8c0;
-extern "C" void* lrcPtr_004dc8cc_v = (void*)&lrcFn_004dc8cc;
-extern "C" void* lrcPtr_004dc8d8_v = (void*)&lrcFn_004dc8d8;
-extern "C" void* lrcPtr_004dc8e4_v = (void*)&lrcFn_004dc8e4;
-extern "C" void* lrcPtr_004dc944_v = (void*)&lrcFn_004dc944;
-extern "C" void* lrcPtr_004dc968_v = (void*)&lrcFn_004dc968;
-extern "C" void* lrcPtr_004dca2c_v = (void*)&lrcFn_004dca2c;
-extern "C" void* lrcPtr_004dca78_v = (void*)&lrcFn_004dca78;
-extern "C" void* lrcPtr_004dcaa8_v = (void*)&lrcFn_004dcaa8;
-extern "C" void* lrcPtr_004dcaf4_v = (void*)&lrcFn_004dcaf4;
-extern "C" void* lrcPtr_004dcb54_v = (void*)&lrcFn_004dcb54;
-extern "C" void* lrcPtr_004dcbb4_v = (void*)&lrcFn_004dcbb4;
-extern "C" void* lrcPtr_004f7ba8_v = (void*)&lrcFn_004f7ba8;
-extern "C" void* lrcPtr_00501628_v = (void*)&lrcFn_00501628;
-extern "C" void* lrcPtr_00509dc0_v = (void*)&lrcFn_00509dc0;
-extern "C" void* lrcPtr_00509de8_v = (void*)&lrcFn_00509de8;
-extern "C" void* lrcPtr_00514764_v = (void*)&lrcFn_00514764;
-extern "C" void* lrcPtr_005147cc_v = (void*)&lrcFn_005147cc;
-extern "C" void* lrcPtr_00515128_v = (void*)&lrcFn_00515128;
-extern "C" void* lrcPtr_00515c08_v = (void*)&lrcFn_00515c08;
-extern "C" void* lrcPtr_00516088_v = (void*)&lrcHost_00516088;
-extern "C" void* lrcPtr_0052c1e0_v = (void*)&lrcFn_0052c1e0;
-extern "C" void* lrcPtr_0052c1e8_v = (void*)&lrcFn_0052c1e8;
-extern "C" void* lrcPtr_0052c1f0_v = (void*)&lrcTarget_0052c1f0;
-extern "C" void* lrcPtr_0052c218_v = (void*)&lrcFn_0052c218;
-extern "C" void* lrcPtr_0052c234_v = (void*)&lrcTarget_0052c234;
-extern "C" void* lrcPtr_0052c250_v = (void*)&lrcFn_0052c250;
-extern "C" void* lrcPtr_0052c25c_v = (void*)&lrcFn_0052c25c;
-extern "C" void* lrcPtr_0052c278_v = (void*)&lrcFn_0052c278;
-extern "C" void* lrcPtr_0052c2b0_v = (void*)&lrcFn_0052c2b0;
-extern "C" void* lrcPtr_0052c2ec_v = (void*)&lrcFn_0052c2ec;
-extern "C" void* lrcPtr_0052c334_v = (void*)&lrcFn_0052c334;
-extern "C" void* lrcPtr_0052c344_v = (void*)&lrcFn_0052c344;
-extern "C" void* lrcPtr_0052c34c_v = (void*)&lrcTarget_0052c34c;
-extern "C" void* lrcPtr_0052c37c_v = (void*)&lrcFn_0052c37c;
-extern "C" void* lrcPtr_0052c558_v = (void*)&lrcFn_0052c558;
-extern "C" void* lrcPtr_0052c640_v = (void*)&lrcTarget_0052c640;
-extern "C" void* lrcPtr_0052c788_v = (void*)&lrcTarget_0052c788;
-extern "C" void* lrcPtr_0052c884_v = (void*)&lrcFn_0052c884;
-extern "C" void* lrcPtr_0052c8f4_v = (void*)&lrcFn_0052c8f4;
-extern "C" void* lrcPtr_0052c92c_v = (void*)&lrcFn_0052c92c;
-extern "C" void* lrcPtr_0052c990_v = (void*)&lrcFn_0052c990;
-extern "C" void* lrcPtr_0052ca8c_v = (void*)&lrcFn_0052ca8c;
-extern "C" void* lrcPtr_0052caa8_v = (void*)&lrcFn_0052caa8;
-extern "C" void* lrcPtr_0052cab0_v = (void*)&lrcFn_0052cab0;
-extern "C" void* lrcPtr_0052d014_v = (void*)&lrcFn_0052d014;
-extern "C" void* lrcPtr_0052d144_v = (void*)&lrcFn_0052d144;
-extern "C" void* lrcPtr_0052d170_v = (void*)&lrcFn_0052d170;
-extern "C" void* lrcPtr_0052d18c_v = (void*)&lrcFn_0052d18c;
-extern "C" void* lrcPtr_0052e6ac_v = (void*)&lrcFn_0052e6ac;
-extern "C" void* lrcPtr_005347f4_v = (void*)&lrcTarget_005347f4;
-extern "C" void* lrcPtr_0053773c_v = (void*)&lrcFn_0053773c;
-extern "C" void* lrcPtr_005377cc_v = (void*)&lrcFn_005377cc;
-extern "C" void* lrcPtr_0053784c_v = (void*)&lrcFn_0053784c;
-extern "C" void* lrcPtr_00537ab0_v = (void*)&lrcFn_00537ab0;
-extern "C" void* lrcPtr_00537d14_v = (void*)&lrcFn_00537d14;
-extern "C" void* lrcPtr_00537dd8_v = (void*)&lrcFn_00537dd8;
-extern "C" void* lrcPtr_00539698_v = (void*)&lrcFn_00539698;
-extern "C" void* lrcPtr_005396f8_v = (void*)&lrcFn_005396f8;
-extern "C" void* lrcPtr_005397c4_v = (void*)&lrcFn_005397c4;
-extern "C" void* lrcPtr_0053a198_v = (void*)&lrcFn_0053a198;
-extern "C" void* lrcPtr_0053a218_v = (void*)&lrcFn_0053a218;
-extern "C" void* lrcPtr_00585de0_v = (void*)&lrcFn_00585de0;
-extern "C" void* lrcPtr_00585f10_v = (void*)&lrcFn_00585f10;
-extern "C" void* lrcPtr_005860a0_v = (void*)&lrcFn_005860a0;
-extern "C" void* lrcPtr_0060afcc_v = (void*)&lrcFn_0060afcc;
-extern "C" void* lrcPtr_006e51d4_v = (void*)&lrcFn_006e51d4;
-extern "C" void* lrcPtr_006e8d98_v = (void*)&lrcFn_006e8d98;
-extern "C" void* lrcPtr_00706940_v = (void*)&lrcFn_00706940;
-extern "C" void* lrcPtr_0070706c_v = (void*)&lrcFn_0070706c;
-extern "C" void* lrcPtr_007070d0_v = (void*)&lrcFn_007070d0;
-extern "C" void* lrcPtr_00707108_v = (void*)&lrcFn_00707108;
-extern "C" void* lrcPtr_00707164_v = (void*)&lrcFn_00707164;
-extern "C" void* lrcPtr_0071a06c_v = (void*)&lrcFn_0071a06c;
-extern "C" void* lrcPtr_0071a120_v = (void*)&lrcFn_0071a120;
-extern "C" void* lrcPtr_0071a4bc_v = (void*)&lrcFn_0071a4bc;
-extern "C" void* lrcPtr_007971e0_v = (void*)&lrcFn_007971e0;
-extern "C" void* lrcPtr_0080f3f4_v = (void*)&lrcFn_0080f3f4;
-extern "C" void* lrcPtr_0083da30_v = (void*)&lrcFn_0083da30;
-extern "C" void* lrcPtr_0083e3c8_v = (void*)&lrcFn_0083e3c8;
-extern "C" void* lrcPtr_0083e6d0_v = (void*)&lrcFn_0083e6d0;
-extern "C" void* lrcPtr_0083eb74_v = (void*)&lrcFn_0083eb74;
-extern "C" void* lrcPtr_0083f760_v = (void*)&lrcFn_0083f760;
-extern "C" void* lrcPtr_00849030_v = (void*)&lrcFn_00849030;
-extern "C" void* lrcPtr_00849200_v = (void*)&lrcFn_00849200;
-extern "C" void* lrcPtr_008496ac_v = (void*)&lrcFn_008496ac;
-extern "C" void* lrcPtr_0084a2a8_v = (void*)&lrcFn_0084a2a8;
-extern "C" void* lrcPtr_0084ac5c_v = (void*)&lrcFn_0084ac5c;
-extern "C" void* lrcPtr_0084b5f0_v = (void*)&lrcFn_0084b5f0;
-extern "C" void* lrcPtr_0084b7bc_v = (void*)&lrcFn_0084b7bc;
-extern "C" void* lrcPtr_0084bc5c_v = (void*)&lrcFn_0084bc5c;
-extern "C" void* lrcPtr_0084c844_v = (void*)&lrcFn_0084c844;
-extern "C" void* lrcPtr_0088fce8_v = (void*)&lrcFn_0088fce8;
-extern "C" void* lrcPtr_00899a74_v = (void*)&lrcFn_00899a74;
 extern "C" void* lrcVt_008fbce0[16] = {};
 extern "C" void* lrcVt_00902180[35] = {};
 extern "C" void* lrcVt_00907b00[64] = {};
@@ -4949,6 +4564,123 @@ extern "C" void* lrcVt_00a21a48[3] = {};
 extern "C" void* lrcVt_00a21f1c[3] = {};
 extern "C" void* lrcVt_00a21f20[2] = {};
 extern "C" void* lrcVt_00a23318[10] = {};
+
+#include "RaceMethodData.h"
+#include "RaceCallbacks.h"
+
+extern "C" void* lrcPtr_00415254_v = (void*)&lrcFn_00415254;
+extern "C" void* lrcPtr_0041526c_v = (void*)&lrcFn_0041526c;
+extern "C" void* lrcPtr_0041bb80_v = (void*)&compareKeys;
+extern "C" void* lrcPtr_0041e74c_v = (void*)&lrcFn_0041e74c;
+extern "C" void* lrcPtr_00444e88_v = (void*)&lrcTarget_00444e88;
+extern "C" void* lrcPtr_0044f1f4_v = (void*)&lrcTarget_0044f1f4;
+extern "C" void* lrcPtr_004564ec_v = (void*)&lrcFn_004564ec;
+extern "C" void* lrcPtr_00456618_v = (void*)&lrcFn_00456618;
+extern "C" void* lrcPtr_00457044_v = (void*)&lrcFn_00457044;
+extern "C" void* lrcPtr_0048f1e4_v = (void*)&initializeInvalidId;
+extern "C" void* lrcPtr_00490f38_v = (void*)&lrcFn_00490f38;
+extern "C" void* lrcPtr_0049627c_v = (void*)&lrcTarget_0049627c;
+extern "C" void* lrcPtr_004a2178_v = (void*)&lrcFn_004a2178;
+extern "C" void* lrcPtr_004a221c_v = (void*)&lrcTarget_004a221c;
+extern "C" void* lrcPtr_004db3c4_v = (void*)&compareNetworkId;
+extern "C" void* lrcPtr_004dc884_v = (void*)&compareTotalScoreRank;
+extern "C" void* lrcPtr_004dc890_v = (void*)&comparePendingScoreRank;
+extern "C" void* lrcPtr_004dc89c_v = (void*)&compareProgressRank;
+extern "C" void* lrcPtr_004dc8a8_v = (void*)&compareCounterRank;
+extern "C" void* lrcPtr_004dc8b4_v = (void*)&compareRankingField;
+extern "C" void* lrcPtr_004dc8c0_v = (void*)&compareChannelRank0;
+extern "C" void* lrcPtr_004dc8cc_v = (void*)&compareChannelRank1;
+extern "C" void* lrcPtr_004dc8d8_v = (void*)&compareChannelRank2;
+extern "C" void* lrcPtr_004dc8e4_v = (void*)&compareTotalScore;
+extern "C" void* lrcPtr_004dc944_v = (void*)&lrcFn_004dc944;
+extern "C" void* lrcPtr_004dc968_v = (void*)&lrcFn_004dc968;
+extern "C" void* lrcPtr_004dca2c_v = (void*)&lrcFn_004dca2c;
+extern "C" void* lrcPtr_004dca78_v = (void*)&lrcFn_004dca78;
+extern "C" void* lrcPtr_004dcaa8_v = (void*)&lrcFn_004dcaa8;
+extern "C" void* lrcPtr_004dcaf4_v = (void*)&lrcFn_004dcaf4;
+extern "C" void* lrcPtr_004dcb54_v = (void*)&lrcFn_004dcb54;
+extern "C" void* lrcPtr_004dcbb4_v = (void*)&lrcFn_004dcbb4;
+extern "C" void* lrcPtr_004f7ba8_v = (void*)&lrcFn_004f7ba8;
+extern "C" void* lrcPtr_00509dc0_v = (void*)&lrcFn_00509dc0;
+extern "C" void* lrcPtr_00509de8_v = (void*)&lrcFn_00509de8;
+extern "C" void* lrcPtr_00514764_v = (void*)&lrcFn_00514764;
+extern "C" void* lrcPtr_005147cc_v = (void*)&lrcFn_005147cc;
+extern "C" void* lrcPtr_00515128_v = (void*)&lrcFn_00515128;
+extern "C" void* lrcPtr_00515c08_v = (void*)&lrcFn_00515c08;
+extern "C" void* lrcPtr_00516088_v = (void*)&lrcHost_00516088;
+extern "C" void* lrcPtr_0052c1e0_v = (void*)&openNetworkMenu;
+extern "C" void* lrcPtr_0052c1e8_v = (void*)&closeNetworkMenu;
+extern "C" void* lrcPtr_0052c1f0_v = (void*)&lrcTarget_0052c1f0;
+extern "C" void* lrcPtr_0052c218_v = (void*)&lrcFn_0052c218;
+extern "C" void* lrcPtr_0052c234_v = (void*)&lrcTarget_0052c234;
+extern "C" void* lrcPtr_0052c250_v = (void*)&lrcFn_0052c250;
+extern "C" void* lrcPtr_0052c25c_v = (void*)&lrcFn_0052c25c;
+extern "C" void* lrcPtr_0052c278_v = (void*)&lrcFn_0052c278;
+extern "C" void* lrcPtr_0052c2b0_v = (void*)&lrcFn_0052c2b0;
+extern "C" void* lrcPtr_0052c2ec_v = (void*)&lrcFn_0052c2ec;
+extern "C" void* lrcPtr_0052c334_v = (void*)&changeNetworkTrack;
+extern "C" void* lrcPtr_0052c344_v = (void*)&refreshTrackTable;
+extern "C" void* lrcPtr_0052c34c_v = (void*)&lrcTarget_0052c34c;
+extern "C" void* lrcPtr_0052c37c_v = (void*)&lrcFn_0052c37c;
+extern "C" void* lrcPtr_0052c558_v = (void*)&lrcFn_0052c558;
+extern "C" void* lrcPtr_0052c640_v = (void*)&lrcTarget_0052c640;
+extern "C" void* lrcPtr_0052c788_v = (void*)&lrcTarget_0052c788;
+extern "C" void* lrcPtr_0052c884_v = (void*)&lrcFn_0052c884;
+extern "C" void* lrcPtr_0052c8f4_v = (void*)&lrcFn_0052c8f4;
+extern "C" void* lrcPtr_0052c92c_v = (void*)&lrcFn_0052c92c;
+extern "C" void* lrcPtr_0052c990_v = (void*)&lrcFn_0052c990;
+extern "C" void* lrcPtr_0052ca8c_v = (void*)&lrcFn_0052ca8c;
+extern "C" void* lrcPtr_0052caa8_v = (void*)&stopServerSearch;
+extern "C" void* lrcPtr_0052cab0_v = (void*)&lrcFn_0052cab0;
+extern "C" void* lrcPtr_0052d014_v = (void*)&lrcFn_0052d014;
+extern "C" void* lrcPtr_0052d144_v = (void*)&lrcFn_0052d144;
+extern "C" void* lrcPtr_0052d170_v = (void*)&lrcFn_0052d170;
+extern "C" void* lrcPtr_0052d18c_v = (void*)&lrcFn_0052d18c;
+extern "C" void* lrcPtr_0052e6ac_v = (void*)&lrcFn_0052e6ac;
+extern "C" void* lrcPtr_005347f4_v = (void*)&lrcTarget_005347f4;
+extern "C" void* lrcPtr_0053773c_v = (void*)&lrcFn_0053773c;
+extern "C" void* lrcPtr_005377cc_v = (void*)&lrcFn_005377cc;
+extern "C" void* lrcPtr_0053784c_v = (void*)&lrcFn_0053784c;
+extern "C" void* lrcPtr_00537ab0_v = (void*)&lrcFn_00537ab0;
+extern "C" void* lrcPtr_00537d14_v = (void*)&lrcFn_00537d14;
+extern "C" void* lrcPtr_00537dd8_v = (void*)&lrcFn_00537dd8;
+extern "C" void* lrcPtr_00539698_v = (void*)&lrcFn_00539698;
+extern "C" void* lrcPtr_005396f8_v = (void*)&lrcFn_005396f8;
+extern "C" void* lrcPtr_005397c4_v = (void*)&lrcFn_005397c4;
+extern "C" void* lrcPtr_0053a198_v = (void*)&lrcFn_0053a198;
+extern "C" void* lrcPtr_0053a218_v = (void*)&lrcFn_0053a218;
+extern "C" void* lrcPtr_00585de0_v = (void*)&lrcFn_00585de0;
+extern "C" void* lrcPtr_00585f10_v = (void*)&lrcFn_00585f10;
+extern "C" void* lrcPtr_005860a0_v = (void*)&lrcFn_005860a0;
+extern "C" void* lrcPtr_0060afcc_v = (void*)&lrcFn_0060afcc;
+extern "C" void* lrcPtr_006e51d4_v = (void*)&lrcFn_006e51d4;
+extern "C" void* lrcPtr_006e8d98_v = (void*)&lrcFn_006e8d98;
+extern "C" void* lrcPtr_00706940_v = (void*)&lrcFn_00706940;
+extern "C" void* lrcPtr_0070706c_v = (void*)&lrcFn_0070706c;
+extern "C" void* lrcPtr_007070d0_v = (void*)&lrcFn_007070d0;
+extern "C" void* lrcPtr_00707108_v = (void*)&lrcFn_00707108;
+extern "C" void* lrcPtr_00707164_v = (void*)&lrcFn_00707164;
+extern "C" void* lrcPtr_0071a06c_v = (void*)&lrcFn_0071a06c;
+extern "C" void* lrcPtr_0071a120_v = (void*)&lrcFn_0071a120;
+extern "C" void* lrcPtr_0071a4bc_v = (void*)&lrcFn_0071a4bc;
+extern "C" void* lrcPtr_007971e0_v = (void*)&compareNameEntry;
+extern "C" void* lrcPtr_0080f3f4_v = (void*)&lrcFn_0080f3f4;
+extern "C" void* lrcPtr_0083da30_v = (void*)&lrcFn_0083da30;
+extern "C" void* lrcPtr_0083e3c8_v = (void*)&lrcFn_0083e3c8;
+extern "C" void* lrcPtr_0083e6d0_v = (void*)&lrcFn_0083e6d0;
+extern "C" void* lrcPtr_0083eb74_v = (void*)&lrcFn_0083eb74;
+extern "C" void* lrcPtr_0083f760_v = (void*)&lrcFn_0083f760;
+extern "C" void* lrcPtr_00849030_v = (void*)&lrcFn_00849030;
+extern "C" void* lrcPtr_00849200_v = (void*)&lrcFn_00849200;
+extern "C" void* lrcPtr_008496ac_v = (void*)&lrcFn_008496ac;
+extern "C" void* lrcPtr_0084a2a8_v = (void*)&lrcFn_0084a2a8;
+extern "C" void* lrcPtr_0084ac5c_v = (void*)&lrcFn_0084ac5c;
+extern "C" void* lrcPtr_0084b5f0_v = (void*)&lrcFn_0084b5f0;
+extern "C" void* lrcPtr_0084b7bc_v = (void*)&lrcFn_0084b7bc;
+extern "C" void* lrcPtr_0084bc5c_v = (void*)&lrcFn_0084bc5c;
+extern "C" void* lrcPtr_0084c844_v = (void*)&lrcFn_0084c844;
+extern "C" void* lrcPtr_0088fce8_v = (void*)&lrcFn_0088fce8;
+extern "C" void* lrcPtr_00899a74_v = (void*)&initializeReference;
 
 #include "RaceVirtualMethods.inc"
 
@@ -5609,363 +5341,6 @@ L_00407e79:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00407158() { //original 00407158, 49 instructions
-    __asm {
-        push esi //00407158
-        xor ecx, ecx //00407159
-        mov eax, dword ptr [raceDynamicActors + 0x8] //0040715b
-        test eax, eax //00407160
-        jle L_004071ef //00407162
-        mov edx, dword ptr [raceDynamicActors + 0xc] //00407168
-        mov dword ptr [esp], ebx //0040716e
-        mov ebx, ecx //00407171
-L_00407173:
-        mov ecx, dword ptr [edx + ebx*8] //00407173
-        test ecx, ecx //00407176
-        je L_00407196 //00407178
-        mov eax, dword ptr [ecx] //0040717a
-        call dword ptr [eax + 0x18] //0040717c
-        mov eax, dword ptr [raceDynamicActors + 0xc] //0040717f
-        mov dword ptr [eax + ebx*8], 0 //00407184
-        mov eax, dword ptr [raceDynamicActors + 0x8] //0040718b
-        mov edx, dword ptr [raceDynamicActors + 0xc] //00407190
-L_00407196:
-        inc ebx //00407196
-        cmp ebx, eax //00407197
-        jl L_00407173 //00407199
-        mov ebx, dword ptr [esp] //0040719b
-L_0040719e:
-        test edx, edx //0040719e
-        je L_004071ae //004071a0
-        mov ecx, dword ptr [raceDynamicActors + 0x10] //004071a2
-        mov eax, dword ptr [ecx] //004071a8
-        push edx //004071aa
-        call dword ptr [eax + 0x24] //004071ab
-L_004071ae:
-        xor eax, eax //004071ae
-        mov dword ptr [raceDynamicActors + 0xc], eax //004071b0
-        mov dword ptr [raceDynamicActors + 0x8], eax //004071b5
-        mov dword ptr [raceDynamicActors + 0x4], eax //004071ba
-        mov eax, dword ptr [raceDynamicActors + 0x14] //004071bf
-        test eax, eax //004071c4
-        je L_004071d8 //004071c6
-        mov ecx, dword ptr [eax] //004071c8
-        test ecx, ecx //004071ca
-        je L_004071d8 //004071cc
-        mov eax, dword ptr [ecx] //004071ce
-        call dword ptr [eax + 0x18] //004071d0
-        mov eax, dword ptr [raceDynamicActors + 0x14] //004071d3
-L_004071d8:
-        test eax, eax //004071d8
-        je L_004071ed //004071da
-        mov ecx, eax //004071dc
-        call lrcTarget_007a792c //004071de
-        mov dword ptr [raceDynamicActors + 0x14], 0 //004071e3
-L_004071ed:
-        pop ecx //004071ed
-        ret  //004071ee
-L_004071ef:
-        mov edx, dword ptr [raceDynamicActors + 0xc] //004071ef
-        jmp L_0040719e //004071f5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004071f8() { //original 004071f8, 101 instructions
-    __asm {
-        push ebp //004071f8
-        sub esp, 8 //004071f9
-        call lrcTarget_004dad78 //004071fc
-        test eax, eax //00407201
-        je L_00407342 //00407203
-        call lrcTarget_004dad78 //00407209
-        cmp dword ptr [eax + 0x94], 0 //0040720e
-        je L_00407342 //00407215
-        movzx eax, byte ptr [raceShop + 0x138] //0040721b
-        test eax, eax //00407222
-        jne L_00407342 //00407224
-        call lrcTarget_004dad78 //0040722a
-        mov ebp, dword ptr [eax + 0x94] //0040722f
-        fld dword ptr [raceDynamicActors + 0x18] //00407235
-        fadd dword ptr [esp + 0x10] //0040723b
-        fst dword ptr [raceDynamicActors + 0x18] //0040723f
-        fcomp dword ptr [raceF_0_1] //00407245
-        fnstsw ax //0040724b
-        sahf  //0040724d
-        jbe L_00407342 //0040724e
-        call lrcTarget_0043d018 //00407254
-        mov edx, eax //00407259
-        xor eax, eax //0040725b
-        cmp dword ptr [raceDynamicActors + 0x8], 0 //0040725d
-        jle L_004072c7 //00407264
-        mov dword ptr [esp + 4], ebx //00407266
-        mov ebx, eax //0040726a
-        mov dword ptr [esp], esi //0040726c
-        mov esi, edx //0040726f
-L_00407271:
-        mov ecx, dword ptr [raceDynamicActors + 0xc] //00407271
-        movzx eax, byte ptr [esi + 0x20] //00407277
-        test eax, eax //0040727b
-        je L_00407290 //0040727d
-        cmp ebx, dword ptr [ebp + 0x68] //0040727f
-        mov edx, 0 //00407282
-        sete dl //00407287
-        mov byte ptr [ecx + ebx*8 + 4], dl //0040728a
-        jmp L_004072a5 //0040728e
-L_00407290:
-        mov eax, dword ptr [ebp + 0x50] //00407290
-        movzx eax, byte ptr [ebx + eax] //00407293
-        test eax, eax //00407297
-        mov edx, 0 //00407299
-        sete dl //0040729e
-        mov byte ptr [ecx + ebx*8 + 4], dl //004072a1
-L_004072a5:
-        test edx, edx //004072a5
-        je L_004072b7 //004072a7
-        mov ecx, dword ptr [ecx + ebx*8] //004072a9
-        mov eax, dword ptr [ecx] //004072ac
-        push dword ptr [raceDynamicActors + 0x18] //004072ae
-        call dword ptr [eax + 0x58] //004072b4
-L_004072b7:
-        inc ebx //004072b7
-        cmp ebx, dword ptr [raceDynamicActors + 0x8] //004072b8
-        jl L_00407271 //004072be
-        mov ebx, dword ptr [esp + 4] //004072c0
-        mov esi, dword ptr [esp] //004072c4
-L_004072c7:
-        mov eax, dword ptr [raceDynamicActors + 0x14] //004072c7
-        test eax, eax //004072cc
-        je L_00407338 //004072ce
-        mov byte ptr [eax + 4], 0 //004072d0
-        call lrcTarget_00500504 //004072d4
-        mov ecx, eax //004072d9
-        call lrcTarget_00500b94 //004072db
-        test eax, eax //004072e0
-        je L_00407338 //004072e2
-        movzx eax, byte ptr [ebp + 0x11] //004072e4
-        test eax, eax //004072e8
-        jne L_00407338 //004072ea
-        call lrcTarget_00500504 //004072ec
-        mov ecx, eax //004072f1
-        call lrcTarget_00500b94 //004072f3
-        mov eax, dword ptr [eax + 0x60] //004072f8
-        test eax, eax //004072fb
-        jle L_00407304 //004072fd
-        cmp eax, dword ptr [ebp + 0x38] //004072ff
-        jne L_00407338 //00407302
-L_00407304:
-        mov eax, dword ptr [ebp + 0x24] //00407304
-        test eax, eax //00407307
-        je L_00407338 //00407309
-        fld dword ptr [eax + 0x20] //0040730b
-        fld dword ptr [ebp + 0x2c] //0040730e
-        fld dword ptr [raceF_0_5] //00407311
-        fmul st, st(2) //00407317
-        fcomp st(1) //00407319
-        fnstsw ax //0040731b
-        sahf  //0040731d
-        jae L_00407349 //0040731e
-        fld dword ptr [raceF_neg3_0] //00407320
-        faddp st(2), st //00407326
-        fcompp  //00407328
-        fnstsw ax //0040732a
-        sahf  //0040732c
-        jae L_00407338 //0040732d
-        mov eax, dword ptr [raceDynamicActors + 0x14] //0040732f
-        mov byte ptr [eax + 4], 1 //00407334
-L_00407338:
-        mov dword ptr [raceDynamicActors + 0x18], 0 //00407338
-L_00407342:
-        add esp, 8 //00407342
-        pop ebp //00407345
-        ret 4 //00407346
-L_00407349:
-        fstp st(0) //00407349
-        fstp st(0) //0040734b
-        jmp L_00407338 //0040734d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00407350() { //original 00407350, 37 instructions
-    __asm {
-        sub esp, 8 //00407350
-        mov edx, ecx //00407353
-        xor ecx, ecx //00407355
-        mov eax, dword ptr [raceDynamicActors + 0x8] //00407357
-        test eax, eax //0040735c
-        jle L_00407396 //0040735e
-        mov dword ptr [esp + 4], ebx //00407360
-        mov ebx, ecx //00407364
-        mov dword ptr [esp], esi //00407366
-        mov esi, edx //00407369
-L_0040736b:
-        mov ecx, dword ptr [raceDynamicActors + 0xc] //0040736b
-        movzx edx, byte ptr [ecx + ebx*8 + 4] //00407371
-        test edx, edx //00407376
-        je L_00407388 //00407378
-        mov ecx, dword ptr [ecx + ebx*8] //0040737a
-        mov eax, dword ptr [ecx] //0040737d
-        push esi //0040737f
-        call dword ptr [eax + 0x68] //00407380
-        mov eax, dword ptr [raceDynamicActors + 0x8] //00407383
-L_00407388:
-        inc ebx //00407388
-        cmp ebx, eax //00407389
-        jl L_0040736b //0040738b
-        mov edx, esi //0040738d
-        mov ebx, dword ptr [esp + 4] //0040738f
-        mov esi, dword ptr [esp] //00407393
-L_00407396:
-        mov ecx, dword ptr [raceDynamicActors + 0x14] //00407396
-        test ecx, ecx //0040739c
-        je L_004073b0 //0040739e
-        movzx eax, byte ptr [ecx + 4] //004073a0
-        test eax, eax //004073a4
-        je L_004073b0 //004073a6
-        mov ecx, dword ptr [ecx] //004073a8
-        mov eax, dword ptr [ecx] //004073aa
-        push edx //004073ac
-        call dword ptr [eax + 0x68] //004073ad
-L_004073b0:
-        add esp, 8 //004073b0
-        ret  //004073b3
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004073b4() { //original 004073b4, 38 instructions
-    __asm {
-        push esi //004073b4
-        cmp dword ptr [raceDynamicActors + 0x8], 0 //004073b5
-        jne L_004073c7 //004073bc
-        cmp dword ptr [raceDynamicActors + 0x14], 0 //004073be
-        je L_00407428 //004073c5
-L_004073c7:
-        call lrcTarget_0064d138 //004073c7
-        xor edx, edx //004073cc
-        mov eax, dword ptr [raceDynamicActors + 0x8] //004073ce
-        test eax, eax //004073d3
-        jle L_00407405 //004073d5
-        mov dword ptr [esp], ebx //004073d7
-        mov ebx, edx //004073da
-L_004073dc:
-        mov edx, dword ptr [raceDynamicActors + 0xc] //004073dc
-        movzx ecx, byte ptr [edx + ebx*8 + 4] //004073e2
-        test ecx, ecx //004073e7
-        je L_004073fd //004073e9
-        mov ecx, dword ptr [edx + ebx*8] //004073eb
-        mov eax, dword ptr [ecx] //004073ee
-        push 0x3f800000 //004073f0
-        call dword ptr [eax + 0xc] //004073f5
-        mov eax, dword ptr [raceDynamicActors + 0x8] //004073f8
-L_004073fd:
-        inc ebx //004073fd
-        cmp ebx, eax //004073fe
-        jl L_004073dc //00407400
-        mov ebx, dword ptr [esp] //00407402
-L_00407405:
-        mov edx, dword ptr [raceDynamicActors + 0x14] //00407405
-        test edx, edx //0040740b
-        je L_00407423 //0040740d
-        movzx eax, byte ptr [edx + 4] //0040740f
-        test eax, eax //00407413
-        je L_00407423 //00407415
-        mov ecx, dword ptr [edx] //00407417
-        mov eax, dword ptr [ecx] //00407419
-        push 0x3f800000 //0040741b
-        call dword ptr [eax + 0xc] //00407420
-L_00407423:
-        call lrcTarget_0064d7ec //00407423
-L_00407428:
-        pop ecx //00407428
-        ret  //00407429
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040742c() { //original 0040742c, 38 instructions
-    __asm {
-        push esi //0040742c
-        cmp dword ptr [raceDynamicActors + 0x8], 0 //0040742d
-        jne L_0040743f //00407434
-        cmp dword ptr [raceDynamicActors + 0x14], 0 //00407436
-        je L_004074a0 //0040743d
-L_0040743f:
-        call lrcTarget_0064d138 //0040743f
-        xor edx, edx //00407444
-        mov eax, dword ptr [raceDynamicActors + 0x8] //00407446
-        test eax, eax //0040744b
-        jle L_0040747d //0040744d
-        mov dword ptr [esp], ebx //0040744f
-        mov ebx, edx //00407452
-L_00407454:
-        mov edx, dword ptr [raceDynamicActors + 0xc] //00407454
-        movzx ecx, byte ptr [edx + ebx*8 + 4] //0040745a
-        test ecx, ecx //0040745f
-        je L_00407475 //00407461
-        mov ecx, dword ptr [edx + ebx*8] //00407463
-        mov eax, dword ptr [ecx] //00407466
-        push 0x3f800000 //00407468
-        call dword ptr [eax + 0x70] //0040746d
-        mov eax, dword ptr [raceDynamicActors + 0x8] //00407470
-L_00407475:
-        inc ebx //00407475
-        cmp ebx, eax //00407476
-        jl L_00407454 //00407478
-        mov ebx, dword ptr [esp] //0040747a
-L_0040747d:
-        mov edx, dword ptr [raceDynamicActors + 0x14] //0040747d
-        test edx, edx //00407483
-        je L_0040749b //00407485
-        movzx eax, byte ptr [edx + 4] //00407487
-        test eax, eax //0040748b
-        je L_0040749b //0040748d
-        mov ecx, dword ptr [edx] //0040748f
-        mov eax, dword ptr [ecx] //00407491
-        push 0x3f800000 //00407493
-        call dword ptr [eax + 0x70] //00407498
-L_0040749b:
-        call lrcTarget_0064d7ec //0040749b
-L_004074a0:
-        pop ecx //004074a0
-        ret  //004074a1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00426ad8() { //original 00426ad8, 29 instructions
-    __asm {
-        push ebx //00426ad8
-        push esi //00426ad9
-        mov ebx, ecx //00426ada
-        call lrcTarget_005a35a0 //00426adc
-        xor edx, edx //00426ae1
-        mov eax, dword ptr [raceVideo + 0x11c] //00426ae3
-        test eax, eax //00426ae8
-        jle L_00426b1b //00426aea
-        mov dword ptr [esp], esi //00426aec
-        mov esi, ebx //00426aef
-        mov ebx, edx //00426af1
-L_00426af3:
-        mov ecx, dword ptr [raceVideo + 0x120] //00426af3
-        mov ecx, dword ptr [ecx + ebx*4] //00426af9
-        test ecx, ecx //00426afc
-        je L_00426b13 //00426afe
-        movzx edx, byte ptr [ecx + 0x30] //00426b00
-        test edx, edx //00426b04
-        je L_00426b13 //00426b06
-        mov eax, dword ptr [ecx] //00426b08
-        push esi //00426b0a
-        call dword ptr [eax + 0x68] //00426b0b
-        mov eax, dword ptr [raceVideo + 0x11c] //00426b0e
-L_00426b13:
-        inc ebx //00426b13
-        cmp ebx, eax //00426b14
-        jl L_00426af3 //00426b16
-        mov esi, dword ptr [esp] //00426b18
-L_00426b1b:
-        pop ecx //00426b1b
-        pop ebx //00426b1c
-        ret  //00426b1d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004db3d4() { //original 004db3d4, 1178 instructions
     __asm {
         push ebp //004db3d4
@@ -6169,7 +5544,7 @@ L_004db683:
         cmp ebx, edx //004db684
         jl L_004db64f //004db686
 L_004db688:
-        call lrcFn_005098f4 //004db688
+        call commandLineReplayActive //004db688
         movzx eax, al //004db68d
         test eax, eax //004db690
         je L_004db69c //004db692
@@ -6489,7 +5864,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -6695,7 +6070,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -7359,7 +6734,7 @@ L_00510c8a:
         mov ecx, offset raceText_deleteNodes //00510c91
         call lrcTarget_00530a98 //00510c96
         call lrcTarget_00530a34 //00510c9b
-        call lrcFn_005098f4 //00510ca0
+        call commandLineReplayActive //00510ca0
         movzx eax, al //00510ca5
         test eax, eax //00510ca8
         je L_00510cc8 //00510caa
@@ -8718,7 +8093,7 @@ L_00542dfc:
         mov dword ptr [ecx + 0x18], 0 //00542e35
 L_00542e3c:
         add ecx, 0x10 //00542e3c
-        call lrcFn_007a33f4 //00542e3f
+        call dropReference //00542e3f
         jmp L_00542e48 //00542e44
 L_00542e46:
         xor ebp, ebp //00542e46
@@ -8752,7 +8127,7 @@ L_00542e6f:
         mov dword ptr [raceNetwork + 0x74], 0 //00542ea7
 L_00542eb1:
         mov ecx, offset raceNetwork + 0x6c //00542eb1
-        call lrcFn_007a33f4 //00542eb6
+        call dropReference //00542eb6
         jmp L_00542ebf //00542ebb
 L_00542ebd:
         xor edi, edi //00542ebd
@@ -8812,7 +8187,7 @@ L_00542f2c:
         mov dword ptr [raceNetwork + 0x74], 0 //00542f64
 L_00542f6e:
         mov ecx, offset raceNetwork + 0x6c //00542f6e
-        call lrcFn_007a33f4 //00542f73
+        call dropReference //00542f73
         jmp L_00542f7c //00542f78
 L_00542f7a:
         xor edi, edi //00542f7a
@@ -8838,7 +8213,7 @@ L_00542f8f:
         mov dword ptr [raceNetwork + 0x90], 0 //00542fc7
 L_00542fd1:
         mov ecx, offset raceNetwork + 0x88 //00542fd1
-        call lrcFn_007a33f4 //00542fd6
+        call dropReference //00542fd6
         jmp L_00542fdf //00542fdb
 L_00542fdd:
         xor edi, edi //00542fdd
@@ -8863,7 +8238,7 @@ L_00542fe3:
         mov dword ptr [raceNetwork + 0x90], 0 //0054301e
 L_00543028:
         mov ecx, offset raceNetwork + 0x88 //00543028
-        call lrcFn_007a33f4 //0054302d
+        call dropReference //0054302d
         jmp L_00543036 //00543032
 L_00543034:
         xor edi, edi //00543034
@@ -8900,13 +8275,6 @@ L_00543076:
 L_0054307d:
         xor edx, edx //0054307d
         jmp L_00542dfc //0054307f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00542d3c() { //original 00542d3c, 2 instructions
-    __asm {
-        mov eax, offset raceText_net_client //00542d3c
-        ret  //00542d41
     }
 }
 
@@ -8971,7 +8339,7 @@ L_00543550:
         mov dword ptr [ecx + 0x18], 0 //00543588
 L_0054358f:
         add ecx, 0x10 //0054358f
-        call lrcFn_007a33f4 //00543592
+        call dropReference //00543592
         jmp L_0054359b //00543597
 L_00543599:
         xor esi, esi //00543599
@@ -9005,7 +8373,7 @@ L_005435c2:
         mov dword ptr [raceNetwork + 0x74], 0 //005435fb
 L_00543605:
         mov ecx, offset raceNetwork + 0x6c //00543605
-        call lrcFn_007a33f4 //0054360a
+        call dropReference //0054360a
         jmp L_00543613 //0054360f
 L_00543611:
         xor ebp, ebp //00543611
@@ -9065,7 +8433,7 @@ L_00543680:
         mov dword ptr [raceNetwork + 0x74], 0 //005436b9
 L_005436c3:
         mov ecx, offset raceNetwork + 0x6c //005436c3
-        call lrcFn_007a33f4 //005436c8
+        call dropReference //005436c8
         jmp L_005436d1 //005436cd
 L_005436cf:
         xor ebp, ebp //005436cf
@@ -9091,7 +8459,7 @@ L_005436e4:
         mov dword ptr [raceNetwork + 0x90], 0 //0054371d
 L_00543727:
         mov ecx, offset raceNetwork + 0x88 //00543727
-        call lrcFn_007a33f4 //0054372c
+        call dropReference //0054372c
         jmp L_00543735 //00543731
 L_00543733:
         xor ebp, ebp //00543733
@@ -9116,7 +8484,7 @@ L_0054373d:
         mov dword ptr [raceNetwork + 0x90], 0 //00543779
 L_00543783:
         mov ecx, offset raceNetwork + 0x88 //00543783
-        call lrcFn_007a33f4 //00543788
+        call dropReference //00543788
         jmp L_00543791 //0054378d
 L_0054378f:
         xor ebp, ebp //0054378f
@@ -9153,20 +8521,13 @@ L_005437cf:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005434e0() { //original 005434e0, 2 instructions
-    __asm {
-        mov eax, offset raceText_client_last //005434e0
-        ret  //005434e5
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004c80fc() { //original 004c80fc, 20 instructions
     __asm {
         push edi //004c80fc
         push esi //004c80fd
         mov edi, ecx //004c80fe
         mov ecx, dword ptr [edi] //004c8100
-        call lrcFn_0050d9dc //004c8102
+        call replayVehicleAt //004c8102
         mov eax, dword ptr [eax + 0x798] //004c8107
         cmp dword ptr [eax + 0x58], 0 //004c810d
         je L_004c812a //004c8111
@@ -9191,7 +8552,7 @@ extern "C" __declspec(naked) void lrcFn_004c7468() { //original 004c7468, 10 ins
         push edi //004c7468
         mov edi, ecx //004c7469
         mov ecx, dword ptr [edi] //004c746b
-        call lrcFn_0050d9dc //004c746d
+        call replayVehicleAt //004c746d
         push dword ptr [edi + 8] //004c7472
         mov ecx, dword ptr [eax + 0x784] //004c7475
         push dword ptr [edi + 4] //004c747b
@@ -9242,7 +8603,7 @@ extern "C" __declspec(naked) void lrcFn_0046125c() { //original 0046125c, 220 in
         cmp dword ptr [ebp - 0x68], 0 //004612cc
         jl L_004614f6 //004612d0
         mov ecx, dword ptr [ebp - 0x74] //004612d6
-        call lrcFn_0050d9dc //004612d9
+        call replayVehicleAt //004612d9
         mov edx, dword ptr [ebp - 0x68] //004612de
         mov eax, dword ptr [eax + 0x790] //004612e1
         mov edi, dword ptr [eax + edx*4 + 0x70] //004612e7
@@ -9444,7 +8805,7 @@ extern "C" __declspec(naked) void lrcFn_00461540() { //original 00461540, 18 ins
         push ebx //00461540
         mov ebx, ecx //00461541
         mov ecx, dword ptr [ebx] //00461543
-        call lrcFn_0050d9dc //00461545
+        call replayVehicleAt //00461545
         mov ecx, dword ptr [eax + 0x790] //0046154a
         movzx edx, byte ptr [ebx + 4] //00461550
         mov byte ptr [ecx + 0xa], dl //00461554
@@ -9467,7 +8828,7 @@ extern "C" __declspec(naked) void lrcFn_0050d1bc() { //original 0050d1bc, 31 ins
         push esi //0050d1bc
         push ebx //0050d1bd
         mov ecx, dword ptr [ecx] //0050d1be
-        call lrcFn_0050d9dc //0050d1c0
+        call replayVehicleAt //0050d1c0
         mov esi, eax //0050d1c5
         test esi, esi //0050d1c7
         je L_0050d1fe //0050d1c9
@@ -9503,7 +8864,7 @@ L_0050d203:
 extern "C" __declspec(naked) void lrcFn_0050d388() { //original 0050d388, 8 instructions
     __asm {
         mov ecx, dword ptr [ecx] //0050d388
-        call lrcFn_0050d9dc //0050d38a
+        call replayVehicleAt //0050d38a
         mov ecx, dword ptr [eax + 0x798] //0050d38f
         test ecx, ecx //0050d395
         je L_0050d3a0 //0050d397
@@ -9519,7 +8880,7 @@ extern "C" __declspec(naked) void lrcFn_0049da88() { //original 0049da88, 26 ins
         push esi //0049da88
         mov esi, ecx //0049da89
         mov ecx, dword ptr [esi] //0049da8b
-        call lrcFn_0050d9dc //0049da8d
+        call replayVehicleAt //0049da8d
         mov ecx, dword ptr [eax + 0x9d8] //0049da92
         test ecx, ecx //0049da98
         je L_0049dac5 //0049da9a
@@ -9561,7 +8922,7 @@ extern "C" __declspec(naked) void lrcFn_0050d210() { //original 0050d210, 58 ins
         sub esp, 0x24 //0050d212
         mov esi, ecx //0050d215
         mov ecx, dword ptr [esi + 4] //0050d217
-        call lrcFn_0050d9dc //0050d21a
+        call replayVehicleAt //0050d21a
         mov ebx, eax //0050d21f
         mov edx, dword ptr [ebx] //0050d221
         mov ecx, ebx //0050d223
@@ -9797,7 +9158,7 @@ L_0050d432:
         jmp L_0050d56a //0050d463
 L_0050d468:
         mov ecx, dword ptr [esi + 4] //0050d468
-        call lrcFn_0050d9dc //0050d46b
+        call replayVehicleAt //0050d46b
         mov ebx, eax //0050d470
         movzx eax, byte ptr [esi] //0050d472
         cmp eax, 0xff //0050d475
@@ -16149,13 +15510,13 @@ L_004148ed:
         lea eax, [esp + 0x38] //004148f7
         push eax //004148fb
         push edx //004148fc
-        call lrcFn_0059c8ae //004148fd
+        call audioMasterGroup //004148fd
         test eax, eax //00414902
         jne L_00414a1e //00414904
 L_0041490a:
         push 0 //0041490a
         push dword ptr [esp + 0x3c] //0041490c
-        call lrcFn_0059c8b4 //00414910
+        call audioGroupVolume //00414910
         test eax, eax //00414915
         jne L_004149e9 //00414917
 L_0041491d:
@@ -16751,9 +16112,9 @@ L_0051286e:
         mov dword ptr [ebp - 4], 2 //0051286e
         mov eax, offset raceText_Unnamed //00512875
         mov dword ptr [ebp - 0x14], eax //0051287a
-        call lrcFn_00501720 //0051287d
+        call savedProfiles //0051287d
         mov ecx, eax //00512882
-        call lrcFn_005022f4 //00512884
+        call readResourceHandle //00512884
         test eax, eax //00512889
         je L_005128a5 //0051288b
         mov edx, dword ptr [eax + 0x1c] //0051288d
@@ -17522,7 +16883,7 @@ L_00404473:
         mov eax, dword ptr [ecx + 8] //00404473
         mov ecx, dword ptr [eax + ebp*4] //00404476
         push edi //00404479
-        call lrcFn_00405810 //0040447a
+        call AdvanceTrafficPedestrian //0040447a
         inc ebp //0040447f
         mov eax, dword ptr [raceProcess + 0x1c] //00404480
         lea ecx, [eax + 4] //00404485
@@ -17549,7 +16910,7 @@ L_004044a3:
         lea ecx, [edi + ebp] //004044b4
         mov eax, dword ptr [esp + 0x278] //004044b7
         push eax //004044be
-        call lrcFn_00405848 //004044bf
+        call AdvanceMovingTrafficActor //004044bf
         fld dword ptr [edi + esi*8 + 0x14] //004044c4
         fcomp dword ptr [raceF_0_0] //004044c8
         fnstsw ax //004044ce
@@ -18925,223 +18286,6 @@ L_004057eb:
         mov dword ptr [esp + 0x20c], eax //004057fc
         mov dword ptr [esp + 0x210], edx //00405803
         jmp L_00404803 //0040580a
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004058ec() { //original 004058ec, 61 instructions
-    __asm {
-        push edi //004058ec
-        push esi //004058ed
-        push ebx //004058ee
-        push esi //004058ef
-        cmp dword ptr [raceProcess], 0 //004058f0
-        je L_0040597e //004058f7
-        mov eax, dword ptr [raceProcess + 0x1c] //004058fd
-        test eax, eax //00405902
-        je L_0040597e //00405904
-        xor ebx, ebx //00405906
-        lea esi, [eax + 4] //00405908
-        mov edx, dword ptr [esi + 4] //0040590b
-        test edx, edx //0040590e
-        jle L_00405946 //00405910
-        mov dword ptr [esp], ebp //00405912
-        mov edi, ecx //00405915
-        mov ecx, esi //00405917
-L_00405919:
-        mov ebp, dword ptr [ecx + 8] //00405919
-        mov esi, dword ptr [ebp + ebx*4] //0040591c
-        movzx ebp, byte ptr [esi + 0xc] //00405920
-        test ebp, ebp //00405924
-        jne L_0040593c //00405926
-        mov ecx, dword ptr [esi + 4] //00405928
-        mov eax, dword ptr [ecx] //0040592b
-        push edi //0040592d
-        call dword ptr [eax + 0x68] //0040592e
-        mov eax, dword ptr [raceProcess + 0x1c] //00405931
-        lea ecx, [eax + 4] //00405936
-        mov edx, dword ptr [ecx + 4] //00405939
-L_0040593c:
-        inc ebx //0040593c
-        cmp ebx, edx //0040593d
-        jl L_00405919 //0040593f
-        mov ecx, edi //00405941
-        mov ebp, dword ptr [esp] //00405943
-L_00405946:
-        xor esi, esi //00405946
-        add eax, 0x44 //00405948
-        cmp dword ptr [eax + 4], 0 //0040594b
-        jle L_0040597e //0040594f
-        lea ebx, [esi + esi] //00405951
-        add ebx, ebx //00405954
-        sub ebx, esi //00405956
-        add ebx, ebx //00405958
-        add ebx, ebx //0040595a
-        add ebx, ebx //0040595c
-        mov edi, ecx //0040595e
-L_00405960:
-        mov eax, dword ptr [eax + 8] //00405960
-        mov ecx, dword ptr [ebx + eax + 4] //00405963
-        mov edx, dword ptr [ecx] //00405967
-        push edi //00405969
-        call dword ptr [edx + 0x68] //0040596a
-        add ebx, 0x18 //0040596d
-        inc esi //00405970
-        mov eax, dword ptr [raceProcess + 0x1c] //00405971
-        add eax, 0x44 //00405976
-        cmp esi, dword ptr [eax + 4] //00405979
-        jl L_00405960 //0040597c
-L_0040597e:
-        pop ecx //0040597e
-        pop ebx //0040597f
-        pop esi //00405980
-        pop edi //00405981
-        ret  //00405982
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00405984() { //original 00405984, 58 instructions
-    __asm {
-        push esi //00405984
-        push ebx //00405985
-        push esi //00405986
-        cmp dword ptr [raceProcess], 0 //00405987
-        je L_00405a29 //0040598e
-        cmp dword ptr [raceProcess + 0x1c], 0 //00405994
-        je L_00405a29 //0040599b
-        call lrcTarget_0064d138 //004059a1
-        xor ebx, ebx //004059a6
-        mov eax, dword ptr [raceProcess + 0x1c] //004059a8
-        lea ecx, [eax + 4] //004059ad
-        mov edx, dword ptr [ecx + 4] //004059b0
-        test edx, edx //004059b3
-        jle L_004059e8 //004059b5
-        mov dword ptr [esp], edi //004059b7
-L_004059ba:
-        mov esi, dword ptr [ecx + 8] //004059ba
-        mov esi, dword ptr [esi + ebx*4] //004059bd
-        movzx edi, byte ptr [esi + 0xc] //004059c0
-        test edi, edi //004059c4
-        jne L_004059e0 //004059c6
-        mov ecx, dword ptr [esi + 4] //004059c8
-        mov eax, dword ptr [ecx] //004059cb
-        push 0x3f800000 //004059cd
-        call dword ptr [eax + 0xc] //004059d2
-        mov eax, dword ptr [raceProcess + 0x1c] //004059d5
-        lea ecx, [eax + 4] //004059da
-        mov edx, dword ptr [ecx + 4] //004059dd
-L_004059e0:
-        inc ebx //004059e0
-        cmp ebx, edx //004059e1
-        jl L_004059ba //004059e3
-        mov edi, dword ptr [esp] //004059e5
-L_004059e8:
-        xor edx, edx //004059e8
-        add eax, 0x44 //004059ea
-        cmp dword ptr [eax + 4], 0 //004059ed
-        jle L_00405a24 //004059f1
-        lea ebx, [edx + edx] //004059f3
-        add ebx, ebx //004059f6
-        sub ebx, edx //004059f8
-        add ebx, ebx //004059fa
-        add ebx, ebx //004059fc
-        add ebx, ebx //004059fe
-        mov esi, edx //00405a00
-L_00405a02:
-        mov eax, dword ptr [eax + 8] //00405a02
-        mov ecx, dword ptr [ebx + eax + 4] //00405a05
-        mov eax, dword ptr [ecx] //00405a09
-        push 0x3f800000 //00405a0b
-        call dword ptr [eax + 0xc] //00405a10
-        add ebx, 0x18 //00405a13
-        inc esi //00405a16
-        mov eax, dword ptr [raceProcess + 0x1c] //00405a17
-        add eax, 0x44 //00405a1c
-        cmp esi, dword ptr [eax + 4] //00405a1f
-        jl L_00405a02 //00405a22
-L_00405a24:
-        call lrcTarget_0064d7ec //00405a24
-L_00405a29:
-        pop ecx //00405a29
-        pop ebx //00405a2a
-        pop esi //00405a2b
-        ret  //00405a2c
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00405a30() { //original 00405a30, 65 instructions
-    __asm {
-        push esi //00405a30
-        push ebx //00405a31
-        push esi //00405a32
-        cmp dword ptr [raceProcess], 0 //00405a33
-        je L_00405aed //00405a3a
-        cmp dword ptr [raceProcess + 0x1c], 0 //00405a40
-        je L_00405aed //00405a47
-        call lrcTarget_0064d138 //00405a4d
-        mov ecx, offset raceWorldTransform + 0xe8 //00405a52
-        call lrcFn_0067fd78 //00405a57
-        xor ebx, ebx //00405a5c
-        mov eax, dword ptr [raceProcess + 0x1c] //00405a5e
-        lea ecx, [eax + 4] //00405a63
-        mov edx, dword ptr [ecx + 4] //00405a66
-        test edx, edx //00405a69
-        jle L_00405aa1 //00405a6b
-        mov dword ptr [esp], edi //00405a6d
-L_00405a70:
-        mov esi, dword ptr [ecx + 8] //00405a70
-        mov edi, dword ptr [esi + ebx*4] //00405a73
-        movzx edi, byte ptr [edi + 0xc] //00405a76
-        test edi, edi //00405a7a
-        jne L_00405a99 //00405a7c
-        mov eax, dword ptr [esi + ebx*4] //00405a7e
-        mov ecx, dword ptr [eax + 4] //00405a81
-        mov edx, dword ptr [ecx] //00405a84
-        push 0x3f800000 //00405a86
-        call dword ptr [edx + 0x70] //00405a8b
-        mov eax, dword ptr [raceProcess + 0x1c] //00405a8e
-        lea ecx, [eax + 4] //00405a93
-        mov edx, dword ptr [ecx + 4] //00405a96
-L_00405a99:
-        inc ebx //00405a99
-        cmp ebx, edx //00405a9a
-        jl L_00405a70 //00405a9c
-        mov edi, dword ptr [esp] //00405a9e
-L_00405aa1:
-        xor edx, edx //00405aa1
-        add eax, 0x44 //00405aa3
-        cmp dword ptr [eax + 4], 0 //00405aa6
-        jle L_00405add //00405aaa
-        lea ebx, [edx + edx] //00405aac
-        add ebx, ebx //00405aaf
-        sub ebx, edx //00405ab1
-        add ebx, ebx //00405ab3
-        add ebx, ebx //00405ab5
-        add ebx, ebx //00405ab7
-        mov esi, edx //00405ab9
-L_00405abb:
-        mov eax, dword ptr [eax + 8] //00405abb
-        mov ecx, dword ptr [ebx + eax + 4] //00405abe
-        mov eax, dword ptr [ecx] //00405ac2
-        push 0x3f800000 //00405ac4
-        call dword ptr [eax + 0x70] //00405ac9
-        add ebx, 0x18 //00405acc
-        inc esi //00405acf
-        mov eax, dword ptr [raceProcess + 0x1c] //00405ad0
-        add eax, 0x44 //00405ad5
-        cmp esi, dword ptr [eax + 4] //00405ad8
-        jl L_00405abb //00405adb
-L_00405add:
-        mov eax, dword ptr [raceProcess + 0x14] //00405add
-        test eax, eax //00405ae2
-        je L_00405ae8 //00405ae4
-        call eax //00405ae6
-L_00405ae8:
-        call lrcTarget_0064d7ec //00405ae8
-L_00405aed:
-        pop ecx //00405aed
-        pop ebx //00405aee
-        pop esi //00405aef
-        ret  //00405af0
     }
 }
 
@@ -21665,110 +20809,6 @@ L_004e2c0c:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004fb0e4() { //original 004fb0e4, 39 instructions
-    __asm {
-        push edi //004fb0e4
-        push esi //004fb0e5
-        push ebx //004fb0e6
-        sub esp, 8 //004fb0e7
-        movzx edx, byte ptr [esp + 0x18] //004fb0ea
-        xor eax, eax //004fb0ef
-        mov ebx, eax //004fb0f1
-        mov esi, edx //004fb0f3
-        mov edi, ecx //004fb0f5
-L_004fb0f7:
-        xor eax, eax //004fb0f7
-        lea edx, [esp + 4] //004fb0f9
-        mov ecx, edi //004fb0fd
-        mov dword ptr [esp + 4], eax //004fb0ff
-        mov dword ptr [esp], eax //004fb103
-        lea eax, [esp] //004fb106
-        push eax //004fb109
-        push edx //004fb10a
-        push ebx //004fb10b
-        call lrcFn_004fae20 //004fb10c
-        push esi //004fb111
-        mov ecx, edi //004fb112
-        push dword ptr [esp + 4] //004fb114
-        push dword ptr [esp + 0xc] //004fb118
-        push ebx //004fb11c
-        call lrcFn_004f8c94 //004fb11d
-        inc ebx //004fb122
-        cmp ebx, 5 //004fb123
-        jl L_004fb0f7 //004fb126
-        mov edx, esi //004fb128
-        mov ecx, edi //004fb12a
-        test edx, edx //004fb12c
-        je L_004fb13b //004fb12e
-        add ecx, 0x1d0 //004fb130
-        call lrcTarget_0045f510 //004fb136
-L_004fb13b:
-        add esp, 8 //004fb13b
-        pop ebx //004fb13e
-        pop esi //004fb13f
-        pop edi //004fb140
-        ret 4 //004fb141
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00503600() { //original 00503600, 51 instructions
-    __asm {
-        push ebp //00503600
-        sub esp, 0x18 //00503601
-        mov eax, ecx //00503604
-        mov ebp, dword ptr [esp + 0x20] //00503606
-        xor edx, edx //0050360a
-        xor ecx, ecx //0050360c
-        cmp dword ptr [eax + 4], 0 //0050360e
-        mov dword ptr [esp], edx //00503612
-        mov dword ptr [esp + 4], edx //00503615
-        mov dword ptr [esp + 8], edx //00503619
-        mov edx, dword ptr [ebp + 0x230] //0050361d
-        mov edx, dword ptr [edx + 0xc] //00503623
-        mov edx, dword ptr [edx + 0x28] //00503626
-        mov dword ptr [esp], edx //00503629
-        mov edx, dword ptr [ebp + 0x654] //0050362c
-        mov edx, dword ptr [edx + 0x28] //00503632
-        mov dword ptr [esp + 8], edx //00503635
-        mov edx, dword ptr [ebp + 0x65c] //00503639
-        mov dword ptr [esp + 4], edx //0050363f
-        jle L_0050368f //00503643
-        lea edx, [ecx + ecx] //00503645
-        add edx, edx //00503648
-        add edx, edx //0050364a
-        add edx, edx //0050364c
-        add edx, edx //0050364e
-        mov dword ptr [esp + 0xc], ebx //00503650
-        mov ebx, edx //00503654
-        mov dword ptr [esp + 0x10], esi //00503656
-        mov esi, ecx //0050365a
-        mov dword ptr [esp + 0x14], edi //0050365c
-        mov edi, eax //00503660
-L_00503662:
-        mov edx, dword ptr [edi + 8] //00503662
-        mov eax, dword ptr [ebx + edx] //00503665
-        mov ecx, dword ptr [esp + eax*4] //00503668
-        mov eax, dword ptr [ecx] //0050366b
-        push 0 //0050366d
-        push dword ptr [ebx + edx + 0xc] //0050366f
-        push dword ptr [ebx + edx + 4] //00503673
-        call dword ptr [eax + 0x20] //00503677
-        add ebx, 0x20 //0050367a
-        inc esi //0050367d
-        cmp esi, dword ptr [edi + 4] //0050367e
-        jl L_00503662 //00503681
-        mov ebx, dword ptr [esp + 0xc] //00503683
-        mov esi, dword ptr [esp + 0x10] //00503687
-        mov edi, dword ptr [esp + 0x14] //0050368b
-L_0050368f:
-        mov ecx, ebp //0050368f
-        call lrcFn_0049cad8 //00503691
-        add esp, 0x18 //00503696
-        pop ebp //00503699
-        ret 4 //0050369a
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005036a0() { //original 005036a0, 39 instructions
     __asm {
         push ebx //005036a0
@@ -21816,67 +20856,6 @@ L_005036ff:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005098f4() { //original 005098f4, 49 instructions
-    __asm {
-        sub esp, 8 //005098f4
-        movzx eax, byte ptr [raceReplay] //005098f7
-        test eax, eax //005098fe
-        jne L_00509973 //00509900
-        mov byte ptr [raceReplay], 1 //00509902
-        mov eax, 1 //00509909
-        mov edx, dword ptr [raceScene + 0x11c] //0050990e
-        dec edx //00509914
-        cmp edx, 1 //00509915
-        jle L_00509962 //00509918
-        mov dword ptr [esp + 4], ebx //0050991a
-        mov dword ptr [esp], esi //0050991e
-        mov esi, eax //00509921
-L_00509923:
-        lea ebx, [esi + esi] //00509923
-        mov edx, dword ptr [raceScene + 0x120] //00509926
-        mov ecx, dword ptr [edx + esi*4] //0050992c
-        movzx edx, byte ptr [ecx] //0050992f
-        cmp edx, 0x2d //00509932
-        je L_0050993c //00509935
-        cmp edx, 0x2f //00509937
-        jne L_0050993d //0050993a
-L_0050993c:
-        inc ecx //0050993c
-L_0050993d:
-        push offset raceText_replay //0050993d
-        push ecx //00509942
-        call lrcTarget_007ce5cd //00509943
-        add esp, 8 //00509948
-        test eax, eax //0050994b
-        je L_0050997e //0050994d
-        inc esi //0050994f
-        mov edx, dword ptr [raceScene + 0x11c] //00509950
-        dec edx //00509956
-        cmp esi, edx //00509957
-        jl L_00509923 //00509959
-        mov ebx, dword ptr [esp + 4] //0050995b
-        mov esi, dword ptr [esp] //0050995f
-L_00509962:
-        xor eax, eax //00509962
-L_00509964:
-        test eax, eax //00509964
-        mov eax, 0 //00509966
-        setne al //0050996b
-        mov byte ptr [raceReplay + 0x4], al //0050996e
-L_00509973:
-        movzx eax, byte ptr [raceReplay + 0x4] //00509973
-        add esp, 8 //0050997a
-        ret  //0050997d
-L_0050997e:
-        mov eax, ebx //0050997e
-        mov ebx, dword ptr [esp + 4] //00509980
-        mov esi, dword ptr [esp] //00509984
-        mov edx, dword ptr [raceScene + 0x120] //00509987
-        mov eax, dword ptr [edx + eax*2 + 4] //0050998d
-        jmp L_00509964 //00509991
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00543c78() { //original 00543c78, 42 instructions
     __asm {
         push ebp //00543c78
@@ -21905,11 +20884,11 @@ extern "C" __declspec(naked) void lrcFn_00543c78() { //original 00543c78, 42 ins
         push 0 //00543cbf
         push esi //00543cc1
         push ebx //00543cc2
-        call lrcFn_004680bc //00543cc3
+        call createCarPlayer //00543cc3
         mov dword ptr [ebp - 4], 0 //00543cc8
         mov ecx, dword ptr [ebp - 0x14] //00543ccf
         mov dword ptr [ecx], offset lrcVt_009d85e0 //00543cd2
-        call lrcFn_0046a104 //00543cd8
+        call startCarPlayer //00543cd8
         jmp L_00543ce4 //00543cdd
 L_00543cdf:
         xor eax, eax //00543cdf
@@ -22495,7 +21474,7 @@ extern "C" __declspec(naked) void lrcFn_0050f270() { //original 0050f270, 249 in
         mov eax, dword ptr [raceReplay + 0x94] //0050f27e
         cmp dword ptr [eax], 0 //0050f283
         jne L_0050f2bd //0050f286
-        call lrcFn_005098f4 //0050f288
+        call commandLineReplayActive //0050f288
         movzx eax, al //0050f28d
         test eax, eax //0050f290
         je L_0050f2b0 //0050f292
@@ -22554,7 +21533,7 @@ L_0050f314:
         fistp dword ptr [esp + 0x18] //0050f331
         fldcw word ptr [esp + 8] //0050f335
         mov esi, dword ptr [esp + 0x18] //0050f339
-        call lrcFn_007382ec //0050f33d
+        call replayWriterData //0050f33d
         cmp dword ptr [esi + eax], 0x2070616c //0050f342
         jne L_0050f361 //0050f349
         movzx ecx, byte ptr [esi + eax + 9] //0050f34b
@@ -22705,13 +21684,13 @@ L_0050f504:
         mov esi, dword ptr [esp + 0x24] //0050f511
 L_0050f515:
         mov dword ptr [ebp + 0x4c], 0 //0050f515
-        call lrcFn_005cde48 //0050f51c
+        call dialogScale //0050f51c
         fld dword ptr [raceF_0_5] //0050f521
         fmulp st(1), st //0050f527
         lea ecx, [esp] //0050f529
         mov dword ptr [esp], 0x41a00000 //0050f52c
         fstp dword ptr [esp + 4] //0050f533
-        call lrcFn_005c0ee4 //0050f537
+        call setDialogPair //0050f537
         mov ecx, offset raceText_Verdana24b //0050f53c
         call lrcFn_005c0ef8 //0050f541
         add esp, 0x34 //0050f546
@@ -23419,7 +22398,7 @@ L_00543125:
         mov dword ptr [edi + 0x18], 0 //00543149
 L_00543150:
         lea ecx, [edi + 0x10] //00543150
-        call lrcFn_007a33f4 //00543153
+        call dropReference //00543153
         jmp L_0054315c //00543158
 L_0054315a:
         xor esi, esi //0054315a
@@ -23454,7 +22433,7 @@ L_00543174:
         mov dword ptr [ecx + 0x14], 0 //005431a4
 L_005431ab:
         add ecx, 0x10 //005431ab
-        call lrcFn_007a33e8 //005431ae
+        call addReference //005431ae
         mov eax, 1 //005431b3
         jmp L_005431c5 //005431b8
 L_005431ba:
@@ -23698,15 +22677,6 @@ L_005434bd:
         fstp dword ptr [esp] //005434d3
         call lrcFn_00544314 //005434d6
         jmp L_00543486 //005434db
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_007a33f4() { //original 007a33f4, 4 instructions
-    __asm {
-        mov edx, ecx //007a33f4
-        or eax, 0xffffffff //007a33f6
-        lock xadd dword ptr [edx], eax //007a33f9
-        ret  //007a33fd
     }
 }
 
@@ -24005,14 +22975,6 @@ L_00543be4:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0050d9dc() { //original 0050d9dc, 3 instructions
-    __asm {
-        mov edx, dword ptr [raceVehiclePhysics + 0x14] //0050d9dc
-        mov eax, dword ptr [edx + ecx*4] //0050d9e2
-        ret  //0050d9e5
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_007a1b10() { //original 007a1b10, 35 instructions
     __asm {
         push ebp //007a1b10
@@ -24125,7 +23087,7 @@ extern "C" __declspec(naked) void lrcFn_0050d944() { //original 0050d944, 43 ins
         mov ebp, dword ptr [edx + 0x6c] //0050d967
         mov ebp, dword ptr [ebp + eax*4] //0050d96a
         mov ecx, ebx //0050d96e
-        call lrcFn_0050d9dc //0050d970
+        call replayVehicleAt //0050d970
         cmp eax, ebp //0050d975
         je L_0050d9aa //0050d977
         xor eax, eax //0050d979
@@ -24143,7 +23105,7 @@ L_0050d97e:
         add ebp, 0xfffffa50 //0050d990
 L_0050d996:
         mov ecx, ebx //0050d996
-        call lrcFn_0050d9dc //0050d998
+        call replayVehicleAt //0050d998
         cmp eax, ebp //0050d99d
         je L_0050d9aa //0050d99f
 L_0050d9a1:
@@ -25068,7 +24030,7 @@ L_0045a5d0:
         mov ebx, dword ptr [esi + 0x70] //0045a613
         mov dword ptr [ebp - 0x22c], ebx //0045a616
         push -1 //0045a61c
-        call lrcFn_00458324 //0045a61e
+        call findRoadSpline //0045a61e
         mov edx, eax //0045a623
         test edx, edx //0045a625
         je L_0045b0df //0045a627
@@ -25527,7 +24489,7 @@ L_0045ac1a:
 L_0045ac34:
         push ebx //0045ac34
         mov ecx, offset raceVinyls + 0x2b0 //0045ac35
-        call lrcFn_00458324 //0045ac3a
+        call findRoadSpline //0045ac3a
         mov edx, eax //0045ac3f
         test edx, edx //0045ac41
         je L_0045af8b //0045ac43
@@ -25668,7 +24630,7 @@ L_0045adce:
 L_0045ae14:
         push esi //0045ae14
         mov ecx, offset raceVinyls + 0x2b0 //0045ae15
-        call lrcFn_00458324 //0045ae1a
+        call findRoadSpline //0045ae1a
         mov edx, eax //0045ae1f
         test edx, edx //0045ae21
         je L_0045af80 //0045ae23
@@ -25708,7 +24670,7 @@ L_0045ae63:
 L_0045ae97:
         push esi //0045ae97
         mov ecx, offset raceVinyls + 0x2b0 //0045ae98
-        call lrcFn_00458324 //0045ae9d
+        call findRoadSpline //0045ae9d
         mov edx, eax //0045aea2
         test edx, edx //0045aea4
         je L_0045af75 //0045aea6
@@ -26859,18 +25821,6 @@ extern "C" __declspec(naked) void lrcFn_006196f8() { //original 006196f8, 22 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0059c8ae() { //original 0059c8ae, 1 instructions
-    __asm {
-        jmp dword ptr [raceFmodgetMasterChannelGroup] //0059c8ae
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0059c8b4() { //original 0059c8b4, 1 instructions
-    __asm {
-        jmp dword ptr [raceFmodsetVolume] //0059c8b4
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00696ca4() { //original 00696ca4, 52 instructions
     __asm {
         push ebx //00696ca4
@@ -27133,31 +26083,6 @@ L_00613299:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00501720() { //original 00501720, 12 instructions
-    __asm {
-        movzx eax, byte ptr [racePlayers + 0x2c4] //00501720
-        test al, 1 //00501727
-        jne L_0050174a //00501729
-        or eax, 0xffffff01 //0050172b
-        mov ecx, offset racePlayers + 0x2c8 //00501730
-        mov byte ptr [racePlayers + 0x2c4], al //00501735
-        call lrcFn_00501750 //0050173a
-        push dword ptr [lrcPtr_00501628_v] //0050173f
-        call lrcTarget_007be280 //00501744
-        pop ecx //00501749
-L_0050174a:
-        mov eax, offset racePlayers + 0x2c8 //0050174a
-        ret  //0050174f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005022f4() { //original 005022f4, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 0x10] //005022f4
-        ret  //005022f7
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00513160() { //original 00513160, 277 instructions
     __asm {
         push ebp //00513160
@@ -27174,7 +26099,7 @@ extern "C" __declspec(naked) void lrcFn_00513160() { //original 00513160, 277 in
         mov dword ptr [ebp - 0x1c], ebx //00513184
         mov dword ptr [ebp - 0x14], ecx //00513187
         push offset raceText_Replay //0051318a
-        call lrcFn_008a25d2 //0051318f
+        call raceMakeDirectory //0051318f
         pop ecx //00513194
         mov eax, 1 //00513195
         mov dword ptr [ebp - 0x18], eax //0051319a
@@ -27552,7 +26477,7 @@ L_005171b7:
         jl L_005171b7 //005171c1
 L_005171c3:
         lea ecx, [ebp - 0x38] //005171c3
-        call lrcFn_006fa38c //005171c6
+        call clearTriple //005171c6
         mov dword ptr [ebp - 4], 0 //005171cb
         mov eax, dword ptr [ebp - 0x18] //005171d2
         add eax, 4 //005171d5
@@ -28117,96 +27042,6 @@ extern "C" __declspec(naked) void lrcFn_0050b04c() { //original 0050b04c, 14 ins
 L_0050b078:
         pop ebx //0050b078
         ret  //0050b079
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00405810() { //original 00405810, 20 instructions
-    __asm {
-        push ebx //00405810
-        mov ebx, ecx //00405811
-        fld dword ptr [esp + 8] //00405813
-        fadd dword ptr [ebx + 0x10] //00405817
-        fst dword ptr [ebx + 0x10] //0040581a
-        fcom dword ptr [raceF_0_04] //0040581d
-        fnstsw ax //00405823
-        sahf  //00405825
-        ja L_0040582e //00405826
-        fstp st(0) //00405828
-        pop ebx //0040582a
-        ret 4 //0040582b
-L_0040582e:
-        mov ecx, dword ptr [ebx + 4] //0040582e
-        mov eax, dword ptr [ecx] //00405831
-        push edi //00405833
-        fstp dword ptr [esp] //00405834
-        call dword ptr [eax + 0x58] //00405837
-        mov dword ptr [ebx + 0x10], 0 //0040583a
-        pop ebx //00405841
-        ret 4 //00405842
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00405848() { //original 00405848, 57 instructions
-    __asm {
-        push esi //00405848
-        sub esp, 0x3c //00405849
-        mov esi, ecx //0040584c
-        fld dword ptr [esi] //0040584e
-        fadd dword ptr [esp + 0x44] //00405850
-        fst dword ptr [esi] //00405854
-        fcom dword ptr [raceF_0_05] //00405856
-        fnstsw ax //0040585c
-        sahf  //0040585e
-        ja L_00405865 //0040585f
-        fstp st(0) //00405861
-        jmp L_00405877 //00405863
-L_00405865:
-        mov ecx, dword ptr [esi + 4] //00405865
-        mov eax, dword ptr [ecx] //00405868
-        push edi //0040586a
-        fstp dword ptr [esp] //0040586b
-        call dword ptr [eax + 0x58] //0040586e
-        mov dword ptr [esi], 0 //00405871
-L_00405877:
-        mov ecx, dword ptr [esi + 4] //00405877
-        mov eax, dword ptr [ecx] //0040587a
-        lea edx, [esp] //0040587c
-        push edx //0040587f
-        call dword ptr [eax + 0x2c] //00405880
-        fld dword ptr [esi + 8] //00405883
-        mov ecx, dword ptr [esi + 4] //00405886
-        fld dword ptr [esp + 0x44] //00405889
-        fmul st(1), st(0) //0040588d
-        fld dword ptr [esi + 0xc] //0040588f
-        fmul st, st(1) //00405892
-        fld dword ptr [esi + 0x10] //00405894
-        fmulp st(2), st //00405897
-        fxch st(2) //00405899
-        fadd dword ptr [esp + 0x24] //0040589b
-        fxch st(2) //0040589f
-        fadd dword ptr [esp + 0x28] //004058a1
-        fxch st(1) //004058a5
-        fadd dword ptr [esp + 0x2c] //004058a7
-        fxch st(2) //004058ab
-        fstp dword ptr [esp + 0x30] //004058ad
-        fstp dword ptr [esp + 0x34] //004058b1
-        fstp dword ptr [esp + 0x38] //004058b5
-        mov edx, dword ptr [esp + 0x30] //004058b9
-        mov eax, dword ptr [esp + 0x34] //004058bd
-        mov dword ptr [esp + 0x24], edx //004058c1
-        lea edx, [esp] //004058c5
-        mov dword ptr [esp + 0x28], eax //004058c8
-        mov eax, dword ptr [esp + 0x38] //004058cc
-        mov dword ptr [esp + 0x2c], eax //004058d0
-        mov eax, dword ptr [ecx] //004058d4
-        push edx //004058d6
-        call dword ptr [eax + 0x20] //004058d7
-        fld dword ptr [esi + 0x14] //004058da
-        fsub dword ptr [esp + 0x44] //004058dd
-        fstp dword ptr [esi + 0x14] //004058e1
-        add esp, 0x3c //004058e4
-        pop esi //004058e7
-        ret 4 //004058e8
     }
 }
 
@@ -29578,36 +28413,6 @@ L_0051fd5d:
         pop ebp //0051fd61
         pop edi //0051fd62
         ret 4 //0051fd63
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0067fd78() { //original 0067fd78, 25 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //0067fd78
-        mov dword ptr [raceCamera + 0x276a4], eax //0067fd7a
-        mov edx, dword ptr [ecx + 4] //0067fd7f
-        mov dword ptr [raceCamera + 0x276a8], edx //0067fd82
-        mov eax, dword ptr [ecx + 8] //0067fd88
-        mov dword ptr [raceCamera + 0x276ac], eax //0067fd8b
-        mov eax, dword ptr [ecx + 0xc] //0067fd90
-        mov dword ptr [raceCamera + 0x276b0], eax //0067fd93
-        mov eax, dword ptr [ecx + 0x10] //0067fd98
-        mov dword ptr [raceCamera + 0x276b4], eax //0067fd9b
-        mov eax, dword ptr [ecx + 0x14] //0067fda0
-        mov dword ptr [raceCamera + 0x276b8], eax //0067fda3
-        mov eax, dword ptr [ecx + 0x18] //0067fda8
-        mov dword ptr [raceCamera + 0x276bc], eax //0067fdab
-        mov eax, dword ptr [ecx + 0x1c] //0067fdb0
-        mov dword ptr [raceCamera + 0x276c0], eax //0067fdb3
-        mov eax, dword ptr [ecx + 0x20] //0067fdb8
-        mov dword ptr [raceCamera + 0x276c4], eax //0067fdbb
-        mov eax, dword ptr [ecx + 0x24] //0067fdc0
-        mov dword ptr [raceCamera + 0x276c8], eax //0067fdc3
-        mov eax, dword ptr [ecx + 0x28] //0067fdc8
-        mov dword ptr [raceCamera + 0x276cc], eax //0067fdcb
-        mov eax, dword ptr [ecx + 0x2c] //0067fdd0
-        mov dword ptr [raceCamera + 0x276d0], eax //0067fdd3
-        ret  //0067fdd8
     }
 }
 
@@ -32378,1365 +31183,6 @@ L_0041df88:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004f8c94() { //original 004f8c94, 1063 instructions
-    __asm {
-        push ebp //004f8c94
-        mov ebp, esp //004f8c95
-        push -1 //004f8c97
-        push 0x8b2024 //004f8c99
-        xor eax, eax //004f8c9e
-        push eax //004f8ca4
-        // 004f8ca5 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x148 //004f8cac
-        mov dword ptr [ebp - 0x10], esp //004f8cb2
-        mov dword ptr [ebp - 0x34], edi //004f8cb5
-        mov dword ptr [ebp - 0x30], esi //004f8cb8
-        mov dword ptr [ebp - 0x2c], ebx //004f8cbb
-        mov dword ptr [ebp - 0x20], ecx //004f8cbe
-        mov edx, dword ptr [ebp + 8] //004f8cc1
-        lea eax, [ebp - 0x134] //004f8cc4
-        mov dword ptr [ebp - 0x104], eax //004f8cca
-        lea eax, [edx + 1] //004f8cd0
-        mov edx, dword ptr [raceEditor + 0x4434] //004f8cd3
-        mov dword ptr [ebp - 0x100], 0x10 //004f8cd9
-        mov dword ptr [ebp - 0xfc], offset raceText_group_d //004f8ce3
-        mov dword ptr [ebp - 0x24], eax //004f8ced
-        mov dword ptr [ebp - 0xf8], eax //004f8cf0
-        xor eax, eax //004f8cf6
-        mov dword ptr [ebp - 0x12c], eax //004f8cf8
-        mov dword ptr [ebp - 0x130], eax //004f8cfe
-        mov dword ptr [ebp - 0x134], eax //004f8d04
-        mov dword ptr [ebp - 0x128], edx //004f8d0a
-        mov dword ptr [ebp - 0xe4], 1 //004f8d10
-        mov dword ptr [ebp - 4], 0 //004f8d1a
-        mov esi, dword ptr [ebp - 0x104] //004f8d21
-        cmp dword ptr [esi], 0 //004f8d27
-        jle L_004f8d35 //004f8d2a
-        mov dword ptr [esi + 4], 1 //004f8d2c
-        jmp L_004f8d67 //004f8d33
-L_004f8d35:
-        mov ecx, dword ptr [esi + 0xc] //004f8d35
-        mov eax, dword ptr [ecx] //004f8d38
-        mov dword ptr [ebp - 0x28], ecx //004f8d3a
-        push 1 //004f8d3d
-        push dword ptr [esi + 8] //004f8d3f
-        call dword ptr [eax + 0x20] //004f8d42
-        mov ebx, eax //004f8d45
-        mov ecx, dword ptr [ebp - 0x28] //004f8d47
-        mov edx, dword ptr [ecx] //004f8d4a
-        push ebx //004f8d4c
-        call dword ptr [edx + 8] //004f8d4d
-        test ebx, ebx //004f8d50
-        je L_004f9ca4 //004f8d52
-        mov dword ptr [esi + 4], 1 //004f8d58
-        shr eax, 0 //004f8d5f
-        mov dword ptr [esi], eax //004f8d62
-        mov dword ptr [esi + 8], ebx //004f8d64
-L_004f8d67:
-        mov eax, dword ptr [ebp - 0x104] //004f8d67
-        mov edx, dword ptr [eax + 8] //004f8d6d
-        lea ebx, [ebp - 0xf8] //004f8d70
-        mov byte ptr [edx], 0 //004f8d76
-        mov ecx, dword ptr [ebp - 0x104] //004f8d79
-        push ebx //004f8d7f
-        push dword ptr [ebp - 0xfc] //004f8d80
-        push dword ptr [ebp - 0x100] //004f8d86
-        call lrcTarget_00795b54 //004f8d8c
-L_004f8d91:
-        mov dword ptr [ebp - 4], 1 //004f8d91
-        mov edx, dword ptr [ebp - 0x12c] //004f8d98
-        test edx, edx //004f8d9e
-        je L_004f9c9a //004f8da0
-        cmp dword ptr [ebp - 0x130], 0 //004f8da6
-        jle L_004f9c9a //004f8dad
-L_004f8db3:
-        mov eax, dword ptr [ebp + 0xc] //004f8db3
-        push eax //004f8db6
-        push edx //004f8db7
-        mov edx, dword ptr [ebp - 0x20] //004f8db8
-        mov ecx, dword ptr [edx + 0x1c0] //004f8dbb
-        call lrcTarget_00687b98 //004f8dc1
-        lea eax, [ebp - 0x134] //004f8dc6
-        mov dword ptr [ebp - 0xec], eax //004f8dcc
-        mov dword ptr [ebp - 4], 2 //004f8dd2
-        mov dword ptr [ebp - 4], 0xffffffff //004f8dd9
-        mov eax, dword ptr [ebp - 0x12c] //004f8de0
-        test eax, eax //004f8de6
-        je L_004f8df6 //004f8de8
-        mov ecx, dword ptr [ebp - 0x128] //004f8dea
-        mov edx, dword ptr [ecx] //004f8df0
-        push eax //004f8df2
-        call dword ptr [edx + 0x24] //004f8df3
-L_004f8df6:
-        lea eax, [ebp - 0x144] //004f8df6
-        mov edx, dword ptr [ebp - 0x24] //004f8dfc
-        mov esi, dword ptr [raceEditor + 0x4434] //004f8dff
-        mov dword ptr [ebp - 0x114], eax //004f8e05
-        xor ecx, ecx //004f8e0b
-        mov dword ptr [ebp - 0x110], 0x10 //004f8e0d
-        mov dword ptr [ebp - 0x10c], offset raceText_color_d //004f8e17
-        mov dword ptr [ebp - 0x108], edx //004f8e21
-        mov dword ptr [ebp - 0x13c], ecx //004f8e27
-        mov dword ptr [ebp - 0x140], ecx //004f8e2d
-        mov dword ptr [ebp - 0x144], ecx //004f8e33
-        mov dword ptr [ebp - 0x138], esi //004f8e39
-        mov dword ptr [ebp - 0xe8], 1 //004f8e3f
-        mov dword ptr [ebp - 4], 3 //004f8e49
-        mov edi, dword ptr [ebp - 0x114] //004f8e50
-        cmp dword ptr [edi], 0 //004f8e56
-        jle L_004f8e64 //004f8e59
-        mov dword ptr [edi + 4], 1 //004f8e5b
-        jmp L_004f8e94 //004f8e62
-L_004f8e64:
-        mov esi, dword ptr [edi + 0xc] //004f8e64
-        mov eax, dword ptr [esi] //004f8e67
-        mov ecx, esi //004f8e69
-        push 1 //004f8e6b
-        push dword ptr [edi + 8] //004f8e6d
-        call dword ptr [eax + 0x20] //004f8e70
-        mov ebx, eax //004f8e73
-        mov edx, dword ptr [esi] //004f8e75
-        mov ecx, esi //004f8e77
-        push ebx //004f8e79
-        call dword ptr [edx + 8] //004f8e7a
-        test ebx, ebx //004f8e7d
-        je L_004f9c8b //004f8e7f
-        mov dword ptr [edi + 4], 1 //004f8e85
-        shr eax, 0 //004f8e8c
-        mov dword ptr [edi], eax //004f8e8f
-        mov dword ptr [edi + 8], ebx //004f8e91
-L_004f8e94:
-        mov eax, dword ptr [ebp - 0x114] //004f8e94
-        mov edx, dword ptr [eax + 8] //004f8e9a
-        lea ebx, [ebp - 0x108] //004f8e9d
-        mov byte ptr [edx], 0 //004f8ea3
-        mov ecx, dword ptr [ebp - 0x114] //004f8ea6
-        push ebx //004f8eac
-        push dword ptr [ebp - 0x10c] //004f8ead
-        push dword ptr [ebp - 0x110] //004f8eb3
-        call lrcTarget_00795b54 //004f8eb9
-L_004f8ebe:
-        mov dword ptr [ebp - 4], 4 //004f8ebe
-        mov edx, dword ptr [ebp - 0x13c] //004f8ec5
-        test edx, edx //004f8ecb
-        je L_004f9c81 //004f8ecd
-        cmp dword ptr [ebp - 0x140], 0 //004f8ed3
-        jle L_004f9c81 //004f8eda
-L_004f8ee0:
-        mov eax, dword ptr [ebp + 0x10] //004f8ee0
-        push eax //004f8ee3
-        push edx //004f8ee4
-        mov edx, dword ptr [ebp - 0x20] //004f8ee5
-        mov ecx, dword ptr [edx + 0x1c0] //004f8ee8
-        call lrcTarget_00687b98 //004f8eee
-        lea eax, [ebp - 0x144] //004f8ef3
-        mov dword ptr [ebp - 0xf4], eax //004f8ef9
-        mov dword ptr [ebp - 4], 5 //004f8eff
-        mov dword ptr [ebp - 4], 0xffffffff //004f8f06
-        mov eax, dword ptr [ebp - 0x13c] //004f8f0d
-        test eax, eax //004f8f13
-        je L_004f8f23 //004f8f15
-        mov ecx, dword ptr [ebp - 0x138] //004f8f17
-        mov edx, dword ptr [ecx] //004f8f1d
-        push eax //004f8f1f
-        call dword ptr [edx + 0x24] //004f8f20
-L_004f8f23:
-        movzx eax, byte ptr [ebp + 0x14] //004f8f23
-        test eax, eax //004f8f27
-        je L_004f93aa //004f8f29
-        mov eax, dword ptr [ebp - 0x20] //004f8f2f
-        mov edx, dword ptr [eax + 0x1c4] //004f8f32
-        lea ebx, [edx + 0x44] //004f8f38
-        mov ecx, dword ptr [edx + 0x48] //004f8f3b
-        test ecx, ecx //004f8f3e
-        mov dword ptr [ebp - 0x28], ecx //004f8f40
-        je L_004f9c60 //004f8f43
-L_004f8f49:
-        mov ecx, dword ptr [ebp + 0xc] //004f8f49
-        mov edx, dword ptr [ebp + 0x10] //004f8f4c
-        call lrcFn_004cee84 //004f8f4f
-        mov edx, dword ptr [eax] //004f8f54
-        mov dword ptr [ebp - 0x80], edx //004f8f56
-        mov ecx, dword ptr [eax + 4] //004f8f59
-        mov dword ptr [ebp - 0x7c], ecx //004f8f5c
-        mov esi, dword ptr [eax + 8] //004f8f5f
-        mov dword ptr [ebp - 0x78], esi //004f8f62
-        mov edi, dword ptr [eax + 0xc] //004f8f65
-        mov dword ptr [ebp - 0x74], edi //004f8f68
-        mov ebx, dword ptr [eax + 0x10] //004f8f6b
-        mov dword ptr [ebp - 0x70], ebx //004f8f6e
-        mov edx, dword ptr [eax + 0x14] //004f8f71
-        mov dword ptr [ebp - 0x6c], edx //004f8f74
-        mov edx, dword ptr [eax + 0x18] //004f8f77
-        mov dword ptr [ebp - 0x68], edx //004f8f7a
-        mov edx, dword ptr [eax + 0x1c] //004f8f7d
-        mov dword ptr [ebp - 0x64], edx //004f8f80
-        mov edx, dword ptr [eax + 0x20] //004f8f83
-        mov dword ptr [ebp - 0x60], edx //004f8f86
-        mov edx, dword ptr [eax + 0x24] //004f8f89
-        mov dword ptr [ebp - 0x5c], edx //004f8f8c
-        mov edx, dword ptr [eax + 0x28] //004f8f8f
-        mov dword ptr [ebp - 0x58], edx //004f8f92
-        mov edx, dword ptr [eax + 0x2c] //004f8f95
-        mov dword ptr [ebp - 0x54], edx //004f8f98
-        mov eax, dword ptr [eax + 0x30] //004f8f9b
-        mov edx, dword ptr [raceEditor + 0x4434] //004f8f9e
-        mov dword ptr [ebp - 0x50], eax //004f8fa4
-        lea eax, [ebp - 0x154] //004f8fa7
-        mov dword ptr [ebp - 0x124], eax //004f8fad
-        mov eax, 0 //004f8fb3
-        mov dword ptr [ebp - 0x120], edx //004f8fb8
-        mov dword ptr [ebp - 0x14c], eax //004f8fbe
-        mov dword ptr [ebp - 0x150], eax //004f8fc4
-        mov dword ptr [ebp - 0x154], eax //004f8fca
-        mov dword ptr [ebp - 0x148], edx //004f8fd0
-        mov dword ptr [ebp - 4], 6 //004f8fd6
-        cmp dword ptr [ebp - 0x120], 0 //004f8fdd
-        je L_004f9bd6 //004f8fe4
-L_004f8fea:
-        mov dword ptr [ebp - 4], 7 //004f8fea
-        mov eax, dword ptr [ebp + 8] //004f8ff1
-        test eax, eax //004f8ff4
-        je L_004f9af8 //004f8ff6
-        mov eax, dword ptr [ebp + 8] //004f8ffc
-        cmp eax, 1 //004f8fff
-        je L_004f9a12 //004f9002
-        mov eax, dword ptr [ebp + 8] //004f9008
-        cmp eax, 2 //004f900b
-        je L_004f912d //004f900e
-        mov eax, dword ptr [ebp + 8] //004f9014
-        cmp eax, 3 //004f9017
-        jne L_004f909f //004f901a
-        mov eax, offset raceText_Roof //004f9020
-        test eax, eax //004f9025
-        je L_004f93c3 //004f9027
-        mov eax, dword ptr [ebp - 0x154] //004f902d
-        cmp eax, 5 //004f9033
-        jl L_004f904a //004f9036
-        mov dword ptr [ebp - 0x150], 5 //004f9038
-        mov ebx, dword ptr [ebp - 0x14c] //004f9042
-        jmp L_004f908a //004f9048
-L_004f904a:
-        mov esi, dword ptr [ebp - 0x148] //004f904a
-        mov eax, dword ptr [esi] //004f9050
-        mov ecx, esi //004f9052
-        push 5 //004f9054
-        push dword ptr [ebp - 0x14c] //004f9056
-        call dword ptr [eax + 0x20] //004f905c
-        mov ebx, eax //004f905f
-        mov edx, dword ptr [esi] //004f9061
-        mov ecx, esi //004f9063
-        push ebx //004f9065
-        call dword ptr [edx + 8] //004f9066
-        test ebx, ebx //004f9069
-        je L_004f91a2 //004f906b
-        mov dword ptr [ebp - 0x150], 5 //004f9071
-        shr eax, 0 //004f907b
-        mov dword ptr [ebp - 0x154], eax //004f907e
-        mov dword ptr [ebp - 0x14c], ebx //004f9084
-L_004f908a:
-        mov edi, offset raceText_Roof //004f908a
-        mov esi, dword ptr [edi] //004f908f
-        movzx edx, byte ptr [edi + 4] //004f9091
-        mov dword ptr [ebx], esi //004f9095
-        mov byte ptr [ebx + 4], dl //004f9097
-        jmp L_004f91a2 //004f909a
-L_004f909f:
-        mov eax, dword ptr [ebp + 8] //004f909f
-        cmp eax, 4 //004f90a2
-        jne L_004f91a2 //004f90a5
-        mov eax, offset raceText_Interior //004f90ab
-        test eax, eax //004f90b0
-        je L_004f9426 //004f90b2
-        mov eax, dword ptr [ebp - 0x154] //004f90b8
-        cmp eax, 9 //004f90be
-        jl L_004f90d5 //004f90c1
-        mov dword ptr [ebp - 0x150], 9 //004f90c3
-        mov ebx, dword ptr [ebp - 0x14c] //004f90cd
-        jmp L_004f9115 //004f90d3
-L_004f90d5:
-        mov esi, dword ptr [ebp - 0x148] //004f90d5
-        mov eax, dword ptr [esi] //004f90db
-        mov ecx, esi //004f90dd
-        push 9 //004f90df
-        push dword ptr [ebp - 0x14c] //004f90e1
-        call dword ptr [eax + 0x20] //004f90e7
-        mov ebx, eax //004f90ea
-        mov edx, dword ptr [esi] //004f90ec
-        mov ecx, esi //004f90ee
-        push ebx //004f90f0
-        call dword ptr [edx + 8] //004f90f1
-        test ebx, ebx //004f90f4
-        je L_004f91a2 //004f90f6
-        mov dword ptr [ebp - 0x150], 9 //004f90fc
-        shr eax, 0 //004f9106
-        mov dword ptr [ebp - 0x154], eax //004f9109
-        mov dword ptr [ebp - 0x14c], ebx //004f910f
-L_004f9115:
-        mov edx, offset raceText_Interior //004f9115
-        mov esi, dword ptr [edx] //004f911a
-        mov edi, dword ptr [edx + 4] //004f911c
-        mov dword ptr [ebx], esi //004f911f
-        movzx ecx, byte ptr [edx + 8] //004f9121
-        mov dword ptr [ebx + 4], edi //004f9125
-        mov byte ptr [ebx + 8], cl //004f9128
-        jmp L_004f91a2 //004f912b
-L_004f912d:
-        mov eax, offset raceText_Spoiler //004f912d
-        test eax, eax //004f9132
-        je L_004f99af //004f9134
-        mov eax, dword ptr [ebp - 0x154] //004f913a
-        cmp eax, 8 //004f9140
-        jl L_004f9157 //004f9143
-        mov dword ptr [ebp - 0x150], 8 //004f9145
-        mov ebx, dword ptr [ebp - 0x14c] //004f914f
-        jmp L_004f9193 //004f9155
-L_004f9157:
-        mov esi, dword ptr [ebp - 0x148] //004f9157
-        mov eax, dword ptr [esi] //004f915d
-        mov ecx, esi //004f915f
-        push 8 //004f9161
-        push dword ptr [ebp - 0x14c] //004f9163
-        call dword ptr [eax + 0x20] //004f9169
-        mov ebx, eax //004f916c
-        mov edx, dword ptr [esi] //004f916e
-        mov ecx, esi //004f9170
-        push ebx //004f9172
-        call dword ptr [edx + 8] //004f9173
-        test ebx, ebx //004f9176
-        je L_004f91a2 //004f9178
-        mov dword ptr [ebp - 0x150], 8 //004f917a
-        shr eax, 0 //004f9184
-        mov dword ptr [ebp - 0x154], eax //004f9187
-        mov dword ptr [ebp - 0x14c], ebx //004f918d
-L_004f9193:
-        mov ecx, offset raceText_Spoiler //004f9193
-        mov edx, dword ptr [ecx] //004f9198
-        mov esi, dword ptr [ecx + 4] //004f919a
-        mov dword ptr [ebx], edx //004f919d
-        mov dword ptr [ebx + 4], esi //004f919f
-L_004f91a2:
-        mov eax, dword ptr [ebp - 0x28] //004f91a2
-        mov edx, dword ptr [eax + 0x230] //004f91a5
-        mov ecx, dword ptr [edx + 0xc] //004f91ab
-        mov dword ptr [ebp - 0x1c], ecx //004f91ae
-        mov ecx, dword ptr [ecx + 0x28] //004f91b1
-        test ecx, ecx //004f91b4
-        je L_004f98fb //004f91b6
-        mov edx, dword ptr [raceEditor + 0x4428] //004f91bc
-        mov eax, 0 //004f91c2
-        mov dword ptr [ebp - 0xd8], eax //004f91c7
-        mov dword ptr [ebp - 0xdc], eax //004f91cd
-        mov dword ptr [ebp - 0xe0], eax //004f91d3
-        mov dword ptr [ebp - 0xd4], edx //004f91d9
-        mov dword ptr [ebp - 4], 8 //004f91df
-        mov ebx, dword ptr [ecx] //004f91e6
-        lea edx, [ebp - 0x154] //004f91e8
-        lea eax, [ebp - 0xe0] //004f91ee
-        push eax //004f91f4
-        push edx //004f91f5
-        call dword ptr [ebx + 0x68] //004f91f6
-        lea eax, [ebp - 0x154] //004f91f9
-        mov edx, dword ptr [ebp - 0x1c] //004f91ff
-        mov ecx, dword ptr [edx + 0x2c] //004f9202
-        push dword ptr [ebp - 0x80] //004f9205
-        push eax //004f9208
-        call lrcTarget_0041f99c //004f9209
-        mov eax, dword ptr [ebp - 0x1c] //004f920e
-        mov ecx, dword ptr [eax + 0x2c] //004f9211
-        call lrcFn_0041f8c4 //004f9214
-        mov ecx, offset raceText_min_reflect //004f9219
-        call lrcTarget_00646b18 //004f921e
-        mov dword ptr [ebp - 0x14], eax //004f9223
-        cmp eax, -1 //004f9226
-        je L_004f94e9 //004f9229
-        xor eax, eax //004f922f
-        cmp dword ptr [ebp - 0xdc], 0 //004f9231
-        mov dword ptr [ebp - 0x24], eax //004f9238
-        jle L_004f94e9 //004f923b
-L_004f9241:
-        mov ebx, dword ptr [ebp - 0x24] //004f9241
-        lea edi, [ebx + ebx] //004f9244
-        mov esi, dword ptr [ebp - 0xd8] //004f9247
-        mov ebx, dword ptr [esi + edi*8 + 0xc] //004f924d
-        xor eax, eax //004f9251
-        mov dword ptr [ebp - 0x8c], ebx //004f9253
-        mov dword ptr [ebp - 0x94], eax //004f9259
-        mov dword ptr [ebp - 0x98], eax //004f925f
-        mov eax, dword ptr [esi + edi*8 + 4] //004f9265
-        test eax, eax //004f9269
-        jne L_004f9280 //004f926b
-        xor eax, eax //004f926d
-        mov dword ptr [ebp - 0x20], eax //004f926f
-        mov dword ptr [ebp - 0x90], 0 //004f9272
-        xor eax, eax //004f927c
-        jmp L_004f92a4 //004f927e
-L_004f9280:
-        mov edx, dword ptr [ebx] //004f9280
-        mov ecx, ebx //004f9282
-        push eax //004f9284
-        call dword ptr [edx + 0x10] //004f9285
-        mov dword ptr [ebp - 0x20], eax //004f9288
-        mov edx, dword ptr [ebx] //004f928b
-        mov ecx, ebx //004f928d
-        push eax //004f928f
-        call dword ptr [edx + 8] //004f9290
-        mov edx, dword ptr [ebp - 0x20] //004f9293
-        test edx, edx //004f9296
-        mov dword ptr [ebp - 0x90], edx //004f9298
-        je L_004f92c5 //004f929e
-L_004f92a4:
-        mov edx, dword ptr [esi + edi*8 + 4] //004f92a4
-        mov dword ptr [ebp - 0x94], edx //004f92a8
-        mov dword ptr [ebp - 0x98], eax //004f92ae
-        mov eax, dword ptr [ebp - 0x20] //004f92b4
-        push edx //004f92b7
-        push dword ptr [esi + edi*8 + 8] //004f92b8
-        push eax //004f92bc
-        call lrcTarget_007bde60 //004f92bd
-        add esp, 0xc //004f92c2
-L_004f92c5:
-        mov dword ptr [ebp - 4], 9 //004f92c5
-        mov eax, dword ptr [ebp - 0x1c] //004f92cc
-        mov ecx, dword ptr [eax + 0x20] //004f92cf
-        mov eax, dword ptr [ebp - 0x90] //004f92d2
-        test eax, eax //004f92d8
-        je L_004f99a5 //004f92da
-        cmp dword ptr [ebp - 0x94], 0 //004f92e0
-        jle L_004f99a5 //004f92e7
-L_004f92ed:
-        push eax //004f92ed
-        call lrcTarget_00698c88 //004f92ee
-        mov dword ptr [ebp - 0x20], eax //004f92f3
-        test eax, eax //004f92f6
-        jl L_004f94a6 //004f92f8
-        xor eax, eax //004f92fe
-        mov edx, dword ptr [ebp - 0x1c] //004f9300
-        cmp dword ptr [edx + 0x10], 0 //004f9303
-        mov dword ptr [ebp - 0x18], eax //004f9307
-        jle L_004f94a6 //004f930a
-L_004f9310:
-        mov eax, dword ptr [ebp - 0x1c] //004f9310
-        mov edx, dword ptr [eax + 0x14] //004f9313
-        mov ecx, dword ptr [ebp - 0x18] //004f9316
-        mov ecx, dword ptr [edx + ecx*8] //004f9319
-        test ecx, ecx //004f931c
-        mov dword ptr [ebp - 0x38], ecx //004f931e
-        je L_004f9328 //004f9321
-        call lrcFn_006880ec //004f9323
-L_004f9328:
-        mov dword ptr [ebp - 0x44], 1 //004f9328
-        mov dword ptr [ebp - 4], 0xa //004f932f
-        mov eax, dword ptr [ebp - 0x20] //004f9336
-        mov ecx, dword ptr [ebp - 0x38] //004f9339
-        push eax //004f933c
-        call lrcFn_0068ae48 //004f933d
-        test eax, eax //004f9342
-        je L_004f9378 //004f9344
-        mov esi, dword ptr [eax + 0xc] //004f9346
-        test esi, esi //004f9349
-        je L_004f9489 //004f934b
-        xor ebx, ebx //004f9351
-        cmp dword ptr [esi + 4], 0 //004f9353
-        jle L_004f9378 //004f9357
-L_004f9359:
-        lea edi, [ebx + ebx] //004f9359
-        add edi, edi //004f935c
-        mov edx, dword ptr [esi + 8] //004f935e
-        mov ecx, dword ptr [edx + edi*8 + 4] //004f9361
-        mov eax, dword ptr [ecx] //004f9365
-        lea edx, [ebp - 0x7c] //004f9367
-        push edx //004f936a
-        mov edx, dword ptr [ebp - 0x14] //004f936b
-        push edx //004f936e
-        call dword ptr [eax + 0x3c] //004f936f
-        inc ebx //004f9372
-        cmp ebx, dword ptr [esi + 4] //004f9373
-        jl L_004f9359 //004f9376
-L_004f9378:
-        mov dword ptr [ebp - 4], 9 //004f9378
-        mov ecx, dword ptr [ebp - 0x38] //004f937f
-        test ecx, ecx //004f9382
-        mov dword ptr [ebp - 0x38], 0 //004f9384
-        je L_004f9392 //004f938b
-        call lrcFn_00688104 //004f938d
-L_004f9392:
-        mov eax, dword ptr [ebp - 0x18] //004f9392
-        inc eax //004f9395
-        mov edx, dword ptr [ebp - 0x1c] //004f9396
-        mov dword ptr [ebp - 0x18], eax //004f9399
-        cmp eax, dword ptr [edx + 0x10] //004f939c
-        jl L_004f9310 //004f939f
-        jmp L_004f94a6 //004f93a5
-L_004f93aa:
-        mov edi, dword ptr [ebp - 0x34] //004f93aa
-        mov esi, dword ptr [ebp - 0x30] //004f93ad
-        mov ebx, dword ptr [ebp - 0x2c] //004f93b0
-        mov ecx, dword ptr [ebp - 0xc] //004f93b3
-        // 004f93b6 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //004f93bd
-        pop ebp //004f93bf
-        ret 0x10 //004f93c0
-L_004f93c3:
-        cmp dword ptr [ebp - 0x154], 0 //004f93c3
-        jle L_004f93de //004f93ca
-        mov dword ptr [ebp - 0x150], 1 //004f93cc
-        mov ebx, dword ptr [ebp - 0x14c] //004f93d6
-        jmp L_004f941e //004f93dc
-L_004f93de:
-        mov esi, dword ptr [ebp - 0x148] //004f93de
-        mov eax, dword ptr [esi] //004f93e4
-        mov ecx, esi //004f93e6
-        push 1 //004f93e8
-        push dword ptr [ebp - 0x14c] //004f93ea
-        call dword ptr [eax + 0x20] //004f93f0
-        mov ebx, eax //004f93f3
-        mov edx, dword ptr [esi] //004f93f5
-        mov ecx, esi //004f93f7
-        push ebx //004f93f9
-        call dword ptr [edx + 8] //004f93fa
-        test ebx, ebx //004f93fd
-        je L_004f91a2 //004f93ff
-        mov dword ptr [ebp - 0x150], 1 //004f9405
-        shr eax, 0 //004f940f
-        mov dword ptr [ebp - 0x154], eax //004f9412
-        mov dword ptr [ebp - 0x14c], ebx //004f9418
-L_004f941e:
-        mov byte ptr [ebx], 0 //004f941e
-        jmp L_004f91a2 //004f9421
-L_004f9426:
-        cmp dword ptr [ebp - 0x154], 0 //004f9426
-        jle L_004f9441 //004f942d
-        mov dword ptr [ebp - 0x150], 1 //004f942f
-        mov ebx, dword ptr [ebp - 0x14c] //004f9439
-        jmp L_004f9481 //004f943f
-L_004f9441:
-        mov esi, dword ptr [ebp - 0x148] //004f9441
-        mov eax, dword ptr [esi] //004f9447
-        mov ecx, esi //004f9449
-        push 1 //004f944b
-        push dword ptr [ebp - 0x14c] //004f944d
-        call dword ptr [eax + 0x20] //004f9453
-        mov ebx, eax //004f9456
-        mov edx, dword ptr [esi] //004f9458
-        mov ecx, esi //004f945a
-        push ebx //004f945c
-        call dword ptr [edx + 8] //004f945d
-        test ebx, ebx //004f9460
-        je L_004f91a2 //004f9462
-        mov dword ptr [ebp - 0x150], 1 //004f9468
-        shr eax, 0 //004f9472
-        mov dword ptr [ebp - 0x154], eax //004f9475
-        mov dword ptr [ebp - 0x14c], ebx //004f947b
-L_004f9481:
-        mov byte ptr [ebx], 0 //004f9481
-        jmp L_004f91a2 //004f9484
-L_004f9489:
-        xor eax, eax //004f9489
-        mov ecx, dword ptr [ebp - 0x38] //004f948b
-        test ecx, ecx //004f948e
-        mov dword ptr [ebp - 0x44], eax //004f9490
-        mov dword ptr [ebp - 0x38], eax //004f9493
-        je L_004f9392 //004f9496
-        call lrcFn_00688104 //004f949c
-        jmp L_004f9392 //004f94a1
-L_004f94a6:
-        lea eax, [ebp - 0x98] //004f94a6
-        mov dword ptr [ebp - 0xbc], eax //004f94ac
-        mov dword ptr [ebp - 4], 0xb //004f94b2
-        mov dword ptr [ebp - 4], 8 //004f94b9
-        mov eax, dword ptr [ebp - 0x90] //004f94c0
-        test eax, eax //004f94c6
-        je L_004f94d6 //004f94c8
-        mov ecx, dword ptr [ebp - 0x8c] //004f94ca
-        mov edx, dword ptr [ecx] //004f94d0
-        push eax //004f94d2
-        call dword ptr [edx + 0x24] //004f94d3
-L_004f94d6:
-        mov eax, dword ptr [ebp - 0x24] //004f94d6
-        inc eax //004f94d9
-        cmp eax, dword ptr [ebp - 0xdc] //004f94da
-        mov dword ptr [ebp - 0x24], eax //004f94e0
-        jl L_004f9241 //004f94e3
-L_004f94e9:
-        mov ecx, offset raceText_max_reflect //004f94e9
-        call lrcTarget_00646b18 //004f94ee
-        mov dword ptr [ebp - 0x14], eax //004f94f3
-        cmp eax, -1 //004f94f6
-        je L_004f96b8 //004f94f9
-        xor eax, eax //004f94ff
-        cmp dword ptr [ebp - 0xdc], 0 //004f9501
-        mov dword ptr [ebp - 0x24], eax //004f9508
-        jle L_004f96b8 //004f950b
-L_004f9511:
-        mov ebx, dword ptr [ebp - 0x24] //004f9511
-        lea edi, [ebx + ebx] //004f9514
-        mov esi, dword ptr [ebp - 0xd8] //004f9517
-        mov ebx, dword ptr [esi + edi*8 + 0xc] //004f951d
-        xor eax, eax //004f9521
-        mov dword ptr [ebp - 0x9c], ebx //004f9523
-        mov dword ptr [ebp - 0xa4], eax //004f9529
-        mov dword ptr [ebp - 0xa8], eax //004f952f
-        mov eax, dword ptr [esi + edi*8 + 4] //004f9535
-        test eax, eax //004f9539
-        jne L_004f9550 //004f953b
-        xor eax, eax //004f953d
-        mov dword ptr [ebp - 0x20], eax //004f953f
-        mov dword ptr [ebp - 0xa0], 0 //004f9542
-        xor eax, eax //004f954c
-        jmp L_004f9574 //004f954e
-L_004f9550:
-        mov edx, dword ptr [ebx] //004f9550
-        mov ecx, ebx //004f9552
-        push eax //004f9554
-        call dword ptr [edx + 0x10] //004f9555
-        mov dword ptr [ebp - 0x20], eax //004f9558
-        mov edx, dword ptr [ebx] //004f955b
-        mov ecx, ebx //004f955d
-        push eax //004f955f
-        call dword ptr [edx + 8] //004f9560
-        mov edx, dword ptr [ebp - 0x20] //004f9563
-        test edx, edx //004f9566
-        mov dword ptr [ebp - 0xa0], edx //004f9568
-        je L_004f9595 //004f956e
-L_004f9574:
-        mov edx, dword ptr [esi + edi*8 + 4] //004f9574
-        mov dword ptr [ebp - 0xa4], edx //004f9578
-        mov dword ptr [ebp - 0xa8], eax //004f957e
-        mov eax, dword ptr [ebp - 0x20] //004f9584
-        push edx //004f9587
-        push dword ptr [esi + edi*8 + 8] //004f9588
-        push eax //004f958c
-        call lrcTarget_007bde60 //004f958d
-        add esp, 0xc //004f9592
-L_004f9595:
-        mov dword ptr [ebp - 4], 0xc //004f9595
-        mov eax, dword ptr [ebp - 0x1c] //004f959c
-        mov ecx, dword ptr [eax + 0x20] //004f959f
-        mov eax, dword ptr [ebp - 0xa0] //004f95a2
-        test eax, eax //004f95a8
-        je L_004f999b //004f95aa
-        cmp dword ptr [ebp - 0xa4], 0 //004f95b0
-        jle L_004f999b //004f95b7
-L_004f95bd:
-        push eax //004f95bd
-        call lrcTarget_00698c88 //004f95be
-        mov dword ptr [ebp - 0x20], eax //004f95c3
-        test eax, eax //004f95c6
-        jl L_004f9675 //004f95c8
-        xor eax, eax //004f95ce
-        mov edx, dword ptr [ebp - 0x1c] //004f95d0
-        cmp dword ptr [edx + 0x10], 0 //004f95d3
-        mov dword ptr [ebp - 0x18], eax //004f95d7
-        jle L_004f9675 //004f95da
-L_004f95e0:
-        mov eax, dword ptr [ebp - 0x1c] //004f95e0
-        mov edx, dword ptr [eax + 0x14] //004f95e3
-        mov ecx, dword ptr [ebp - 0x18] //004f95e6
-        mov ecx, dword ptr [edx + ecx*8] //004f95e9
-        test ecx, ecx //004f95ec
-        mov dword ptr [ebp - 0x3c], ecx //004f95ee
-        je L_004f95f8 //004f95f1
-        call lrcFn_006880ec //004f95f3
-L_004f95f8:
-        mov dword ptr [ebp - 0x48], 1 //004f95f8
-        mov dword ptr [ebp - 4], 0xd //004f95ff
-        mov eax, dword ptr [ebp - 0x20] //004f9606
-        mov ecx, dword ptr [ebp - 0x3c] //004f9609
-        push eax //004f960c
-        call lrcFn_0068ae48 //004f960d
-        test eax, eax //004f9612
-        je L_004f9648 //004f9614
-        mov esi, dword ptr [eax + 0xc] //004f9616
-        test esi, esi //004f9619
-        je L_004f997e //004f961b
-        xor ebx, ebx //004f9621
-        cmp dword ptr [esi + 4], 0 //004f9623
-        jle L_004f9648 //004f9627
-L_004f9629:
-        lea edi, [ebx + ebx] //004f9629
-        add edi, edi //004f962c
-        mov edx, dword ptr [esi + 8] //004f962e
-        mov ecx, dword ptr [edx + edi*8 + 4] //004f9631
-        mov eax, dword ptr [ecx] //004f9635
-        lea edx, [ebp - 0x6c] //004f9637
-        push edx //004f963a
-        mov edx, dword ptr [ebp - 0x14] //004f963b
-        push edx //004f963e
-        call dword ptr [eax + 0x3c] //004f963f
-        inc ebx //004f9642
-        cmp ebx, dword ptr [esi + 4] //004f9643
-        jl L_004f9629 //004f9646
-L_004f9648:
-        mov dword ptr [ebp - 4], 0xc //004f9648
-        mov ecx, dword ptr [ebp - 0x3c] //004f964f
-        test ecx, ecx //004f9652
-        mov dword ptr [ebp - 0x3c], 0 //004f9654
-        je L_004f9662 //004f965b
-        call lrcFn_00688104 //004f965d
-L_004f9662:
-        mov eax, dword ptr [ebp - 0x18] //004f9662
-        inc eax //004f9665
-        mov edx, dword ptr [ebp - 0x1c] //004f9666
-        mov dword ptr [ebp - 0x18], eax //004f9669
-        cmp eax, dword ptr [edx + 0x10] //004f966c
-        jl L_004f95e0 //004f966f
-L_004f9675:
-        lea eax, [ebp - 0xa8] //004f9675
-        mov dword ptr [ebp - 0xc4], eax //004f967b
-        mov dword ptr [ebp - 4], 0xe //004f9681
-        mov dword ptr [ebp - 4], 8 //004f9688
-        mov eax, dword ptr [ebp - 0xa0] //004f968f
-        test eax, eax //004f9695
-        je L_004f96a5 //004f9697
-        mov ecx, dword ptr [ebp - 0x9c] //004f9699
-        mov edx, dword ptr [ecx] //004f969f
-        push eax //004f96a1
-        call dword ptr [edx + 0x24] //004f96a2
-L_004f96a5:
-        mov eax, dword ptr [ebp - 0x24] //004f96a5
-        inc eax //004f96a8
-        cmp eax, dword ptr [ebp - 0xdc] //004f96a9
-        mov dword ptr [ebp - 0x24], eax //004f96af
-        jl L_004f9511 //004f96b2
-L_004f96b8:
-        mov ecx, offset raceText_specular_color //004f96b8
-        call lrcTarget_00646b18 //004f96bd
-        mov dword ptr [ebp - 0x14], eax //004f96c2
-        cmp eax, -1 //004f96c5
-        je L_004f9973 //004f96c8
-        xor eax, eax //004f96ce
-        mov edx, dword ptr [ebp - 0xdc] //004f96d0
-        test edx, edx //004f96d6
-        mov dword ptr [ebp - 0x24], eax //004f96d8
-        jle L_004f988a //004f96db
-L_004f96e1:
-        mov ebx, dword ptr [ebp - 0x24] //004f96e1
-        lea edi, [ebx + ebx] //004f96e4
-        mov esi, dword ptr [ebp - 0xd8] //004f96e7
-        mov ebx, dword ptr [esi + edi*8 + 0xc] //004f96ed
-        xor eax, eax //004f96f1
-        mov dword ptr [ebp - 0xac], ebx //004f96f3
-        mov dword ptr [ebp - 0xb4], eax //004f96f9
-        mov dword ptr [ebp - 0xb8], eax //004f96ff
-        mov eax, dword ptr [esi + edi*8 + 4] //004f9705
-        test eax, eax //004f9709
-        jne L_004f9720 //004f970b
-        xor eax, eax //004f970d
-        mov dword ptr [ebp - 0x20], eax //004f970f
-        mov dword ptr [ebp - 0xb0], 0 //004f9712
-        xor eax, eax //004f971c
-        jmp L_004f9744 //004f971e
-L_004f9720:
-        mov edx, dword ptr [ebx] //004f9720
-        mov ecx, ebx //004f9722
-        push eax //004f9724
-        call dword ptr [edx + 0x10] //004f9725
-        mov dword ptr [ebp - 0x20], eax //004f9728
-        mov edx, dword ptr [ebx] //004f972b
-        mov ecx, ebx //004f972d
-        push eax //004f972f
-        call dword ptr [edx + 8] //004f9730
-        mov edx, dword ptr [ebp - 0x20] //004f9733
-        test edx, edx //004f9736
-        mov dword ptr [ebp - 0xb0], edx //004f9738
-        je L_004f9765 //004f973e
-L_004f9744:
-        mov edx, dword ptr [esi + edi*8 + 4] //004f9744
-        mov dword ptr [ebp - 0xb4], edx //004f9748
-        mov dword ptr [ebp - 0xb8], eax //004f974e
-        mov eax, dword ptr [ebp - 0x20] //004f9754
-        push edx //004f9757
-        push dword ptr [esi + edi*8 + 8] //004f9758
-        push eax //004f975c
-        call lrcTarget_007bde60 //004f975d
-        add esp, 0xc //004f9762
-L_004f9765:
-        mov dword ptr [ebp - 4], 0xf //004f9765
-        mov eax, dword ptr [ebp - 0x1c] //004f976c
-        mov ecx, dword ptr [eax + 0x20] //004f976f
-        mov eax, dword ptr [ebp - 0xb0] //004f9772
-        test eax, eax //004f9778
-        je L_004f9969 //004f977a
-        cmp dword ptr [ebp - 0xb4], 0 //004f9780
-        jle L_004f9969 //004f9787
-L_004f978d:
-        push eax //004f978d
-        call lrcTarget_00698c88 //004f978e
-        mov dword ptr [ebp - 0x20], eax //004f9793
-        test eax, eax //004f9796
-        jl L_004f9845 //004f9798
-        xor eax, eax //004f979e
-        mov edx, dword ptr [ebp - 0x1c] //004f97a0
-        cmp dword ptr [edx + 0x10], 0 //004f97a3
-        mov dword ptr [ebp - 0x18], eax //004f97a7
-        jle L_004f9845 //004f97aa
-L_004f97b0:
-        mov eax, dword ptr [ebp - 0x1c] //004f97b0
-        mov edx, dword ptr [eax + 0x14] //004f97b3
-        mov ecx, dword ptr [ebp - 0x18] //004f97b6
-        mov ecx, dword ptr [edx + ecx*8] //004f97b9
-        test ecx, ecx //004f97bc
-        mov dword ptr [ebp - 0x40], ecx //004f97be
-        je L_004f97c8 //004f97c1
-        call lrcFn_006880ec //004f97c3
-L_004f97c8:
-        mov dword ptr [ebp - 0x4c], 1 //004f97c8
-        mov dword ptr [ebp - 4], 0x10 //004f97cf
-        mov eax, dword ptr [ebp - 0x20] //004f97d6
-        mov ecx, dword ptr [ebp - 0x40] //004f97d9
-        push eax //004f97dc
-        call lrcFn_0068ae48 //004f97dd
-        test eax, eax //004f97e2
-        je L_004f9818 //004f97e4
-        mov esi, dword ptr [eax + 0xc] //004f97e6
-        test esi, esi //004f97e9
-        je L_004f994c //004f97eb
-        xor ebx, ebx //004f97f1
-        cmp dword ptr [esi + 4], 0 //004f97f3
-        jle L_004f9818 //004f97f7
-L_004f97f9:
-        lea edi, [ebx + ebx] //004f97f9
-        add edi, edi //004f97fc
-        mov edx, dword ptr [esi + 8] //004f97fe
-        mov ecx, dword ptr [edx + edi*8 + 4] //004f9801
-        mov eax, dword ptr [ecx] //004f9805
-        lea edx, [ebp - 0x5c] //004f9807
-        push edx //004f980a
-        mov edx, dword ptr [ebp - 0x14] //004f980b
-        push edx //004f980e
-        call dword ptr [eax + 0x3c] //004f980f
-        inc ebx //004f9812
-        cmp ebx, dword ptr [esi + 4] //004f9813
-        jl L_004f97f9 //004f9816
-L_004f9818:
-        mov dword ptr [ebp - 4], 0xf //004f9818
-        mov ecx, dword ptr [ebp - 0x40] //004f981f
-        test ecx, ecx //004f9822
-        mov dword ptr [ebp - 0x40], 0 //004f9824
-        je L_004f9832 //004f982b
-        call lrcFn_00688104 //004f982d
-L_004f9832:
-        mov eax, dword ptr [ebp - 0x18] //004f9832
-        inc eax //004f9835
-        mov edx, dword ptr [ebp - 0x1c] //004f9836
-        mov dword ptr [ebp - 0x18], eax //004f9839
-        cmp eax, dword ptr [edx + 0x10] //004f983c
-        jl L_004f97b0 //004f983f
-L_004f9845:
-        lea eax, [ebp - 0xb8] //004f9845
-        mov dword ptr [ebp - 0xcc], eax //004f984b
-        mov dword ptr [ebp - 4], 0x11 //004f9851
-        mov dword ptr [ebp - 4], 8 //004f9858
-        mov eax, dword ptr [ebp - 0xb0] //004f985f
-        test eax, eax //004f9865
-        je L_004f9875 //004f9867
-        mov ecx, dword ptr [ebp - 0xac] //004f9869
-        mov edx, dword ptr [ecx] //004f986f
-        push eax //004f9871
-        call dword ptr [edx + 0x24] //004f9872
-L_004f9875:
-        mov eax, dword ptr [ebp - 0x24] //004f9875
-        inc eax //004f9878
-        mov edx, dword ptr [ebp - 0xdc] //004f9879
-        mov dword ptr [ebp - 0x24], eax //004f987f
-        cmp eax, edx //004f9882
-        jl L_004f96e1 //004f9884
-L_004f988a:
-        mov dword ptr [ebp - 4], 7 //004f988a
-        xor eax, eax //004f9891
-        test edx, edx //004f9893
-        mov dword ptr [ebp - 0x20], eax //004f9895
-        jle L_004f98e5 //004f9898
-L_004f989a:
-        mov eax, dword ptr [ebp - 0x20] //004f989a
-        lea edx, [eax + eax] //004f989d
-        add edx, edx //004f98a0
-        add edx, edx //004f98a2
-        add edx, edx //004f98a4
-        add edx, dword ptr [ebp - 0xd8] //004f98a6
-        mov dword ptr [ebp - 0x84], edx //004f98ac
-        mov dword ptr [ebp - 4], 0x12 //004f98b2
-        mov dword ptr [ebp - 4], 7 //004f98b9
-        mov eax, dword ptr [ebp - 0x84] //004f98c0
-        mov edx, dword ptr [eax + 8] //004f98c6
-        test edx, edx //004f98c9
-        je L_004f98d6 //004f98cb
-        mov ecx, dword ptr [eax + 0xc] //004f98cd
-        mov eax, dword ptr [ecx] //004f98d0
-        push edx //004f98d2
-        call dword ptr [eax + 0x24] //004f98d3
-L_004f98d6:
-        mov eax, dword ptr [ebp - 0x20] //004f98d6
-        inc eax //004f98d9
-        cmp eax, dword ptr [ebp - 0xdc] //004f98da
-        mov dword ptr [ebp - 0x20], eax //004f98e0
-        jl L_004f989a //004f98e3
-L_004f98e5:
-        mov eax, dword ptr [ebp - 0xd8] //004f98e5
-        test eax, eax //004f98eb
-        je L_004f98fb //004f98ed
-        mov ecx, dword ptr [ebp - 0xd4] //004f98ef
-        mov edx, dword ptr [ecx] //004f98f5
-        push eax //004f98f7
-        call dword ptr [edx + 0x24] //004f98f8
-L_004f98fb:
-        lea eax, [ebp - 0x154] //004f98fb
-        mov edx, dword ptr [ebp - 0x28] //004f9901
-        lea ecx, [ebp - 0x80] //004f9904
-        push eax //004f9907
-        push dword ptr [edx + 0x654] //004f9908
-        call lrcFn_0049a748 //004f990e
-        lea eax, [ebp - 0x154] //004f9913
-        mov dword ptr [ebp - 0x11c], eax //004f9919
-        mov dword ptr [ebp - 4], 0x13 //004f991f
-        mov dword ptr [ebp - 4], 0xffffffff //004f9926
-        mov eax, dword ptr [ebp - 0x14c] //004f992d
-        test eax, eax //004f9933
-        je L_004f93aa //004f9935
-        mov ecx, dword ptr [ebp - 0x148] //004f993b
-        mov edx, dword ptr [ecx] //004f9941
-        push eax //004f9943
-        call dword ptr [edx + 0x24] //004f9944
-        jmp L_004f93aa //004f9947
-L_004f994c:
-        xor eax, eax //004f994c
-        mov ecx, dword ptr [ebp - 0x40] //004f994e
-        test ecx, ecx //004f9951
-        mov dword ptr [ebp - 0x4c], eax //004f9953
-        mov dword ptr [ebp - 0x40], eax //004f9956
-        je L_004f9832 //004f9959
-        call lrcFn_00688104 //004f995f
-        jmp L_004f9832 //004f9964
-L_004f9969:
-        mov eax, offset raceText_empty //004f9969
-        jmp L_004f978d //004f996e
-L_004f9973:
-        mov edx, dword ptr [ebp - 0xdc] //004f9973
-        jmp L_004f988a //004f9979
-L_004f997e:
-        xor eax, eax //004f997e
-        mov ecx, dword ptr [ebp - 0x3c] //004f9980
-        test ecx, ecx //004f9983
-        mov dword ptr [ebp - 0x48], eax //004f9985
-        mov dword ptr [ebp - 0x3c], eax //004f9988
-        je L_004f9662 //004f998b
-        call lrcFn_00688104 //004f9991
-        jmp L_004f9662 //004f9996
-L_004f999b:
-        mov eax, offset raceText_empty //004f999b
-        jmp L_004f95bd //004f99a0
-L_004f99a5:
-        mov eax, offset raceText_empty //004f99a5
-        jmp L_004f92ed //004f99aa
-L_004f99af:
-        cmp dword ptr [ebp - 0x154], 0 //004f99af
-        jle L_004f99ca //004f99b6
-        mov dword ptr [ebp - 0x150], 1 //004f99b8
-        mov ebx, dword ptr [ebp - 0x14c] //004f99c2
-        jmp L_004f9a0a //004f99c8
-L_004f99ca:
-        mov esi, dword ptr [ebp - 0x148] //004f99ca
-        mov eax, dword ptr [esi] //004f99d0
-        mov ecx, esi //004f99d2
-        push 1 //004f99d4
-        push dword ptr [ebp - 0x14c] //004f99d6
-        call dword ptr [eax + 0x20] //004f99dc
-        mov ebx, eax //004f99df
-        mov edx, dword ptr [esi] //004f99e1
-        mov ecx, esi //004f99e3
-        push ebx //004f99e5
-        call dword ptr [edx + 8] //004f99e6
-        test ebx, ebx //004f99e9
-        je L_004f91a2 //004f99eb
-        mov dword ptr [ebp - 0x150], 1 //004f99f1
-        shr eax, 0 //004f99fb
-        mov dword ptr [ebp - 0x154], eax //004f99fe
-        mov dword ptr [ebp - 0x14c], ebx //004f9a04
-L_004f9a0a:
-        mov byte ptr [ebx], 0 //004f9a0a
-        jmp L_004f91a2 //004f9a0d
-L_004f9a12:
-        mov eax, offset raceText_Bumper //004f9a12
-        test eax, eax //004f9a17
-        je L_004f9a95 //004f9a19
-        mov eax, dword ptr [ebp - 0x154] //004f9a1b
-        cmp eax, 7 //004f9a21
-        jl L_004f9a38 //004f9a24
-        mov dword ptr [ebp - 0x150], 7 //004f9a26
-        mov ebx, dword ptr [ebp - 0x14c] //004f9a30
-        jmp L_004f9a78 //004f9a36
-L_004f9a38:
-        mov esi, dword ptr [ebp - 0x148] //004f9a38
-        mov eax, dword ptr [esi] //004f9a3e
-        mov ecx, esi //004f9a40
-        push 7 //004f9a42
-        push dword ptr [ebp - 0x14c] //004f9a44
-        call dword ptr [eax + 0x20] //004f9a4a
-        mov ebx, eax //004f9a4d
-        mov edx, dword ptr [esi] //004f9a4f
-        mov ecx, esi //004f9a51
-        push ebx //004f9a53
-        call dword ptr [edx + 8] //004f9a54
-        test ebx, ebx //004f9a57
-        je L_004f91a2 //004f9a59
-        mov dword ptr [ebp - 0x150], 7 //004f9a5f
-        shr eax, 0 //004f9a69
-        mov dword ptr [ebp - 0x154], eax //004f9a6c
-        mov dword ptr [ebp - 0x14c], ebx //004f9a72
-L_004f9a78:
-        mov edx, offset raceText_Bumper //004f9a78
-        mov esi, dword ptr [edx] //004f9a7d
-        movzx edi, word ptr [edx + 4] //004f9a7f
-        mov dword ptr [ebx], esi //004f9a83
-        movzx ecx, byte ptr [edx + 6] //004f9a85
-        mov word ptr [ebx + 4], di //004f9a89
-        mov byte ptr [ebx + 6], cl //004f9a8d
-        jmp L_004f91a2 //004f9a90
-L_004f9a95:
-        cmp dword ptr [ebp - 0x154], 0 //004f9a95
-        jle L_004f9ab0 //004f9a9c
-        mov dword ptr [ebp - 0x150], 1 //004f9a9e
-        mov ebx, dword ptr [ebp - 0x14c] //004f9aa8
-        jmp L_004f9af0 //004f9aae
-L_004f9ab0:
-        mov esi, dword ptr [ebp - 0x148] //004f9ab0
-        mov eax, dword ptr [esi] //004f9ab6
-        mov ecx, esi //004f9ab8
-        push 1 //004f9aba
-        push dword ptr [ebp - 0x14c] //004f9abc
-        call dword ptr [eax + 0x20] //004f9ac2
-        mov ebx, eax //004f9ac5
-        mov edx, dword ptr [esi] //004f9ac7
-        mov ecx, esi //004f9ac9
-        push ebx //004f9acb
-        call dword ptr [edx + 8] //004f9acc
-        test ebx, ebx //004f9acf
-        je L_004f91a2 //004f9ad1
-        mov dword ptr [ebp - 0x150], 1 //004f9ad7
-        shr eax, 0 //004f9ae1
-        mov dword ptr [ebp - 0x154], eax //004f9ae4
-        mov dword ptr [ebp - 0x14c], ebx //004f9aea
-L_004f9af0:
-        mov byte ptr [ebx], 0 //004f9af0
-        jmp L_004f91a2 //004f9af3
-L_004f9af8:
-        mov eax, offset raceText_Body //004f9af8
-        test eax, eax //004f9afd
-        je L_004f9b73 //004f9aff
-        mov eax, dword ptr [ebp - 0x154] //004f9b01
-        cmp eax, 5 //004f9b07
-        jl L_004f9b1e //004f9b0a
-        mov dword ptr [ebp - 0x150], 5 //004f9b0c
-        mov ebx, dword ptr [ebp - 0x14c] //004f9b16
-        jmp L_004f9b5e //004f9b1c
-L_004f9b1e:
-        mov esi, dword ptr [ebp - 0x148] //004f9b1e
-        mov eax, dword ptr [esi] //004f9b24
-        mov ecx, esi //004f9b26
-        push 5 //004f9b28
-        push dword ptr [ebp - 0x14c] //004f9b2a
-        call dword ptr [eax + 0x20] //004f9b30
-        mov ebx, eax //004f9b33
-        mov edx, dword ptr [esi] //004f9b35
-        mov ecx, esi //004f9b37
-        push ebx //004f9b39
-        call dword ptr [edx + 8] //004f9b3a
-        test ebx, ebx //004f9b3d
-        je L_004f91a2 //004f9b3f
-        mov dword ptr [ebp - 0x150], 5 //004f9b45
-        shr eax, 0 //004f9b4f
-        mov dword ptr [ebp - 0x154], eax //004f9b52
-        mov dword ptr [ebp - 0x14c], ebx //004f9b58
-L_004f9b5e:
-        mov edi, offset raceText_Body //004f9b5e
-        mov esi, dword ptr [edi] //004f9b63
-        movzx edx, byte ptr [edi + 4] //004f9b65
-        mov dword ptr [ebx], esi //004f9b69
-        mov byte ptr [ebx + 4], dl //004f9b6b
-        jmp L_004f91a2 //004f9b6e
-L_004f9b73:
-        cmp dword ptr [ebp - 0x154], 0 //004f9b73
-        jle L_004f9b8e //004f9b7a
-        mov dword ptr [ebp - 0x150], 1 //004f9b7c
-        mov ebx, dword ptr [ebp - 0x14c] //004f9b86
-        jmp L_004f9bce //004f9b8c
-L_004f9b8e:
-        mov esi, dword ptr [ebp - 0x148] //004f9b8e
-        mov eax, dword ptr [esi] //004f9b94
-        mov ecx, esi //004f9b96
-        push 1 //004f9b98
-        push dword ptr [ebp - 0x14c] //004f9b9a
-        call dword ptr [eax + 0x20] //004f9ba0
-        mov ebx, eax //004f9ba3
-        mov edx, dword ptr [esi] //004f9ba5
-        mov ecx, esi //004f9ba7
-        push ebx //004f9ba9
-        call dword ptr [edx + 8] //004f9baa
-        test ebx, ebx //004f9bad
-        je L_004f91a2 //004f9baf
-        mov dword ptr [ebp - 0x150], 1 //004f9bb5
-        shr eax, 0 //004f9bbf
-        mov dword ptr [ebp - 0x154], eax //004f9bc2
-        mov dword ptr [ebp - 0x14c], ebx //004f9bc8
-L_004f9bce:
-        mov byte ptr [ebx], 0 //004f9bce
-        jmp L_004f91a2 //004f9bd1
-L_004f9bd6:
-        call lrcTarget_007a7e50 //004f9bd6
-        mov edi, eax //004f9bdb
-        cmp edi, dword ptr [ebp - 0x148] //004f9bdd
-        je L_004f8fea //004f9be3
-        cmp dword ptr [ebp - 0x14c], 0 //004f9be9
-        je L_004f9c55 //004f9bf0
-        mov edx, dword ptr [edi] //004f9bf2
-        mov ecx, edi //004f9bf4
-        push dword ptr [ebp - 0x150] //004f9bf6
-        call dword ptr [edx + 0x10] //004f9bfc
-        mov esi, eax //004f9bff
-        mov edx, dword ptr [edi] //004f9c01
-        mov ecx, edi //004f9c03
-        push esi //004f9c05
-        call dword ptr [edx + 8] //004f9c06
-        mov ebx, eax //004f9c09
-        test esi, esi //004f9c0b
-        je L_004f8fea //004f9c0d
-        push dword ptr [ebp - 0x150] //004f9c13
-        push dword ptr [ebp - 0x14c] //004f9c19
-        push esi //004f9c1f
-        call lrcTarget_007bde60 //004f9c20
-        add esp, 0xc //004f9c25
-        mov eax, dword ptr [ebp - 0x14c] //004f9c28
-        test eax, eax //004f9c2e
-        je L_004f9c3e //004f9c30
-        mov ecx, dword ptr [ebp - 0x148] //004f9c32
-        mov edx, dword ptr [ecx] //004f9c38
-        push eax //004f9c3a
-        call dword ptr [edx + 0x24] //004f9c3b
-L_004f9c3e:
-        mov dword ptr [ebp - 0x148], edi //004f9c3e
-        mov dword ptr [ebp - 0x14c], esi //004f9c44
-        mov dword ptr [ebp - 0x154], ebx //004f9c4a
-        jmp L_004f8fea //004f9c50
-L_004f9c55:
-        mov dword ptr [ebp - 0x148], edi //004f9c55
-        jmp L_004f8fea //004f9c5b
-L_004f9c60:
-        add eax, 0x1c8 //004f9c60
-        cmp dword ptr [eax + 4], 0 //004f9c65
-        mov dword ptr [ebp - 0x20], eax //004f9c69
-        je L_004f9c7c //004f9c6c
-L_004f9c6e:
-        mov eax, dword ptr [ebp - 0x20] //004f9c6e
-        mov edx, dword ptr [eax + 4] //004f9c71
-        mov dword ptr [ebp - 0x28], edx //004f9c74
-        jmp L_004f8f49 //004f9c77
-L_004f9c7c:
-        mov dword ptr [ebp - 0x20], ebx //004f9c7c
-        jmp L_004f9c6e //004f9c7f
-L_004f9c81:
-        mov edx, offset raceText_empty //004f9c81
-        jmp L_004f8ee0 //004f9c86
-L_004f9c8b:
-        mov dword ptr [ebp - 0xe8], 0 //004f9c8b
-        jmp L_004f8ebe //004f9c95
-L_004f9c9a:
-        mov edx, offset raceText_empty //004f9c9a
-        jmp L_004f8db3 //004f9c9f
-L_004f9ca4:
-        mov dword ptr [ebp - 0xe4], 0 //004f9ca4
-        jmp L_004f8d91 //004f9cae
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004fae20() { //original 004fae20, 169 instructions
-    __asm {
-        push ebp //004fae20
-        mov ebp, esp //004fae21
-        push -1 //004fae23
-        push 0x8b2314 //004fae25
-        xor eax, eax //004fae2a
-        push eax //004fae30
-        // 004fae31 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x70 //004fae38
-        mov dword ptr [ebp - 0x10], esp //004fae3b
-        mov dword ptr [ebp - 0x28], edi //004fae3e
-        mov dword ptr [ebp - 0x24], esi //004fae41
-        mov dword ptr [ebp - 0x20], ebx //004fae44
-        mov dword ptr [ebp - 0x14], ecx //004fae47
-        mov edx, dword ptr [ebp + 8] //004fae4a
-        lea eax, [ebp - 0x6c] //004fae4d
-        mov dword ptr [ebp - 0x4c], eax //004fae50
-        lea eax, [edx + 1] //004fae53
-        mov edx, dword ptr [raceEditor + 0x4434] //004fae56
-        mov dword ptr [ebp - 0x48], 0x10 //004fae5c
-        mov dword ptr [ebp - 0x44], offset raceText_group_d //004fae63
-        mov dword ptr [ebp - 0x18], eax //004fae6a
-        mov dword ptr [ebp - 0x40], eax //004fae6d
-        xor eax, eax //004fae70
-        mov dword ptr [ebp - 0x64], eax //004fae72
-        mov dword ptr [ebp - 0x68], eax //004fae75
-        mov dword ptr [ebp - 0x6c], eax //004fae78
-        mov dword ptr [ebp - 0x60], edx //004fae7b
-        mov dword ptr [ebp - 0x2c], 1 //004fae7e
-        mov dword ptr [ebp - 4], 0 //004fae85
-        mov esi, dword ptr [ebp - 0x4c] //004fae8c
-        cmp dword ptr [esi], 0 //004fae8f
-        jle L_004fae9d //004fae92
-        mov dword ptr [esi + 4], 1 //004fae94
-        jmp L_004faecf //004fae9b
-L_004fae9d:
-        mov ecx, dword ptr [esi + 0xc] //004fae9d
-        mov eax, dword ptr [ecx] //004faea0
-        mov dword ptr [ebp - 0x1c], ecx //004faea2
-        push 1 //004faea5
-        push dword ptr [esi + 8] //004faea7
-        call dword ptr [eax + 0x20] //004faeaa
-        mov ebx, eax //004faead
-        mov ecx, dword ptr [ebp - 0x1c] //004faeaf
-        mov edx, dword ptr [ecx] //004faeb2
-        push ebx //004faeb4
-        call dword ptr [edx + 8] //004faeb5
-        test ebx, ebx //004faeb8
-        je L_004fb059 //004faeba
-        mov dword ptr [esi + 4], 1 //004faec0
-        shr eax, 0 //004faec7
-        mov dword ptr [esi], eax //004faeca
-        mov dword ptr [esi + 8], ebx //004faecc
-L_004faecf:
-        mov eax, dword ptr [ebp - 0x4c] //004faecf
-        mov edx, dword ptr [eax + 8] //004faed2
-        lea ebx, [ebp - 0x40] //004faed5
-        mov byte ptr [edx], 0 //004faed8
-        mov ecx, dword ptr [ebp - 0x4c] //004faedb
-        push ebx //004faede
-        push dword ptr [ebp - 0x44] //004faedf
-        push dword ptr [ebp - 0x48] //004faee2
-        call lrcTarget_00795b54 //004faee5
-L_004faeea:
-        mov dword ptr [ebp - 4], 1 //004faeea
-        mov eax, dword ptr [ebp - 0x64] //004faef1
-        test eax, eax //004faef4
-        je L_004fb04f //004faef6
-        cmp dword ptr [ebp - 0x68], 0 //004faefc
-        jle L_004fb04f //004faf00
-L_004faf06:
-        push 0 //004faf06
-        push eax //004faf08
-        mov eax, dword ptr [ebp - 0x14] //004faf09
-        mov ecx, dword ptr [eax + 0x1c0] //004faf0c
-        call lrcTarget_006874b8 //004faf12
-        mov edx, dword ptr [ebp + 0xc] //004faf17
-        mov dword ptr [edx], eax //004faf1a
-        lea eax, [ebp - 0x6c] //004faf1c
-        mov dword ptr [ebp - 0x34], eax //004faf1f
-        mov dword ptr [ebp - 4], 2 //004faf22
-        mov dword ptr [ebp - 4], 0xffffffff //004faf29
-        mov eax, dword ptr [ebp - 0x64] //004faf30
-        test eax, eax //004faf33
-        je L_004faf40 //004faf35
-        mov ecx, dword ptr [ebp - 0x60] //004faf37
-        mov edx, dword ptr [ecx] //004faf3a
-        push eax //004faf3c
-        call dword ptr [edx + 0x24] //004faf3d
-L_004faf40:
-        lea eax, [ebp - 0x7c] //004faf40
-        mov edx, dword ptr [ebp - 0x18] //004faf43
-        mov esi, dword ptr [raceEditor + 0x4434] //004faf46
-        mov dword ptr [ebp - 0x5c], eax //004faf4c
-        xor ecx, ecx //004faf4f
-        mov dword ptr [ebp - 0x58], 0x10 //004faf51
-        mov dword ptr [ebp - 0x54], offset raceText_color_d //004faf58
-        mov dword ptr [ebp - 0x50], edx //004faf5f
-        mov dword ptr [ebp - 0x74], ecx //004faf62
-        mov dword ptr [ebp - 0x78], ecx //004faf65
-        mov dword ptr [ebp - 0x7c], ecx //004faf68
-        mov dword ptr [ebp - 0x70], esi //004faf6b
-        mov dword ptr [ebp - 0x30], 1 //004faf6e
-        mov dword ptr [ebp - 4], 3 //004faf75
-        mov edi, dword ptr [ebp - 0x5c] //004faf7c
-        cmp dword ptr [edi], 0 //004faf7f
-        jle L_004faf8d //004faf82
-        mov dword ptr [edi + 4], 1 //004faf84
-        jmp L_004fafbd //004faf8b
-L_004faf8d:
-        mov esi, dword ptr [edi + 0xc] //004faf8d
-        mov eax, dword ptr [esi] //004faf90
-        mov ecx, esi //004faf92
-        push 1 //004faf94
-        push dword ptr [edi + 8] //004faf96
-        call dword ptr [eax + 0x20] //004faf99
-        mov ebx, eax //004faf9c
-        mov edx, dword ptr [esi] //004faf9e
-        mov ecx, esi //004fafa0
-        push ebx //004fafa2
-        call dword ptr [edx + 8] //004fafa3
-        test ebx, ebx //004fafa6
-        je L_004fb046 //004fafa8
-        mov dword ptr [edi + 4], 1 //004fafae
-        shr eax, 0 //004fafb5
-        mov dword ptr [edi], eax //004fafb8
-        mov dword ptr [edi + 8], ebx //004fafba
-L_004fafbd:
-        mov eax, dword ptr [ebp - 0x5c] //004fafbd
-        mov edx, dword ptr [eax + 8] //004fafc0
-        lea ebx, [ebp - 0x50] //004fafc3
-        mov byte ptr [edx], 0 //004fafc6
-        mov ecx, dword ptr [ebp - 0x5c] //004fafc9
-        push ebx //004fafcc
-        push dword ptr [ebp - 0x54] //004fafcd
-        push dword ptr [ebp - 0x58] //004fafd0
-        call lrcTarget_00795b54 //004fafd3
-L_004fafd8:
-        mov dword ptr [ebp - 4], 4 //004fafd8
-        mov eax, dword ptr [ebp - 0x74] //004fafdf
-        test eax, eax //004fafe2
-        je L_004fb03f //004fafe4
-        cmp dword ptr [ebp - 0x78], 0 //004fafe6
-        jle L_004fb03f //004fafea
-L_004fafec:
-        push 0 //004fafec
-        push eax //004fafee
-        mov eax, dword ptr [ebp - 0x14] //004fafef
-        mov ecx, dword ptr [eax + 0x1c0] //004faff2
-        call lrcTarget_006874b8 //004faff8
-        mov edx, dword ptr [ebp + 0x10] //004faffd
-        mov dword ptr [edx], eax //004fb000
-        lea eax, [ebp - 0x7c] //004fb002
-        mov dword ptr [ebp - 0x3c], eax //004fb005
-        mov dword ptr [ebp - 4], 5 //004fb008
-        mov dword ptr [ebp - 4], 0xffffffff //004fb00f
-        mov eax, dword ptr [ebp - 0x74] //004fb016
-        test eax, eax //004fb019
-        je L_004fb026 //004fb01b
-        mov ecx, dword ptr [ebp - 0x70] //004fb01d
-        mov edx, dword ptr [ecx] //004fb020
-        push eax //004fb022
-        call dword ptr [edx + 0x24] //004fb023
-L_004fb026:
-        mov edi, dword ptr [ebp - 0x28] //004fb026
-        mov esi, dword ptr [ebp - 0x24] //004fb029
-        mov ebx, dword ptr [ebp - 0x20] //004fb02c
-        mov ecx, dword ptr [ebp - 0xc] //004fb02f
-        // 004fb032 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //004fb039
-        pop ebp //004fb03b
-        ret 0xc //004fb03c
-L_004fb03f:
-        mov eax, offset raceText_empty //004fb03f
-        jmp L_004fafec //004fb044
-L_004fb046:
-        mov dword ptr [ebp - 0x30], 0 //004fb046
-        jmp L_004fafd8 //004fb04d
-L_004fb04f:
-        mov eax, offset raceText_empty //004fb04f
-        jmp L_004faf06 //004fb054
-L_004fb059:
-        mov dword ptr [ebp - 0x2c], 0 //004fb059
-        jmp L_004faeea //004fb060
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0049cad8() { //original 0049cad8, 275 instructions
     __asm {
         push edi //0049cad8
@@ -34040,374 +31486,6 @@ L_0049ce36:
 L_0049ce49:
         mov edi, offset raceText_empty //0049ce49
         jmp L_0049cc24 //0049ce4e
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004680bc() { //original 004680bc, 118 instructions
-    __asm {
-        push ebp //004680bc
-        mov ebp, esp //004680bd
-        push -1 //004680bf
-        push 0 //004680c1
-        xor eax, eax //004680c6
-        push eax //004680cc
-        // 004680cd dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x14 //004680d4
-        mov dword ptr [ebp - 0x10], esp //004680d7
-        mov dword ptr [ebp - 0x1c], edi //004680da
-        mov dword ptr [ebp - 0x18], esi //004680dd
-        mov dword ptr [ebp - 0x14], ebx //004680e0
-        mov eax, dword ptr [ebp + 8] //004680e3
-        mov dword ptr [ebp - 0x20], ecx //004680e6
-        mov edx, dword ptr [ebp + 0xc] //004680e9
-        mov ebx, dword ptr [ebp + 0x10] //004680ec
-        mov dword ptr [ecx], offset lrcVt_009c72e0 //004680ef
-        mov dword ptr [ecx + 4], ebx //004680f5
-        mov dword ptr [ebp - 4], 0 //004680f8
-        mov ebx, dword ptr [ebp - 0x20] //004680ff
-        mov dword ptr [ebx], offset lrcVt_009c72f8 //00468102
-        mov dword ptr [ebx + 8], eax //00468108
-        xor eax, eax //0046810b
-        mov ecx, dword ptr [raceEditor + 0x4430] //0046810d
-        mov dword ptr [ebx + 0xc], eax //00468113
-        mov dword ptr [ebx + 0x3c], eax //00468116
-        mov dword ptr [ebx + 0x50], eax //00468119
-        mov dword ptr [ebx + 0x4c], eax //0046811c
-        mov dword ptr [ebx + 0x48], eax //0046811f
-        mov dword ptr [ebx + 0x54], ecx //00468122
-        mov dword ptr [ebp - 4], 1 //00468125
-        mov ebx, dword ptr [ebp - 0x20] //0046812c
-        mov ecx, dword ptr [raceEditor + 0x4430] //0046812f
-        xor eax, eax //00468135
-        mov dword ptr [ebx + 0x60], eax //00468137
-        mov dword ptr [ebx + 0x5c], eax //0046813a
-        mov dword ptr [ebx + 0x58], eax //0046813d
-        mov dword ptr [ebx + 0x64], ecx //00468140
-        mov dword ptr [ebp - 4], 2 //00468143
-        mov esi, dword ptr [ebp - 0x20] //0046814a
-        xor eax, eax //0046814d
-        mov ecx, dword ptr [raceEditor + 0x4430] //0046814f
-        mov dword ptr [esi + 0x6c], eax //00468155
-        mov dword ptr [esi + 0x7c], eax //00468158
-        mov dword ptr [esi + 0x80], edx //0046815b
-        mov edx, 1 //00468161
-        mov dword ptr [esi + 0x84], eax //00468166
-        mov dword ptr [esi + 0x88], eax //0046816c
-        mov dword ptr [esi + 0xa8], eax //00468172
-        mov dword ptr [esi + 0xac], 0xbf800000 //00468178
-        mov dword ptr [esi + 0xb0], 0x40a00000 //00468182
-        mov dword ptr [esi + 0xb4], eax //0046818c
-        mov dword ptr [esi + 0xb8], eax //00468192
-        mov dword ptr [esi + 0xbc], 3 //00468198
-        mov dword ptr [esi + 0xc4], eax //004681a2
-        mov byte ptr [esi + 0xc8], al //004681a8
-        mov dword ptr [esi + 0x38], edx //004681ae
-        mov dword ptr [esi + 0x8c], eax //004681b1
-        mov dword ptr [esi + 0x90], eax //004681b7
-        mov dword ptr [esi + 0x94], eax //004681bd
-        mov dword ptr [esi + 0x98], eax //004681c3
-        mov dword ptr [esi + 0x9c], eax //004681c9
-        mov dword ptr [esi + 0xa0], eax //004681cf
-        mov ebx, dword ptr [ebp - 0x20] //004681d5
-        mov dword ptr [ebx + 0xa4], eax //004681d8
-        mov byte ptr [ebx + 0x10], dl //004681de
-        mov byte ptr [ebx + 0x11], al //004681e1
-        mov edi, dword ptr [ecx] //004681e4
-        push 0x1c //004681e6
-        call dword ptr [edi + 0x10] //004681e8
-        mov ebx, eax //004681eb
-        test ebx, ebx //004681ed
-        je L_004681fd //004681ef
-        push dword ptr [ebp - 0x20] //004681f1
-        mov ecx, ebx //004681f4
-        call lrcFn_004daae4 //004681f6
-        jmp L_004681ff //004681fb
-L_004681fd:
-        xor ebx, ebx //004681fd
-L_004681ff:
-        mov edx, dword ptr [ebp - 0x20] //004681ff
-        mov ecx, dword ptr [edx + 0x80] //00468202
-        mov dword ptr [edx + 0xa8], ebx //00468208
-        xor ebx, ebx //0046820e
-        mov dword ptr [edx + 0xc0], ebx //00468210
-        mov dword ptr [edx + 0x18], ebx //00468216
-        mov dword ptr [edx + 0x1c], 0x42c80000 //00468219
-        mov dword ptr [edx + 0x20], ebx //00468220
-        call lrcTarget_004dae18 //00468223
-        mov edx, dword ptr [ebp - 0x20] //00468228
-        xor eax, eax //0046822b
-        mov dword ptr [edx + 0x14], eax //0046822d
-        add edx, 0x40 //00468230
-        mov dword ptr [edx], eax //00468233
-        mov byte ptr [edx + 4], al //00468235
-        mov edx, dword ptr [ebp - 0x20] //00468238
-        add edx, 0x24 //0046823b
-        xor eax, eax //0046823e
-        mov dword ptr [edx], eax //00468240
-        mov dword ptr [edx + 4], eax //00468242
-        mov dword ptr [edx + 8], eax //00468245
-        mov dword ptr [edx + 0xc], eax //00468248
-        mov dword ptr [edx + 0x10], eax //0046824b
-        mov eax, dword ptr [ebp - 0x20] //0046824e
-        mov dword ptr [eax + 0x28], 0xffffffff //00468251
-        call lrcTarget_0043d018 //00468258
-        mov edx, dword ptr [ebp - 0x20] //0046825d
-        xor eax, eax //00468260
-        mov dword ptr [edx + 0x68], eax //00468262
-        add edx, 0xcc //00468265
-        mov dword ptr [edx], eax //0046826b
-        mov eax, dword ptr [ebp - 0x20] //0046826d
-        mov edi, dword ptr [ebp - 0x1c] //00468270
-        mov esi, dword ptr [ebp - 0x18] //00468273
-        mov ebx, dword ptr [ebp - 0x14] //00468276
-        mov ecx, dword ptr [ebp - 0xc] //00468279
-        // 0046827c dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00468283
-        pop ebp //00468285
-        ret 0xc //00468286
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0046a104() { //original 0046a104, 227 instructions
-    __asm {
-        push ebp //0046a104
-        mov ebp, esp //0046a105
-        push -1 //0046a107
-        push 0 //0046a109
-        xor eax, eax //0046a10e
-        push eax //0046a114
-        // 0046a115 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0xc4 //0046a11c
-        mov dword ptr [ebp - 0x10], esp //0046a122
-        mov dword ptr [ebp - 0x24], edi //0046a125
-        mov dword ptr [ebp - 0x20], esi //0046a128
-        mov dword ptr [ebp - 0x1c], ebx //0046a12b
-        mov dword ptr [ebp - 0x14], ecx //0046a12e
-        push offset raceText_game //0046a131
-        lea ecx, [ebp - 0x78] //0046a136
-        push offset raceText_resources_game_game_params_cfg //0046a139
-        call lrcTarget_00797bd8 //0046a13e
-        mov dword ptr [ebp - 4], 0 //0046a143
-        push 0x41f00000 //0046a14a
-        lea ecx, [ebp - 0x78] //0046a14f
-        push offset raceText_recalcRoadPosRange //0046a152
-        call lrcTarget_007994e0 //0046a157
-        mov eax, dword ptr [ebp - 0x14] //0046a15c
-        fstp dword ptr [eax + 0xcc] //0046a15f
-        mov byte ptr [eax + 0x70], 1 //0046a165
-        call lrcTarget_004566a0 //0046a169
-        mov ecx, eax //0046a16e
-        call lrcTarget_004566d0 //0046a170
-        test eax, eax //0046a175
-        je L_0046a24a //0046a177
-        mov eax, dword ptr [ebp - 0x14] //0046a17d
-        mov ecx, dword ptr [eax + 8] //0046a180
-        mov ebx, dword ptr [ecx] //0046a183
-        lea edx, [ebp - 0xa8] //0046a185
-        push edx //0046a18b
-        call dword ptr [ebx] //0046a18c
-        mov eax, dword ptr [ebp - 0x84] //0046a18e
-        mov edx, dword ptr [ebp - 0x80] //0046a194
-        mov ecx, dword ptr [ebp - 0x7c] //0046a197
-        mov dword ptr [ebp - 0x50], eax //0046a19a
-        mov dword ptr [ebp - 0x4c], edx //0046a19d
-        mov dword ptr [ebp - 0x48], ecx //0046a1a0
-        call lrcTarget_004566a0 //0046a1a3
-        lea edx, [ebp - 0x50] //0046a1a8
-        mov ecx, eax //0046a1ab
-        push -1 //0046a1ad
-        push edx //0046a1af
-        call lrcTarget_004566d4 //0046a1b0
-        mov eax, dword ptr [ebp - 0x14] //0046a1b5
-        fstp dword ptr [eax + 0x90] //0046a1b8
-        call lrcTarget_004566a0 //0046a1be
-        push -1 //0046a1c3
-        mov ecx, eax //0046a1c5
-        call lrcTarget_00456c1c //0046a1c7
-        fnstcw word ptr [ebp - 0x44] //0046a1cc
-        movzx eax, word ptr [ebp - 0x44] //0046a1cf
-        or eax, 0xc00 //0046a1d3
-        mov dword ptr [ebp - 0x3c], eax //0046a1d8
-        fldcw word ptr [ebp - 0x3c] //0046a1db
-        fistp dword ptr [ebp - 0x34] //0046a1de
-        fldcw word ptr [ebp - 0x44] //0046a1e1
-        mov ebx, dword ptr [ebp - 0x34] //0046a1e4
-        call lrcTarget_004566a0 //0046a1e7
-        fld dword ptr [eax + 0x3c] //0046a1ec
-        mov edx, dword ptr [ebp - 0x14] //0046a1ef
-        fnstcw word ptr [ebp - 0x44] //0046a1f2
-        movzx eax, word ptr [ebp - 0x44] //0046a1f5
-        or eax, 0xc00 //0046a1f9
-        mov dword ptr [ebp - 0x3c], eax //0046a1fe
-        fldcw word ptr [ebp - 0x3c] //0046a201
-        fistp dword ptr [ebp - 0x34] //0046a204
-        fldcw word ptr [ebp - 0x44] //0046a207
-        fld dword ptr [edx + 0x90] //0046a20a
-        fild dword ptr [ebp - 0x34] //0046a210
-        fsub st(1), st(0) //0046a213
-        fld st(1) //0046a215
-        fxch st(1) //0046a217
-        fst dword ptr [ebp - 0x18] //0046a219
-        fsubrp st(1), st //0046a21c
-        fld dword ptr [raceF_0_0] //0046a21e
-        fxch st(1) //0046a224
-        fcomp st(1) //0046a226
-        fnstsw ax //0046a228
-        sahf  //0046a22a
-        jae L_0046a40a //0046a22b
-        mov dword ptr [ebp - 0x2c], ebx //0046a231
-        fild dword ptr [ebp - 0x2c] //0046a234
-L_0046a237:
-        fsub st(2), st(0) //0046a237
-        fld dword ptr [ebp - 0x18] //0046a239
-        fsub st, st(3) //0046a23c
-        fcomp st(2) //0046a23e
-        fnstsw ax //0046a240
-        sahf  //0046a242
-        jb L_0046a237 //0046a243
-        jmp L_0046a3a3 //0046a245
-L_0046a24a:
-        xor edx, edx //0046a24a
-        mov eax, dword ptr [ebp - 0x14] //0046a24c
-        cmp dword ptr [eax + 0x24], 0 //0046a24f
-        mov dword ptr [eax + 0x94], edx //0046a253
-        mov dword ptr [eax + 0xc4], edx //0046a259
-        mov dword ptr [eax + 0x88], edx //0046a25f
-        mov dword ptr [eax + 0x90], edx //0046a265
-        je L_0046a416 //0046a26b
-        push edx //0046a271
-        mov ecx, eax //0046a272
-        call lrcTarget_00469864 //0046a274
-L_0046a279:
-        xor eax, eax //0046a279
-        mov edi, dword ptr [ebp - 0x14] //0046a27b
-        mov edx, dword ptr [edi + 0x80] //0046a27e
-        mov dword ptr [edi + 0xa4], eax //0046a284
-        mov byte ptr [edx + 0x7c], al //0046a28a
-        mov ebx, dword ptr [edi + 0x80] //0046a28d
-        mov ecx, dword ptr [ebx + 0x3c] //0046a293
-        mov dword ptr [edi + 0x74], ecx //0046a296
-        mov esi, dword ptr [ebx + 0x40] //0046a299
-        mov dword ptr [edi + 0x78], esi //0046a29c
-        call lrcTarget_00500504 //0046a29f
-        mov ecx, eax //0046a2a4
-        call lrcTarget_00500b94 //0046a2a6
-        mov edx, eax //0046a2ab
-        test edx, edx //0046a2ad
-        je L_0046a307 //0046a2af
-        mov ecx, dword ptr [edx + 0x68] //0046a2b1
-        mov eax, edi //0046a2b4
-        mov dword ptr [eax + 0xac], ecx //0046a2b6
-        mov ebx, dword ptr [edx + 0x6c] //0046a2bc
-        mov dword ptr [eax + 0xb8], ebx //0046a2bf
-        mov esi, dword ptr [edx + 0x70] //0046a2c5
-        mov dword ptr [eax + 0xb0], esi //0046a2c8
-        fld dword ptr [raceF_0_0] //0046a2ce
-        mov dword ptr [eax + 0xb4], 0 //0046a2d4
-        mov edi, dword ptr [edx + 0x74] //0046a2de
-        mov dword ptr [eax + 0xbc], edi //0046a2e1
-        mov ecx, dword ptr [edx] //0046a2e7
-        fcom dword ptr [edx] //0046a2e9
-        fnstsw ax //0046a2eb
-        sahf  //0046a2ed
-        ja L_0046a2f6 //0046a2ee
-        mov ebx, dword ptr [ebp - 0x14] //0046a2f0
-        mov dword ptr [ebx + 0x74], ecx //0046a2f3
-L_0046a2f6:
-        mov ecx, dword ptr [edx + 4] //0046a2f6
-        fcomp dword ptr [edx + 4] //0046a2f9
-        fnstsw ax //0046a2fc
-        sahf  //0046a2fe
-        ja L_0046a307 //0046a2ff
-        mov eax, dword ptr [ebp - 0x14] //0046a301
-        mov dword ptr [eax + 0x78], ecx //0046a304
-L_0046a307:
-        xor eax, eax //0046a307
-        mov edx, dword ptr [ebp - 0x14] //0046a309
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0046a30c
-        mov dword ptr [edx + 0x3c], eax //0046a312
-        mov byte ptr [edx + 0x40], al //0046a315
-        mov ebx, dword ptr [ecx] //0046a318
-        call dword ptr [ebx + 8] //0046a31a
-        cmp eax, 1 //0046a31d
-        jne L_0046a378 //0046a320
-        push offset raceText_game //0046a322
-        lea ecx, [ebp - 0xd0] //0046a327
-        push offset raceSettingsFile //0046a32d
-        call lrcTarget_00797bd8 //0046a332
-        mov dword ptr [ebp - 4], 1 //0046a337
-        mov eax, dword ptr [ebp - 0x14] //0046a33e
-        movzx edx, byte ptr [eax + 0x40] //0046a341
-        lea ecx, [ebp - 0xd0] //0046a345
-        push edx //0046a34b
-        push offset raceText_featured_mode //0046a34c
-        call lrcTarget_00799384 //0046a351
-        test eax, eax //0046a356
-        mov eax, 0 //0046a358
-        mov edx, dword ptr [ebp - 0x14] //0046a35d
-        setne al //0046a360
-        mov byte ptr [edx + 0x40], al //0046a363
-        mov dword ptr [ebp - 4], 0 //0046a366
-        lea ecx, [ebp - 0xd0] //0046a36d
-        call lrcTarget_00797dc0 //0046a373
-L_0046a378:
-        mov dword ptr [ebp - 4], 0xffffffff //0046a378
-        lea ecx, [ebp - 0x78] //0046a37f
-        call lrcTarget_00797dc0 //0046a382
-        mov eax, 1 //0046a387
-        mov edi, dword ptr [ebp - 0x24] //0046a38c
-        mov esi, dword ptr [ebp - 0x20] //0046a38f
-        mov ebx, dword ptr [ebp - 0x1c] //0046a392
-        mov ecx, dword ptr [ebp - 0xc] //0046a395
-        // 0046a398 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0046a39f
-        pop ebp //0046a3a1
-        ret  //0046a3a2
-L_0046a3a3:
-        fstp st(0) //0046a3a3
-        fstp st(0) //0046a3a5
-        mov eax, dword ptr [ebp - 0x14] //0046a3a7
-        fstp dword ptr [eax + 0x94] //0046a3aa
-L_0046a3b0:
-        call lrcTarget_004566a0 //0046a3b0
-        push -1 //0046a3b5
-        mov ecx, eax //0046a3b7
-        call lrcTarget_00456c1c //0046a3b9
-        fmul dword ptr [raceF_0_5] //0046a3be
-        xor esi, esi //0046a3c4
-        mov edx, 1 //0046a3c6
-        fcomp dword ptr [ebp - 0x18] //0046a3cb
-        fnstsw ax //0046a3ce
-        sahf  //0046a3d0
-        mov ebx, dword ptr [ebp - 0x50] //0046a3d1
-        jb L_0046a3d8 //0046a3d4
-        mov edx, esi //0046a3d6
-L_0046a3d8:
-        mov esi, dword ptr [ebp - 0x14] //0046a3d8
-        mov ecx, dword ptr [esi + 0x94] //0046a3db
-        mov byte ptr [esi + 0xc8], dl //0046a3e1
-        mov edi, dword ptr [ebp - 0x4c] //0046a3e7
-        mov eax, dword ptr [ebp - 0x48] //0046a3ea
-        mov dword ptr [esi + 0xc4], ecx //0046a3ed
-        mov dword ptr [esi + 0x98], ebx //0046a3f3
-        mov dword ptr [esi + 0x9c], edi //0046a3f9
-        mov dword ptr [esi + 0xa0], eax //0046a3ff
-        jmp L_0046a279 //0046a405
-L_0046a40a:
-        fstp st(0) //0046a40a
-        mov eax, edx //0046a40c
-        fstp dword ptr [eax + 0x94] //0046a40e
-        jmp L_0046a3b0 //0046a414
-L_0046a416:
-        call lrcTarget_004566a0 //0046a416
-        mov ecx, eax //0046a41b
-        call lrcTarget_004566d0 //0046a41d
-        test eax, eax //0046a422
-        je L_0046a279 //0046a424
-        push 0 //0046a42a
-        mov ecx, dword ptr [ebp - 0x14] //0046a42c
-        call lrcTarget_00468dd4 //0046a42f
-        jmp L_0046a279 //0046a434
     }
 }
 
@@ -34855,7 +31933,7 @@ L_00505f92:
         test eax, eax //00505f9c
         je L_00505fa8 //00505f9e
         mov ecx, dword ptr [esi + 0x14] //00505fa0
-        call lrcFn_007382ec //00505fa3
+        call replayWriterData //00505fa3
 L_00505fa8:
         test ebp, ebp //00505fa8
         je L_00506087 //00505faa
@@ -34908,7 +31986,7 @@ L_0050602a:
         mov dword ptr [esp], eax //0050602f
 L_00506032:
         mov ecx, dword ptr [edi + 0x14] //00506032
-        call lrcFn_007382ec //00506035
+        call replayWriterData //00506035
         mov edx, dword ptr [esp] //0050603a
         lea ebp, [edx + edx] //0050603d
         add ebp, ebp //00506040
@@ -35119,7 +32197,7 @@ L_0050f7ba:
         imul edi, dword ptr [eax + 8] //0050f7c2
         add edi, esi //0050f7c6
         mov ecx, dword ptr [eax + 0x18] //0050f7c8
-        call lrcFn_007382ec //0050f7cb
+        call replayWriterData //0050f7cb
         fld dword ptr [eax + edi*8] //0050f7d0
         mov eax, dword ptr [raceReplay + 0x94] //0050f7d3
         mov edi, dword ptr [ebp - 0x34] //0050f7d8
@@ -35127,7 +32205,7 @@ L_0050f7ba:
         mov ecx, dword ptr [eax + 0x18] //0050f7de
         imul edi, dword ptr [eax + 8] //0050f7e1
         add edi, esi //0050f7e5
-        call lrcFn_007382ec //0050f7e7
+        call replayWriterData //0050f7e7
         fld dword ptr [eax + edi*8 + 4] //0050f7ec
         add esp, -0x18 //0050f7f0
         mov eax, dword ptr [ebp - 0x38] //0050f7f3
@@ -35311,7 +32389,7 @@ L_0050f9e7:
 L_0050f9f4:
         mov eax, dword ptr [ebp - 0x3c] //0050f9f4
         mov ecx, dword ptr [eax + 0x14] //0050f9f7
-        call lrcFn_007382ec //0050f9fa
+        call replayWriterData //0050f9fa
         mov ecx, dword ptr [ebp - 0x48] //0050f9ff
         lea edx, [ecx + ecx] //0050fa02
         add edx, edx //0050fa05
@@ -35471,11 +32549,11 @@ L_00511420:
         mov dword ptr [ebp - 0xfc], ecx //00511472
         mov ecx, ebx //00511478
         push 0 //0051147a
-        call lrcFn_00510b18 //0051147c
+        call readKeyTime //0051147c
         mov ecx, ebx //00511481
         fstp dword ptr [ebp - 0xf8] //00511483
         push dword ptr [ebp - 0xfc] //00511489
-        call lrcFn_00510b18 //0051148f
+        call readKeyTime //0051148f
         mov eax, dword ptr [ebp - 0x18] //00511494
         mov edx, dword ptr [eax + 0x48] //00511497
         fstp dword ptr [ebp - 0xf4] //0051149a
@@ -35672,7 +32750,7 @@ L_00511721:
         mov ecx, dword ptr [edx + 0x18] //00511723
         imul esi, dword ptr [edx + 8] //00511726
         add esi, ebx //0051172a
-        call lrcFn_007382ec //0051172c
+        call replayWriterData //0051172c
         fld dword ptr [ebp - 0x5c] //00511731
         fadd dword ptr [eax + esi*8] //00511734
         fstp dword ptr [ebp - 0x5c] //00511737
@@ -35681,7 +32759,7 @@ L_00511721:
         imul esi, dword ptr [eax + 8] //00511741
         add esi, ebx //00511745
         mov ecx, dword ptr [eax + 0x18] //00511747
-        call lrcFn_007382ec //0051174a
+        call replayWriterData //0051174a
         fld dword ptr [ebp - 0x58] //0051174f
         inc edi //00511752
         cmp edi, dword ptr [ebp - 0x74] //00511753
@@ -35968,11 +33046,11 @@ L_005119cc:
 L_00511a91:
         push edx //00511a91
         mov ecx, ebx //00511a92
-        call lrcFn_00510b18 //00511a94
+        call readKeyTime //00511a94
         mov ecx, ebx //00511a99
         fstp dword ptr [ebp - 0xd0] //00511a9b
         push esi //00511aa1
-        call lrcFn_00510b18 //00511aa2
+        call readKeyTime //00511aa2
         mov eax, dword ptr [ebp - 0x18] //00511aa7
         mov edx, dword ptr [eax + 0x48] //00511aaa
         fstp dword ptr [ebp - 0xcc] //00511aad
@@ -36117,7 +33195,7 @@ L_00511c8b:
         mov eax, dword ptr [ebp - 0x18] //00511c9f
         add esi, dword ptr [eax + 0x48] //00511ca2
         mov ecx, dword ptr [ebx + 0x18] //00511ca5
-        call lrcFn_007382ec //00511ca8
+        call replayWriterData //00511ca8
         fld dword ptr [eax + esi*8 + 4] //00511cad
         fcomp dword ptr [raceF_0_1] //00511cb1
         fnstsw ax //00511cb7
@@ -36135,7 +33213,7 @@ L_00511cc0:
         mov eax, dword ptr [ebp - 0x18] //00511ce5
         mov ecx, dword ptr [edx + 0x18] //00511ce8
         add ebx, dword ptr [eax + 0x48] //00511ceb
-        call lrcFn_007382ec //00511cee
+        call replayWriterData //00511cee
         fld dword ptr [eax + ebx*8 + 4] //00511cf3
         fcomp dword ptr [raceF_0_1] //00511cf7
         fnstsw ax //00511cfd
@@ -36147,11 +33225,11 @@ L_00511cc0:
 L_00511d14:
         push eax //00511d14
         mov ecx, ebx //00511d15
-        call lrcFn_00510b18 //00511d17
+        call readKeyTime //00511d17
         mov ecx, ebx //00511d1c
         fstp dword ptr [ebp - 0xa8] //00511d1e
         push esi //00511d24
-        call lrcFn_00510b18 //00511d25
+        call readKeyTime //00511d25
         mov ecx, dword ptr [ebp - 0x18] //00511d2a
         mov edx, dword ptr [ecx + 0x48] //00511d2d
         fstp dword ptr [ebp - 0xa4] //00511d30
@@ -36380,16 +33458,6 @@ L_00511fc6:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005c0ee4() { //original 005c0ee4, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //005c0ee4
-        mov dword ptr [raceDialogs + 0x2dc], eax //005c0ee6
-        mov edx, dword ptr [ecx + 4] //005c0eeb
-        mov dword ptr [raceDialogs + 0x2e0], edx //005c0eee
-        ret  //005c0ef4
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005c0ef8() { //original 005c0ef8, 7 instructions
     __asm {
         call lrcFn_005cfc88 //005c0ef8
@@ -36400,13 +33468,6 @@ extern "C" __declspec(naked) void lrcFn_005c0ef8() { //original 005c0ef8, 7 inst
 L_005c0f05:
         mov dword ptr [raceDialogs + 0x2e4], eax //005c0f05
         ret  //005c0f0a
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005cde48() { //original 005cde48, 2 instructions
-    __asm {
-        fld dword ptr [raceDialogs + 0x984] //005cde48
-        ret  //005cde4e
     }
 }
 
@@ -36654,13 +33715,6 @@ L_006e0856:
         pop esi //006e0857
         pop edi //006e0858
         ret 4 //006e0859
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_007382ec() { //original 007382ec, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 0x20] //007382ec
-        ret  //007382ef
     }
 }
 
@@ -36920,7 +33974,7 @@ extern "C" __declspec(naked) void lrcFn_00401cf8() { //original 00401cf8, 19 ins
         mov ebp, ecx //00401cf9
         mov ecx, dword ptr [ebp + 8] //00401cfb
         mov dword ptr [ebp], offset lrcVt_009bc440 //00401cfe
-        call lrcFn_00487150 //00401d05
+        call detachVehicle //00401d05
         mov ecx, dword ptr [ebp + 8] //00401d0a
         test ecx, ecx //00401d0d
         je L_00401d18 //00401d0f
@@ -38406,15 +35460,6 @@ L_00544516:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_007a33e8() { //original 007a33e8, 4 instructions
-    __asm {
-        mov edx, ecx //007a33e8
-        mov eax, 1 //007a33ea
-        lock xadd dword ptr [edx], eax //007a33ef
-        ret  //007a33f3
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004a8fc4() { //original 004a8fc4, 145 instructions
     __asm {
         push edi //004a8fc4
@@ -39267,7 +36312,7 @@ L_00457240:
 L_0045726b:
         push ebx //0045726b
         mov ecx, edi //0045726c
-        call lrcFn_00458324 //0045726e
+        call findRoadSpline //0045726e
         mov edx, eax //00457273
         test edx, edx //00457275
         je L_004574bc //00457277
@@ -39307,7 +36352,7 @@ L_004572b9:
         fadd dword ptr [raceF_5_0] //004572e4
         fstp dword ptr [esp + 0x28] //004572ea
         push ebx //004572ee
-        call lrcFn_00458324 //004572ef
+        call findRoadSpline //004572ef
         test eax, eax //004572f4
         je L_004574b1 //004572f6
         add esp, -0x10 //004572fc
@@ -39621,7 +36666,7 @@ L_0045762f:
         mov ecx, ebp //00457635
         mov dword ptr [esp + 4], eax //00457637
         push ebx //0045763b
-        call lrcFn_00458324 //0045763c
+        call findRoadSpline //0045763c
         test eax, eax //00457641
         je L_0045770e //00457643
         mov eax, dword ptr [eax] //00457649
@@ -40029,7 +37074,7 @@ L_00457a72:
 L_00457a76:
         push -1 //00457a76
         mov ecx, dword ptr [ebp - 0x14] //00457a78
-        call lrcFn_00458324 //00457a7b
+        call findRoadSpline //00457a7b
         test eax, eax //00457a80
         je L_004582ec //00457a82
         mov esi, dword ptr [eax] //00457a88
@@ -40396,7 +37441,7 @@ L_00457deb:
         mov dword ptr [ebx + 8], edx //00457e2c
         mov dword ptr [ebx + 0xc], 0 //00457e2f
         push edi //00457e36
-        call lrcFn_00458324 //00457e37
+        call findRoadSpline //00457e37
         test eax, eax //00457e3c
         je L_00457e42 //00457e3e
         mov esi, dword ptr [eax] //00457e40
@@ -40464,7 +37509,7 @@ L_00457ecf:
         call lrcTarget_00456e84 //00457eda
         push edi //00457edf
         mov ecx, dword ptr [ebp - 0x14] //00457ee0
-        call lrcFn_00458324 //00457ee3
+        call findRoadSpline //00457ee3
         mov edx, eax //00457ee8
         test edx, edx //00457eea
         je L_00458229 //00457eec
@@ -40517,7 +37562,7 @@ L_00457f2c:
         mov ebx, dword ptr [ebx + 0x18] //00457f73
         mov dword ptr [eax + edx + 4], ebx //00457f76
         push -1 //00457f7a
-        call lrcFn_00458324 //00457f7c
+        call findRoadSpline //00457f7c
         xor edx, edx //00457f81
         test eax, eax //00457f83
         je L_0045821e //00457f85
@@ -40560,7 +37605,7 @@ L_00457f8d:
         fld dword ptr [ebp - 0x20] //00457ff9
         fstp dword ptr [ebx + eax + 0x30] //00457ffc
         push edi //00458000
-        call lrcFn_00458324 //00458001
+        call findRoadSpline //00458001
         test eax, eax //00458006
         je L_0045800f //00458008
         mov eax, dword ptr [eax] //0045800a
@@ -40853,21 +37898,6 @@ L_004582f3:
 L_008a8dd7:
         fstp st(0) //008a8dd7
         jmp L_00457b84 //008a8dd9
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00458324() { //original 00458324, 9 instructions
-    __asm {
-        push dword ptr [esp + 4] //00458324
-        call lrcFn_00456c8c //00458328
-        test eax, eax //0045832d
-        je L_0045833b //0045832f
-        mov ecx, eax //00458331
-        call lrcFn_00458e04 //00458333
-        ret 4 //00458338
-L_0045833b:
-        xor eax, eax //0045833b
-        ret 4 //0045833d
     }
 }
 
@@ -41437,11 +38467,11 @@ L_00459446:
         test eax, eax //00459449
         je L_004598bc //0045944b
         mov ecx, dword ptr [ebp + 0x14] //00459451
-        call lrcFn_00458e04 //00459454
+        call firstRoadSpline //00459454
         test eax, eax //00459459
         je L_004598bc //0045945b
         mov ecx, dword ptr [ebp - 0x18] //00459461
-        call lrcFn_00458e04 //00459464
+        call firstRoadSpline //00459464
         movzx edx, byte ptr [eax + 0x14] //00459469
         test edx, edx //0045946d
         mov dword ptr [ebp - 0x1c], eax //0045946f
@@ -41612,10 +38642,10 @@ L_004595a2:
         fxch st(1) //00459616
         fstp dword ptr [ebp - 0xcc] //00459618
         fstp dword ptr [ebp - 0xc8] //0045961e
-        call lrcFn_00458e04 //00459624
+        call firstRoadSpline //00459624
         mov dword ptr [ebp - 0x1c], eax //00459629
         mov ecx, dword ptr [ebp - 0x18] //0045962c
-        call lrcFn_00458e04 //0045962f
+        call firstRoadSpline //0045962f
         mov edx, dword ptr [ebp - 0x1c] //00459634
         movzx ecx, byte ptr [edx + 0x14] //00459637
         fld dword ptr [eax] //0045963b
@@ -41785,7 +38815,7 @@ L_00459752:
         fxch st(1) //004597c6
         fstp dword ptr [ebp - 0xd8] //004597c8
         fstp dword ptr [ebp - 0xd4] //004597ce
-        call lrcFn_00458e04 //004597d4
+        call firstRoadSpline //004597d4
         mov edx, eax //004597d9
         mov esi, dword ptr [edx] //004597db
         add esp, -0x10 //004597dd
@@ -41810,7 +38840,7 @@ L_004597fe:
         mov eax, dword ptr [ebp - 0x18] //00459818
         mov ecx, dword ptr [ebp + 0x14] //0045981b
         fstp dword ptr [eax + 0x18] //0045981e
-        call lrcFn_00458e04 //00459821
+        call firstRoadSpline //00459821
         mov edx, eax //00459826
         mov ebx, dword ptr [edx] //00459828
         add esp, -0x10 //0045982a
@@ -41842,7 +38872,7 @@ L_0045984c:
         sahf  //0045987c
         jb L_00459893 //0045987d
         mov ecx, edx //0045987f
-        call lrcFn_00458e04 //00459881
+        call firstRoadSpline //00459881
         mov edx, dword ptr [ebp - 0x18] //00459886
         fld dword ptr [ebp - 0x20] //00459889
         fdiv dword ptr [eax] //0045988c
@@ -41850,13 +38880,13 @@ L_0045984c:
         jmp L_004598ce //00459891
 L_00459893:
         mov ecx, dword ptr [ebp + 0x14] //00459893
-        call lrcFn_00458e04 //00459896
+        call firstRoadSpline //00459896
         mov ebx, eax //0045989b
         mov ecx, dword ptr [ebp - 0x18] //0045989d
         fld dword ptr [ebp - 0x20] //004598a0
         fabs  //004598a3
         fstp dword ptr [ebp - 0x20] //004598a5
-        call lrcFn_00458e04 //004598a8
+        call firstRoadSpline //004598a8
         mov edx, dword ptr [ebp - 0x18] //004598ad
         fld dword ptr [ebx] //004598b0
         fsub dword ptr [ebp - 0x20] //004598b2
@@ -43252,100 +40282,6 @@ L_006933b0:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00501750() { //original 00501750, 86 instructions
-    __asm {
-        push ebp //00501750
-        mov ebp, esp //00501751
-        push -1 //00501753
-        push 0x8b2c46 //00501755
-        xor eax, eax //0050175a
-        push eax //00501760
-        // 00501761 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x1c //00501768
-        mov dword ptr [ebp - 0x10], esp //0050176b
-        mov dword ptr [ebp - 0x1c], edi //0050176e
-        mov dword ptr [ebp - 0x18], esi //00501771
-        mov dword ptr [ebp - 0x14], ebx //00501774
-        mov dword ptr [ebp - 0x20], ecx //00501777
-        call lrcTarget_007a7e44 //0050177a
-        mov ecx, dword ptr [ebp - 0x20] //0050177f
-        mov edx, 0 //00501782
-        mov dword ptr [ecx + 8], edx //00501787
-        mov dword ptr [ecx + 4], edx //0050178a
-        mov dword ptr [ecx], edx //0050178d
-        mov dword ptr [ecx + 0xc], eax //0050178f
-        mov dword ptr [ebp - 4], 0 //00501792
-        mov edx, dword ptr [ebp - 0x20] //00501799
-        mov esi, 0 //0050179c
-        lea eax, [edx + 0x14] //005017a1
-        mov dword ptr [edx + 0x10], esi //005017a4
-        mov ebx, dword ptr [raceEditor + 0x4434] //005017a7
-        mov dword ptr [ebp - 0x28], eax //005017ad
-        mov dword ptr [edx + 0x1c], esi //005017b0
-        mov ecx, dword ptr [ebp - 0x28] //005017b3
-        mov dword ptr [ecx + 4], esi //005017b6
-        mov edi, dword ptr [ebp - 0x28] //005017b9
-        mov dword ptr [edi], esi //005017bc
-        mov eax, dword ptr [ebp - 0x28] //005017be
-        mov dword ptr [eax + 0xc], ebx //005017c1
-        mov dword ptr [ebp - 4], 1 //005017c4
-        mov eax, offset raceText_resources_saves //005017cb
-        test eax, eax //005017d0
-        je L_00501842 //005017d2
-        mov eax, dword ptr [ebp - 0x28] //005017d4
-        cmp dword ptr [eax], 0x11 //005017d7
-        jl L_005017e5 //005017da
-        mov dword ptr [eax + 4], 0x11 //005017dc
-        jmp L_0050181a //005017e3
-L_005017e5:
-        mov esi, dword ptr [eax + 0xc] //005017e5
-        mov edx, dword ptr [esi] //005017e8
-        mov ecx, esi //005017ea
-        push 0x11 //005017ec
-        push dword ptr [eax + 8] //005017ee
-        call dword ptr [edx + 0x20] //005017f1
-        mov ebx, eax //005017f4
-        mov edx, dword ptr [esi] //005017f6
-        mov ecx, esi //005017f8
-        push ebx //005017fa
-        call dword ptr [edx + 8] //005017fb
-        test ebx, ebx //005017fe
-        je L_00501842 //00501800
-        mov edx, dword ptr [ebp - 0x28] //00501802
-        shr eax, 0 //00501805
-        mov dword ptr [edx + 4], 0x11 //00501808
-        mov ecx, dword ptr [ebp - 0x28] //0050180f
-        mov dword ptr [ecx], eax //00501812
-        mov esi, dword ptr [ebp - 0x28] //00501814
-        mov dword ptr [esi + 8], ebx //00501817
-L_0050181a:
-        mov edi, dword ptr [ebp - 0x28] //0050181a
-        mov esi, dword ptr [edi + 8] //0050181d
-        mov edi, offset raceText_resources_saves //00501820
-        mov eax, dword ptr [edi] //00501825
-        mov edx, dword ptr [edi + 4] //00501827
-        mov ecx, dword ptr [edi + 8] //0050182a
-        mov dword ptr [esi], eax //0050182d
-        mov ebx, dword ptr [edi + 0xc] //0050182f
-        movzx eax, byte ptr [edi + 0x10] //00501832
-        mov dword ptr [esi + 4], edx //00501836
-        mov dword ptr [esi + 8], ecx //00501839
-        mov dword ptr [esi + 0xc], ebx //0050183c
-        mov byte ptr [esi + 0x10], al //0050183f
-L_00501842:
-        mov eax, dword ptr [ebp - 0x20] //00501842
-        mov edi, dword ptr [ebp - 0x1c] //00501845
-        mov esi, dword ptr [ebp - 0x18] //00501848
-        mov byte ptr [eax + 0x24], 0 //0050184b
-        mov ebx, dword ptr [ebp - 0x14] //0050184f
-        mov ecx, dword ptr [ebp - 0xc] //00501852
-        // 00501855 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0050185c
-        pop ebp //0050185e
-        ret  //0050185f
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0050cbd4() { //original 0050cbd4, 9 instructions
     __asm {
         mov eax, dword ptr [raceReplay + 0x94] //0050cbd4
@@ -43361,10 +40297,6 @@ L_0050cbe6:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_008a25d2() {
-    __asm { jmp raceMakeDirectory }
-}
-
 extern "C" __declspec(naked) void lrcFn_006fa1f4() { //original 006fa1f4, 10 instructions
     __asm {
         push ebx //006fa1f4
@@ -43375,7 +40307,7 @@ extern "C" __declspec(naked) void lrcFn_006fa1f4() { //original 006fa1f4, 10 ins
         call lrcTarget_007a792c //006fa1fd
 L_006fa202:
         mov ecx, ebx //006fa202
-        call lrcFn_006fa38c //006fa204
+        call clearTriple //006fa204
         pop ebx //006fa209
         ret  //006fa20a
     }
@@ -43526,16 +40458,6 @@ L_006fa379:
         pop esi //006fa386
         pop edi //006fa387
         ret 8 //006fa388
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006fa38c() { //original 006fa38c, 5 instructions
-    __asm {
-        xor eax, eax //006fa38c
-        mov dword ptr [ecx + 4], eax //006fa38e
-        mov dword ptr [ecx + 8], eax //006fa391
-        mov dword ptr [ecx], eax //006fa394
-        ret  //006fa396
     }
 }
 
@@ -47379,7 +44301,7 @@ L_0050fbf7:
         mov dword ptr [ebp - 0x34], eax //0050fc31
 L_0050fc34:
         mov ecx, dword ptr [ebx + 0x14] //0050fc34
-        call lrcFn_007382ec //0050fc37
+        call replayWriterData //0050fc37
         add eax, dword ptr [ebp - 0x34] //0050fc3c
         mov edx, dword ptr [ebx + 4] //0050fc3f
         lea edi, [edx + edx] //0050fc42
@@ -47502,7 +44424,7 @@ L_0050fd86:
         mov ecx, dword ptr [eax + 0x18] //0050fd8b
         imul ebx, dword ptr [eax + 8] //0050fd8e
         add ebx, dword ptr [ebp + 8] //0050fd92
-        call lrcFn_007382ec //0050fd95
+        call replayWriterData //0050fd95
         fld dword ptr [eax + ebx*8 + 4] //0050fd9a
         mov eax, dword ptr [ebp - 0x20] //0050fd9e
         test eax, eax //0050fda1
@@ -48629,7 +45551,7 @@ L_00510953:
         lea esi, [edx + edx] //00510955
         mov eax, dword ptr [ebp - 0x64] //00510958
         mov ecx, dword ptr [eax + edx*4] //0051095b
-        call lrcFn_004b5880 //0051095e
+        call vehicleCoefficient //0051095e
         xor ebx, ebx //00510963
         mov edi, dword ptr [raceWord_0] //00510965
         mov edx, dword ptr [raceWord_0] //0051096b
@@ -48754,15 +45676,6 @@ L_00510aec:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00510b18() { //original 00510b18, 4 instructions
-    __asm {
-        mov edx, dword ptr [esp + 4] //00510b18
-        mov eax, dword ptr [ecx + 0x28] //00510b1c
-        fld dword ptr [eax + edx*8] //00510b1f
-        ret 4 //00510b22
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005cfc88() { //original 005cfc88, 46 instructions
     __asm {
         push edi //005cfc88
@@ -48816,145 +45729,6 @@ L_005cfced:
         pop esi //005cfcf0
         pop edi //005cfcf1
         ret  //005cfcf2
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00487150() { //original 00487150, 118 instructions
-    __asm {
-        push edi //00487150
-        push esi //00487151
-        push ebp //00487152
-        push ebx //00487153
-        mov ebp, ecx //00487154
-        mov ecx, dword ptr [raceSpatial + 0x24] //00487156
-        lea edx, [ecx - 1] //0048715c
-        mov eax, edx //0048715f
-        test edx, edx //00487161
-        jl L_00487184 //00487163
-        mov esi, dword ptr [raceSpatial + 0x28] //00487165
-        lea edi, [eax + eax] //0048716b
-        add edi, edi //0048716e
-L_00487170:
-        lea ebx, [esi + edi] //00487170
-        cmp ebp, dword ptr [esi + eax*4] //00487173
-        je L_00487247 //00487176
-        add edi, -4 //0048717c
-        dec eax //0048717f
-        test eax, eax //00487180
-        jge L_00487170 //00487182
-L_00487184:
-        xor eax, eax //00487184
-L_00487186:
-        test eax, eax //00487186
-        jne L_00487191 //00487188
-        mov ecx, ebp //0048718a
-        call lrcFn_00473d80 //0048718c
-L_00487191:
-        xor ecx, ecx //00487191
-        mov edx, dword ptr [raceVehiclePhysics + 0x10] //00487193
-        test edx, edx //00487199
-        jle L_004871b8 //0048719b
-        mov edi, dword ptr [raceVehiclePhysics + 0x14] //0048719d
-        lea esi, [ecx + ecx] //004871a3
-        add esi, esi //004871a6
-L_004871a8:
-        lea eax, [esi + edi] //004871a8
-        cmp ebp, dword ptr [edi + ecx*4] //004871ab
-        je L_00487210 //004871ae
-        add esi, 4 //004871b0
-        inc ecx //004871b3
-        cmp ecx, edx //004871b4
-        jl L_004871a8 //004871b6
-L_004871b8:
-        xor esi, esi //004871b8
-        mov ecx, dword ptr [raceSpatial + 0x34] //004871ba
-        test ecx, ecx //004871c0
-        jle L_004871d7 //004871c2
-        mov edx, dword ptr [raceSpatial + 0x38] //004871c4
-L_004871ca:
-        lea eax, [esi + esi] //004871ca
-        cmp ebp, dword ptr [edx + esi*4] //004871cd
-        je L_00487207 //004871d0
-        inc esi //004871d2
-        cmp esi, ecx //004871d3
-        jl L_004871ca //004871d5
-L_004871d7:
-        xor esi, esi //004871d7
-        mov ecx, dword ptr [raceSpatial + 0x74] //004871d9
-        test ecx, ecx //004871df
-        jle L_004871f6 //004871e1
-        mov edx, dword ptr [raceSpatial + 0x78] //004871e3
-L_004871e9:
-        lea eax, [esi + esi] //004871e9
-        cmp ebp, dword ptr [edx + esi*8] //004871ec
-        je L_004871fb //004871ef
-        inc esi //004871f1
-        cmp esi, ecx //004871f2
-        jl L_004871e9 //004871f4
-L_004871f6:
-        pop ebx //004871f6
-        pop ebp //004871f7
-        pop esi //004871f8
-        pop edi //004871f9
-        ret  //004871fa
-L_004871fb:
-        mov dword ptr [edx + eax*4], 0 //004871fb
-        pop ebx //00487202
-        pop ebp //00487203
-        pop esi //00487204
-        pop edi //00487205
-        ret  //00487206
-L_00487207:
-        mov dword ptr [edx + eax*2], 0 //00487207
-        jmp L_004871d7 //0048720e
-L_00487210:
-        mov esi, edx //00487210
-        sub esi, ecx //00487212
-        dec esi //00487214
-        test esi, esi //00487215
-        jle L_0048723b //00487217
-        lea esi, [eax + 4] //00487219
-        lea edx, [edx + edx - 2] //0048721c
-        add edx, edx //00487220
-        neg ecx //00487222
-        add ecx, ecx //00487224
-        add ecx, ecx //00487226
-        add edx, ecx //00487228
-        push edx //0048722a
-        push esi //0048722b
-        push eax //0048722c
-        call lrcTarget_007bde60 //0048722d
-        add esp, 0xc //00487232
-        mov edx, dword ptr [raceVehiclePhysics + 0x10] //00487235
-L_0048723b:
-        dec edx //0048723b
-        mov dword ptr [raceVehiclePhysics + 0x10], edx //0048723c
-        jmp L_004871b8 //00487242
-L_00487247:
-        mov esi, ebx //00487247
-        mov edi, ecx //00487249
-        sub edi, eax //0048724b
-        dec edi //0048724d
-        test edi, edi //0048724e
-        jle L_00487275 //00487250
-        lea edi, [esi + 4] //00487252
-        lea edx, [ecx + ecx - 2] //00487255
-        add edx, edx //00487259
-        neg eax //0048725b
-        add eax, eax //0048725d
-        add eax, eax //0048725f
-        add edx, eax //00487261
-        push edx //00487263
-        push edi //00487264
-        push esi //00487265
-        call lrcTarget_007bde60 //00487266
-        add esp, 0xc //0048726b
-        mov edx, dword ptr [raceSpatial + 0x24] //0048726e
-        dec edx //00487274
-L_00487275:
-        mov dword ptr [raceSpatial + 0x24], edx //00487275
-        mov eax, 1 //0048727b
-        jmp L_00487186 //00487280
     }
 }
 
@@ -49279,7 +46053,7 @@ L_00685745:
         je L_0068575b //0068574a
         je L_0068575b //0068574c
         push 1 //0068574e
-        call lrcFn_00406d00 //00685750
+        call destroyScriptData //00685750
         mov edx, dword ptr [ebx + 0xc] //00685755
         mov eax, dword ptr [ebx + 0x10] //00685758
 L_0068575b:
@@ -49316,45 +46090,6 @@ L_00685783:
 L_0068579c:
         mov edx, dword ptr [ebx + 0x20] //0068579c
         jmp L_00685721 //0068579f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00456c8c() { //original 00456c8c, 17 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00456c8c
-        test eax, eax //00456c90
-        jle L_00456cb4 //00456c92
-        cmp eax, dword ptr [ecx + 0x14] //00456c94
-        jge L_00456ca0 //00456c97
-        mov edx, 1 //00456c99
-        jmp L_00456ca2 //00456c9e
-L_00456ca0:
-        xor edx, edx //00456ca0
-L_00456ca2:
-        test edx, edx //00456ca2
-        jne L_00456cab //00456ca4
-        xor eax, eax //00456ca6
-        ret 4 //00456ca8
-L_00456cab:
-        mov edx, dword ptr [ecx + 0x18] //00456cab
-        mov eax, dword ptr [edx + eax*4] //00456cae
-        ret 4 //00456cb1
-L_00456cb4:
-        mov eax, dword ptr [ecx + 0x20] //00456cb4
-        ret 4 //00456cb7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00458e04() { //original 00458e04, 7 instructions
-    __asm {
-        cmp dword ptr [ecx + 0x3c], 0 //00458e04
-        jne L_00458e0d //00458e08
-        xor eax, eax //00458e0a
-        ret  //00458e0c
-L_00458e0d:
-        mov eax, dword ptr [ecx + 0x40] //00458e0d
-        mov eax, dword ptr [eax] //00458e10
-        ret  //00458e12
     }
 }
 
@@ -49430,7 +46165,7 @@ L_004583d7:
         mov dword ptr [ecx + 8], eax //004583dc
         mov dword ptr [ecx + 4], eax //004583df
         mov dword ptr [ecx], eax //004583e2
-        call lrcFn_00458e04 //004583e4
+        call firstRoadSpline //004583e4
         test eax, eax //004583e9
         mov dword ptr [ebp - 0x14], eax //004583eb
         je L_004583fb //004583ee
@@ -51322,7 +48057,7 @@ L_0050ce54:
         call dword ptr [edi + 4] //0050cefb
         mov eax, dword ptr [ebp - 0x24] //0050cefe
         mov ecx, dword ptr [eax + 0x14] //0050cf01
-        call lrcFn_0077c2bc //0050cf04
+        call replayWriterLength //0050cf04
         lea edx, [ebp - 0x7c] //0050cf09
         lea ecx, [ebp - 0x7c] //0050cf0c
         mov dword ptr [ebp - 0xb0], edx //0050cf0f
@@ -51334,11 +48069,11 @@ L_0050ce54:
         call dword ptr [ebx + 4] //0050cf27
         mov eax, dword ptr [ebp - 0x24] //0050cf2a
         mov ecx, dword ptr [eax + 0x14] //0050cf2d
-        call lrcFn_007382ec //0050cf30
+        call replayWriterData //0050cf30
         mov ebx, eax //0050cf35
         mov edx, dword ptr [ebp - 0x24] //0050cf37
         mov ecx, dword ptr [edx + 0x14] //0050cf3a
-        call lrcFn_0077c2bc //0050cf3d
+        call replayWriterLength //0050cf3d
         mov edx, dword ptr [ebp - 0x7c] //0050cf42
         push eax //0050cf45
         push ebx //0050cf46
@@ -51346,7 +48081,7 @@ L_0050ce54:
         call dword ptr [edx + 4] //0050cf4a
         mov eax, dword ptr [ebp - 0x24] //0050cf4d
         mov ecx, dword ptr [eax + 0x18] //0050cf50
-        call lrcFn_0077c2bc //0050cf53
+        call replayWriterLength //0050cf53
         lea edx, [ebp - 0x7c] //0050cf58
         lea ecx, [ebp - 0x7c] //0050cf5b
         mov dword ptr [ebp - 0xb8], edx //0050cf5e
@@ -51358,11 +48093,11 @@ L_0050ce54:
         call dword ptr [ebx + 4] //0050cf76
         mov eax, dword ptr [ebp - 0x24] //0050cf79
         mov ecx, dword ptr [eax + 0x18] //0050cf7c
-        call lrcFn_007382ec //0050cf7f
+        call replayWriterData //0050cf7f
         mov ebx, eax //0050cf84
         mov edx, dword ptr [ebp - 0x24] //0050cf86
         mov ecx, dword ptr [edx + 0x18] //0050cf89
-        call lrcFn_0077c2bc //0050cf8c
+        call replayWriterLength //0050cf8c
         mov edx, dword ptr [ebp - 0x7c] //0050cf91
         push eax //0050cf94
         push ebx //0050cf95
@@ -51370,7 +48105,7 @@ L_0050ce54:
         call dword ptr [edx + 4] //0050cf99
         mov eax, dword ptr [ebp - 0x24] //0050cf9c
         mov ecx, dword ptr [eax + 0x1c] //0050cf9f
-        call lrcFn_0077c2bc //0050cfa2
+        call replayWriterLength //0050cfa2
         lea edx, [ebp - 0x7c] //0050cfa7
         lea ecx, [ebp - 0x7c] //0050cfaa
         mov dword ptr [ebp - 0xc0], edx //0050cfad
@@ -51382,11 +48117,11 @@ L_0050ce54:
         call dword ptr [ebx + 4] //0050cfc5
         mov eax, dword ptr [ebp - 0x24] //0050cfc8
         mov ecx, dword ptr [eax + 0x1c] //0050cfcb
-        call lrcFn_007382ec //0050cfce
+        call replayWriterData //0050cfce
         mov ebx, eax //0050cfd3
         mov edx, dword ptr [ebp - 0x24] //0050cfd5
         mov ecx, dword ptr [edx + 0x1c] //0050cfd8
-        call lrcFn_0077c2bc //0050cfdb
+        call replayWriterLength //0050cfdb
         mov edx, dword ptr [ebp - 0x7c] //0050cfe0
         push eax //0050cfe3
         push ebx //0050cfe4
@@ -53103,418 +49838,6 @@ extern "C" __declspec(naked) void lrcFn_00435740() { //original 00435740, 34 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004b5880() { //original 004b5880, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 0x114] //004b5880
-        ret  //004b5886
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00473d80() { //original 00473d80, 360 instructions
-    __asm {
-        push edi //00473d80
-        push esi //00473d81
-        push ebp //00473d82
-        push ebx //00473d83
-        sub esp, 0x28 //00473d84
-        mov dword ptr [esp + 4], ecx //00473d87
-        mov ebx, dword ptr [ecx + 0x28c] //00473d8b
-        mov edx, dword ptr [ecx + 0x290] //00473d91
-        mov eax, dword ptr [ecx + 0x294] //00473d97
-        mov edi, dword ptr [ecx + 0x298] //00473d9d
-        mov esi, dword ptr [ecx + 0x29c] //00473da3
-        mov ecx, dword ptr [ecx + 0x2a0] //00473da9
-        cmp ebx, edi //00473daf
-        jne L_00473f23 //00473db1
-        cmp edx, esi //00473db7
-        jne L_00473f23 //00473db9
-        cmp eax, ecx //00473dbf
-        jne L_00473f23 //00473dc1
-        mov ebp, dword ptr [raceSpatial + 0x1c] //00473dc7
-        dec ebp //00473dcd
-        mov edi, ebp //00473dce
-        not edi //00473dd0
-        mov ecx, ebx //00473dd2
-        and ecx, edi //00473dd4
-        mov dword ptr [esp + 8], ecx //00473dd6
-        mov esi, edx //00473dda
-        and esi, edi //00473ddc
-        mov dword ptr [esp], esi //00473dde
-        and edi, eax //00473de1
-        mov esi, dword ptr [raceSpatial + 0xc] //00473de3
-        mov dword ptr [esp + 0xc], edi //00473de9
-        xor edi, edi //00473ded
-        test esi, esi //00473def
-        jle L_00473e51 //00473df1
-        mov ecx, dword ptr [raceSpatial + 0x10] //00473df3
-        mov dword ptr [esp + 0x24], ebp //00473df9
-        mov dword ptr [esp + 0x14], edx //00473dfd
-        mov edx, dword ptr [esp + 0xc] //00473e01
-        mov ebp, dword ptr [esp + 8] //00473e05
-        mov dword ptr [esp + 0x1c], ebx //00473e09
-        mov ebx, dword ptr [esp] //00473e0d
-        mov dword ptr [esp + 0x10], eax //00473e10
-L_00473e14:
-        mov eax, dword ptr [ecx + edi*4] //00473e14
-        test eax, eax //00473e17
-        je L_00473e3c //00473e19
-        cmp ebp, dword ptr [eax + 0x20] //00473e1b
-        jne L_00473e3c //00473e1e
-        cmp ebx, dword ptr [eax + 0x24] //00473e20
-        jne L_00473e3c //00473e23
-        cmp edx, dword ptr [eax + 0x28] //00473e25
-        jne L_00473e3c //00473e28
-        mov ebp, dword ptr [esp + 0x24] //00473e2a
-        mov edx, dword ptr [esp + 0x14] //00473e2e
-        mov ebx, dword ptr [esp + 0x1c] //00473e32
-        mov eax, dword ptr [esp + 0x10] //00473e36
-        jmp L_00473e51 //00473e3a
-L_00473e3c:
-        inc edi //00473e3c
-        cmp edi, esi //00473e3d
-        jl L_00473e14 //00473e3f
-        mov ebp, dword ptr [esp + 0x24] //00473e41
-        mov edx, dword ptr [esp + 0x14] //00473e45
-        mov ebx, dword ptr [esp + 0x1c] //00473e49
-        mov eax, dword ptr [esp + 0x10] //00473e4d
-L_00473e51:
-        cmp edi, esi //00473e51
-        jl L_00473e5c //00473e53
-        xor ebx, ebx //00473e55
-        jmp L_00473ee2 //00473e57
-L_00473e5c:
-        mov esi, dword ptr [raceSpatial + 0x10] //00473e5c
-        mov edi, dword ptr [esi + edi*4] //00473e62
-        and ebx, ebp //00473e65
-        mov dword ptr [esp], edi //00473e67
-        and edx, ebp //00473e6a
-        and ebp, eax //00473e6c
-        mov ecx, dword ptr [raceSpatial + 0x18] //00473e6e
-        mov eax, 1 //00473e74
-        shl eax, cl //00473e79
-        sar eax, 1 //00473e7b
-        cmp eax, 1 //00473e7d
-        je L_004740fc //00473e80
-        test eax, ebx //00473e86
-        je L_00473e91 //00473e88
-        mov edi, 1 //00473e8a
-        jmp L_00473e93 //00473e8f
-L_00473e91:
-        xor edi, edi //00473e91
-L_00473e93:
-        test edx, eax //00473e93
-        je L_00473e9e //00473e95
-        mov esi, 1 //00473e97
-        jmp L_00473ea0 //00473e9c
-L_00473e9e:
-        xor esi, esi //00473e9e
-L_00473ea0:
-        test ebp, eax //00473ea0
-        je L_00473eaf //00473ea2
-        mov ecx, 1 //00473ea4
-        mov dword ptr [esp + 0xc], ecx //00473ea9
-        jmp L_00473eb5 //00473ead
-L_00473eaf:
-        xor ecx, ecx //00473eaf
-        mov dword ptr [esp + 0xc], ecx //00473eb1
-L_00473eb5:
-        add edi, edi //00473eb5
-        add edi, edi //00473eb7
-        mov ecx, dword ptr [esp] //00473eb9
-        add ecx, edi //00473ebc
-        add esi, esi //00473ebe
-        add esi, esi //00473ec0
-        add esi, esi //00473ec2
-        add ecx, esi //00473ec4
-        mov esi, dword ptr [esp + 0xc] //00473ec6
-        add esi, esi //00473eca
-        mov ecx, dword ptr [ecx + esi*8] //00473ecc
-        test ecx, ecx //00473ecf
-        je L_004740f5 //00473ed1
-        push eax //00473ed7
-        push ebp //00473ed8
-        push edx //00473ed9
-        push ebx //00473eda
-        call lrcTarget_0047418c //00473edb
-        mov ebx, eax //00473ee0
-L_00473ee2:
-        test ebx, ebx //00473ee2
-        je L_004740b6 //00473ee4
-        mov edi, dword ptr [ebx + 4] //00473eea
-        lea esi, [edi - 1] //00473eed
-        mov ebp, esi //00473ef0
-        test esi, esi //00473ef2
-        jl L_004740b6 //00473ef4
-        mov ecx, dword ptr [ebx + 8] //00473efa
-        lea edx, [ebp + ebp] //00473efd
-        add edx, edx //00473f01
-        mov dword ptr [esp], ebx //00473f03
-        mov ebx, dword ptr [esp + 4] //00473f06
-L_00473f0a:
-        lea eax, [edx + ecx] //00473f0a
-        cmp ebx, dword ptr [ecx + ebp*4] //00473f0d
-        je L_004740be //00473f10
-        add edx, -4 //00473f16
-        dec ebp //00473f19
-        test ebp, ebp //00473f1a
-        jge L_00473f0a //00473f1c
-        jmp L_004740b6 //00473f1e
-L_00473f23:
-        cmp ebx, edi //00473f23
-        jg L_004740b6 //00473f25
-L_00473f2b:
-        mov ebp, edx //00473f2b
-        cmp edx, esi //00473f2d
-        jg L_004740ad //00473f2f
-        mov dword ptr [esp + 0x14], edx //00473f35
-        mov dword ptr [esp + 0x1c], ebx //00473f39
-        mov dword ptr [esp + 8], edi //00473f3d
-L_00473f41:
-        mov edx, eax //00473f41
-        cmp eax, ecx //00473f43
-        jg L_00474098 //00473f45
-        mov dword ptr [esp + 0x24], edx //00473f4b
-        mov dword ptr [esp + 0x18], ebp //00473f4f
-        mov dword ptr [esp + 0x20], ecx //00473f53
-        mov dword ptr [esp], esi //00473f57
-        mov dword ptr [esp + 0x10], eax //00473f5a
-L_00473f5e:
-        mov ecx, dword ptr [raceSpatial + 0x1c] //00473f5e
-        dec ecx //00473f64
-        mov edx, dword ptr [esp + 0x1c] //00473f65
-        mov dword ptr [esp + 0xc], ecx //00473f69
-        not ecx //00473f6d
-        and edx, ecx //00473f6f
-        mov esi, dword ptr [esp + 0x18] //00473f71
-        and esi, ecx //00473f75
-        xor eax, eax //00473f77
-        and ecx, dword ptr [esp + 0x24] //00473f79
-        mov ebp, dword ptr [raceSpatial + 0xc] //00473f7d
-        test ebp, ebp //00473f83
-        jle L_00473fa8 //00473f85
-        mov ebx, dword ptr [raceSpatial + 0x10] //00473f87
-L_00473f8d:
-        mov edi, dword ptr [ebx + eax*4] //00473f8d
-        test edi, edi //00473f90
-        je L_00473fa3 //00473f92
-        cmp edx, dword ptr [edi + 0x20] //00473f94
-        jne L_00473fa3 //00473f97
-        cmp esi, dword ptr [edi + 0x24] //00473f99
-        jne L_00473fa3 //00473f9c
-        cmp ecx, dword ptr [edi + 0x28] //00473f9e
-        je L_00473fa8 //00473fa1
-L_00473fa3:
-        inc eax //00473fa3
-        cmp eax, ebp //00473fa4
-        jl L_00473f8d //00473fa6
-L_00473fa8:
-        cmp eax, ebp //00473fa8
-        jl L_00473fb3 //00473faa
-        xor ebx, ebx //00473fac
-        jmp L_00474041 //00473fae
-L_00473fb3:
-        mov edi, dword ptr [raceSpatial + 0x10] //00473fb3
-        mov edi, dword ptr [edi + eax*4] //00473fb9
-        mov esi, dword ptr [esp + 0x1c] //00473fbc
-        mov eax, dword ptr [esp + 0xc] //00473fc0
-        and esi, eax //00473fc4
-        mov ebp, dword ptr [esp + 0x18] //00473fc6
-        and ebp, eax //00473fca
-        and eax, dword ptr [esp + 0x24] //00473fcc
-        mov ecx, dword ptr [raceSpatial + 0x18] //00473fd0
-        mov ebx, 1 //00473fd6
-        mov dword ptr [esp + 0xc], eax //00473fdb
-        shl ebx, cl //00473fdf
-        sar ebx, 1 //00473fe1
-        cmp ebx, 1 //00473fe3
-        je L_00474161 //00473fe6
-        test ebx, esi //00473fec
-        je L_00473ff7 //00473fee
-        mov eax, 1 //00473ff0
-        jmp L_00473ff9 //00473ff5
-L_00473ff7:
-        xor eax, eax //00473ff7
-L_00473ff9:
-        test ebp, ebx //00473ff9
-        je L_00474004 //00473ffb
-        mov edx, 1 //00473ffd
-        jmp L_00474006 //00474002
-L_00474004:
-        xor edx, edx //00474004
-L_00474006:
-        mov ecx, dword ptr [esp + 0xc] //00474006
-        test ecx, ebx //0047400a
-        je L_00474015 //0047400c
-        mov ecx, 1 //0047400e
-        jmp L_00474017 //00474013
-L_00474015:
-        xor ecx, ecx //00474015
-L_00474017:
-        add eax, eax //00474017
-        add eax, eax //00474019
-        add edi, eax //0047401b
-        add edx, edx //0047401d
-        add edx, edx //0047401f
-        add edx, edx //00474021
-        add edi, edx //00474023
-        add ecx, ecx //00474025
-        mov ecx, dword ptr [edi + ecx*8] //00474027
-        test ecx, ecx //0047402a
-        je L_0047415a //0047402c
-        push ebx //00474032
-        mov eax, dword ptr [esp + 0x10] //00474033
-        push eax //00474037
-        push ebp //00474038
-        push esi //00474039
-        call lrcTarget_0047418c //0047403a
-        mov ebx, eax //0047403f
-L_00474041:
-        test ebx, ebx //00474041
-        je L_00474076 //00474043
-        mov edi, dword ptr [ebx + 4] //00474045
-        lea esi, [edi - 1] //00474048
-        mov ebp, esi //0047404b
-        test esi, esi //0047404d
-        jl L_00474076 //0047404f
-        mov ecx, dword ptr [ebx + 8] //00474051
-        lea edx, [ebp + ebp] //00474054
-        add edx, edx //00474058
-        mov dword ptr [esp + 0xc], ebx //0047405a
-        mov ebx, dword ptr [esp + 4] //0047405e
-L_00474062:
-        lea eax, [edx + ecx] //00474062
-        cmp ebx, dword ptr [ecx + ebp*4] //00474065
-        je L_00474125 //00474068
-        add edx, -4 //0047406e
-        dec ebp //00474071
-        test ebp, ebp //00474072
-        jge L_00474062 //00474074
-L_00474076:
-        mov eax, dword ptr [esp + 0x24] //00474076
-        inc eax //0047407a
-        mov edx, dword ptr [esp + 0x20] //0047407b
-        mov dword ptr [esp + 0x24], eax //0047407f
-        cmp eax, edx //00474083
-        jle L_00473f5e //00474085
-        mov ebp, dword ptr [esp + 0x18] //0047408b
-        mov ecx, edx //0047408f
-        mov esi, dword ptr [esp] //00474091
-        mov eax, dword ptr [esp + 0x10] //00474094
-L_00474098:
-        inc ebp //00474098
-        cmp ebp, esi //00474099
-        jle L_00473f41 //0047409b
-        mov edx, dword ptr [esp + 0x14] //004740a1
-        mov ebx, dword ptr [esp + 0x1c] //004740a5
-        mov edi, dword ptr [esp + 8] //004740a9
-L_004740ad:
-        inc ebx //004740ad
-        cmp ebx, edi //004740ae
-        jle L_00473f2b //004740b0
-L_004740b6:
-        add esp, 0x28 //004740b6
-        pop ebx //004740b9
-        pop ebp //004740ba
-        pop esi //004740bb
-        pop edi //004740bc
-        ret  //004740bd
-L_004740be:
-        mov ebx, dword ptr [esp] //004740be
-        mov edx, edi //004740c1
-        sub edx, ebp //004740c3
-        dec edx //004740c5
-        test edx, edx //004740c6
-        jle L_004740ea //004740c8
-        lea edx, [eax + 4] //004740ca
-        neg ebp //004740cd
-        add ebp, ebp //004740cf
-        add ebp, ebp //004740d1
-        add edi, edi //004740d3
-        add edi, edi //004740d5
-        lea ebp, [ebp + edi - 4] //004740d7
-        push ebp //004740db
-        push edx //004740dc
-        push eax //004740dd
-        call lrcTarget_007bde60 //004740de
-        add esp, 0xc //004740e3
-        mov esi, dword ptr [ebx + 4] //004740e6
-        dec esi //004740e9
-L_004740ea:
-        mov dword ptr [ebx + 4], esi //004740ea
-        add esp, 0x28 //004740ed
-        pop ebx //004740f0
-        pop ebp //004740f1
-        pop esi //004740f2
-        pop edi //004740f3
-        ret  //004740f4
-L_004740f5:
-        xor ebx, ebx //004740f5
-        jmp L_00473ee2 //004740f7
-L_004740fc:
-        and ebx, 1 //004740fc
-        add ebx, ebx //004740ff
-        add ebx, ebx //00474101
-        mov eax, edi //00474103
-        add eax, ebx //00474105
-        and edx, 1 //00474107
-        add edx, edx //0047410a
-        add edx, edx //0047410c
-        add edx, edx //0047410e
-        and ebp, 1 //00474110
-        add ebp, ebp //00474113
-        add ebp, ebp //00474115
-        add ebp, ebp //00474117
-        add ebp, ebp //00474119
-        add edx, ebp //0047411b
-        mov ebx, dword ptr [edx + eax] //0047411d
-        jmp L_00473ee2 //00474120
-L_00474125:
-        mov ebx, dword ptr [esp + 0xc] //00474125
-        mov edx, edi //00474129
-        sub edx, ebp //0047412b
-        dec edx //0047412d
-        test edx, edx //0047412e
-        jle L_00474152 //00474130
-        lea edx, [eax + 4] //00474132
-        neg ebp //00474135
-        add ebp, ebp //00474137
-        add ebp, ebp //00474139
-        add edi, edi //0047413b
-        add edi, edi //0047413d
-        lea ebp, [ebp + edi - 4] //0047413f
-        push ebp //00474143
-        push edx //00474144
-        push eax //00474145
-        call lrcTarget_007bde60 //00474146
-        add esp, 0xc //0047414b
-        mov esi, dword ptr [ebx + 4] //0047414e
-        dec esi //00474151
-L_00474152:
-        mov dword ptr [ebx + 4], esi //00474152
-        jmp L_00474076 //00474155
-L_0047415a:
-        xor ebx, ebx //0047415a
-        jmp L_00474041 //0047415c
-L_00474161:
-        and esi, 1 //00474161
-        add esi, esi //00474164
-        add esi, esi //00474166
-        add edi, esi //00474168
-        and ebp, 1 //0047416a
-        add ebp, ebp //0047416d
-        add ebp, ebp //0047416f
-        add ebp, ebp //00474171
-        and eax, 1 //00474173
-        add eax, eax //00474176
-        add eax, eax //00474178
-        add eax, eax //0047417a
-        add eax, eax //0047417c
-        add ebp, eax //0047417e
-        mov ebx, dword ptr [ebp + edi] //00474180
-        jmp L_00474041 //00474184
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004562e4() { //original 004562e4, 97 instructions
     __asm {
         push ebp //004562e4
@@ -53647,7 +49970,7 @@ L_0071a1ba:
 extern "C" __declspec(naked) void lrcFn_0071b2cc() { //original 0071b2cc, 8 instructions
     __asm {
         push dword ptr [esp + 4] //0071b2cc
-        call lrcFn_005026ec //0071b2d0
+        call pointerEntryAt //0071b2d0
         test eax, eax //0071b2d5
         je L_0071b2e4 //0071b2d7
         push dword ptr [esp + 8] //0071b2d9
@@ -53655,24 +49978,6 @@ extern "C" __declspec(naked) void lrcFn_0071b2cc() { //original 0071b2cc, 8 inst
         call lrcFn_0071b2e8 //0071b2df
 L_0071b2e4:
         ret 8 //0071b2e4
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00406d00() { //original 00406d00, 12 instructions
-    __asm {
-        push ebx //00406d00
-        mov ebx, ecx //00406d01
-        mov ecx, ebx //00406d03
-        call lrcTarget_00680464 //00406d05
-        test byte ptr [esp + 8], 1 //00406d0a
-        jne L_00406d15 //00406d0f
-        pop ebx //00406d11
-        ret 4 //00406d12
-L_00406d15:
-        mov ecx, ebx //00406d15
-        call lrcTarget_007a792c //00406d17
-        pop ebx //00406d1c
-        ret 4 //00406d1d
     }
 }
 
@@ -55215,13 +51520,6 @@ L_00686635:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0077c2bc() { //original 0077c2bc, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 0x24] //0077c2bc
-        ret  //0077c2bf
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_007a2144() { //original 007a2144, 10 instructions
     __asm {
         push ebx //007a2144
@@ -55868,32 +52166,6 @@ extern "C" __declspec(naked) void lrcFn_0071a1c0() { //original 0071a1c0, 11 ins
         mov eax, ebx //0071a1d5
         pop ebx //0071a1d7
         ret  //0071a1d8
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005026ec() { //original 005026ec, 17 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //005026ec
-        test eax, eax //005026f0
-        jl L_00502704 //005026f2
-        cmp eax, dword ptr [ecx + 4] //005026f4
-        jge L_00502700 //005026f7
-        mov edx, 1 //005026f9
-        jmp L_00502706 //005026fe
-L_00502700:
-        xor edx, edx //00502700
-        jmp L_00502706 //00502702
-L_00502704:
-        xor edx, edx //00502704
-L_00502706:
-        test edx, edx //00502706
-        jne L_0050270f //00502708
-        xor eax, eax //0050270a
-        ret 4 //0050270c
-L_0050270f:
-        mov edx, dword ptr [ecx + 8] //0050270f
-        mov eax, dword ptr [edx + eax*4] //00502712
-        ret 4 //00502715
     }
 }
 
@@ -58783,7 +55055,7 @@ L_00680993:
         mov ebx, eax //0068099b
         push esi //0068099d
         mov ecx, ebx //0068099e
-        call lrcFn_00680c68 //006809a0
+        call raceCopyParams //006809a0
         mov edx, dword ptr [esi + 0xc] //006809a5
         xor eax, eax //006809a8
         test edx, edx //006809aa
@@ -61529,10 +57801,6 @@ L_00688082:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00680c68() {
-    __asm { jmp raceCopyParams }
-}
-
 extern "C" __declspec(naked) void lrcFn_00681fd8() { //original 00681fd8, 14 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //00681fd8
@@ -61578,14 +57846,6 @@ extern "C" __declspec(naked) void lrcFn_0041526c() { //original 0041526c, 8 inst
         call dword ptr [eax + 0x24] //0041527f
 L_00415282:
         ret  //00415282
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0041bb80() { //original 0041bb80, 3 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //0041bb80
-        sub eax, dword ptr [edx] //0041bb82
-        ret  //0041bb84
     }
 }
 
@@ -61667,25 +57927,6 @@ L_0045705f:
         fstp st(0) //00457061
         mov eax, 0xffffffff //00457063
         ret  //00457068
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004db3c4() { //original 004db3c4, 6 instructions
-    __asm {
-        mov eax, edx //004db3c4
-        mov edx, dword ptr [ecx] //004db3c6
-        mov eax, dword ptr [eax] //004db3c8
-        mov eax, dword ptr [eax + 0x60] //004db3ca
-        sub eax, dword ptr [edx + 0x60] //004db3cd
-        ret  //004db3d0
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00501628() { //original 00501628, 3 instructions
-    __asm {
-        mov ecx, offset racePlayers + 0x2c8 //00501628
-        call lrcFn_00501634 //0050162d
-        ret  //00501632
     }
 }
 
@@ -64787,7 +61028,6 @@ L_005862ff:
         ret 4 //00586306
     }
 }
-
 
 extern "C" __declspec(naked) void lrcFn_006e8d98() { //original 006e8d98, 15 instructions
     __asm {
@@ -72521,55 +68761,6 @@ L_0084d1de:
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern "C" __declspec(naked) void lrcFn_004db94b() { //original 004db94b, 906 instructions
     __asm {
         push dword ptr [lrcPtr_004dc8e4_v] //004db94b
@@ -72891,7 +69082,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -73097,7 +69288,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -73887,7 +70078,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -74093,7 +70284,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -74883,7 +71074,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -75089,7 +71280,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -75879,7 +72070,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -76085,7 +72276,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -76893,7 +73084,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -77099,7 +73290,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -77924,7 +74115,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -78130,7 +74321,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -78920,7 +75111,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -79126,7 +75317,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -79916,7 +76107,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -80122,7 +76313,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -80900,7 +77091,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -81106,7 +77297,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -81884,7 +78075,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -82090,7 +78281,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -82868,7 +79059,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -83074,7 +79265,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -83852,7 +80043,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -84058,7 +80249,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -84836,7 +81027,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -85042,7 +81233,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -85820,7 +82011,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -86026,7 +82217,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -86804,7 +82995,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -87010,7 +83201,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -87788,7 +83979,7 @@ L_004dbd34:
         mov edx, eax //004dbd50
         mov ecx, dword ptr [ebx + 0x1bc] //004dbd52
         push edx //004dbd58
-        call lrcFn_00503600 //004dbd59
+        call applyGarageUpgrades //004dbd59
         mov ecx, dword ptr [ebp - 0x20] //004dbd5e
         call lrcFn_004a392c //004dbd61
         push 0 //004dbd66
@@ -87994,7 +84185,7 @@ L_004dc007:
         call lrcTarget_004f5c18 //004dc01b
         push 1 //004dc020
         mov ecx, eax //004dc022
-        call lrcFn_004fb0e4 //004dc024
+        call applyGarageAppearance //004dc024
         mov ecx, dword ptr [ebx + 0x78c] //004dc029
         mov edx, dword ptr [ecx] //004dc02f
         call dword ptr [edx + 0x20] //004dc031
@@ -96869,7 +93060,7 @@ L_007a7439:
         jmp L_007a6a47 //007a7449
 L_007a744e:
         push offset raceEditor + 0x4380 //007a744e
-        call lrcFn_008a2783 //007a7453
+        call raceUppercase //007a7453
         pop ecx //007a7458
         jmp L_007a69f3 //007a7459
 L_007a745e:
@@ -98748,62 +94939,6 @@ L_007a78e6:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00807782() { //original 00807782, 2 instructions
-    __asm {
-        mov eax, offset raceText_name_2 //00807782
-        ret 4 //00807787
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080777a() { //original 0080777a, 2 instructions
-    __asm {
-        mov eax, offset raceText_inOrientEulerAngles //0080777a
-        ret 4 //0080777f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00807772() { //original 00807772, 2 instructions
-    __asm {
-        mov eax, offset raceText_outOrientEulerAngles //00807772
-        ret 4 //00807777
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080776a() { //original 0080776a, 2 instructions
-    __asm {
-        mov eax, offset raceText_inTangentLength //0080776a
-        ret 4 //0080776f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00807762() { //original 00807762, 2 instructions
-    __asm {
-        mov eax, offset raceText_outTangentLength //00807762
-        ret 4 //00807767
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080775a() { //original 0080775a, 2 instructions
-    __asm {
-        mov eax, offset raceText_angleFlag //0080775a
-        ret 4 //0080775f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00807752() { //original 00807752, 2 instructions
-    __asm {
-        mov eax, offset raceText_pos //00807752
-        ret 4 //00807757
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080774a() { //original 0080774a, 2 instructions
-    __asm {
-        mov eax, offset raceText_selected //0080774a
-        ret 4 //0080774f
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0040100c() { //original 0040100c, 49 instructions
     __asm {
         push ebp //0040100c
@@ -98845,7 +94980,7 @@ L_0040106d:
 L_0040108d:
         mov dword ptr [ebp - 4], 0xffffffff //0040108d
         mov ecx, dword ptr [ebp - 0x14] //00401094
-        call lrcFn_00467cc0 //00401097
+        call clearCarPlayer //00401097
         test byte ptr [ebp + 8], 1 //0040109c
         jne L_004010b5 //004010a0
 L_004010a2:
@@ -99559,101 +95694,8 @@ extern "C" __declspec(naked) void lrcFn_00401bcc() { //original 00401bcc, 8 inst
         ret 4 //00401bdc
 L_00401bdf:
         push eax //00401bdf
-        call lrcFn_004682e4 //00401be0
+        call isCarPlayerClass //00401be0
         ret 4 //00401be5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0046a0c0() { //original 0046a0c0, 26 instructions
-    __asm {
-        push edi //0046a0c0
-        push ebp //0046a0c1
-        mov edi, ecx //0046a0c2
-        xor eax, eax //0046a0c4
-        mov byte ptr [edi + 0x10], al //0046a0c6
-        mov byte ptr [edi + 0x11], al //0046a0c9
-        call lrcTarget_00500504 //0046a0cc
-        mov ebp, eax //0046a0d1
-        mov ecx, ebp //0046a0d3
-        call lrcTarget_00500b94 //0046a0d5
-        test eax, eax //0046a0da
-        je L_0046a0f0 //0046a0dc
-        mov ecx, ebp //0046a0de
-        call lrcTarget_00500b94 //0046a0e0
-        mov eax, dword ptr [eax + 0xa4] //0046a0e5
-        cmp eax, 7 //0046a0eb
-        je L_0046a0f3 //0046a0ee
-L_0046a0f0:
-        pop ebp //0046a0f0
-        pop edi //0046a0f1
-        ret  //0046a0f2
-L_0046a0f3:
-        call lrcTarget_0043d018 //0046a0f3
-        mov eax, dword ptr [eax + 0x24] //0046a0f8
-        mov dword ptr [edi + 0x6c], eax //0046a0fb
-        pop ebp //0046a0fe
-        pop edi //0046a0ff
-        ret  //0046a100
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0046a01c() { //original 0046a01c, 51 instructions
-    __asm {
-        push ebp //0046a01c
-        mov ebp, esp //0046a01d
-        push -1 //0046a01f
-        push 0 //0046a021
-        xor eax, eax //0046a026
-        push eax //0046a02c
-        // 0046a02d dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x3c //0046a034
-        mov dword ptr [ebp - 0x10], esp //0046a037
-        mov dword ptr [ebp - 0x20], edi //0046a03a
-        mov dword ptr [ebp - 0x1c], esi //0046a03d
-        mov dword ptr [ebp - 0x18], ebx //0046a040
-        cmp dword ptr [ecx + 0x7c], 0 //0046a043
-        mov dword ptr [ebp - 0x14], ecx //0046a047
-        je L_0046a096 //0046a04a
-L_0046a04c:
-        push 0 //0046a04c
-        lea ecx, [ebp - 0x48] //0046a04e
-        push offset raceText_resources_game_score_params_cfg //0046a051
-        call lrcTarget_00797bd8 //0046a056
-        mov dword ptr [ebp - 4], 0 //0046a05b
-        lea eax, [ebp - 0x48] //0046a062
-        mov edx, dword ptr [ebp - 0x14] //0046a065
-        mov ecx, dword ptr [edx + 0x7c] //0046a068
-        push eax //0046a06b
-        call lrcFn_004d1204 //0046a06c
-        mov dword ptr [ebp - 4], 0xffffffff //0046a071
-        lea ecx, [ebp - 0x48] //0046a078
-        call lrcTarget_00797dc0 //0046a07b
-        mov eax, 1 //0046a080
-        mov ebx, dword ptr [ebp - 0x18] //0046a085
-        mov ecx, dword ptr [ebp - 0xc] //0046a088
-        // 0046a08b dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0046a092
-        pop ebp //0046a094
-        ret  //0046a095
-L_0046a096:
-        mov ecx, dword ptr [raceEditor + 0x4430] //0046a096
-        mov eax, dword ptr [ecx] //0046a09c
-        push 0x3c //0046a09e
-        call dword ptr [eax + 0x10] //0046a0a0
-        mov ebx, eax //0046a0a3
-        test ebx, ebx //0046a0a5
-        je L_0046a0b6 //0046a0a7
-        mov edx, dword ptr [ebp - 0x14] //0046a0a9
-        mov ecx, ebx //0046a0ac
-        push edx //0046a0ae
-        call lrcFn_004d04f4 //0046a0af
-        jmp L_0046a0b8 //0046a0b4
-L_0046a0b6:
-        xor ebx, ebx //0046a0b6
-L_0046a0b8:
-        mov edx, dword ptr [ebp - 0x14] //0046a0b8
-        mov dword ptr [edx + 0x7c], ebx //0046a0bb
-        jmp L_0046a04c //0046a0be
     }
 }
 
@@ -99696,151 +95738,6 @@ L_004682c4:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00469d6c() { //original 00469d6c, 116 instructions
-    __asm {
-        push ebp //00469d6c
-        mov ebp, esp //00469d6d
-        push -1 //00469d6f
-        push 0x8a99d8 //00469d71
-        xor eax, eax //00469d76
-        push eax //00469d7c
-        // 00469d7d dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x38 //00469d84
-        mov dword ptr [ebp - 0x10], esp //00469d87
-        mov dword ptr [ebp - 0x1c], edi //00469d8a
-        mov dword ptr [ebp - 0x18], esi //00469d8d
-        mov dword ptr [ebp - 0x14], ebx //00469d90
-        mov ebx, ecx //00469d93
-        mov eax, 1 //00469d95
-        mov byte ptr [ebx + 0x11], al //00469d9a
-        mov ecx, offset raceText_updateHudOnPlayerOut //00469d9d
-        mov byte ptr [ebx + 0x10], al //00469da2
-        call lrcTarget_00530a98 //00469da5
-        mov eax, dword ptr [ebx] //00469daa
-        mov ecx, ebx //00469dac
-        push 0x434364eb //00469dae
-        call dword ptr [eax + 0xc] //00469db3
-        movzx eax, al //00469db6
-        test eax, eax //00469db9
-        jne L_00469ecb //00469dbb
-        mov eax, dword ptr [ebx + 0x80] //00469dc1
-        test eax, eax //00469dc7
-        je L_00469de2 //00469dc9
-        mov ebx, dword ptr [eax + 0x6c] //00469dcb
-        test ebx, ebx //00469dce
-        je L_00469ee2 //00469dd0
-        cmp dword ptr [eax + 0x68], 0 //00469dd6
-        jle L_00469ee2 //00469dda
-        jmp L_00469de7 //00469de0
-L_00469de2:
-        mov ebx, offset raceText_unknown //00469de2
-L_00469de7:
-        mov ecx, offset raceText_adr_popup_knockout //00469de7
-        call lrcFn_00698f84 //00469dec
-        mov ecx, eax //00469df1
-        call lrcTarget_0069900c //00469df3
-        lea edx, [ebp - 0x44] //00469df8
-        mov ecx, dword ptr [raceEditor + 0x4434] //00469dfb
-        mov dword ptr [ebp - 0x34], edx //00469e01
-        mov dword ptr [ebp - 0x30], 0x40 //00469e04
-        mov dword ptr [ebp - 0x2c], eax //00469e0b
-        xor eax, eax //00469e0e
-        mov dword ptr [ebp - 0x28], ebx //00469e10
-        mov dword ptr [ebp - 0x3c], eax //00469e13
-        mov dword ptr [ebp - 0x40], eax //00469e16
-        mov dword ptr [ebp - 0x44], eax //00469e19
-        mov dword ptr [ebp - 0x38], ecx //00469e1c
-        mov dword ptr [ebp - 0x20], 1 //00469e1f
-        mov dword ptr [ebp - 4], 0 //00469e26
-        mov edi, dword ptr [ebp - 0x34] //00469e2d
-        cmp dword ptr [edi], 0 //00469e30
-        jle L_00469e3e //00469e33
-        mov dword ptr [edi + 4], 1 //00469e35
-        jmp L_00469e6e //00469e3c
-L_00469e3e:
-        mov esi, dword ptr [edi + 0xc] //00469e3e
-        mov eax, dword ptr [esi] //00469e41
-        mov ecx, esi //00469e43
-        push 1 //00469e45
-        push dword ptr [edi + 8] //00469e47
-        call dword ptr [eax + 0x20] //00469e4a
-        mov ebx, eax //00469e4d
-        mov edx, dword ptr [esi] //00469e4f
-        mov ecx, esi //00469e51
-        push ebx //00469e53
-        call dword ptr [edx + 8] //00469e54
-        test ebx, ebx //00469e57
-        je L_00469ef3 //00469e59
-        mov dword ptr [edi + 4], 1 //00469e5f
-        shr eax, 0 //00469e66
-        mov dword ptr [edi], eax //00469e69
-        mov dword ptr [edi + 8], ebx //00469e6b
-L_00469e6e:
-        mov eax, dword ptr [ebp - 0x34] //00469e6e
-        mov edx, dword ptr [eax + 8] //00469e71
-        lea ebx, [ebp - 0x28] //00469e74
-        mov byte ptr [edx], 0 //00469e77
-        mov ecx, dword ptr [ebp - 0x34] //00469e7a
-        push ebx //00469e7d
-        push dword ptr [ebp - 0x2c] //00469e7e
-        push dword ptr [ebp - 0x30] //00469e81
-        call lrcTarget_00795b54 //00469e84
-L_00469e89:
-        mov dword ptr [ebp - 4], 1 //00469e89
-        mov edx, dword ptr [ebp - 0x3c] //00469e90
-        test edx, edx //00469e93
-        je L_00469eec //00469e95
-        cmp dword ptr [ebp - 0x40], 0 //00469e97
-        jle L_00469eec //00469e9b
-L_00469e9d:
-        mov ecx, 1 //00469e9d
-        call lrcTarget_0051fe50 //00469ea2
-        lea eax, [ebp - 0x44] //00469ea7
-        mov dword ptr [ebp - 0x24], eax //00469eaa
-        mov dword ptr [ebp - 4], 2 //00469ead
-        mov dword ptr [ebp - 4], 0xffffffff //00469eb4
-        mov eax, dword ptr [ebp - 0x3c] //00469ebb
-        test eax, eax //00469ebe
-        je L_00469ecb //00469ec0
-        mov ecx, dword ptr [ebp - 0x38] //00469ec2
-        mov edx, dword ptr [ecx] //00469ec5
-        push eax //00469ec7
-        call dword ptr [edx + 0x24] //00469ec8
-L_00469ecb:
-        mov edi, dword ptr [ebp - 0x1c] //00469ecb
-        mov esi, dword ptr [ebp - 0x18] //00469ece
-        mov ebx, dword ptr [ebp - 0x14] //00469ed1
-        mov ecx, dword ptr [ebp - 0xc] //00469ed4
-        // 00469ed7 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00469ede
-        pop ebp //00469ee0
-        ret  //00469ee1
-L_00469ee2:
-        mov ebx, offset raceText_empty //00469ee2
-        jmp L_00469de7 //00469ee7
-L_00469eec:
-        mov edx, offset raceText_empty //00469eec
-        jmp L_00469e9d //00469ef1
-L_00469ef3:
-        mov dword ptr [ebp - 0x20], 0 //00469ef3
-        jmp L_00469e89 //00469efa
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005942d0() { //original 005942d0, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 0x84] //005942d0
-        ret  //005942d6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004010c8() { //original 004010c8, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 0x88] //004010c8
-        ret  //004010ce
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00469cf8() { //original 00469cf8, 16 instructions
     __asm {
         push edi //00469cf8
@@ -99863,15 +95760,6 @@ L_00469d0f:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00401db4() { //original 00401db4, 4 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00401db4
-        mov edx, dword ptr [ecx + 0xc] //00401db8
-        mov eax, dword ptr [edx + eax*4] //00401dbb
-        ret 4 //00401dbe
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00401dc4() { //original 00401dc4, 5 instructions
     __asm {
         test ecx, ecx //00401dc4
@@ -99880,18 +95768,6 @@ extern "C" __declspec(naked) void lrcFn_00401dc4() { //original 00401dc4, 5 inst
         call lrcFn_00401c3c //00401dca
 L_00401dcf:
         ret  //00401dcf
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00401ff4() { //original 00401ff4, 6 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 8] //00401ff4
-        cmp eax, dword ptr [esp + 4] //00401ff7
-        je L_00401fff //00401ffb
-        xor ecx, ecx //00401ffd
-L_00401fff:
-        mov eax, ecx //00401fff
-        ret 4 //00402001
     }
 }
 
@@ -100037,27 +95913,6 @@ extern "C" __declspec(naked) void lrcFn_00401dd0() { //original 00401dd0, 105 in
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00401f60() { //original 00401f60, 6 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //00401f60
-        test eax, eax //00401f65
-        mov edx, 0 //00401f67
-        sete dl //00401f6c
-        mov byte ptr [ecx + 0xc], dl //00401f6f
-        ret 4 //00401f72
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00401f78() { //original 00401f78, 5 instructions
-    __asm {
-        movzx edx, byte ptr [ecx + 0xc] //00401f78
-        test edx, edx //00401f7c
-        mov eax, 0 //00401f7e
-        sete al //00401f83
-        ret  //00401f86
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00401f88() { //original 00401f88, 6 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //00401f88
@@ -100067,98 +95922,6 @@ extern "C" __declspec(naked) void lrcFn_00401f88() { //original 00401f88, 6 inst
 L_00401f93:
         mov eax, ecx //00401f93
         ret 4 //00401f95
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00401f98() { //original 00401f98, 19 instructions
-    __asm {
-        push edi //00401f98
-        mov edi, dword ptr [esp + 8] //00401f99
-        mov ecx, dword ptr [ecx + 4] //00401f9d
-        mov eax, dword ptr [ecx] //00401fa0
-        call dword ptr [eax + 0x8c] //00401fa2
-        mov edx, dword ptr [eax] //00401fa8
-        mov dword ptr [edi], edx //00401faa
-        mov ecx, dword ptr [eax + 4] //00401fac
-        mov dword ptr [edi + 4], ecx //00401faf
-        mov edx, dword ptr [eax + 8] //00401fb2
-        mov dword ptr [edi + 8], edx //00401fb5
-        mov edx, dword ptr [eax + 0xc] //00401fb8
-        mov dword ptr [edi + 0xc], edx //00401fbb
-        mov edx, dword ptr [eax + 0x10] //00401fbe
-        mov dword ptr [edi + 0x10], edx //00401fc1
-        mov eax, dword ptr [eax + 0x14] //00401fc4
-        mov dword ptr [edi + 0x14], eax //00401fc7
-        pop edi //00401fca
-        ret 4 //00401fcb
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402004() { //original 00402004, 25 instructions
-    __asm {
-        push edi //00402004
-        push esi //00402005
-        mov ecx, dword ptr [ecx + 4] //00402006
-        mov edx, dword ptr [ecx + 0x22c] //00402009
-        lea eax, [edx + edx] //0040200f
-        add eax, eax //00402012
-        sub eax, edx //00402014
-        lea eax, [edx + eax*4] //00402016
-        lea edx, [edx + eax*4] //00402019
-        add edx, edx //0040201c
-        add edx, edx //0040201e
-        add edx, edx //00402020
-        mov eax, dword ptr [ecx + 0x1f4] //00402022
-        lea esi, [eax + edx + 0x100] //00402028
-        mov edi, dword ptr [esp + 0xc] //0040202f
-        mov ecx, 0x98 //00402033
-        mov eax, ecx //00402038
-        shr ecx, 2 //0040203a
-        rep movsd //0040203d
-        mov ecx, eax //0040203f
-        and ecx, 3 //00402041
-        rep movsb //00402044
-        pop esi //00402046
-        pop edi //00402047
-        ret 4 //00402048
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040204c() { //original 0040204c, 5 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 4] //0040204c
-        mov eax, dword ptr [ecx] //0040204f
-        push dword ptr [esp + 4] //00402051
-        call dword ptr [eax] //00402055
-        ret 4 //00402057
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040205c() { //original 0040205c, 9 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //0040205c
-        mov edx, dword ptr [ecx + 4] //00402060
-        mov ecx, dword ptr [edx + 0x180] //00402063
-        mov dword ptr [eax], ecx //00402069
-        mov ecx, dword ptr [edx + 0x184] //0040206b
-        mov dword ptr [eax + 4], ecx //00402071
-        mov edx, dword ptr [edx + 0x188] //00402074
-        mov dword ptr [eax + 8], edx //0040207a
-        ret 4 //0040207d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00401fd0() { //original 00401fd0, 9 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00401fd0
-        mov edx, dword ptr [ecx + 4] //00401fd4
-        mov ecx, dword ptr [edx + 0x168] //00401fd7
-        mov dword ptr [eax], ecx //00401fdd
-        mov ecx, dword ptr [edx + 0x16c] //00401fdf
-        mov dword ptr [eax + 4], ecx //00401fe5
-        mov edx, dword ptr [edx + 0x170] //00401fe8
-        mov dword ptr [eax + 8], edx //00401fee
-        ret 4 //00401ff1
     }
 }
 
@@ -100242,277 +96005,6 @@ L_00402110:
         pop ebp //0040214b
         pop esi //0040214c
         ret 0xc //0040214d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402ba0() { //original 00402ba0, 6 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00402ba0
-        cmp eax, 1 //00402ba4
-        je L_00402bab //00402ba7
-        xor ecx, ecx //00402ba9
-L_00402bab:
-        mov eax, ecx //00402bab
-        ret 4 //00402bad
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402bb0() { //original 00402bb0, 19 instructions
-    __asm {
-        push edi //00402bb0
-        mov edi, dword ptr [esp + 8] //00402bb1
-        mov ecx, dword ptr [ecx + 8] //00402bb5
-        mov eax, dword ptr [ecx] //00402bb8
-        call dword ptr [eax + 0x8c] //00402bba
-        mov edx, dword ptr [eax] //00402bc0
-        mov dword ptr [edi], edx //00402bc2
-        mov ecx, dword ptr [eax + 4] //00402bc4
-        mov dword ptr [edi + 4], ecx //00402bc7
-        mov edx, dword ptr [eax + 8] //00402bca
-        mov dword ptr [edi + 8], edx //00402bcd
-        mov edx, dword ptr [eax + 0xc] //00402bd0
-        mov dword ptr [edi + 0xc], edx //00402bd3
-        mov edx, dword ptr [eax + 0x10] //00402bd6
-        mov dword ptr [edi + 0x10], edx //00402bd9
-        mov eax, dword ptr [eax + 0x14] //00402bdc
-        mov dword ptr [edi + 0x14], eax //00402bdf
-        pop edi //00402be2
-        ret 4 //00402be3
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402be8() { //original 00402be8, 25 instructions
-    __asm {
-        push edi //00402be8
-        push esi //00402be9
-        mov ecx, dword ptr [ecx + 8] //00402bea
-        mov edx, dword ptr [ecx + 0x22c] //00402bed
-        lea eax, [edx + edx] //00402bf3
-        add eax, eax //00402bf6
-        sub eax, edx //00402bf8
-        lea eax, [edx + eax*4] //00402bfa
-        lea edx, [edx + eax*4] //00402bfd
-        add edx, edx //00402c00
-        add edx, edx //00402c02
-        add edx, edx //00402c04
-        mov eax, dword ptr [ecx + 0x1f4] //00402c06
-        lea esi, [eax + edx + 0x100] //00402c0c
-        mov edi, dword ptr [esp + 0xc] //00402c13
-        mov ecx, 0x98 //00402c17
-        mov eax, ecx //00402c1c
-        shr ecx, 2 //00402c1e
-        rep movsd //00402c21
-        mov ecx, eax //00402c23
-        and ecx, 3 //00402c25
-        rep movsb //00402c28
-        pop esi //00402c2a
-        pop edi //00402c2b
-        ret 4 //00402c2c
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402c30() { //original 00402c30, 5 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 8] //00402c30
-        mov eax, dword ptr [ecx] //00402c33
-        push dword ptr [esp + 4] //00402c35
-        call dword ptr [eax] //00402c39
-        ret 4 //00402c3b
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402c40() { //original 00402c40, 9 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00402c40
-        mov edx, dword ptr [ecx + 8] //00402c44
-        mov ecx, dword ptr [edx + 0x180] //00402c47
-        mov dword ptr [eax], ecx //00402c4d
-        mov ecx, dword ptr [edx + 0x184] //00402c4f
-        mov dword ptr [eax + 4], ecx //00402c55
-        mov edx, dword ptr [edx + 0x188] //00402c58
-        mov dword ptr [eax + 8], edx //00402c5e
-        ret 4 //00402c61
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402c64() { //original 00402c64, 9 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00402c64
-        mov edx, dword ptr [ecx + 8] //00402c68
-        mov ecx, dword ptr [edx + 0x168] //00402c6b
-        mov dword ptr [eax], ecx //00402c71
-        mov ecx, dword ptr [edx + 0x16c] //00402c73
-        mov dword ptr [eax + 4], ecx //00402c79
-        mov edx, dword ptr [edx + 0x170] //00402c7c
-        mov dword ptr [eax + 8], edx //00402c82
-        ret 4 //00402c85
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402150() { //original 00402150, 22 instructions
-    __asm {
-        push ebp //00402150
-        mov ebp, ecx //00402151
-        movzx eax, byte ptr [esp + 8] //00402153
-        test eax, eax //00402158
-        je L_0040217c //0040215a
-        mov ecx, dword ptr [ebp + 8] //0040215c
-        mov eax, dword ptr [ecx] //0040215f
-        call dword ptr [eax + 0x7c] //00402161
-        mov edx, dword ptr [ebp + 8] //00402164
-        mov eax, dword ptr [edx + 0x250] //00402167
-        and eax, 0xfffff7ff //0040216d
-        mov dword ptr [edx + 0x250], eax //00402172
-        pop ebp //00402178
-        ret 4 //00402179
-L_0040217c:
-        mov ecx, dword ptr [ebp + 8] //0040217c
-        call lrcTarget_0048796c //0040217f
-        mov edx, dword ptr [ebp + 8] //00402184
-        mov eax, dword ptr [edx + 0x250] //00402187
-        or eax, 0x800 //0040218d
-        mov dword ptr [edx + 0x250], eax //00402192
-        pop ebp //00402198
-        ret 4 //00402199
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040219c() { //original 0040219c, 5 instructions
-    __asm {
-        mov edx, dword ptr [ecx + 8] //0040219c
-        test dword ptr [edx + 0x250], 0x800 //0040219f
-        mov eax, 0 //004021a9
-        sete al //004021ae
-        ret  //004021b1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004021b4() { //original 004021b4, 48 instructions
-    __asm {
-        push edi //004021b4
-        mov eax, dword ptr [esp + 8] //004021b5
-        mov edx, dword ptr [ecx + 4] //004021b9
-        mov dword ptr [edx + 0xd0], 3 //004021bc
-        mov edi, dword ptr [ecx + 4] //004021c6
-        mov edx, dword ptr [eax] //004021c9
-        mov dword ptr [edi + 0xf0], edx //004021cb
-        mov edx, dword ptr [eax + 4] //004021d1
-        mov dword ptr [edi + 0xf4], edx //004021d4
-        mov edx, dword ptr [eax + 8] //004021da
-        mov dword ptr [edi + 0xf8], edx //004021dd
-        mov edx, dword ptr [eax + 0xc] //004021e3
-        mov dword ptr [edi + 0xfc], edx //004021e6
-        mov edx, dword ptr [eax + 0x10] //004021ec
-        mov dword ptr [edi + 0x100], edx //004021ef
-        mov edx, dword ptr [eax + 0x14] //004021f5
-        mov dword ptr [edi + 0x104], edx //004021f8
-        mov edx, dword ptr [eax + 0x18] //004021fe
-        mov dword ptr [edi + 0x108], edx //00402201
-        mov edx, dword ptr [eax + 0x1c] //00402207
-        mov dword ptr [edi + 0x10c], edx //0040220a
-        mov edx, dword ptr [eax + 0x20] //00402210
-        mov dword ptr [edi + 0x110], edx //00402213
-        mov edx, dword ptr [eax + 0x24] //00402219
-        mov dword ptr [edi + 0x114], edx //0040221c
-        mov edx, dword ptr [eax + 0x28] //00402222
-        mov dword ptr [edi + 0x118], edx //00402225
-        mov eax, dword ptr [eax + 0x2c] //0040222b
-        mov dword ptr [edi + 0x11c], eax //0040222e
-        mov edx, dword ptr [ecx + 4] //00402234
-        mov eax, dword ptr [esp + 0xc] //00402237
-        mov edi, dword ptr [eax] //0040223b
-        mov dword ptr [edx + 0x120], edi //0040223d
-        mov edi, dword ptr [eax + 4] //00402243
-        mov dword ptr [edx + 0x124], edi //00402246
-        mov eax, dword ptr [eax + 8] //0040224c
-        mov dword ptr [edx + 0x128], eax //0040224f
-        mov edx, dword ptr [ecx + 4] //00402255
-        mov eax, dword ptr [esp + 0x14] //00402258
-        mov dword ptr [edx + 0x12c], eax //0040225c
-        mov edx, dword ptr [ecx + 4] //00402262
-        mov eax, dword ptr [esp + 0x18] //00402265
-        mov dword ptr [edx + 0x130], eax //00402269
-        mov edx, dword ptr [ecx + 4] //0040226f
-        mov eax, dword ptr [esp + 0x10] //00402272
-        mov dword ptr [edx + 0xd4], eax //00402276
-        pop edi //0040227c
-        ret 0x14 //0040227d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004022d0() { //original 004022d0, 12 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //004022d0
-        mov edx, dword ptr [ecx + 4] //004022d4
-        mov dword ptr [edx + 0xd0], 2 //004022d7
-        mov edx, dword ptr [ecx + 4] //004022e1
-        mov dword ptr [edx + 0xd4], eax //004022e4
-        mov edx, dword ptr [ecx + 4] //004022ea
-        mov eax, dword ptr [esp + 8] //004022ed
-        mov dword ptr [edx + 0xe4], eax //004022f1
-        mov edx, dword ptr [ecx + 4] //004022f7
-        mov eax, dword ptr [esp + 0xc] //004022fa
-        mov dword ptr [edx + 0xe8], eax //004022fe
-        ret 0xc //00402304
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402280() { //original 00402280, 19 instructions
-    __asm {
-        push edi //00402280
-        mov edx, dword ptr [esp + 8] //00402281
-        mov eax, dword ptr [ecx + 4] //00402285
-        mov dword ptr [eax + 0xd0], 1 //00402288
-        mov eax, dword ptr [ecx + 4] //00402292
-        mov edi, dword ptr [edx] //00402295
-        mov dword ptr [eax + 0xd8], edi //00402297
-        mov edi, dword ptr [edx + 4] //0040229d
-        mov dword ptr [eax + 0xdc], edi //004022a0
-        mov edx, dword ptr [edx + 8] //004022a6
-        mov dword ptr [eax + 0xe0], edx //004022a9
-        mov edx, dword ptr [ecx + 4] //004022af
-        mov eax, dword ptr [esp + 0xc] //004022b2
-        mov dword ptr [edx + 0xe4], eax //004022b6
-        mov edx, dword ptr [ecx + 4] //004022bc
-        mov eax, dword ptr [esp + 0x10] //004022bf
-        mov dword ptr [edx + 0xe8], eax //004022c3
-        pop edi //004022c9
-        ret 0xc //004022ca
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402308() { //original 00402308, 12 instructions
-    __asm {
-        push edi //00402308
-        mov edi, ecx //00402309
-        mov ecx, dword ptr [edi + 8] //0040230b
-        call lrcTarget_004a20ec //0040230e
-        movzx eax, al //00402313
-        movzx edx, byte ptr [esp + 8] //00402316
-        cmp eax, edx //0040231b
-        je L_00402327 //0040231d
-        mov ecx, dword ptr [edi + 8] //0040231f
-        call lrcTarget_00492c00 //00402322
-L_00402327:
-        pop edi //00402327
-        ret 4 //00402328
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040232c() { //original 0040232c, 3 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 8] //0040232c
-        call lrcTarget_004a20ec //0040232f
-        ret  //00402334
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402338() { //original 00402338, 4 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //00402338
-        mov edx, dword ptr [ecx + 4] //0040233d
-        mov byte ptr [edx + 0xec], al //00402340
-        ret 4 //00402346
     }
 }
 
@@ -100609,14 +96101,6 @@ L_00402455:
         mov esp, ebp //00402468
         pop ebp //0040246a
         ret 4 //0040246b
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004024cc() { //original 004024cc, 3 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 8] //004024cc
-        fld dword ptr [eax + 0x55c] //004024cf
-        ret  //004024d5
     }
 }
 
@@ -101151,13 +96635,6 @@ L_00402b11:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00402b24() { //original 00402b24, 2 instructions
-    __asm {
-        fld dword ptr [raceF_0_0] //00402b24
-        ret  //00402b2a
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004026b4() { //original 004026b4, 79 instructions
     __asm {
         push edi //004026b4
@@ -101249,16 +96726,6 @@ L_00402795:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0040279c() { //original 0040279c, 5 instructions
-    __asm {
-        mov edx, dword ptr [ecx + 8] //0040279c
-        test dword ptr [edx + 0x250], 0x10000 //0040279f
-        mov eax, 0 //004027a9
-        sete al //004027ae
-        ret  //004027b1
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00402b2c() { //original 00402b2c, 23 instructions
     __asm {
         push esi //00402b2c
@@ -101285,26 +96752,6 @@ L_00402b5e:
         pop ebp //00402b71
         pop esi //00402b72
         ret 4 //00402b73
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402b78() { //original 00402b78, 5 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //00402b78
-        mov edx, dword ptr [esp + 8] //00402b7d
-        mov byte ptr [ecx + 0xc], al //00402b81
-        mov dword ptr [ecx + 0x10], edx //00402b84
-        ret 8 //00402b87
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402b8c() { //original 00402b8c, 5 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //00402b8c
-        mov ecx, dword ptr [ecx + 8] //00402b91
-        push eax //00402b94
-        call lrcFn_00499bb8 //00402b95
-        ret 4 //00402b9a
     }
 }
 
@@ -102921,14 +98368,6 @@ L_00404250:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00404258() { //original 00404258, 3 instructions
-    __asm {
-        mov ecx, dword ptr [esp + 4] //00404258
-        call lrcTarget_0053cb90 //0040425c
-        ret 4 //00404261
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004035a4() { //original 004035a4, 18 instructions
     __asm {
         call lrcTarget_0046a4f4 //004035a4
@@ -102942,7 +98381,7 @@ extern "C" __declspec(naked) void lrcFn_004035a4() { //original 004035a4, 18 ins
         ret  //004035bb
 L_004035bc:
         mov ecx, edx //004035bc
-        call lrcFn_0046ac7c //004035be
+        call readControlFlag //004035be
         movzx eax, al //004035c3
         test eax, eax //004035c6
         je L_004035d0 //004035c8
@@ -102951,47 +98390,6 @@ L_004035bc:
 L_004035d0:
         mov eax, 1 //004035d0
         ret  //004035d5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402c88() { //original 00402c88, 26 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //00402c88
-        mov edx, dword ptr [raceCamera + 0x3c] //00402c8c
-        mov dword ptr [eax], edx //00402c92
-        mov edx, dword ptr [raceCamera + 0x40] //00402c94
-        mov dword ptr [eax + 4], edx //00402c9a
-        mov edx, dword ptr [raceCamera + 0x44] //00402c9d
-        mov dword ptr [eax + 8], edx //00402ca3
-        mov edx, dword ptr [raceCamera + 0x48] //00402ca6
-        mov dword ptr [eax + 0xc], edx //00402cac
-        mov edx, dword ptr [raceCamera + 0x4c] //00402caf
-        mov dword ptr [eax + 0x10], edx //00402cb5
-        mov edx, dword ptr [raceCamera + 0x50] //00402cb8
-        mov dword ptr [eax + 0x14], edx //00402cbe
-        mov edx, dword ptr [raceCamera + 0x54] //00402cc1
-        mov dword ptr [eax + 0x18], edx //00402cc7
-        mov edx, dword ptr [raceCamera + 0x58] //00402cca
-        mov dword ptr [eax + 0x1c], edx //00402cd0
-        mov edx, dword ptr [raceCamera + 0x5c] //00402cd3
-        mov dword ptr [eax + 0x20], edx //00402cd9
-        mov edx, dword ptr [raceCamera + 0x60] //00402cdc
-        mov dword ptr [eax + 0x24], edx //00402ce2
-        mov edx, dword ptr [raceCamera + 0x64] //00402ce5
-        mov dword ptr [eax + 0x28], edx //00402ceb
-        mov edx, dword ptr [raceCamera + 0x68] //00402cee
-        mov dword ptr [eax + 0x2c], edx //00402cf4
-        ret 4 //00402cf7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402cfc() { //original 00402cfc, 5 instructions
-    __asm {
-        push dword ptr [esp + 0xc] //00402cfc
-        mov ecx, dword ptr [esp + 8] //00402d00
-        mov edx, dword ptr [esp + 0xc] //00402d04
-        call lrcTarget_00467bc4 //00402d08
-        ret 0xc //00402d0d
     }
 }
 
@@ -103244,14 +98642,6 @@ L_00402f6f:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00402f74() { //original 00402f74, 3 instructions
-    __asm {
-        mov ecx, dword ptr [esp + 4] //00402f74
-        call lrcFn_00407074 //00402f78
-        ret 4 //00402f7d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00402f80() { //original 00402f80, 6 instructions
     __asm {
         push dword ptr [esp + 8] //00402f80
@@ -103263,39 +98653,11 @@ extern "C" __declspec(naked) void lrcFn_00402f80() { //original 00402f80, 6 inst
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00402fa8() { //original 00402fa8, 5 instructions
-    __asm {
-        push dword ptr [esp + 0xc] //00402fa8
-        mov ecx, dword ptr [esp + 8] //00402fac
-        mov edx, dword ptr [esp + 0xc] //00402fb0
-        call lrcFn_006800f4 //00402fb4
-        ret 0xc //00402fb9
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00402f94() { //original 00402f94, 5 instructions
-    __asm {
-        push dword ptr [esp + 0xc] //00402f94
-        mov ecx, dword ptr [esp + 0xc] //00402f98
-        mov edx, dword ptr [esp + 8] //00402f9c
-        call lrcTarget_0067f820 //00402fa0
-        ret 0xc //00402fa5
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00404264() { //original 00404264, 3 instructions
     __asm {
         mov ecx, dword ptr [esp + 4] //00404264
         call lrcFn_0067d8c8 //00404268
         ret 4 //0040426d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00404270() { //original 00404270, 3 instructions
-    __asm {
-        call lrcTarget_00410824 //00404270
-        mov eax, dword ptr [eax + 8] //00404275
-        ret  //00404278
     }
 }
 
@@ -103369,13 +98731,6 @@ L_004146cb:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004145d0() { //original 004145d0, 2 instructions
-    __asm {
-        mov eax, offset raceText_pause_helper //004145d0
-        ret  //004145d5
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_006881e0() { //original 006881e0, 13 instructions
     __asm {
         push edi //006881e0
@@ -103413,13 +98768,6 @@ L_00688292:
         call dword ptr [eax + 0x14] //00688296
         mov eax, dword ptr [ebx + 8] //00688299
         jmp L_0068828a //0068829c
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00688220() { //original 00688220, 2 instructions
-    __asm {
-        mov eax, offset raceText_DObject //00688220
-        ret  //00688225
     }
 }
 
@@ -103583,13 +98931,6 @@ L_0041b3b4:
 L_0041b3cc:
         xor eax, eax //0041b3cc
         ret 4 //0041b3ce
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0041b398() { //original 0041b398, 2 instructions
-    __asm {
-        mov eax, offset raceText_DynamicRenderableSceneLodsResource //0041b398
-        ret  //0041b39d
     }
 }
 
@@ -104730,13 +100071,6 @@ L_0041b460:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0041b410() { //original 0041b410, 2 instructions
-    __asm {
-        mov eax, offset raceText_DynPaintResource //0041b410
-        ret  //0041b415
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0041bcf0() { //original 0041bcf0, 29 instructions
     __asm {
         push edi //0041bcf0
@@ -105671,56 +101005,6 @@ L_007a2115:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00806bbc() { //original 00806bbc, 2 instructions
-    __asm {
-        mov eax, 3 //00806bbc
-        ret  //00806bc1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e398() { //original 0042e398, 8 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 0x50] //0042e398
-        test ecx, ecx //0042e39b
-        je L_0042e3ab //0042e39d
-        push dword ptr [esp + 4] //0042e39f
-        call lrcFn_006a59c8 //0042e3a3
-        ret 4 //0042e3a8
-L_0042e3ab:
-        xor eax, eax //0042e3ab
-        ret 4 //0042e3ad
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e3b0() { //original 0042e3b0, 2 instructions
-    __asm {
-        mov eax, 1 //0042e3b0
-        ret 8 //0042e3b5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e3b8() { //original 0042e3b8, 6 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //0042e3b8
-        cmp eax, -1 //0042e3bc
-        jne L_0042e3c8 //0042e3bf
-        mov eax, dword ptr [esp + 8] //0042e3c1
-        mov dword ptr [ecx + 0x3c], eax //0042e3c5
-L_0042e3c8:
-        ret 8 //0042e3c8
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e3cc() { //original 0042e3cc, 5 instructions
-    __asm {
-        add ecx, 4 //0042e3cc
-        push dword ptr [esp + 4] //0042e3cf
-        push dword ptr [esp + 0xc] //0042e3d3
-        call lrcFn_006a6554 //0042e3d7
-        ret 8 //0042e3dc
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0042e3e0() { //original 0042e3e0, 182 instructions
     __asm {
         push ebp //0042e3e0
@@ -105920,72 +101204,6 @@ L_0042e60a:
 L_0042e618:
         mov dword ptr [ebp - 0x30], edi //0042e618
         jmp L_0042e4c1 //0042e61b
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0043771c() { //original 0043771c, 4 instructions
-    __asm {
-        add ecx, 4 //0043771c
-        push dword ptr [esp + 4] //0043771f
-        call lrcFn_006a66e0 //00437723
-        ret 4 //00437728
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00437700() { //original 00437700, 8 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 0x50] //00437700
-        test ecx, ecx //00437703
-        jne L_00437710 //00437705
-        fld dword ptr [raceF_0_0] //00437707
-        ret 4 //0043770d
-L_00437710:
-        push dword ptr [esp + 4] //00437710
-        call lrcFn_006a61f0 //00437714
-        ret 4 //00437719
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004376f4() { //original 004376f4, 3 instructions
-    __asm {
-        add ecx, 4 //004376f4
-        call lrcFn_006a67dc //004376f7
-        ret  //004376fc
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004354e0() { //original 004354e0, 12 instructions
-    __asm {
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //004354e0
-        test eax, eax //004354e5
-        je L_004354fa //004354e7
-        movzx eax, byte ptr [eax + 0x39] //004354e9
-        test eax, eax //004354ed
-        je L_004354f7 //004354ef
-        mov eax, 1 //004354f1
-        ret  //004354f6
-L_004354f7:
-        xor eax, eax //004354f7
-        ret  //004354f9
-L_004354fa:
-        xor eax, eax //004354fa
-        ret  //004354fc
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00435500() { //original 00435500, 10 instructions
-    __asm {
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //00435500
-        test eax, eax //00435505
-        je L_00435517 //00435507
-        movzx eax, byte ptr [eax + 0x39] //00435509
-        test eax, eax //0043550d
-        je L_00435517 //0043550f
-        mov eax, 1 //00435511
-        ret  //00435516
-L_00435517:
-        mov eax, 3 //00435517
-        ret  //0043551c
     }
 }
 
@@ -106227,7 +101445,7 @@ L_00439513:
         push edx //00439516
         mov edx, dword ptr [ebp + 0x10] //00439517
         push edx //0043951a
-        call lrcFn_006d4c98 //0043951b
+        call loadGroundMesh //0043951b
         cmp eax, -1 //00439520
         mov eax, 0 //00439523
         setne al //00439528
@@ -106236,46 +101454,6 @@ L_00439513:
         mov esp, ebp //00439535
         pop ebp //00439537
         ret 0x10 //00439538
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00439608() { //original 00439608, 14 instructions
-    __asm {
-        push edi //00439608
-        push ebx //00439609
-        mov edi, ecx //0043960a
-        mov ebx, dword ptr [esp + 0xc] //0043960c
-        lea ecx, [edi + 4] //00439610
-        push ebx //00439613
-        call lrcFn_006a66e0 //00439614
-        add edi, 0x60 //00439619
-        mov ecx, edi //0043961c
-        push ebx //0043961e
-        call lrcFn_006d4a90 //0043961f
-        pop ebx //00439624
-        pop edi //00439625
-        ret 4 //00439626
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004395d4() { //original 004395d4, 15 instructions
-    __asm {
-        push edi //004395d4
-        mov edi, ecx //004395d5
-        lea ecx, [edi + 4] //004395d7
-        call lrcFn_006a67dc //004395da
-        lea ecx, [edi + 0x60] //004395df
-        call lrcFn_006d49dc //004395e2
-        mov ecx, dword ptr [edi + 0x84] //004395e7
-        test ecx, ecx //004395ed
-        je L_004395ff //004395ef
-        mov eax, dword ptr [ecx] //004395f1
-        call dword ptr [eax] //004395f3
-        mov dword ptr [edi + 0x84], 0 //004395f5
-L_004395ff:
-        call lrcTarget_004231ec //004395ff
-        pop edi //00439604
-        ret  //00439605
     }
 }
 
@@ -106344,815 +101522,6 @@ extern "C" __declspec(naked) void lrcFn_00437678() { //original 00437678, 3 inst
         call lrcTarget_00427f98 //00437678
         call lrcFn_00414eac //0043767d
         ret  //00437682
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e644() { //original 0042e644, 44 instructions
-    __asm {
-        sub esp, 8 //0042e644
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //0042e647
-        test eax, eax //0042e64c
-        je L_0042e65f //0042e64e
-        movzx eax, byte ptr [eax + 0xc6] //0042e650
-        test eax, eax //0042e657
-        je L_0042e65f //0042e659
-        add esp, 8 //0042e65b
-        ret  //0042e65e
-L_0042e65f:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042e65f
-        mov eax, dword ptr [ecx] //0042e665
-        call dword ptr [eax + 4] //0042e667
-        cmp eax, 1 //0042e66a
-        jne L_0042e6aa //0042e66d
-        movzx eax, byte ptr [raceSoundFlags] //0042e66f
-        test eax, eax //0042e676
-        je L_0042e683 //0042e678
-        call lrcTarget_0042e6dc //0042e67a
-        add esp, 8 //0042e67f
-        ret  //0042e682
-L_0042e683:
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042e683
-        mov eax, dword ptr [ecx] //0042e689
-        mov dword ptr [esp], 0xffffff //0042e68b
-        push 0 //0042e692
-        push 0x3f800000 //0042e694
-        push 0xffffff //0042e699
-        push 7 //0042e69e
-        call dword ptr [eax + 0x128] //0042e6a0
-        add esp, 8 //0042e6a6
-        ret  //0042e6a9
-L_0042e6aa:
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042e6aa
-        xor edx, edx //0042e6b0
-        mov eax, dword ptr [ecx] //0042e6b2
-        mov byte ptr [esp + 4], dl //0042e6b4
-        mov byte ptr [esp + 5], dl //0042e6b8
-        mov byte ptr [esp + 6], dl //0042e6bc
-        mov byte ptr [esp + 7], 0xff //0042e6c0
-        push edx //0042e6c5
-        push 0x3f800000 //0042e6c6
-        push dword ptr [esp + 0xc] //0042e6cb
-        push 7 //0042e6cf
-        call dword ptr [eax + 0x128] //0042e6d1
-        add esp, 8 //0042e6d7
-        ret  //0042e6da
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e63c() { //original 0042e63c, 2 instructions
-    __asm {
-        mov eax, offset raceText_environment //0042e63c
-        ret  //0042e641
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042ec00() { //original 0042ec00, 207 instructions
-    __asm {
-        push edi //0042ec00
-        push ebp //0042ec01
-        sub esp, 0x48 //0042ec02
-        mov edi, ecx //0042ec05
-        mov ebp, dword ptr [esp + 0x54] //0042ec07
-        fild dword ptr [esp + 0x54] //0042ec0b
-        fdiv dword ptr [raceF_1e03] //0042ec0f
-        fst dword ptr [esp] //0042ec15
-        fld dword ptr [raceF_1e06] //0042ec18
-        fmulp st(1), st //0042ec1e
-        fstp dword ptr [esp + 0x44] //0042ec20
-        fld dword ptr [esp + 0x44] //0042ec24
-        fistp dword ptr [esp + 0x3c] //0042ec28
-        mov ecx, dword ptr [esp + 0x3c] //0042ec2c
-        call lrcFn_00664c4c //0042ec30
-        cmp dword ptr [raceAudioSystem + 0x10], 0 //0042ec35
-        je L_0042ed9d //0042ec3c
-        test ebp, ebp //0042ec42
-        je L_0042ed9d //0042ec44
-        call lrcTarget_0050c980 //0042ec4a
-        mov ecx, eax //0042ec4f
-        xor eax, eax //0042ec51
-        mov edx, dword ptr [raceVehiclePhysics + 0x10] //0042ec53
-        test edx, edx //0042ec59
-        jle L_0042eca6 //0042ec5b
-        movzx ecx, cl //0042ec5d
-        mov dword ptr [esp + 4], ebx //0042ec60
-        mov dword ptr [esp + 8], esi //0042ec64
-        mov esi, eax //0042ec68
-        mov ebx, ecx //0042ec6a
-L_0042ec6c:
-        mov eax, dword ptr [raceVehiclePhysics + 0x14] //0042ec6c
-        mov ecx, dword ptr [eax + esi*4] //0042ec71
-        test ebx, ebx //0042ec74
-        jne L_0042ec85 //0042ec76
-        test byte ptr [ecx + 0x250], 0x11 //0042ec78
-        je L_0042ec85 //0042ec7f
-        xor eax, eax //0042ec81
-        jmp L_0042ec8a //0042ec83
-L_0042ec85:
-        mov eax, 1 //0042ec85
-L_0042ec8a:
-        test eax, eax //0042ec8a
-        je L_0042ec99 //0042ec8c
-        mov edx, dword ptr [ecx] //0042ec8e
-        call dword ptr [edx + 0x14] //0042ec90
-        mov edx, dword ptr [raceVehiclePhysics + 0x10] //0042ec93
-L_0042ec99:
-        inc esi //0042ec99
-        cmp esi, edx //0042ec9a
-        jl L_0042ec6c //0042ec9c
-        mov ebx, dword ptr [esp + 4] //0042ec9e
-        mov esi, dword ptr [esp + 8] //0042eca2
-L_0042eca6:
-        fld dword ptr [raceCamera + 0x60] //0042eca6
-        mov eax, dword ptr [raceCamera + 0x60] //0042ecac
-        mov edx, dword ptr [raceCamera + 0x64] //0042ecb1
-        mov dword ptr [esp + 0x30], eax //0042ecb7
-        mov eax, dword ptr [raceCamera + 0x68] //0042ecbb
-        fld dword ptr [raceCamera + 0x64] //0042ecc0
-        mov dword ptr [esp + 0x34], edx //0042ecc6
-        fld dword ptr [raceCamera + 0x68] //0042ecca
-        mov dword ptr [esp + 0x38], eax //0042ecd0
-        mov eax, dword ptr [raceCamera + 0x54] //0042ecd4
-        mov dword ptr [esp + 0x24], eax //0042ecd9
-        mov eax, dword ptr [raceCamera + 0x58] //0042ecdd
-        mov dword ptr [esp + 0x28], eax //0042ece2
-        mov eax, dword ptr [raceCamera + 0x5c] //0042ece6
-        mov dword ptr [esp + 0x2c], eax //0042eceb
-        mov eax, dword ptr [raceCamera + 0x48] //0042ecef
-        mov dword ptr [esp + 0x18], eax //0042ecf4
-        mov eax, dword ptr [raceCamera + 0x4c] //0042ecf8
-        mov dword ptr [esp + 0x1c], eax //0042ecfd
-        mov eax, dword ptr [raceCamera + 0x50] //0042ed01
-        mov dword ptr [esp + 0x20], eax //0042ed06
-        movzx eax, byte ptr [edi + 0x20] //0042ed0a
-        test eax, eax //0042ed0e
-        je L_0042ed3c //0042ed10
-        fxch st(2) //0042ed12
-        fsub dword ptr [edi + 0x14] //0042ed14
-        fxch st(1) //0042ed17
-        fsub dword ptr [edi + 0x18] //0042ed19
-        fxch st(2) //0042ed1c
-        fsub dword ptr [edi + 0x1c] //0042ed1e
-        fld dword ptr [esp] //0042ed21
-        fdiv st(2), st(0) //0042ed24
-        fdiv st(3), st(0) //0042ed26
-        fdivp st(1), st //0042ed28
-        fxch st(1) //0042ed2a
-        fstp dword ptr [esp + 0xc] //0042ed2c
-        fxch st(1) //0042ed30
-        fstp dword ptr [esp + 0x10] //0042ed32
-        fstp dword ptr [esp + 0x14] //0042ed36
-        jmp L_0042ed50 //0042ed3a
-L_0042ed3c:
-        fstp st(2) //0042ed3c
-        fstp st(0) //0042ed3e
-        fstp st(0) //0042ed40
-        xor eax, eax //0042ed42
-        mov dword ptr [esp + 0xc], eax //0042ed44
-        mov dword ptr [esp + 0x10], eax //0042ed48
-        mov dword ptr [esp + 0x14], eax //0042ed4c
-L_0042ed50:
-        mov eax, dword ptr [raceAudioSystem + 0x10] //0042ed50
-        mov edx, dword ptr [eax] //0042ed55
-        lea ecx, [esp + 0x18] //0042ed57
-        push ecx //0042ed5b
-        lea ecx, [esp + 0x28] //0042ed5c
-        push ecx //0042ed60
-        lea ecx, [esp + 0x14] //0042ed61
-        push ecx //0042ed65
-        lea ecx, [esp + 0x3c] //0042ed66
-        push ecx //0042ed6a
-        push 0 //0042ed6b
-        push eax //0042ed6d
-        call dword ptr [edx + 0x3c] //0042ed6e
-        test eax, eax //0042ed71
-        jne L_0042eeae //0042ed73
-L_0042ed79:
-        mov eax, dword ptr [raceAudioSystem + 0x10] //0042ed79
-        mov edx, dword ptr [eax] //0042ed7e
-        push eax //0042ed80
-        call dword ptr [edx + 8] //0042ed81
-        mov byte ptr [edi + 0x20], 1 //0042ed84
-        mov eax, dword ptr [esp + 0x30] //0042ed88
-        mov edx, dword ptr [esp + 0x34] //0042ed8c
-        mov dword ptr [edi + 0x14], eax //0042ed90
-        mov eax, dword ptr [esp + 0x38] //0042ed93
-        mov dword ptr [edi + 0x18], edx //0042ed97
-        mov dword ptr [edi + 0x1c], eax //0042ed9a
-L_0042ed9d:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042ed9d
-        mov eax, dword ptr [ecx] //0042eda3
-        call dword ptr [eax + 4] //0042eda5
-        test eax, eax //0042eda8
-        je L_0042ee8e //0042edaa
-        mov ecx, ebp //0042edb0
-        call lrcTarget_00476460 //0042edb2
-        mov ecx, ebp //0042edb7
-        call lrcFn_00407350 //0042edb9
-        call lrcTarget_004cc910 //0042edbe
-        mov ecx, ebp //0042edc3
-        call lrcFn_00426ad8 //0042edc5
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042edca
-        mov eax, dword ptr [ecx] //0042edd0
-        call dword ptr [eax + 0x20] //0042edd2
-        cmp dword ptr [eax + 0x74], 0 //0042edd5
-        je L_0042ee7d //0042edd9
-        mov edx, dword ptr [raceDialogs + 0x1cd4] //0042eddf
-        test edx, edx //0042ede5
-        je L_0042ee0d //0042ede7
-        movzx eax, byte ptr [edx + 0x39] //0042ede9
-        test eax, eax //0042eded
-        je L_0042ee0d //0042edef
-        mov ecx, dword ptr [edx + 0xb4] //0042edf1
-        mov edx, 1 //0042edf7
-        call lrcFn_00653b4c //0042edfc
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //0042ee01
-        mov byte ptr [eax + 0xc5], 1 //0042ee06
-L_0042ee0d:
-        call lrcTarget_0042a74c //0042ee0d
-        push edi //0042ee12
-        fld dword ptr [esp + 4] //0042ee13
-        fstp dword ptr [esp] //0042ee17
-        call lrcTarget_0042a5b0 //0042ee1a
-        call lrcTarget_004c57c8 //0042ee1f
-        mov ecx, eax //0042ee24
-        call lrcFn_004c5d60 //0042ee26
-        call lrcTarget_004c57c8 //0042ee2b
-        mov ecx, eax //0042ee30
-        call lrcFn_004c5d10 //0042ee32
-        call lrcTarget_004c57c8 //0042ee37
-        add esp, -8 //0042ee3c
-        mov ecx, eax //0042ee3f
-        fld dword ptr [esp + 8] //0042ee41
-        fstp dword ptr [esp] //0042ee45
-        mov byte ptr [esp + 4], 0 //0042ee48
-        call lrcFn_004c6118 //0042ee4d
-        mov edx, dword ptr [raceDialogs + 0x1cd4] //0042ee52
-        test edx, edx //0042ee58
-        je L_0042ee7d //0042ee5a
-        movzx eax, byte ptr [edx + 0x39] //0042ee5c
-        test eax, eax //0042ee60
-        je L_0042ee7d //0042ee62
-        mov ecx, dword ptr [edx + 0xb4] //0042ee64
-        xor edx, edx //0042ee6a
-        call lrcFn_00653b4c //0042ee6c
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //0042ee71
-        mov byte ptr [eax + 0xc5], 0 //0042ee76
-L_0042ee7d:
-        test ebp, ebp //0042ee7d
-        je L_0042ee8e //0042ee7f
-        push edi //0042ee81
-        fld dword ptr [esp + 4] //0042ee82
-        fstp dword ptr [esp] //0042ee86
-        call lrcTarget_00418d40 //0042ee89
-L_0042ee8e:
-        mov ecx, dword ptr [raceAudioSystem + 0x30] //0042ee8e
-        test ecx, ecx //0042ee94
-        je L_0042ee9f //0042ee96
-        push 0 //0042ee98
-        call lrcTarget_006a8680 //0042ee9a
-L_0042ee9f:
-        mov ecx, ebp //0042ee9f
-        call lrcFn_004058ec //0042eea1
-        add esp, 0x48 //0042eea6
-        pop ebp //0042eea9
-        pop edi //0042eeaa
-        ret 4 //0042eeab
-L_0042eeae:
-        mov ecx, offset raceText_LRC_prog_main_cpp //0042eeae
-        mov edx, 0x22b //0042eeb3
-        call lrcTarget_0079455c //0042eeb8
-        push offset raceText_fmod_eventsys_set3DListenerAttributes_0_FMOD_VECTOR_ //0042eebd
-        push offset raceText_AdrenalinSceneElem_before_render //0042eec2
-        push 0x22b //0042eec7
-        push offset raceText_LRC_prog_main_cpp //0042eecc
-        push offset raceText_verify_failed_in_s_i_s_s //0042eed1
-        call lrcTarget_0079429c //0042eed6
-        add esp, 0x14 //0042eedb
-        jmp L_0042ed79 //0042eede
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042eee4() { //original 0042eee4, 143 instructions
-    __asm {
-        push ebp //0042eee4
-        push ebx //0042eee5
-        sub esp, 0x18 //0042eee6
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042eee9
-        mov eax, dword ptr [ecx] //0042eeef
-        call dword ptr [eax + 4] //0042eef1
-        test eax, eax //0042eef4
-        jne L_0042eefe //0042eef6
-        add esp, 0x18 //0042eef8
-        pop ebx //0042eefb
-        pop ebp //0042eefc
-        ret  //0042eefd
-L_0042eefe:
-        movzx eax, byte ptr [raceDialogs + 0x1efd] //0042eefe
-        test eax, eax //0042ef05
-        jne L_0042ef2b //0042ef07
-        rdtsc  //0042ef09
-        mov dword ptr [esp], eax //0042ef0b
-        mov dword ptr [esp + 4], edx //0042ef0e
-        mov eax, dword ptr [esp] //0042ef12
-        mov edx, dword ptr [esp + 4] //0042ef15
-        mov dword ptr [raceDialogs + 0x1ee8], eax //0042ef19
-        mov dword ptr [raceDialogs + 0x1eec], edx //0042ef1e
-        mov byte ptr [raceDialogs + 0x1efd], 1 //0042ef24
-L_0042ef2b:
-        mov byte ptr [raceDialogs + 0x1efc], 1 //0042ef2b
-        xor edx, edx //0042ef32
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042ef34
-        mov dword ptr [raceDialogs + 0x1ef0], edx //0042ef3a
-        lea ebp, [esp + 0x14] //0042ef40
-        lea ebx, [esp + 8] //0042ef44
-        mov dword ptr [raceDialogs + 0x1ef4], edx //0042ef48
-        mov dword ptr [raceDialogs + 0x1f18], edx //0042ef4e
-        mov eax, dword ptr [ecx] //0042ef54
-        lea edx, [esp + 0x10] //0042ef56
-        push ebx //0042ef5a
-        push ebp //0042ef5b
-        push edx //0042ef5c
-        lea edx, [esp + 0x18] //0042ef5d
-        push edx //0042ef61
-        call dword ptr [eax + 0x11c] //0042ef62
-        push 0 //0042ef68
-        mov ecx, offset raceCamera + 0xc //0042ef6a
-        mov edx, offset raceCamera //0042ef6f
-        push dword ptr [esp + 0x18] //0042ef74
-        push dword ptr [esp + 0x18] //0042ef78
-        push dword ptr [esp + 0x18] //0042ef7c
-        call lrcTarget_006b1c3c //0042ef80
-        movzx eax, byte ptr [raceLightingEnabled] //0042ef85
-        test eax, eax //0042ef8c
-        je L_0042f022 //0042ef8e
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042ef94
-        mov eax, 2 //0042ef9a
-        mov dword ptr [raceCamera + 0x70], eax //0042ef9f
-        mov edx, dword ptr [ecx] //0042efa4
-        push eax //0042efa6
-        call dword ptr [edx + 0x194] //0042efa7
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042efad
-        mov eax, dword ptr [raceVideo + 0x478] //0042efb3
-        mov dword ptr [raceCamera + 0x6c], eax //0042efb8
-        mov edx, dword ptr [ecx] //0042efbd
-        push eax //0042efbf
-        call dword ptr [edx + 0x198] //0042efc0
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042efc6
-        movzx eax, byte ptr [raceVideo + 0x47c] //0042efcc
-        test eax, eax //0042efd3
-        je L_0042efde //0042efd5
-        mov eax, 2 //0042efd7
-        jmp L_0042efe3 //0042efdc
-L_0042efde:
-        mov eax, 1 //0042efde
-L_0042efe3:
-        mov dword ptr [raceCamera + 0x74], eax //0042efe3
-        mov edx, dword ptr [ecx] //0042efe8
-        push eax //0042efea
-        call dword ptr [edx + 0x19c] //0042efeb
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042eff1
-        mov eax, dword ptr [raceVideo + 0x480] //0042eff7
-        mov dword ptr [raceCamera + 0x80], eax //0042effc
-        mov edx, dword ptr [ecx] //0042f001
-        push eax //0042f003
-        call dword ptr [edx + 0x1a4] //0042f004
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f00a
-        mov edx, dword ptr [ecx] //0042f010
-        movzx eax, byte ptr [raceScene + 0x138] //0042f012
-        push eax //0042f019
-        call dword ptr [edx + 0x1a8] //0042f01a
-        jmp L_0042f038 //0042f020
-L_0042f022:
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f022
-        xor eax, eax //0042f028
-        mov dword ptr [raceCamera + 0x70], eax //0042f02a
-        mov edx, dword ptr [ecx] //0042f02f
-        push eax //0042f031
-        call dword ptr [edx + 0x194] //0042f032
-L_0042f038:
-        call lrcTarget_0049d140 //0042f038
-        mov dword ptr [raceAudioSystem + 0x14], eax //0042f03d
-        movzx eax, byte ptr [raceSoundFlags + 0x4] //0042f042
-        test eax, eax //0042f049
-        je L_0042f08a //0042f04b
-        mov ebp, dword ptr [raceUnitScale] //0042f04d
-        mov ebx, dword ptr [raceUpperLimit] //0042f053
-        mov eax, dword ptr [raceSoundScale] //0042f059
-        mov dword ptr [raceUnitScale], eax //0042f05e
-        mov edx, dword ptr [raceMaxDistance] //0042f063
-        mov ecx, offset raceVideo + 0x3f4 //0042f069
-        mov dword ptr [raceUpperLimit], edx //0042f06e
-        call lrcFn_006a63d4 //0042f074
-        mov dword ptr [raceUnitScale], ebp //0042f079
-        mov dword ptr [raceUpperLimit], ebx //0042f07f
-        call lrcFn_004073b4 //0042f085
-L_0042f08a:
-        call lrcTarget_0049ce60 //0042f08a
-        mov edx, dword ptr [raceDialogs + 0x1d4c] //0042f08f
-        test edx, edx //0042f095
-        je L_0042f0a4 //0042f097
-        movzx eax, byte ptr [edx + 0xc0] //0042f099
-        test eax, eax //0042f0a0
-        jne L_0042f0de //0042f0a2
-L_0042f0a4:
-        movzx eax, byte ptr [raceSoundFlags + 0x8] //0042f0a4
-        test eax, eax //0042f0ab
-        je L_0042f0c0 //0042f0ad
-        call lrcTarget_004ccbdc //0042f0af
-        xor ecx, ecx //0042f0b4
-        call lrcTarget_004aaf94 //0042f0b6
-        call lrcTarget_00476914 //0042f0bb
-L_0042f0c0:
-        movzx eax, byte ptr [raceSoundFlags + 0xc] //0042f0c0
-        test eax, eax //0042f0c7
-        jne L_0042f0d3 //0042f0c9
-        mov edx, dword ptr [raceDialogs + 0x1d4c] //0042f0cb
-        jmp L_0042f0de //0042f0d1
-L_0042f0d3:
-        call lrcTarget_00426b20 //0042f0d3
-        mov edx, dword ptr [raceDialogs + 0x1d4c] //0042f0d8
-L_0042f0de:
-        mov dword ptr [raceAudioSystem + 0x14], 0 //0042f0de
-        test edx, edx //0042f0e8
-        je L_0042f0f7 //0042f0ea
-        movzx eax, byte ptr [edx + 0xc0] //0042f0ec
-        test eax, eax //0042f0f3
-        jne L_0042f10d //0042f0f5
-L_0042f0f7:
-        mov ecx, dword ptr [raceAudioSystem + 0x30] //0042f0f7
-        test ecx, ecx //0042f0fd
-        je L_0042f108 //0042f0ff
-        push 1 //0042f101
-        call lrcTarget_006a8680 //0042f103
-L_0042f108:
-        call lrcFn_00405984 //0042f108
-L_0042f10d:
-        add esp, 0x18 //0042f10d
-        pop ebx //0042f110
-        pop ebp //0042f111
-        ret  //0042f112
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042f114() { //original 0042f114, 116 instructions
-    __asm {
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042f114
-        mov eax, dword ptr [ecx] //0042f11a
-        call dword ptr [eax + 4] //0042f11c
-        test eax, eax //0042f11f
-        jne L_0042f124 //0042f121
-        ret  //0042f123
-L_0042f124:
-        movzx eax, byte ptr [raceLightingEnabled] //0042f124
-        test eax, eax //0042f12b
-        je L_0042f1c7 //0042f12d
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f133
-        mov edx, 2 //0042f139
-        mov dword ptr [raceCamera + 0x70], edx //0042f13e
-        mov eax, dword ptr [ecx] //0042f144
-        push edx //0042f146
-        call dword ptr [eax + 0x194] //0042f147
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f14d
-        mov edx, dword ptr [raceVideo + 0x478] //0042f153
-        mov dword ptr [raceCamera + 0x6c], edx //0042f159
-        mov eax, dword ptr [ecx] //0042f15f
-        push edx //0042f161
-        call dword ptr [eax + 0x198] //0042f162
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f168
-        movzx eax, byte ptr [raceVideo + 0x47c] //0042f16e
-        test eax, eax //0042f175
-        je L_0042f180 //0042f177
-        mov edx, 2 //0042f179
-        jmp L_0042f185 //0042f17e
-L_0042f180:
-        mov edx, 1 //0042f180
-L_0042f185:
-        mov dword ptr [raceCamera + 0x74], edx //0042f185
-        mov eax, dword ptr [ecx] //0042f18b
-        push edx //0042f18d
-        call dword ptr [eax + 0x19c] //0042f18e
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f194
-        mov edx, dword ptr [raceVideo + 0x480] //0042f19a
-        mov dword ptr [raceCamera + 0x80], edx //0042f1a0
-        mov eax, dword ptr [ecx] //0042f1a6
-        push edx //0042f1a8
-        call dword ptr [eax + 0x1a4] //0042f1a9
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f1af
-        mov eax, dword ptr [ecx] //0042f1b5
-        movzx edx, byte ptr [raceScene + 0x138] //0042f1b7
-        push edx //0042f1be
-        call dword ptr [eax + 0x1a8] //0042f1bf
-        jmp L_0042f1de //0042f1c5
-L_0042f1c7:
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f1c7
-        xor edx, edx //0042f1cd
-        mov dword ptr [raceCamera + 0x70], edx //0042f1cf
-        mov eax, dword ptr [ecx] //0042f1d5
-        push edx //0042f1d7
-        call dword ptr [eax + 0x194] //0042f1d8
-L_0042f1de:
-        call lrcTarget_0049d140 //0042f1de
-        mov dword ptr [raceAudioSystem + 0x14], eax //0042f1e3
-        call lrcTarget_00419364 //0042f1e8
-        movzx eax, byte ptr [raceSoundFlags + 0x4] //0042f1ed
-        test eax, eax //0042f1f4
-        je L_0042f21c //0042f1f6
-        mov ecx, offset raceVideo + 0x3f4 //0042f1f8
-        call lrcFn_006a6468 //0042f1fd
-        movzx eax, byte ptr [raceVideo + 0x484] //0042f202
-        test eax, eax //0042f209
-        je L_0042f217 //0042f20b
-        mov ecx, offset raceVideo + 0x3f0 //0042f20d
-        call lrcFn_0043953c //0042f212
-L_0042f217:
-        call lrcFn_0040742c //0042f217
-L_0042f21c:
-        movzx eax, byte ptr [raceSoundFlags + 0x10] //0042f21c
-        test eax, eax //0042f223
-        je L_0042f273 //0042f225
-        mov ecx, dword ptr [raceEditor + 0x300c] //0042f227
-        mov eax, dword ptr [ecx] //0042f22d
-        push offset raceWorldTransform //0042f22f
-        push 0x100 //0042f234
-        call dword ptr [eax + 0x104] //0042f239
-        mov edx, dword ptr [raceDialogs + 0x1cd4] //0042f23f
-        test edx, edx //0042f245
-        je L_0042f254 //0042f247
-        movzx eax, byte ptr [edx + 0xc5] //0042f249
-        test eax, eax //0042f250
-        jne L_0042f25f //0042f252
-L_0042f254:
-        call lrcTarget_0046158c //0042f254
-        mov edx, dword ptr [raceDialogs + 0x1cd4] //0042f259
-L_0042f25f:
-        test edx, edx //0042f25f
-        je L_0042f26e //0042f261
-        movzx eax, byte ptr [edx + 0xc5] //0042f263
-        test eax, eax //0042f26a
-        jne L_0042f273 //0042f26c
-L_0042f26e:
-        call lrcTarget_0069fcd0 //0042f26e
-L_0042f273:
-        movzx eax, byte ptr [raceSoundFlags + 0xc] //0042f273
-        test eax, eax //0042f27a
-        je L_0042f283 //0042f27c
-        call lrcTarget_00426bc4 //0042f27e
-L_0042f283:
-        call lrcTarget_0042320c //0042f283
-        movzx eax, byte ptr [raceSoundFlags + 0x8] //0042f288
-        test eax, eax //0042f28f
-        je L_0042f298 //0042f291
-        call lrcTarget_0047697c //0042f293
-L_0042f298:
-        call lrcTarget_00416900 //0042f298
-        mov dword ptr [raceAudioSystem + 0x14], 0 //0042f29d
-        call lrcTarget_00536e60 //0042f2a7
-        movzx eax, byte ptr [raceSoundFlags + 0x10] //0042f2ac
-        test eax, eax //0042f2b3
-        je L_0042f2d0 //0042f2b5
-        mov eax, dword ptr [raceDialogs + 0x1cd4] //0042f2b7
-        test eax, eax //0042f2bc
-        je L_0042f2cb //0042f2be
-        movzx eax, byte ptr [eax + 0xc5] //0042f2c0
-        test eax, eax //0042f2c7
-        jne L_0042f2d0 //0042f2c9
-L_0042f2cb:
-        call lrcFn_006a6a34 //0042f2cb
-L_0042f2d0:
-        call lrcTarget_0043c6ac //0042f2d0
-        mov ecx, dword ptr [raceAudioSystem + 0x30] //0042f2d5
-        test ecx, ecx //0042f2db
-        je L_0042f2e6 //0042f2dd
-        push 2 //0042f2df
-        call lrcTarget_006a8680 //0042f2e1
-L_0042f2e6:
-        call lrcFn_00405a30 //0042f2e6
-        ret  //0042f2eb
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e950() { //original 0042e950, 198 instructions
-    __asm {
-        push ebx //0042e950
-        sub esp, 0x2c //0042e951
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042e954
-        mov eax, dword ptr [ecx] //0042e95a
-        call dword ptr [eax + 4] //0042e95c
-        test eax, eax //0042e95f
-        jne L_0042e97c //0042e961
-        mov ecx, 0x1f40 //0042e963
-        call lrcFn_00583784 //0042e968
-        push 0x3c23d70a //0042e96d
-        call lrcTarget_00530afc //0042e972
-        add esp, 0x2c //0042e977
-        pop ebx //0042e97a
-        ret  //0042e97b
-L_0042e97c:
-        call lrcTarget_00540eb0 //0042e97c
-        fld dword ptr [raceF_0_01] //0042e981
-        fmul dword ptr [raceRenderModules + 0x20] //0042e987
-        fst dword ptr [esp + 0x28] //0042e98d
-        push edi //0042e991
-        fstp dword ptr [esp] //0042e992
-        call lrcTarget_00418c50 //0042e995
-        call lrcTarget_0050c980 //0042e99a
-        movzx eax, al //0042e99f
-        test eax, eax //0042e9a2
-        je L_0042ea39 //0042e9a4
-        xor ebx, ebx //0042e9aa
-        call lrcTarget_004deab4 //0042e9ac
-        test eax, eax //0042e9b1
-        jle L_0042eacb //0042e9b3
-        mov dword ptr [esp + 0x24], esi //0042e9b9
-L_0042e9bd:
-        mov ecx, ebx //0042e9bd
-        call lrcTarget_004deaa0 //0042e9bf
-        mov ecx, eax //0042e9c4
-        call lrcTarget_004f5c18 //0042e9c6
-        lea edx, [eax + 0x1c8] //0042e9cb
-        cmp dword ptr [edx + 4], 0 //0042e9d1
-        je L_0042ebf0 //0042e9d5
-L_0042e9db:
-        mov esi, dword ptr [edx + 4] //0042e9db
-        test esi, esi //0042e9de
-        je L_0042ea26 //0042e9e0
-        lea ecx, [esp] //0042e9e2
-        mov edx, esi //0042e9e5
-        call lrcTarget_0050d2bc //0042e9e7
-        mov eax, dword ptr [esp] //0042e9ec
-        mov ecx, esi //0042e9ef
-        mov dword ptr [esi + 0x168], eax //0042e9f1
-        mov eax, dword ptr [esp + 4] //0042e9f7
-        mov dword ptr [esi + 0x16c], eax //0042e9fb
-        mov eax, dword ptr [esp + 8] //0042ea01
-        mov dword ptr [esi + 0x170], eax //0042ea05
-        mov eax, dword ptr [esi] //0042ea0b
-        call dword ptr [eax + 0x74] //0042ea0d
-        push edi //0042ea10
-        mov ecx, eax //0042ea11
-        fld dword ptr [esp + 0x2c] //0042ea13
-        fstp dword ptr [esp] //0042ea17
-        call lrcTarget_00461f98 //0042ea1a
-        mov ecx, esi //0042ea1f
-        call lrcTarget_004a44e8 //0042ea21
-L_0042ea26:
-        inc ebx //0042ea26
-        call lrcTarget_004deab4 //0042ea27
-        cmp ebx, eax //0042ea2c
-        jl L_0042e9bd //0042ea2e
-        mov esi, dword ptr [esp + 0x24] //0042ea30
-        jmp L_0042eacb //0042ea34
-L_0042ea39:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042ea39
-        mov eax, dword ptr [ecx] //0042ea3f
-        call dword ptr [eax + 4] //0042ea41
-        cmp eax, 1 //0042ea44
-        jne L_0042eacb //0042ea47
-        push edi //0042ea4d
-        fld dword ptr [esp + 0x2c] //0042ea4e
-        fstp dword ptr [esp] //0042ea52
-        call lrcFn_00474448 //0042ea55
-        xor ebx, ebx //0042ea5a
-        mov eax, dword ptr [raceVehiclePhysics + 0x10] //0042ea5c
-        test eax, eax //0042ea61
-        jle L_0042eacb //0042ea63
-        mov dword ptr [esp + 0x24], esi //0042ea65
-L_0042ea69:
-        mov edx, dword ptr [raceVehiclePhysics + 0x14] //0042ea69
-        mov esi, dword ptr [edx + ebx*4] //0042ea6f
-        test esi, esi //0042ea72
-        je L_0042eac2 //0042ea74
-        test dword ptr [esi + 0x250], 0x2000000 //0042ea76
-        jne L_0042eac2 //0042ea80
-        push edi //0042ea82
-        mov ecx, esi //0042ea83
-        fld dword ptr [esp + 0x2c] //0042ea85
-        fstp dword ptr [esp] //0042ea89
-        call lrcTarget_004780e8 //0042ea8c
-        mov eax, dword ptr [esi] //0042ea91
-        mov ecx, esi //0042ea93
-        push 0x10000001 //0042ea95
-        call dword ptr [eax + 0x78] //0042ea9a
-        movzx eax, al //0042ea9d
-        test eax, eax //0042eaa0
-        jne L_0042eaab //0042eaa2
-        mov eax, dword ptr [raceVehiclePhysics + 0x10] //0042eaa4
-        jmp L_0042eac2 //0042eaa9
-L_0042eaab:
-        mov eax, dword ptr [esi] //0042eaab
-        push edi //0042eaad
-        mov ecx, esi //0042eaae
-        fld dword ptr [esp + 0x2c] //0042eab0
-        fstp dword ptr [esp] //0042eab4
-        call dword ptr [eax + 0xc8] //0042eab7
-        mov eax, dword ptr [raceVehiclePhysics + 0x10] //0042eabd
-L_0042eac2:
-        inc ebx //0042eac2
-        cmp ebx, eax //0042eac3
-        jl L_0042ea69 //0042eac5
-        mov esi, dword ptr [esp + 0x24] //0042eac7
-L_0042eacb:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042eacb
-        mov eax, dword ptr [ecx] //0042ead1
-        call dword ptr [eax + 4] //0042ead3
-        cmp eax, 1 //0042ead6
-        je L_0042eb1f //0042ead9
-        push edi //0042eadb
-        fld dword ptr [esp + 0x2c] //0042eadc
-        fstp dword ptr [esp] //0042eae0
-        call lrcFn_0040fbf8 //0042eae3
-        fld dword ptr [raceF_1e06] //0042eae8
-        fmul dword ptr [esp + 0x28] //0042eaee
-        fmul dword ptr [raceF_0_8] //0042eaf2
-        fnstcw word ptr [esp + 0xc] //0042eaf8
-        movzx eax, word ptr [esp + 0xc] //0042eafc
-        or eax, 0xc00 //0042eb01
-        mov dword ptr [esp + 0x14], eax //0042eb06
-        fldcw word ptr [esp + 0x14] //0042eb0a
-        fistp dword ptr [esp + 0x1c] //0042eb0e
-        fldcw word ptr [esp + 0xc] //0042eb12
-        mov ecx, dword ptr [esp + 0x1c] //0042eb16
-        call lrcFn_00583784 //0042eb1a
-L_0042eb1f:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //0042eb1f
-        mov eax, dword ptr [ecx] //0042eb25
-        call dword ptr [eax + 4] //0042eb27
-        cmp eax, 1 //0042eb2a
-        jne L_0042eb49 //0042eb2d
-        push edi //0042eb2f
-        fld dword ptr [esp + 0x2c] //0042eb30
-        fstp dword ptr [esp] //0042eb34
-        call lrcTarget_004cc8b8 //0042eb37
-        push edi //0042eb3c
-        fld dword ptr [esp + 0x2c] //0042eb3d
-        fstp dword ptr [esp] //0042eb41
-        call lrcFn_0050b07c //0042eb44
-L_0042eb49:
-        push edi //0042eb49
-        fld dword ptr [esp + 0x2c] //0042eb4a
-        fstp dword ptr [esp] //0042eb4e
-        call lrcTarget_00426a98 //0042eb51
-        push edi //0042eb56
-        fld dword ptr [esp + 0x2c] //0042eb57
-        fstp dword ptr [esp] //0042eb5b
-        call lrcFn_004071f8 //0042eb5e
-        push edi //0042eb63
-        fld dword ptr [esp + 0x2c] //0042eb64
-        fstp dword ptr [esp] //0042eb68
-        call lrcTarget_00530afc //0042eb6b
-        push edi //0042eb70
-        fld dword ptr [esp + 0x2c] //0042eb71
-        fstp dword ptr [esp] //0042eb75
-        call lrcTarget_00536e6c //0042eb78
-        call lrcTarget_00412080 //0042eb7d
-        push edi //0042eb82
-        fld dword ptr [esp + 0x2c] //0042eb83
-        fstp dword ptr [esp] //0042eb87
-        call lrcTarget_004166dc //0042eb8a
-        push edi //0042eb8f
-        fld dword ptr [esp + 0x2c] //0042eb90
-        fstp dword ptr [esp] //0042eb94
-        call lrcTarget_00516cc4 //0042eb97
-        mov ecx, dword ptr [raceVideo + 0x440] //0042eb9c
-        test ecx, ecx //0042eba2
-        je L_0042ebb0 //0042eba4
-        push offset raceCamera //0042eba6
-        call lrcFn_006a5880 //0042ebab
-L_0042ebb0:
-        mov ecx, dword ptr [raceVideo + 0x43c] //0042ebb0
-        mov eax, dword ptr [ecx] //0042ebb6
-        call dword ptr [eax + 8] //0042ebb8
-        call lrcTarget_0050c980 //0042ebbb
-        movzx eax, al //0042ebc0
-        test eax, eax //0042ebc3
-        jne L_0042ebd4 //0042ebc5
-        push edi //0042ebc7
-        fld dword ptr [esp + 0x2c] //0042ebc8
-        fstp dword ptr [esp] //0042ebcc
-        call lrcFn_0040442c //0042ebcf
-L_0042ebd4:
-        mov ecx, dword ptr [raceAudioSystem + 0x30] //0042ebd4
-        test ecx, ecx //0042ebda
-        je L_0042ebeb //0042ebdc
-        push edi //0042ebde
-        fld dword ptr [esp + 0x2c] //0042ebdf
-        fstp dword ptr [esp] //0042ebe3
-        call lrcTarget_006a86bc //0042ebe6
-L_0042ebeb:
-        add esp, 0x2c //0042ebeb
-        pop ebx //0042ebee
-        ret  //0042ebef
-L_0042ebf0:
-        mov edx, dword ptr [eax + 0x1c4] //0042ebf0
-        add edx, 0x44 //0042ebf6
-        jmp L_0042e9db //0042ebf9
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0042e948() { //original 0042e948, 2 instructions
-    __asm {
-        mov eax, offset raceText_adrenalin_scene //0042e948
-        ret  //0042e94d
     }
 }
 
@@ -107306,10 +101675,10 @@ L_00437558:
         call dword ptr [eax + 8] //00437586
         cmp eax, 1 //00437589
         je L_0043759f //0043758c
-        call lrcFn_00501720 //0043758e
+        call savedProfiles //0043758e
         push offset raceText_resources_Saves //00437593
         mov ecx, eax //00437598
-        call lrcFn_00501860 //0043759a
+        call reloadProfiles //0043759a
 L_0043759f:
         push offset raceText_game //0043759f
         lea ecx, [ebp - 0x48] //004375a4
@@ -107425,7 +101794,7 @@ L_004377b5:
 extern "C" __declspec(naked) void lrcFn_004373f0() { //original 004373f0, 32 instructions
     __asm {
         push ebx //004373f0
-        call lrcFn_00501720 //004373f1
+        call savedProfiles //004373f1
         push 0 //004373f6
         mov ecx, eax //004373f8
         call lrcTarget_00502d48 //004373fa
@@ -107434,13 +101803,13 @@ extern "C" __declspec(naked) void lrcFn_004373f0() { //original 004373f0, 32 ins
         call dword ptr [eax + 8] //00437407
         cmp eax, 1 //0043740a
         je L_00437444 //0043740d
-        call lrcFn_005098f4 //0043740f
+        call commandLineReplayActive //0043740f
         movzx eax, al //00437414
         test eax, eax //00437417
         jne L_00437444 //00437419
-        call lrcFn_00501720 //0043741b
+        call savedProfiles //0043741b
         mov ebx, eax //00437420
-        call lrcFn_00437ea4 //00437422
+        call savedSession //00437422
         mov edx, dword ptr [eax + 8] //00437427
         test edx, edx //0043742a
         je L_00437446 //0043742c
@@ -107452,7 +101821,7 @@ L_00437434:
         call lrcTarget_00502224 //00437437
         push eax //0043743c
         mov ecx, ebx //0043743d
-        call lrcFn_00502718 //0043743f
+        call selectProfile //0043743f
 L_00437444:
         pop ebx //00437444
         ret  //00437445
@@ -107508,24 +101877,6 @@ extern "C" __declspec(naked) void lrcFn_00467dd4() { //original 00467dd4, 6 inst
 L_00467de4:
         call lrcTarget_007a792c //00467de4
         ret 4 //00467de9
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00467dec() { //original 00467dec, 12 instructions
-    __asm {
-        push ebx //00467dec
-        mov ebx, ecx //00467ded
-        mov ecx, ebx //00467def
-        call lrcFn_00467cc0 //00467df1
-        test byte ptr [esp + 8], 1 //00467df6
-        jne L_00467e01 //00467dfb
-        pop ebx //00467dfd
-        ret 4 //00467dfe
-L_00467e01:
-        mov ecx, ebx //00467e01
-        call lrcTarget_007a792c //00467e03
-        pop ebx //00467e08
-        ret 4 //00467e09
     }
 }
 
@@ -107974,16 +102325,6 @@ L_00468d8e:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004682e4() { //original 004682e4, 5 instructions
-    __asm {
-        mov edx, dword ptr [esp + 4] //004682e4
-        cmp edx, 0x5a845c54 //004682e8
-        mov eax, 0 //004682ee
-        sete al //004682f3
-        ret 4 //004682f6
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00467c60() { //original 00467c60, 27 instructions
     __asm {
         push ebp //00467c60
@@ -108002,7 +102343,7 @@ extern "C" __declspec(naked) void lrcFn_00467c60() { //original 00467c60, 27 ins
         mov dword ptr [ebp - 0x24], ecx //00467c8a
         mov dword ptr [ebp - 4], 0 //00467c8d
         mov dword ptr [ebp - 4], 0xffffffff //00467c94
-        call lrcFn_00467cc0 //00467c9b
+        call clearCarPlayer //00467c9b
         test byte ptr [ebp + 8], 1 //00467ca0
         jne L_00467cb6 //00467ca4
 L_00467ca6:
@@ -108052,7 +102393,7 @@ extern "C" __declspec(naked) void lrcFn_00469f7c() { //original 00469f7c, 37 ins
         mov dword ptr [ebp - 0x18], ebx //00469fa0
         mov dword ptr [ebp - 0x14], ecx //00469fa3
         mov dword ptr [ecx + 0xdc], 0 //00469fa6
-        call lrcFn_0046a104 //00469fb0
+        call startCarPlayer //00469fb0
         push offset raceText_game //00469fb5
         lea ecx, [ebp - 0x48] //00469fba
         push offset raceText_resources_game_local_player_cfg //00469fbd
@@ -108083,7 +102424,7 @@ extern "C" __declspec(naked) void lrcFn_00469d2c() { //original 00469d2c, 21 ins
         push esi //00469d2c
         mov esi, ecx //00469d2d
         mov ecx, esi //00469d2f
-        call lrcFn_00469d6c //00469d31
+        call finishCarPlayer //00469d31
         mov eax, 1 //00469d36
         mov ecx, dword ptr [esi + 8] //00469d3b
         test ecx, ecx //00469d3e
@@ -108115,13 +102456,6 @@ extern "C" __declspec(naked) void lrcFn_00467e0c() { //original 00467e0c, 6 inst
 L_00467e1c:
         call lrcTarget_007a792c //00467e1c
         ret 4 //00467e21
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00467e4c() { //original 00467e4c, 2 instructions
-    __asm {
-        mov eax, offset raceText_local //00467e4c
-        ret  //00467e51
     }
 }
 
@@ -108170,7 +102504,7 @@ L_0046afaf:
         call lrcTarget_004566a0 //0046afd2
         push 0 //0046afd7
         mov ecx, eax //0046afd9
-        call lrcFn_00458324 //0046afdb
+        call findRoadSpline //0046afdb
         mov ebx, eax //0046afe0
         mov dword ptr [esp + 0x108], 0xffff0000 //0046afe2
         mov esi, 0xff00ff00 //0046afed
@@ -110396,13 +104730,6 @@ L_0046ca0a:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0046af3c() { //original 0046af3c, 2 instructions
-    __asm {
-        mov eax, offset raceText_carai //0046af3c
-        ret  //0046af41
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0046ae40() { //original 0046ae40, 27 instructions
     __asm {
         push ebp //0046ae40
@@ -111467,20 +105794,6 @@ L_0048f170:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0048fe60() { //original 0048fe60, 2 instructions
-    __asm {
-        mov eax, offset raceText_adrenalin2 //0048fe60
-        ret  //0048fe65
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0048f1f0() { //original 0048f1f0, 2 instructions
-    __asm {
-        xor eax, eax //0048f1f0
-        ret 0x14 //0048f1f2
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00492ed8() { //original 00492ed8, 1004 instructions
     __asm {
         push ebp //00492ed8
@@ -112353,7 +106666,7 @@ L_00493b80:
         je L_004933b0 //00493b8c
         call lrcTarget_00510d50 //00493b92
         xor ecx, ecx //00493b97
-        call lrcTarget_00510b34 //00493b99
+        call lrcFn_00510b34 //00493b99
         xor eax, eax //00493b9e
         mov ecx, dword ptr [raceVehiclePhysics + 0x10] //00493ba0
         test ecx, ecx //00493ba6
@@ -112843,7 +107156,7 @@ L_004919c1:
         fstp dword ptr [esp] //004919e7
         call dword ptr [edx + 0x18] //004919ea
 L_004919ed:
-        call lrcFn_00517084 //004919ed
+        call isGameInputEnabled //004919ed
         movzx eax, al //004919f2
         test eax, eax //004919f5
         je L_00491ab9 //004919f7
@@ -112892,7 +107205,7 @@ L_00491a84:
         mov eax, dword ptr [ebp - 0x9c] //00491a84
         test eax, eax //00491a8a
         jne L_00491ab9 //00491a8c
-        call lrcFn_0051707c //00491a8e
+        call readInputMode //00491a8e
         movzx eax, al //00491a93
         test eax, eax //00491a96
         je L_00491ab9 //00491a98
@@ -114261,7 +108574,7 @@ L_00491125:
         fmul qword ptr [raceD_255_0] //0049114f
         fstp qword ptr [esp + 0x4c] //00491155
 L_00491159:
-        call lrcFn_0051707c //00491159
+        call readInputMode //00491159
         movzx eax, al //0049115e
         test eax, eax //00491161
         je L_00491289 //00491163
@@ -116266,13 +110579,6 @@ extern "C" __declspec(naked) void lrcFn_004aef64() { //original 004aef64, 27 ins
         mov dword ptr [ecx + 0x58], eax //004aefac
         mov byte ptr [ecx + 0x8c], 0 //004aefaf
         ret 4 //004aefb6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0048fda0() { //original 0048fda0, 2 instructions
-    __asm {
-        mov eax, 1 //0048fda0
-        ret 4 //0048fda5
     }
 }
 
@@ -120412,14 +114718,6 @@ L_004ae5b9:
         mov ecx, dword ptr [ebp - 0x14] //004ae5b9
         call lrcTarget_007a792c //004ae5bc
         jmp L_004ae5a9 //004ae5c1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004c50d0() { //original 004c50d0, 3 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //004c50d0
-        mov dword ptr [ecx + 0x28], eax //004c50d4
-        ret 4 //004c50d7
     }
 }
 
@@ -128102,13 +122400,6 @@ L_00512282:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0051228c() { //original 0051228c, 2 instructions
-    __asm {
-        mov eax, offset raceText_end_race //0051228c
-        ret  //00512291
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00514040() { //original 00514040, 37 instructions
     __asm {
         push ebp //00514040
@@ -128434,13 +122725,6 @@ L_005a92ee:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005a9b88() { //original 005a9b88, 2 instructions
-    __asm {
-        mov eax, offset raceText_NameMap //005a9b88
-        ret  //005a9b8d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005a92f8() { //original 005a92f8, 12 instructions
     __asm {
         push ebx //005a92f8
@@ -128473,13 +122757,6 @@ L_005a9bad:
         mov eax, 0 //005a9baf
         setne al //005a9bb4
         ret 4 //005a9bb7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005a9b90() { //original 005a9b90, 2 instructions
-    __asm {
-        mov eax, offset raceText_AnimationGraph //005a9b90
-        ret  //005a9b95
     }
 }
 
@@ -129011,13 +123288,6 @@ L_005c9de5:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005c9e1c() { //original 005c9e1c, 2 instructions
-    __asm {
-        mov eax, offset raceText_EventHandlerHub //005c9e1c
-        ret  //005c9e21
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005c9e24() { //original 005c9e24, 101 instructions
     __asm {
         push ebp //005c9e24
@@ -129425,13 +123695,6 @@ L_005d2ed4:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005d3598() { //original 005d3598, 2 instructions
-    __asm {
-        mov eax, offset raceText_PropertiesAccess //005d3598
-        ret  //005d359d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005df7e4() { //original 005df7e4, 7 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //005df7e4
@@ -129570,24 +123833,6 @@ L_005df8d0:
         mov eax, dword ptr [edx + 0xf8] //005df8d3
         and eax, 1 //005df8d9
         ret 4 //005df8dc
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00706770() { //original 00706770, 2 instructions
-    __asm {
-        fld dword ptr [raceF_0_0] //00706770
-        ret 4 //00706776
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0070677c() { //original 0070677c, 6 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //0070677c
-        xor edx, edx //00706780
-        mov dword ptr [eax], edx //00706782
-        mov dword ptr [eax + 4], edx //00706784
-        mov dword ptr [eax + 8], edx //00706787
-        ret 8 //0070678a
     }
 }
 
@@ -131717,13 +125962,6 @@ L_005d307c:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00808e9c() { //original 00808e9c, 2 instructions
-    __asm {
-        mov eax, 5 //00808e9c
-        ret  //00808ea1
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005e040c() { //original 005e040c, 19 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //005e040c
@@ -132202,13 +126440,6 @@ L_005d2d48:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005df22c() { //original 005df22c, 2 instructions
-    __asm {
-        mov eax, 0xa //005df22c
-        ret  //005df231
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_005df234() { //original 005df234, 7 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //005df234
@@ -132300,13 +126531,6 @@ L_005df35c:
         mov eax, dword ptr [ecx + 0x10] //005df35c
         fld dword ptr [eax] //005df35f
         ret 4 //005df361
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_007067a4() { //original 007067a4, 2 instructions
-    __asm {
-        mov eax, offset raceText_empty //007067a4
-        ret 4 //007067a9
     }
 }
 
@@ -132723,21 +126947,6 @@ L_005d2dc0:
         mov ecx, dword ptr [ebp - 0x14] //005d2dc0
         call lrcTarget_007a792c //005d2dc3
         jmp L_005d2db0 //005d2dc8
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00806a7c() { //original 00806a7c, 3 instructions
-    __asm {
-        mov edx, dword ptr [ecx + 0x10] //00806a7c
-        mov eax, dword ptr [edx + 4] //00806a7f
-        ret  //00806a82
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00806a84() { //original 00806a84, 2 instructions
-    __asm {
-        mov eax, 7 //00806a84
-        ret 4 //00806a89
     }
 }
 
@@ -133244,15 +127453,6 @@ extern "C" __declspec(naked) void lrcFn_00739e80() { //original 00739e80, 6 inst
 L_00739e90:
         call lrcTarget_007a792c //00739e90
         ret 4 //00739e95
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006c4f7c() { //original 006c4f7c, 4 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //006c4f7c
-        mov dword ptr [eax], 0xd74110a2 //006c4f80
-        mov dword ptr [eax + 4], 0x8c36b6aa //006c4f86
-        ret 4 //006c4f8d
     }
 }
 
@@ -133859,20 +128059,6 @@ L_006c5539:
 L_006c554a:
         mov dword ptr [ebp - 0x38], esi //006c554a
         jmp L_006c53a3 //006c554d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006c5554() { //original 006c5554, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 4] //006c5554
-        ret  //006c5557
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006c5558() { //original 006c5558, 2 instructions
-    __asm {
-        fld dword ptr [raceRenderModules + 0x2c] //006c5558
-        ret  //006c555e
     }
 }
 
@@ -135854,20 +130040,6 @@ L_008013fc:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00801504() { //original 00801504, 2 instructions
-    __asm {
-        mov eax, offset raceEditor + 0x6374 //00801504
-        ret  //00801509
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080150c() { //original 0080150c, 2 instructions
-    __asm {
-        mov eax, offset raceText_CutSceneMovingPointActor //0080150c
-        ret  //00801511
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_008014cc() { //original 008014cc, 17 instructions
     __asm {
         push ebp //008014cc
@@ -136854,13 +131026,6 @@ extern "C" __declspec(naked) void lrcFn_008015fc() { //original 008015fc, 10 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0080161c() { //original 0080161c, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 0x28] //0080161c
-        ret  //0080161f
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00808e64() { //original 00808e64, 8 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //00808e64
@@ -136959,16 +131124,6 @@ L_008014bb:
 L_008014c4:
         mov eax, dword ptr [eax + 0xc] //008014c4
         jmp L_0080147c //008014c7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00801bd4() { //original 00801bd4, 5 instructions
-    __asm {
-        mov edx, dword ptr [ecx + 0x14] //00801bd4
-        cmp edx, dword ptr [esp + 4] //00801bd7
-        mov eax, 0 //00801bdb
-        sete al //00801be0
-        ret 4 //00801be3
     }
 }
 
@@ -137877,14 +132032,6 @@ L_00803ab1:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005447e4() { //original 005447e4, 3 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //005447e4
-        mov dword ptr [ecx + 8], eax //005447e8
-        ret 4 //005447eb
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00806ac8() { //original 00806ac8, 71 instructions
     __asm {
         push ebp //00806ac8
@@ -138753,14 +132900,6 @@ L_008072fe:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00803f6c() { //original 00803f6c, 3 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //00803f6c
-        mov byte ptr [ecx + 0x51], al //00803f71
-        ret 4 //00803f74
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00803f78() { //original 00803f78, 8 instructions
     __asm {
         mov eax, dword ptr [ecx + 0x14] //00803f78
@@ -138815,48 +132954,6 @@ extern "C" __declspec(naked) void lrcFn_00803fc4() { //original 00803fc4, 10 ins
         mov edx, dword ptr [ecx + 0x44] //00803fd9
         mov dword ptr [eax + 0xc], edx //00803fdc
         ret 4 //00803fdf
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00803fe4() { //original 00803fe4, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 0x48] //00803fe4
-        ret  //00803fe7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00803fe8() { //original 00803fe8, 2 instructions
-    __asm {
-        fld dword ptr [ecx + 0x4c] //00803fe8
-        ret  //00803feb
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00803fec() { //original 00803fec, 2 instructions
-    __asm {
-        movzx eax, byte ptr [ecx + 0x50] //00803fec
-        ret  //00803ff0
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00803ff4() { //original 00803ff4, 2 instructions
-    __asm {
-        movzx eax, byte ptr [ecx + 0x51] //00803ff4
-        ret  //00803ff8
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080730c() { //original 0080730c, 2 instructions
-    __asm {
-        mov eax, offset raceEditor + 0x636c //0080730c
-        ret  //00807311
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00807314() { //original 00807314, 2 instructions
-    __asm {
-        mov eax, offset raceText_CutScenePoint //00807314
-        ret  //00807319
     }
 }
 
@@ -140021,20 +134118,6 @@ L_00803d07:
         mov ecx, dword ptr [ebp - 0x14] //00803d07
         call lrcTarget_007a792c //00803d0a
         jmp L_00803cf7 //00803d0f
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0080418c() { //original 0080418c, 2 instructions
-    __asm {
-        mov eax, offset raceEditor + 0x6370 //0080418c
-        ret  //00804191
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00804194() { //original 00804194, 2 instructions
-    __asm {
-        mov eax, offset raceText_CutSceneMovingPointAction //00804194
-        ret  //00804199
     }
 }
 
@@ -141328,13 +135411,6 @@ extern "C" __declspec(naked) void lrcFn_0083d8a8() { //original 0083d8a8, 10 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0083d8c8() { //original 0083d8c8, 2 instructions
-    __asm {
-        mov eax, offset raceText_GuiTilerVisual //0083d8c8
-        ret  //0083d8cd
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0083d8d0() { //original 0083d8d0, 103 instructions
     __asm {
         push ebp //0083d8d0
@@ -141506,13 +135582,6 @@ L_00881a56:
         mov ecx, dword ptr [ebp - 0x14] //00881a56
         call lrcTarget_007a792c //00881a59
         jmp L_00881a46 //00881a5e
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005e9354() { //original 005e9354, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 0x1c] //005e9354
-        ret  //005e9357
     }
 }
 
@@ -142812,13 +136881,6 @@ extern "C" __declspec(naked) void lrcFn_00883a44() { //original 00883a44, 10 ins
         mov eax, ebp //00883a5d
         pop ebp //00883a5f
         ret 4 //00883a60
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00883a64() { //original 00883a64, 2 instructions
-    __asm {
-        mov eax, offset raceText_GuiPropEdit //00883a64
-        ret  //00883a69
     }
 }
 
@@ -144883,13 +138945,6 @@ extern "C" __declspec(naked) void lrcFn_0088a24c() { //original 0088a24c, 10 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0088a26c() { //original 0088a26c, 2 instructions
-    __asm {
-        mov eax, offset raceText_GuiTextureTextVisual //0088a26c
-        ret  //0088a271
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0088a274() { //original 0088a274, 105 instructions
     __asm {
         push ebp //0088a274
@@ -145170,13 +139225,6 @@ L_008876d6:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0088c984() { //original 0088c984, 2 instructions
-    __asm {
-        mov eax, 0xb //0088c984
-        ret  //0088c989
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0088c98c() { //original 0088c98c, 24 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //0088c98c
@@ -145266,7 +139314,7 @@ L_0088ca49:
         ret 4 //0088ca57
 L_0088ca5a:
         push eax //0088ca5a
-        call lrcFn_00706770 //0088ca5b
+        call emptyTrackTime //0088ca5b
         ret 4 //0088ca60
     }
 }
@@ -145802,14 +139850,6 @@ L_005e7721:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0088dfb0() { //original 0088dfb0, 3 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //0088dfb0
-        mov dword ptr [ecx + 0xec], eax //0088dfb4
-        ret 4 //0088dfba
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0088e4d0() { //original 0088e4d0, 76 instructions
     __asm {
         push ebp //0088e4d0
@@ -146020,13 +140060,6 @@ extern "C" __declspec(naked) void lrcFn_0088e124() { //original 0088e124, 10 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0088e144() { //original 0088e144, 2 instructions
-    __asm {
-        mov eax, offset raceText_GuiMorphingVisual //0088e144
-        ret  //0088e149
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0088e14c() { //original 0088e14c, 103 instructions
     __asm {
         push ebp //0088e14c
@@ -146201,13 +140234,6 @@ L_0088dfa6:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0080a8cc() { //original 0080a8cc, 2 instructions
-    __asm {
-        mov eax, 6 //0080a8cc
-        ret  //0080a8d1
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0088f400() { //original 0088f400, 8 instructions
     __asm {
         mov eax, dword ptr [esp + 4] //0088f400
@@ -146242,7 +140268,7 @@ extern "C" __declspec(naked) void lrcFn_0088f438() { //original 0088f438, 9 inst
         cmp eax, 5 //0088f43c
         je L_0088f44a //0088f43f
         push eax //0088f441
-        call lrcFn_00706770 //0088f442
+        call emptyTrackTime //0088f442
         ret 4 //0088f447
 L_0088f44a:
         mov eax, dword ptr [ecx + 0x1c] //0088f44a
@@ -146521,13 +140547,6 @@ extern "C" __declspec(naked) void lrcFn_005ec578() { //original 005ec578, 10 ins
         mov eax, ebp //005ec591
         pop ebp //005ec593
         ret 4 //005ec594
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005ec598() { //original 005ec598, 2 instructions
-    __asm {
-        mov eax, offset raceText_GuiVisualList //005ec598
-        ret  //005ec59d
     }
 }
 
@@ -149444,22 +143463,6 @@ extern "C" __declspec(naked) void lrcFn_005eeec8() { //original 005eeec8, 10 ins
 L_005eeee4:
         xor eax, eax //005eeee4
         ret 4 //005eeee6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0088f8b8() { //original 0088f8b8, 2 instructions
-    __asm {
-        mov byte ptr [ecx + 0x1d4], 0 //0088f8b8
-        ret 4 //0088f8bf
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005eef14() { //original 005eef14, 4 instructions
-    __asm {
-        movzx eax, byte ptr [esp + 4] //005eef14
-        mov byte ptr [ecx + 0x1d6], al //005eef19
-        mov dword ptr [ecx + 0x200], 0xffffffff //005eef1f
-        ret 4 //005eef29
     }
 }
 
@@ -152997,13 +147000,6 @@ L_0089e050:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0089e054() { //original 0089e054, 2 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 8] //0089e054
-        ret 4 //0089e057
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0089e05c() { //original 0089e05c, 9 instructions
     __asm {
         mov ecx, dword ptr [ecx + 4] //0089e05c
@@ -153031,15 +147027,6 @@ extern "C" __declspec(naked) void lrcFn_0089e074() { //original 0089e074, 9 inst
 L_0089e087:
         mov eax, 0xffffffff //0089e087
         ret 4 //0089e08c
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0089dfc0() { //original 0089dfc0, 4 instructions
-    __asm {
-        mov eax, dword ptr [esp + 4] //0089dfc0
-        mov dword ptr [ecx + 4], eax //0089dfc4
-        mov dword ptr [ecx + 8], 0xffffffff //0089dfc7
-        ret 4 //0089dfce
     }
 }
 
@@ -153221,57 +147208,6 @@ L_0045659a:
         mov esp, ebp //004565a4
         pop ebp //004565a6
         ret  //004565a7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00501634() { //original 00501634, 44 instructions
-    __asm {
-        push ebp //00501634
-        mov ebp, esp //00501635
-        push -1 //00501637
-        push 0x8b2c1c //00501639
-        xor eax, eax //0050163e
-        push eax //00501644
-        // 00501645 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x18 //0050164c
-        mov dword ptr [ebp - 0x10], esp //0050164f
-        mov dword ptr [ebp - 0x1c], edi //00501652
-        mov dword ptr [ebp - 0x18], esi //00501655
-        mov dword ptr [ebp - 0x14], ebx //00501658
-        mov dword ptr [ebp - 0x20], ecx //0050165b
-        mov dword ptr [ebp - 4], 0 //0050165e
-        mov dword ptr [ebp - 4], 1 //00501665
-        mov ecx, dword ptr [ebp - 0x20] //0050166c
-        call lrcFn_005016c8 //0050166f
-        mov eax, dword ptr [ebp - 0x20] //00501674
-        add eax, 0x14 //00501677
-        mov dword ptr [ebp - 0x24], eax //0050167a
-        mov dword ptr [ebp - 4], 2 //0050167d
-        mov dword ptr [ebp - 4], 0 //00501684
-        mov eax, dword ptr [ebp - 0x24] //0050168b
-        mov edx, dword ptr [eax + 8] //0050168e
-        test edx, edx //00501691
-        je L_0050169e //00501693
-        mov ecx, dword ptr [eax + 0xc] //00501695
-        mov eax, dword ptr [ecx] //00501698
-        push edx //0050169a
-        call dword ptr [eax + 0x24] //0050169b
-L_0050169e:
-        mov dword ptr [ebp - 4], 0xffffffff //0050169e
-        mov eax, dword ptr [ebp - 0x20] //005016a5
-        mov edx, dword ptr [eax + 8] //005016a8
-        test edx, edx //005016ab
-        je L_005016b8 //005016ad
-        mov ecx, dword ptr [eax + 0xc] //005016af
-        mov eax, dword ptr [ecx] //005016b2
-        push edx //005016b4
-        call dword ptr [eax + 0x24] //005016b5
-L_005016b8:
-        mov ecx, dword ptr [ebp - 0xc] //005016b8
-        // 005016bb dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //005016c2
-        pop ebp //005016c4
-        ret  //005016c5
     }
 }
 
@@ -157714,92 +151650,6 @@ L_0062196e:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_008a2783() {
-    __asm { jmp raceUppercase }
-}
-
-extern "C" __declspec(naked) void lrcFn_00467cc0() { //original 00467cc0, 71 instructions
-    __asm {
-        push ebp //00467cc0
-        mov ebp, esp //00467cc1
-        push -1 //00467cc3
-        push 0 //00467cc5
-        xor eax, eax //00467cca
-        push eax //00467cd0
-        // 00467cd1 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x14 //00467cd8
-        mov dword ptr [ebp - 0x10], esp //00467cdb
-        mov dword ptr [ebp - 0x1c], edi //00467cde
-        mov dword ptr [ebp - 0x18], esi //00467ce1
-        mov dword ptr [ebp - 0x14], ebx //00467ce4
-        mov dword ptr [ebp - 0x20], ecx //00467ce7
-        mov dword ptr [ecx], offset lrcVt_009c72f8 //00467cea
-        mov dword ptr [ebp - 4], 0 //00467cf0
-        mov dword ptr [ebp - 4], 1 //00467cf7
-        mov dword ptr [ebp - 4], 2 //00467cfe
-        mov eax, dword ptr [ebp - 0x20] //00467d05
-        mov ecx, dword ptr [eax + 0x7c] //00467d08
-        test ecx, ecx //00467d0b
-        je L_00467d1b //00467d0d
-        je L_00467d1b //00467d0f
-        push 1 //00467d11
-        call lrcFn_00467db4 //00467d13
-        mov eax, dword ptr [ebp - 0x20] //00467d18
-L_00467d1b:
-        mov ecx, dword ptr [eax + 0xa8] //00467d1b
-        test ecx, ecx //00467d21
-        je L_00467d31 //00467d23
-        je L_00467d31 //00467d25
-        push 1 //00467d27
-        call lrcFn_0048dff0 //00467d29
-        mov eax, dword ptr [ebp - 0x20] //00467d2e
-L_00467d31:
-        mov ecx, dword ptr [eax + 0x80] //00467d31
-        test ecx, ecx //00467d37
-        je L_00467d4a //00467d39
-        push 0 //00467d3b
-        call lrcTarget_004f5504 //00467d3d
-        call lrcTarget_004de924 //00467d42
-        mov eax, dword ptr [ebp - 0x20] //00467d47
-L_00467d4a:
-        mov ecx, dword ptr [eax + 0x24] //00467d4a
-        test ecx, ecx //00467d4d
-        je L_00467d59 //00467d4f
-        call lrcTarget_0043d6f4 //00467d51
-        mov eax, dword ptr [ebp - 0x20] //00467d56
-L_00467d59:
-        mov dword ptr [ebp - 4], 1 //00467d59
-        lea edx, [eax + 0x58] //00467d60
-        mov ebx, dword ptr [eax + 0x60] //00467d63
-        test ebx, ebx //00467d66
-        je L_00467d76 //00467d68
-        mov ecx, dword ptr [edx + 0xc] //00467d6a
-        mov eax, dword ptr [ecx] //00467d6d
-        push ebx //00467d6f
-        call dword ptr [eax + 0x24] //00467d70
-        mov eax, dword ptr [ebp - 0x20] //00467d73
-L_00467d76:
-        mov dword ptr [ebp - 4], 0 //00467d76
-        lea edx, [eax + 0x48] //00467d7d
-        mov ebx, dword ptr [eax + 0x50] //00467d80
-        test ebx, ebx //00467d83
-        je L_00467d93 //00467d85
-        mov ecx, dword ptr [edx + 0xc] //00467d87
-        mov eax, dword ptr [ecx] //00467d8a
-        push ebx //00467d8c
-        call dword ptr [eax + 0x24] //00467d8d
-        mov eax, dword ptr [ebp - 0x20] //00467d90
-L_00467d93:
-        mov dword ptr [eax], offset lrcVt_009c72e0 //00467d93
-        mov ebx, dword ptr [ebp - 0x14] //00467d99
-        mov ecx, dword ptr [ebp - 0xc] //00467d9c
-        // 00467d9f dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00467da6
-        pop ebp //00467da8
-        ret  //00467da9
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004d04f4() { //original 004d04f4, 21 instructions
     __asm {
         push ebp //004d04f4
@@ -159120,63 +152970,6 @@ L_00489dcd:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00499bb8() { //original 00499bb8, 49 instructions
-    __asm {
-        push ebp //00499bb8
-        mov ebp, ecx //00499bb9
-        movzx eax, byte ptr [esp + 8] //00499bbb
-        mov ecx, dword ptr [ebp + 0x454] //00499bc0
-        test ecx, ecx //00499bc6
-        je L_00499c1a //00499bc8
-        test eax, eax //00499bca
-        je L_00499c0e //00499bcc
-        call lrcTarget_006918a0 //00499bce
-        movzx eax, al //00499bd3
-        test eax, eax //00499bd6
-        jne L_00499c1a //00499bd8
-        push 0 //00499bda
-        mov ecx, dword ptr [ebp + 0x454] //00499bdc
-        call lrcTarget_00690d04 //00499be2
-        call lrcTarget_0050c9a0 //00499be7
-        movzx eax, al //00499bec
-        test eax, eax //00499bef
-        je L_00499c1a //00499bf1
-        mov ecx, ebp //00499bf3
-        call lrcTarget_0050c9c8 //00499bf5
-        push 4 //00499bfa
-        mov ecx, 0x20646e73 //00499bfc
-        mov edx, eax //00499c01
-        push 3 //00499c03
-        call lrcTarget_0070310c //00499c05
-        pop ebp //00499c0a
-        ret 4 //00499c0b
-L_00499c0e:
-        call lrcTarget_006918a0 //00499c0e
-        movzx eax, al //00499c13
-        test eax, eax //00499c16
-        jne L_00499c1e //00499c18
-L_00499c1a:
-        pop ebp //00499c1a
-        ret 4 //00499c1b
-L_00499c1e:
-        mov ecx, dword ptr [ebp + 0x454] //00499c1e
-        call lrcTarget_00692698 //00499c24
-        call lrcTarget_0050c9a0 //00499c29
-        movzx eax, al //00499c2e
-        test eax, eax //00499c31
-        je L_00499c1a //00499c33
-        mov ecx, ebp //00499c35
-        call lrcTarget_0050c9c8 //00499c37
-        push 2 //00499c3c
-        mov ecx, 0x20646e73 //00499c3e
-        mov edx, eax //00499c43
-        push 3 //00499c45
-        call lrcTarget_0070310c //00499c47
-        pop ebp //00499c4c
-        ret 4 //00499c4d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004010d0() { //original 004010d0, 86 instructions
     __asm {
         push esi //004010d0
@@ -159186,7 +152979,7 @@ extern "C" __declspec(naked) void lrcFn_004010d0() { //original 004010d0, 86 ins
         push 1 //004010d8
         push 0 //004010da
         push dword ptr [esp + 0x1c] //004010dc
-        call lrcFn_004680bc //004010e0
+        call createCarPlayer //004010e0
         mov dword ptr [esi], offset lrcVt_009bc038 //004010e5
         mov edx, dword ptr [raceEditor + 0x4430] //004010eb
         xor eax, eax //004010f1
@@ -159384,82 +153177,6 @@ L_0049d118:
         mov esp, ebp //0049d124
         pop ebp //0049d126
         ret 0x10 //0049d127
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0046ac7c() { //original 0046ac7c, 2 instructions
-    __asm {
-        movzx eax, byte ptr [ecx + 6] //0046ac7c
-        ret  //0046ac80
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00407074() { //original 00407074, 60 instructions
-    __asm {
-        push ebp //00407074
-        mov ebp, esp //00407075
-        push -1 //00407077
-        push 0 //00407079
-        xor eax, eax //0040707e
-        push eax //00407084
-        // 00407085 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x24 //0040708c
-        mov dword ptr [ebp - 0x10], esp //0040708f
-        mov dword ptr [ebp - 0x24], edi //00407092
-        mov dword ptr [ebp - 0x20], esi //00407095
-        mov dword ptr [ebp - 0x1c], ebx //00407098
-        mov dword ptr [ebp - 0x18], ecx //0040709b
-        mov dword ptr [ebp - 0x28], 0 //0040709e
-        mov ecx, dword ptr [raceEditor + 0x4428] //004070a5
-        mov eax, dword ptr [ecx] //004070ab
-        push 0x30 //004070ad
-        call dword ptr [eax + 0x10] //004070af
-        mov dword ptr [ebp - 0x14], eax //004070b2
-        mov dword ptr [ebp - 0x30], eax //004070b5
-        mov dword ptr [ebp - 0x2c], 0 //004070b8
-        mov dword ptr [ebp - 4], 0 //004070bf
-        test eax, eax //004070c6
-        je L_004070ea //004070c8
-        mov eax, 1 //004070ca
-        mov edx, dword ptr [ebp - 0x18] //004070cf
-        mov ecx, dword ptr [ebp - 0x14] //004070d2
-        mov dword ptr [ebp - 0x28], eax //004070d5
-        mov dword ptr [ebp - 0x2c], eax //004070d8
-        push edx //004070db
-        call lrcTarget_00682000 //004070dc
-        mov dword ptr [ebp - 0x28], 0 //004070e1
-        jmp L_004070ef //004070e8
-L_004070ea:
-        xor eax, eax //004070ea
-        mov dword ptr [ebp - 0x14], eax //004070ec
-L_004070ef:
-        mov dword ptr [ebp - 4], 0xffffffff //004070ef
-        mov ecx, dword ptr [raceEditor + 0x4438] //004070f6
-        mov eax, dword ptr [ecx] //004070fc
-        push 0x1c //004070fe
-        call dword ptr [eax + 0x10] //00407100
-        test eax, eax //00407103
-        je L_0040712d //00407105
-        mov dword ptr [eax], offset lrcVt_009bc780 //00407107
-        mov ecx, dword ptr [raceEditor + 0x4430] //0040710d
-        xor edx, edx //00407113
-        mov dword ptr [eax + 0x14], edx //00407115
-        mov ebx, dword ptr [ebp - 0x14] //00407118
-        mov dword ptr [eax + 0x10], edx //0040711b
-        mov dword ptr [eax + 0xc], edx //0040711e
-        mov dword ptr [eax + 0x18], ecx //00407121
-        mov dword ptr [eax + 4], ebx //00407124
-        mov byte ptr [eax + 8], 1 //00407127
-        jmp L_0040712f //0040712b
-L_0040712d:
-        xor eax, eax //0040712d
-L_0040712f:
-        mov ebx, dword ptr [ebp - 0x1c] //0040712f
-        mov ecx, dword ptr [ebp - 0xc] //00407132
-        // 00407135 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0040713c
-        pop ebp //0040713e
-        ret  //0040713f
     }
 }
 
@@ -159837,117 +153554,6 @@ L_005c0a91:
         test eax, eax //005c0abc
         jl L_005c080a //005c0abe
         jmp L_005c078b //005c0ac4
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006800f4() { //original 006800f4, 105 instructions
-    __asm {
-        sub esp, 0x18 //006800f4
-        fld dword ptr [raceCamera + 0x276a4] //006800f7
-        fmul dword ptr [ecx] //006800fd
-        fadd dword ptr [raceCamera + 0x276c8] //006800ff
-        fld dword ptr [raceCamera + 0x276b0] //00680105
-        fmul dword ptr [ecx + 4] //0068010b
-        faddp st(1), st //0068010e
-        fld dword ptr [raceCamera + 0x276bc] //00680110
-        fmul dword ptr [ecx + 8] //00680116
-        faddp st(1), st //00680119
-        fstp dword ptr [esp + 0xc] //0068011b
-        fld dword ptr [raceCamera + 0x276a8] //0068011f
-        fmul dword ptr [ecx] //00680125
-        fadd dword ptr [raceCamera + 0x276cc] //00680127
-        fld dword ptr [raceCamera + 0x276b4] //0068012d
-        fmul dword ptr [ecx + 4] //00680133
-        faddp st(1), st //00680136
-        fld dword ptr [raceCamera + 0x276c0] //00680138
-        fmul dword ptr [ecx + 8] //0068013e
-        faddp st(1), st //00680141
-        fstp dword ptr [esp + 0x10] //00680143
-        fld dword ptr [raceCamera + 0x276ac] //00680147
-        fmul dword ptr [ecx] //0068014d
-        fadd dword ptr [raceCamera + 0x276d0] //0068014f
-        fld dword ptr [raceCamera + 0x276b8] //00680155
-        fmul dword ptr [ecx + 4] //0068015b
-        faddp st(1), st //0068015e
-        fld dword ptr [raceCamera + 0x276c4] //00680160
-        fmul dword ptr [ecx + 8] //00680166
-        faddp st(1), st //00680169
-        fstp dword ptr [esp + 0x14] //0068016b
-        mov eax, dword ptr [raceCamera + 0x276a0] //0068016f
-        add eax, eax //00680174
-        add eax, eax //00680176
-        mov ecx, dword ptr [esp + 0xc] //00680178
-        mov dword ptr [eax*8 + raceCamera + 0x5a0], ecx //0068017c
-        mov ecx, dword ptr [esp + 0x10] //00680183
-        mov dword ptr [eax*8 + raceCamera + 0x5a4], ecx //00680187
-        mov ecx, dword ptr [esp + 0x14] //0068018e
-        mov dword ptr [eax*8 + raceCamera + 0x5a8], ecx //00680192
-        mov eax, dword ptr [raceCamera + 0x276a0] //00680199
-        add eax, eax //0068019e
-        add eax, eax //006801a0
-        mov ecx, dword ptr [esp + 0x1c] //006801a2
-        mov dword ptr [eax*8 + raceCamera + 0x5ac], ecx //006801a6
-        fld dword ptr [raceCamera + 0x276a4] //006801ad
-        fmul dword ptr [edx] //006801b3
-        fadd dword ptr [raceCamera + 0x276c8] //006801b5
-        fld dword ptr [raceCamera + 0x276b0] //006801bb
-        fmul dword ptr [edx + 4] //006801c1
-        faddp st(1), st //006801c4
-        fld dword ptr [raceCamera + 0x276bc] //006801c6
-        fmul dword ptr [edx + 8] //006801cc
-        faddp st(1), st //006801cf
-        fstp dword ptr [esp] //006801d1
-        fld dword ptr [raceCamera + 0x276a8] //006801d4
-        fmul dword ptr [edx] //006801da
-        fadd dword ptr [raceCamera + 0x276cc] //006801dc
-        fld dword ptr [raceCamera + 0x276b4] //006801e2
-        fmul dword ptr [edx + 4] //006801e8
-        faddp st(1), st //006801eb
-        fld dword ptr [raceCamera + 0x276c0] //006801ed
-        fmul dword ptr [edx + 8] //006801f3
-        faddp st(1), st //006801f6
-        fstp dword ptr [esp + 4] //006801f8
-        fld dword ptr [raceCamera + 0x276ac] //006801fc
-        fmul dword ptr [edx] //00680202
-        fadd dword ptr [raceCamera + 0x276d0] //00680204
-        fld dword ptr [raceCamera + 0x276b8] //0068020a
-        fmul dword ptr [edx + 4] //00680210
-        faddp st(1), st //00680213
-        fld dword ptr [raceCamera + 0x276c4] //00680215
-        fmul dword ptr [edx + 8] //0068021b
-        faddp st(1), st //0068021e
-        fstp dword ptr [esp + 8] //00680220
-        mov eax, dword ptr [raceCamera + 0x276a0] //00680224
-        add eax, eax //00680229
-        add eax, eax //0068022b
-        mov edx, dword ptr [esp] //0068022d
-        mov dword ptr [eax*8 + raceCamera + 0x5b0], edx //00680230
-        mov edx, dword ptr [esp + 4] //00680237
-        mov dword ptr [eax*8 + raceCamera + 0x5b4], edx //0068023b
-        mov edx, dword ptr [esp + 8] //00680242
-        mov dword ptr [eax*8 + raceCamera + 0x5b8], edx //00680246
-        mov eax, dword ptr [raceCamera + 0x276a0] //0068024d
-        add eax, eax //00680252
-        add eax, eax //00680254
-        mov dword ptr [eax*8 + raceCamera + 0x5bc], ecx //00680256
-        mov edx, dword ptr [raceCamera + 0x276a0] //0068025d
-        inc edx //00680263
-        cmp edx, 0x1388 //00680264
-        mov dword ptr [raceCamera + 0x276a0], edx //0068026a
-        jl L_00680298 //00680270
-        test edx, edx //00680272
-        jle L_00680298 //00680274
-        mov ecx, dword ptr [raceEditor + 0x300c] //00680276
-        mov eax, dword ptr [ecx] //0068027c
-        push 0x10 //0068027e
-        push offset raceCamera + 0x5a0 //00680280
-        push edx //00680285
-        push 2 //00680286
-        call dword ptr [eax + 0x158] //00680288
-        mov dword ptr [raceCamera + 0x276a0], 0 //0068028e
-L_00680298:
-        add esp, 0x18 //00680298
-        ret 4 //0068029b
     }
 }
 
@@ -161344,762 +154950,6 @@ extern "C" __declspec(naked) void lrcFn_0079d004() { //original 0079d004, 10 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_006a59c8() { //original 006a59c8, 63 instructions
-    __asm {
-        push edi //006a59c8
-        push esi //006a59c9
-        push ebp //006a59ca
-        push ebx //006a59cb
-        sub esp, 0x3ec //006a59cc
-        mov dword ptr [esp], ecx //006a59d2
-        mov edx, dword ptr [esp + 0x400] //006a59d5
-        xor eax, eax //006a59dc
-        cmp dword ptr [ecx + 0x30], 0 //006a59de
-        jbe L_006a5a56 //006a59e2
-        lea ecx, [eax + eax] //006a59e4
-        add ecx, ecx //006a59e7
-        add ecx, ecx //006a59e9
-        add ecx, ecx //006a59eb
-        mov ebp, eax //006a59ed
-        mov ebx, ecx //006a59ef
-L_006a59f1:
-        lea esi, [esp + 4] //006a59f1
-        mov edi, dword ptr [esp + 0x400] //006a59f5
-L_006a59fc:
-        mov dl, byte ptr [edi] //006a59fc
-        inc edi //006a59fe
-        mov byte ptr [esi], dl //006a59ff
-        inc esi //006a5a01
-        test dl, dl //006a5a02
-        jne L_006a59fc //006a5a04
-        lea edx, [esp + 4] //006a5a06
-        push edx //006a5a0a
-        call lrcTarget_008a24be //006a5a0b
-        pop ecx //006a5a10
-        mov edx, dword ptr [esp] //006a5a11
-        mov edx, dword ptr [edx + 0x34] //006a5a14
-        mov esi, dword ptr [ebx + edx + 8] //006a5a17
-        test esi, esi //006a5a1b
-        je L_006a5a65 //006a5a1d
-        cmp dword ptr [ebx + edx + 4], 0 //006a5a1f
-        jle L_006a5a65 //006a5a24
-L_006a5a26:
-        lea edx, [esp + 4] //006a5a26
-        push esi //006a5a2a
-        push edx //006a5a2b
-        call lrcTarget_007bec30 //006a5a2c
-        add esp, 8 //006a5a31
-        test eax, eax //006a5a34
-        je L_006a5a4a //006a5a36
-        mov eax, 1 //006a5a38
-        add esp, 0x3ec //006a5a3d
-        pop ebx //006a5a43
-        pop ebp //006a5a44
-        pop esi //006a5a45
-        pop edi //006a5a46
-        ret 4 //006a5a47
-L_006a5a4a:
-        add ebx, 0x10 //006a5a4a
-        inc ebp //006a5a4d
-        mov edx, dword ptr [esp] //006a5a4e
-        cmp ebp, dword ptr [edx + 0x30] //006a5a51
-        jb L_006a59f1 //006a5a54
-L_006a5a56:
-        xor eax, eax //006a5a56
-        add esp, 0x3ec //006a5a58
-        pop ebx //006a5a5e
-        pop ebp //006a5a5f
-        pop esi //006a5a60
-        pop edi //006a5a61
-        ret 4 //006a5a62
-L_006a5a65:
-        mov esi, offset raceText_empty //006a5a65
-        jmp L_006a5a26 //006a5a6a
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006a6554() { //original 006a6554, 154 instructions
-    __asm {
-        push edi //006a6554
-        push esi //006a6555
-        push ebp //006a6556
-        push ebx //006a6557
-        push esi //006a6558
-        mov ebp, ecx //006a6559
-        mov eax, 0xffffffff //006a655b
-        xor ebx, ebx //006a6560
-        mov ecx, dword ptr [ebp + 4] //006a6562
-        test ecx, ecx //006a6565
-        jle L_006a659c //006a6567
-        mov edx, dword ptr [ebp + 8] //006a6569
-L_006a656c:
-        cmp dword ptr [edx + ebx*4], 0 //006a656c
-        je L_006a66d9 //006a6570
-        inc ebx //006a6576
-        cmp ebx, ecx //006a6577
-        jl L_006a656c //006a6579
-L_006a657b:
-        cmp eax, -1 //006a657b
-        je L_006a659c //006a657e
-        mov ebx, dword ptr [ebp + 0x18] //006a6580
-L_006a6583:
-        mov edx, dword ptr [esp + 0x1c] //006a6583
-        mov ecx, dword ptr [esp + 0x18] //006a6587
-        mov dword ptr [ebx + eax*4], edx //006a658b
-        mov ebx, dword ptr [ebp + 8] //006a658e
-        mov dword ptr [ebx + eax*4], ecx //006a6591
-        pop ecx //006a6594
-        pop ebx //006a6595
-        pop ebp //006a6596
-        pop esi //006a6597
-        pop edi //006a6598
-        ret 8 //006a6599
-L_006a659c:
-        mov dword ptr [esp], 0 //006a659c
-        mov ebx, dword ptr [ebp + 4] //006a65a3
-        lea edx, [ebx + 1] //006a65a6
-        mov eax, dword ptr [ebp] //006a65a9
-        cmp edx, eax //006a65ac
-        jg L_006a65c5 //006a65ae
-        add ebx, ebx //006a65b0
-        add ebx, ebx //006a65b2
-        add ebx, dword ptr [ebp + 8] //006a65b4
-        mov eax, dword ptr [esp] //006a65b7
-        mov dword ptr [ebx], eax //006a65ba
-        mov edx, dword ptr [ebp + 4] //006a65bc
-        inc edx //006a65bf
-        mov dword ptr [ebp + 4], edx //006a65c0
-        jmp L_006a6623 //006a65c3
-L_006a65c5:
-        jle L_006a65e1 //006a65c5
-        add ebx, 8 //006a65c7
-        mov eax, 0x80000001 //006a65ca
-        imul ebx //006a65cf
-        add edx, ebx //006a65d1
-        sar edx, 2 //006a65d3
-        sar ebx, 0x1f //006a65d6
-        sub edx, ebx //006a65d9
-        add edx, edx //006a65db
-        add edx, edx //006a65dd
-        add edx, edx //006a65df
-L_006a65e1:
-        mov esi, dword ptr [ebp + 0xc] //006a65e1
-        add edx, edx //006a65e4
-        add edx, edx //006a65e6
-        mov eax, dword ptr [esi] //006a65e8
-        mov ecx, esi //006a65ea
-        push edx //006a65ec
-        push dword ptr [ebp + 8] //006a65ed
-        call dword ptr [eax + 0x20] //006a65f0
-        mov ebx, eax //006a65f3
-        mov edx, dword ptr [esi] //006a65f5
-        mov ecx, esi //006a65f7
-        push ebx //006a65f9
-        call dword ptr [edx + 8] //006a65fa
-        test ebx, ebx //006a65fd
-        je L_006a66b6 //006a65ff
-        shr eax, 2 //006a6605
-        mov edx, dword ptr [ebp + 4] //006a6608
-        mov dword ptr [ebp], eax //006a660b
-        mov dword ptr [ebp + 8], ebx //006a660e
-        add edx, edx //006a6611
-        add edx, edx //006a6613
-        add edx, ebx //006a6615
-        mov eax, dword ptr [esp] //006a6617
-        mov dword ptr [edx], eax //006a661a
-        mov edx, dword ptr [ebp + 4] //006a661c
-        inc edx //006a661f
-        mov dword ptr [ebp + 4], edx //006a6620
-L_006a6623:
-        lea edi, [ebp + 0x10] //006a6623
-        mov eax, dword ptr [ebp + 0x14] //006a6626
-        lea ebx, [eax + 1] //006a6629
-        mov esi, dword ptr [ebp + 0x10] //006a662c
-        cmp ebx, esi //006a662f
-        jg L_006a663e //006a6631
-        mov dword ptr [ebp + 0x14], ebx //006a6633
-        mov ebx, dword ptr [ebp + 0x18] //006a6636
-        jmp L_006a6583 //006a6639
-L_006a663e:
-        jle L_006a665b //006a663e
-        add ebx, 7 //006a6640
-        mov eax, 0x80000001 //006a6643
-        imul ebx //006a6648
-        add edx, ebx //006a664a
-        sar edx, 2 //006a664c
-        sar ebx, 0x1f //006a664f
-        sub edx, ebx //006a6652
-        add edx, edx //006a6654
-        add edx, edx //006a6656
-        lea ebx, [edx + edx] //006a6658
-L_006a665b:
-        mov esi, dword ptr [ebp + 0x1c] //006a665b
-        add ebx, ebx //006a665e
-        add ebx, ebx //006a6660
-        mov eax, dword ptr [esi] //006a6662
-        mov ecx, esi //006a6664
-        push ebx //006a6666
-        push dword ptr [ebp + 0x18] //006a6667
-        call dword ptr [eax + 0x20] //006a666a
-        mov ebx, eax //006a666d
-        mov eax, dword ptr [esi] //006a666f
-        mov ecx, esi //006a6671
-        push ebx //006a6673
-        call dword ptr [eax + 8] //006a6674
-        test ebx, ebx //006a6677
-        je L_006a6692 //006a6679
-        shr eax, 2 //006a667b
-        mov dword ptr [ebp + 0x10], eax //006a667e
-        mov dword ptr [ebp + 0x18], ebx //006a6681
-        mov eax, dword ptr [ebp + 0x14] //006a6684
-        lea edx, [eax + 1] //006a6687
-        mov dword ptr [ebp + 0x14], edx //006a668a
-        jmp L_006a6583 //006a668d
-L_006a6692:
-        lea ecx, [ebp + 0x18] //006a6692
-        lea eax, [ebp + 0x14] //006a6695
-        push 8 //006a6698
-        mov edx, edi //006a669a
-        push 0 //006a669c
-        push 4 //006a669e
-        push 1 //006a66a0
-        push dword ptr [ebp + 0x14] //006a66a2
-        push dword ptr [ebp + 0x1c] //006a66a5
-        push eax //006a66a8
-        call lrcTarget_00796d70 //006a66a9
-        mov ebx, dword ptr [ebp + 0x18] //006a66ae
-        jmp L_006a6583 //006a66b1
-L_006a66b6:
-        lea ecx, [ebp + 8] //006a66b6
-        lea ebx, [ebp + 4] //006a66b9
-        lea eax, [esp] //006a66bc
-        push 8 //006a66bf
-        mov edx, ebp //006a66c1
-        push eax //006a66c3
-        push 4 //006a66c4
-        push 1 //006a66c6
-        push dword ptr [ebp + 4] //006a66c8
-        push dword ptr [ebp + 0xc] //006a66cb
-        push ebx //006a66ce
-        call lrcTarget_00796d70 //006a66cf
-        jmp L_006a6623 //006a66d4
-L_006a66d9:
-        mov eax, ebx //006a66d9
-        jmp L_006a657b //006a66db
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006a66e0() { //original 006a66e0, 106 instructions
-    __asm {
-        push edi //006a66e0
-        push esi //006a66e1
-        push ebp //006a66e2
-        push ebx //006a66e3
-        push esi //006a66e4
-        mov edi, ecx //006a66e5
-        xor ecx, ecx //006a66e7
-        mov edx, dword ptr [edi + 4] //006a66e9
-        test edx, edx //006a66ec
-        jle L_006a6714 //006a66ee
-        mov eax, dword ptr [edi + 8] //006a66f0
-        mov dword ptr [esp], edi //006a66f3
-L_006a66f6:
-        lea ebp, [ecx + ecx] //006a66f6
-        mov ebx, dword ptr [eax + ecx*4] //006a66f9
-        test ebx, ebx //006a66fc
-        je L_006a670f //006a66fe
-        mov esi, dword ptr [esp] //006a6700
-        mov esi, dword ptr [esi + 0x18] //006a6703
-        mov edi, dword ptr [esi + ebp*2] //006a6706
-        cmp edi, dword ptr [esp + 0x18] //006a6709
-        je L_006a671c //006a670d
-L_006a670f:
-        inc ecx //006a670f
-        cmp ecx, edx //006a6710
-        jl L_006a66f6 //006a6712
-L_006a6714:
-        pop ecx //006a6714
-        pop ebx //006a6715
-        pop ebp //006a6716
-        pop esi //006a6717
-        pop edi //006a6718
-        ret 4 //006a6719
-L_006a671c:
-        mov ecx, ebx //006a671c
-        mov eax, ebp //006a671e
-        mov edx, esi //006a6720
-        mov edi, dword ptr [esp] //006a6722
-        test ecx, ecx //006a6725
-        mov dword ptr [edx + eax*2], 0xffffffff //006a6727
-        mov edx, dword ptr [edi + 8] //006a672e
-        mov dword ptr [edx + eax*2], 0 //006a6731
-        je L_006a6741 //006a6738
-        push 1 //006a673a
-        call lrcFn_0042df98 //006a673c
-L_006a6741:
-        mov ecx, dword ptr [edi + 4] //006a6741
-        dec ecx //006a6744
-        test ecx, ecx //006a6745
-        jl L_006a67d1 //006a6747
-        lea edx, [ecx + ecx] //006a674d
-        add edx, edx //006a6750
-        lea eax, [ecx + ecx] //006a6752
-        add eax, eax //006a6755
-        neg eax //006a6757
-        mov ebx, eax //006a6759
-        mov ebp, edx //006a675b
-        mov esi, ecx //006a675d
-L_006a675f:
-        mov eax, dword ptr [edi + 8] //006a675f
-        lea ecx, [ebp + eax] //006a6762
-        cmp dword ptr [eax + esi*4], 0 //006a6766
-        jne L_006a67d1 //006a676a
-        mov edx, dword ptr [edi + 4] //006a676c
-        mov eax, edx //006a676f
-        sub eax, esi //006a6771
-        dec eax //006a6773
-        test eax, eax //006a6774
-        jle L_006a6791 //006a6776
-        lea eax, [ecx + 4] //006a6778
-        add edx, edx //006a677b
-        add edx, edx //006a677d
-        lea edx, [ebx + edx - 4] //006a677f
-        push edx //006a6783
-        push eax //006a6784
-        push ecx //006a6785
-        call lrcTarget_007bde60 //006a6786
-        add esp, 0xc //006a678b
-        mov edx, dword ptr [edi + 4] //006a678e
-L_006a6791:
-        dec edx //006a6791
-        mov ecx, dword ptr [edi + 0x14] //006a6792
-        mov eax, ecx //006a6795
-        mov dword ptr [edi + 4], edx //006a6797
-        sub eax, esi //006a679a
-        dec eax //006a679c
-        test eax, eax //006a679d
-        jle L_006a67c2 //006a679f
-        mov eax, dword ptr [edi + 0x18] //006a67a1
-        lea edx, [ebp + eax] //006a67a4
-        lea eax, [ebp + eax + 4] //006a67a8
-        add ecx, ecx //006a67ac
-        add ecx, ecx //006a67ae
-        lea ecx, [ebx + ecx - 4] //006a67b0
-        push ecx //006a67b4
-        push eax //006a67b5
-        push edx //006a67b6
-        call lrcTarget_007bde60 //006a67b7
-        add esp, 0xc //006a67bc
-        mov ecx, dword ptr [edi + 0x14] //006a67bf
-L_006a67c2:
-        dec ecx //006a67c2
-        add ebp, -4 //006a67c3
-        add ebx, 4 //006a67c6
-        mov dword ptr [edi + 0x14], ecx //006a67c9
-        dec esi //006a67cc
-        test esi, esi //006a67cd
-        jge L_006a675f //006a67cf
-L_006a67d1:
-        pop ecx //006a67d1
-        pop ebx //006a67d2
-        pop ebp //006a67d3
-        pop esi //006a67d4
-        pop edi //006a67d5
-        ret 4 //006a67d6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006a61f0() { //original 006a61f0, 45 instructions
-    __asm {
-        push ebx //006a61f0
-        mov edx, dword ptr [ecx + 0x40] //006a61f1
-        fld dword ptr [raceF_3_4028235e38] //006a61f4
-        dec edx //006a61fa
-        test edx, edx //006a61fb
-        jl L_006a6252 //006a61fd
-        mov eax, dword ptr [ecx + 0x44] //006a61ff
-        lea ebx, [edx + edx] //006a6202
-        add ebx, ebx //006a6205
-        lea ebx, [ebx + ebx*8] //006a6207
-        lea ebx, [eax + ebx + 0x40] //006a620a
-L_006a620e:
-        mov eax, dword ptr [ebx - 0x24] //006a620e
-        cmp eax, dword ptr [esp + 8] //006a6211
-        jne L_006a624a //006a6215
-        fld dword ptr [ecx + 4] //006a6217
-        fsub dword ptr [ebx - 0x40] //006a621a
-        fld dword ptr [ecx + 8] //006a621d
-        fxch st(1) //006a6220
-        fmul st, st(0) //006a6222
-        fxch st(1) //006a6224
-        fsub dword ptr [ebx - 0x3c] //006a6226
-        fmul st, st(0) //006a6229
-        faddp st(1), st //006a622b
-        fld dword ptr [ecx + 0xc] //006a622d
-        fsub dword ptr [ebx - 0x38] //006a6230
-        fmul st, st(0) //006a6233
-        faddp st(1), st //006a6235
-        fcom dword ptr [ebx - 0x30] //006a6237
-        fnstsw ax //006a623a
-        sahf  //006a623c
-        jae L_006a6256 //006a623d
-        fcom st(1) //006a623f
-        fnstsw ax //006a6241
-        sahf  //006a6243
-        jae L_006a6248 //006a6244
-        fst st(1) //006a6246
-L_006a6248:
-        fstp st(0) //006a6248
-L_006a624a:
-        add ebx, -0x24 //006a624a
-        dec edx //006a624d
-        test edx, edx //006a624e
-        jge L_006a620e //006a6250
-L_006a6252:
-        pop ebx //006a6252
-        ret 4 //006a6253
-L_006a6256:
-        fstp st(0) //006a6256
-        jmp L_006a624a //006a6258
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006a67dc() { //original 006a67dc, 28 instructions
-    __asm {
-        sub esp, 8 //006a67dc
-        mov edx, ecx //006a67df
-        mov eax, dword ptr [edx + 4] //006a67e1
-        dec eax //006a67e4
-        test eax, eax //006a67e5
-        jl L_006a6815 //006a67e7
-        mov dword ptr [esp + 4], ebx //006a67e9
-        mov ebx, eax //006a67ed
-        mov dword ptr [esp], esi //006a67ef
-        mov esi, edx //006a67f2
-L_006a67f4:
-        mov ecx, dword ptr [esi + 8] //006a67f4
-        mov ecx, dword ptr [ecx + ebx*4] //006a67f7
-        dec ebx //006a67fa
-        test ecx, ecx //006a67fb
-        je L_006a6808 //006a67fd
-        je L_006a6808 //006a67ff
-        push 1 //006a6801
-        call lrcFn_0042df98 //006a6803
-L_006a6808:
-        test ebx, ebx //006a6808
-        jge L_006a67f4 //006a680a
-        mov edx, esi //006a680c
-        mov ebx, dword ptr [esp + 4] //006a680e
-        mov esi, dword ptr [esp] //006a6812
-L_006a6815:
-        xor eax, eax //006a6815
-        mov dword ptr [edx + 4], eax //006a6817
-        mov dword ptr [edx + 0x14], eax //006a681a
-        add esp, 8 //006a681d
-        ret  //006a6820
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006d4c98() { //original 006d4c98, 32 instructions
-    __asm {
-        push esi //006d4c98
-        push ebp //006d4c99
-        push ebx //006d4c9a
-        mov ebp, ecx //006d4c9b
-        mov ecx, ebp //006d4c9d
-        call lrcFn_006d3b2c //006d4c9f
-        mov ebx, eax //006d4ca4
-        lea edx, [ebx + ebx] //006d4ca6
-        add edx, edx //006d4ca9
-        lea esi, [edx + edx] //006d4cab
-        add esi, edx //006d4cae
-        mov ecx, dword ptr [ebp + 8] //006d4cb0
-        add ecx, esi //006d4cb3
-        push dword ptr [esp + 0x10] //006d4cb5
-        call lrcFn_00753c7c //006d4cb9
-        mov edx, dword ptr [ebp + 8] //006d4cbe
-        cmp dword ptr [edx + esi], 0 //006d4cc1
-        je L_006d4cdc //006d4cc5
-        inc dword ptr [ebp + 0x20] //006d4cc7
-        mov ecx, dword ptr [ebp + 0x18] //006d4cca
-        mov edx, dword ptr [esp + 0x14] //006d4ccd
-        mov dword ptr [ecx + ebx*4], edx //006d4cd1
-        mov eax, ebx //006d4cd4
-        pop ebx //006d4cd6
-        pop ebp //006d4cd7
-        pop esi //006d4cd8
-        ret 8 //006d4cd9
-L_006d4cdc:
-        mov eax, 0xffffffff //006d4cdc
-        pop ebx //006d4ce1
-        pop ebp //006d4ce2
-        pop esi //006d4ce3
-        ret 8 //006d4ce4
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006d4a90() { //original 006d4a90, 179 instructions
-    __asm {
-        push ebp //006d4a90
-        mov ebp, esp //006d4a91
-        push -1 //006d4a93
-        push 0x8d8d4e //006d4a95
-        xor eax, eax //006d4a9a
-        push eax //006d4aa0
-        // 006d4aa1 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x28 //006d4aa8
-        mov dword ptr [ebp - 0x10], esp //006d4aab
-        mov dword ptr [ebp - 0x30], edi //006d4aae
-        mov dword ptr [ebp - 0x2c], esi //006d4ab1
-        mov dword ptr [ebp - 0x28], ebx //006d4ab4
-        xor ebx, ebx //006d4ab7
-        mov dword ptr [ebp - 0x18], ecx //006d4ab9
-        mov eax, dword ptr [ecx + 4] //006d4abc
-        test eax, eax //006d4abf
-        mov dword ptr [ebp - 0x24], eax //006d4ac1
-        jle L_006d4bcd //006d4ac4
-        mov eax, ecx //006d4aca
-        mov ecx, dword ptr [eax + 8] //006d4acc
-L_006d4acf:
-        lea eax, [ebx + ebx] //006d4acf
-        add eax, eax //006d4ad2
-        lea edx, [eax + eax] //006d4ad4
-        add edx, eax //006d4ad7
-        cmp dword ptr [ecx + edx], 0 //006d4ad9
-        je L_006d4bc1 //006d4add
-        lea eax, [ebx + ebx] //006d4ae3
-        mov esi, dword ptr [ebp - 0x18] //006d4ae6
-        mov edi, dword ptr [esi + 0x18] //006d4ae9
-        mov esi, dword ptr [edi + ebx*4] //006d4aec
-        cmp esi, dword ptr [ebp + 8] //006d4aef
-        jne L_006d4bc1 //006d4af2
-        mov esi, dword ptr [ebp - 0x18] //006d4af8
-        mov ebx, dword ptr [esi + 0x18] //006d4afb
-        inc dword ptr [esi + 0x20] //006d4afe
-        mov dword ptr [ebx + eax*2], 0xffffffff //006d4b01
-        mov ecx, dword ptr [esi + 8] //006d4b08
-        add ecx, edx //006d4b0b
-        call lrcFn_00753ee0 //006d4b0d
-        mov eax, esi //006d4b12
-        mov edx, dword ptr [eax + 4] //006d4b14
-        dec edx //006d4b17
-        mov dword ptr [ebp - 0x20], edx //006d4b18
-        test edx, edx //006d4b1b
-        jl L_006d4b3b //006d4b1d
-L_006d4b1f:
-        mov eax, dword ptr [ebp - 0x18] //006d4b1f
-        mov eax, dword ptr [eax + 8] //006d4b22
-        mov edx, dword ptr [ebp - 0x20] //006d4b25
-        lea ecx, [edx + edx] //006d4b28
-        add ecx, ecx //006d4b2b
-        lea ebx, [ecx + ecx] //006d4b2d
-        add ebx, ecx //006d4b30
-        cmp dword ptr [eax + ebx], 0 //006d4b32
-        mov dword ptr [ebp - 0x24], ebx //006d4b36
-        je L_006d4b54 //006d4b39
-L_006d4b3b:
-        mov edi, dword ptr [ebp - 0x30] //006d4b3b
-        mov esi, dword ptr [ebp - 0x2c] //006d4b3e
-        mov ebx, dword ptr [ebp - 0x28] //006d4b41
-        mov ecx, dword ptr [ebp - 0xc] //006d4b44
-        // 006d4b47 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //006d4b4e
-        pop ebp //006d4b50
-        ret 4 //006d4b51
-L_006d4b54:
-        lea ecx, [edx + 1] //006d4b54
-        cmp edx, ecx //006d4b57
-        mov dword ptr [ebp - 0x14], edx //006d4b59
-        mov dword ptr [ebp - 0x1c], ecx //006d4b5c
-        jge L_006d4be6 //006d4b5f
-L_006d4b65:
-        mov edx, dword ptr [ebp - 0x14] //006d4b65
-        lea ecx, [edx + edx] //006d4b68
-        add ecx, ecx //006d4b6b
-        lea esi, [ecx + ecx] //006d4b6d
-        add esi, ecx //006d4b70
-        add eax, esi //006d4b72
-        mov dword ptr [ebp - 0x34], eax //006d4b74
-        mov dword ptr [ebp - 4], 0 //006d4b77
-        mov ecx, dword ptr [ebp - 0x34] //006d4b7e
-        call lrcFn_00753ee0 //006d4b81
-        mov dword ptr [ebp - 4], 0xffffffff //006d4b86
-        mov ebx, dword ptr [ebp - 0x34] //006d4b8d
-        mov eax, dword ptr [ebx + 4] //006d4b90
-        test eax, eax //006d4b93
-        je L_006d4ba3 //006d4b95
-        mov ecx, dword ptr [raceEditor + 0x4430] //006d4b97
-        mov edx, dword ptr [ecx] //006d4b9d
-        push eax //006d4b9f
-        call dword ptr [edx + 0x24] //006d4ba0
-L_006d4ba3:
-        xor eax, eax //006d4ba3
-        mov edx, dword ptr [ebp - 0x14] //006d4ba5
-        inc edx //006d4ba8
-        mov dword ptr [ebx + 4], eax //006d4ba9
-        mov ecx, dword ptr [ebp - 0x1c] //006d4bac
-        cmp edx, ecx //006d4baf
-        mov dword ptr [ebx + 8], eax //006d4bb1
-        mov dword ptr [ebp - 0x14], edx //006d4bb4
-        jge L_006d4be6 //006d4bb7
-        mov eax, dword ptr [ebp - 0x18] //006d4bb9
-        mov eax, dword ptr [eax + 8] //006d4bbc
-        jmp L_006d4b65 //006d4bbf
-L_006d4bc1:
-        inc ebx //006d4bc1
-        mov eax, dword ptr [ebp - 0x24] //006d4bc2
-        cmp ebx, eax //006d4bc5
-        jl L_006d4acf //006d4bc7
-L_006d4bcd:
-        mov edi, dword ptr [ebp - 0x30] //006d4bcd
-        mov esi, dword ptr [ebp - 0x2c] //006d4bd0
-        mov ebx, dword ptr [ebp - 0x28] //006d4bd3
-        mov ecx, dword ptr [ebp - 0xc] //006d4bd6
-        // 006d4bd9 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //006d4be0
-        pop ebp //006d4be2
-        ret 4 //006d4be3
-L_006d4be6:
-        mov ecx, dword ptr [ebp - 0x18] //006d4be6
-        mov ecx, dword ptr [ecx + 4] //006d4be9
-        mov eax, ecx //006d4bec
-        sub eax, dword ptr [ebp - 0x20] //006d4bee
-        dec eax //006d4bf1
-        test eax, eax //006d4bf2
-        jle L_006d4c32 //006d4bf4
-        mov ebx, dword ptr [ebp - 0x18] //006d4bf6
-        mov edi, dword ptr [ebx + 8] //006d4bf9
-        mov esi, dword ptr [ebp - 0x24] //006d4bfc
-        lea edx, [esi + edi] //006d4bff
-        lea eax, [esi + edi + 0xc] //006d4c02
-        mov ebx, dword ptr [ebp - 0x20] //006d4c06
-        neg ebx //006d4c09
-        add ebx, ebx //006d4c0b
-        add ebx, ebx //006d4c0d
-        lea esi, [ebx + ebx] //006d4c0f
-        add esi, ebx //006d4c12
-        add ecx, ecx //006d4c14
-        add ecx, ecx //006d4c16
-        lea ebx, [ecx + ecx] //006d4c18
-        add ebx, ecx //006d4c1b
-        lea ecx, [esi + ebx - 0xc] //006d4c1d
-        push ecx //006d4c21
-        push eax //006d4c22
-        push edx //006d4c23
-        call lrcTarget_007bde60 //006d4c24
-        add esp, 0xc //006d4c29
-        mov eax, dword ptr [ebp - 0x18] //006d4c2c
-        mov ecx, dword ptr [eax + 4] //006d4c2f
-L_006d4c32:
-        dec ecx //006d4c32
-        mov edx, dword ptr [ebp - 0x18] //006d4c33
-        mov dword ptr [edx + 4], ecx //006d4c36
-        mov edx, dword ptr [edx + 0x14] //006d4c39
-        mov eax, edx //006d4c3c
-        sub eax, dword ptr [ebp - 0x20] //006d4c3e
-        dec eax //006d4c41
-        test eax, eax //006d4c42
-        jle L_006d4c7a //006d4c44
-        mov ecx, dword ptr [ebp - 0x18] //006d4c46
-        mov esi, dword ptr [ecx + 0x18] //006d4c49
-        mov edi, dword ptr [ebp - 0x20] //006d4c4c
-        lea ebx, [edi + edi] //006d4c4f
-        add ebx, ebx //006d4c52
-        lea eax, [ebx + esi] //006d4c54
-        lea ecx, [ebx + esi + 4] //006d4c57
-        neg edi //006d4c5b
-        add edi, edi //006d4c5d
-        add edi, edi //006d4c5f
-        add edx, edx //006d4c61
-        add edx, edx //006d4c63
-        lea edx, [edi + edx - 4] //006d4c65
-        push edx //006d4c69
-        push ecx //006d4c6a
-        push eax //006d4c6b
-        call lrcTarget_007bde60 //006d4c6c
-        add esp, 0xc //006d4c71
-        mov eax, dword ptr [ebp - 0x18] //006d4c74
-        mov edx, dword ptr [eax + 0x14] //006d4c77
-L_006d4c7a:
-        dec edx //006d4c7a
-        mov eax, dword ptr [ebp - 0x18] //006d4c7b
-        mov dword ptr [eax + 0x14], edx //006d4c7e
-        mov edx, dword ptr [ebp - 0x20] //006d4c81
-        dec edx //006d4c84
-        mov dword ptr [ebp - 0x20], edx //006d4c85
-        test edx, edx //006d4c88
-        jge L_006d4b1f //006d4c8a
-        jmp L_006d4b3b //006d4c90
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006d49dc() { //original 006d49dc, 59 instructions
-    __asm {
-        push ebp //006d49dc
-        mov ebp, esp //006d49dd
-        push -1 //006d49df
-        push 0x8d8d32 //006d49e1
-        xor eax, eax //006d49e6
-        push eax //006d49ec
-        // 006d49ed dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x1c //006d49f4
-        mov dword ptr [ebp - 0x10], esp //006d49f7
-        mov dword ptr [ebp - 0x24], edi //006d49fa
-        mov dword ptr [ebp - 0x20], esi //006d49fd
-        mov dword ptr [ebp - 0x1c], ebx //006d4a00
-        xor eax, eax //006d4a03
-        mov dword ptr [ebp - 0x18], ecx //006d4a05
-        inc dword ptr [ecx + 0x20] //006d4a08
-        mov dword ptr [ebp - 0x14], eax //006d4a0b
-        cmp dword ptr [ecx + 4], 0 //006d4a0e
-        jle L_006d4a6d //006d4a12
-L_006d4a14:
-        mov eax, dword ptr [ebp - 0x14] //006d4a14
-        lea edx, [eax + eax] //006d4a17
-        add edx, edx //006d4a1a
-        lea esi, [edx + edx] //006d4a1c
-        add esi, edx //006d4a1f
-        mov ecx, dword ptr [ebp - 0x18] //006d4a21
-        add esi, dword ptr [ecx + 8] //006d4a24
-        mov dword ptr [ebp - 0x28], esi //006d4a27
-        mov dword ptr [ebp - 4], 0 //006d4a2a
-        mov ecx, dword ptr [ebp - 0x28] //006d4a31
-        call lrcFn_00753ee0 //006d4a34
-        mov dword ptr [ebp - 4], 0xffffffff //006d4a39
-        mov ebx, dword ptr [ebp - 0x28] //006d4a40
-        mov eax, dword ptr [ebx + 4] //006d4a43
-        test eax, eax //006d4a46
-        je L_006d4a56 //006d4a48
-        mov ecx, dword ptr [raceEditor + 0x4430] //006d4a4a
-        mov edx, dword ptr [ecx] //006d4a50
-        push eax //006d4a52
-        call dword ptr [edx + 0x24] //006d4a53
-L_006d4a56:
-        xor eax, eax //006d4a56
-        mov edx, dword ptr [ebp - 0x14] //006d4a58
-        inc edx //006d4a5b
-        mov dword ptr [ebx + 4], eax //006d4a5c
-        mov ecx, dword ptr [ebp - 0x18] //006d4a5f
-        mov dword ptr [ebx + 8], eax //006d4a62
-        cmp edx, dword ptr [ecx + 4] //006d4a65
-        mov dword ptr [ebp - 0x14], edx //006d4a68
-        jl L_006d4a14 //006d4a6b
-L_006d4a6d:
-        xor eax, eax //006d4a6d
-        mov edx, ecx //006d4a6f
-        mov edi, dword ptr [ebp - 0x24] //006d4a71
-        mov dword ptr [edx + 4], eax //006d4a74
-        mov esi, dword ptr [ebp - 0x20] //006d4a77
-        mov ebx, dword ptr [ebp - 0x1c] //006d4a7a
-        mov dword ptr [edx + 0x14], eax //006d4a7d
-        mov ecx, dword ptr [ebp - 0xc] //006d4a80
-        // 006d4a83 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //006d4a8a
-        pop ebp //006d4a8c
-        ret  //006d4a8d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004c5d10() { //original 004c5d10, 24 instructions
     __asm {
         push edi //004c5d10
@@ -162194,7 +155044,7 @@ L_004c5e15:
         call lrcTarget_004566a0 //004c5e15
         push ebx //004c5e1a
         mov ecx, eax //004c5e1b
-        call lrcFn_00456c8c //004c5e1d
+        call findRoad //004c5e1d
         mov esi, eax //004c5e22
         test esi, esi //004c5e24
         je L_004c5e53 //004c5e26
@@ -162640,7 +155490,7 @@ L_00653b80:
 L_00653b85:
         test ecx, ecx //00653b85
         jl L_00653b94 //00653b87
-        call lrcFn_006539c8 //00653b89
+        call renderRecordAt //00653b89
         cmp dword ptr [eax + 4], 0 //00653b8e
         je L_00653b9a //00653b92
 L_00653b94:
@@ -162656,16 +155506,6 @@ L_00653b9a:
         pop esi //00653ba3
         pop edi //00653ba4
         ret  //00653ba5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00664c4c() { //original 00664c4c, 5 instructions
-    __asm {
-        mov eax, ecx //00664c4c
-        cdq  //00664c4e
-        add dword ptr [raceDialogs + 0x1ea0], ecx //00664c4f
-        adc dword ptr [raceDialogs + 0x1ea4], edx //00664c55
-        ret  //00664c5b
     }
 }
 
@@ -162737,17 +155577,6 @@ L_006a645e:
         pop ebx //006a6463
         pop esi //006a6464
         ret  //006a6465
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0043953c() { //original 0043953c, 5 instructions
-    __asm {
-        mov ecx, dword ptr [ecx + 0x50] //0043953c
-        test ecx, ecx //0043953f
-        je L_00439548 //00439541
-        call lrcFn_006a58d4 //00439543
-L_00439548:
-        ret  //00439548
     }
 }
 
@@ -163249,150 +156078,6 @@ L_006a6fae:
         call lrcTarget_0079429c //006a6fe7
         add esp, 8 //006a6fec
         jmp L_006a6bd3 //006a6fef
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0040fbf8() { //original 0040fbf8, 130 instructions
-    __asm {
-        sub esp, 0x14 //0040fbf8
-        movzx eax, byte ptr [raceAmbientVideo] //0040fbfb
-        test eax, eax //0040fc02
-        je L_0040fdde //0040fc04
-        mov ecx, dword ptr [raceAmbientVideo + 0x10] //0040fc0a
-        test ecx, ecx //0040fc10
-        je L_0040fdde //0040fc12
-        movzx eax, byte ptr [raceAmbientVideo + 0x1e] //0040fc18
-        test eax, eax //0040fc1f
-        jne L_0040fdde //0040fc21
-        movzx eax, byte ptr [raceAmbientVideo + 0x1c] //0040fc27
-        test eax, eax //0040fc2e
-        je L_0040fcd8 //0040fc30
-        fld dword ptr [raceAmbientVideo + 0x14] //0040fc36
-        fsub dword ptr [esp + 0x18] //0040fc3c
-        fst dword ptr [raceAmbientVideo + 0x14] //0040fc40
-        fcomp dword ptr [raceF_0_0] //0040fc46
-        fnstsw ax //0040fc4c
-        sahf  //0040fc4e
-        jae L_0040fdde //0040fc4f
-        mov eax, dword ptr [ecx] //0040fc55
-        push 0x64 //0040fc57
-        call dword ptr [eax] //0040fc59
-        mov ecx, dword ptr [raceAmbientVideo + 0x10] //0040fc5b
-        mov eax, dword ptr [ecx] //0040fc61
-        lea edx, [esp + 4] //0040fc63
-        push edx //0040fc67
-        call dword ptr [eax + 0x1c] //0040fc68
-        mov dword ptr [raceAmbientVideo + 0x4], eax //0040fc6b
-        test eax, eax //0040fc70
-        je L_0040fdde //0040fc72
-        mov edx, dword ptr [raceAmbientVideo + 0x8] //0040fc78
-        xor eax, eax //0040fc7e
-        cmp dword ptr [raceAmbientMaterials + 0x4], 0 //0040fc80
-        jle L_0040fcbb //0040fc87
-        mov dword ptr [esp + 0x10], ebx //0040fc89
-        mov ebx, eax //0040fc8d
-        mov dword ptr [esp + 0xc], esi //0040fc8f
-        mov esi, edx //0040fc93
-L_0040fc95:
-        mov ecx, dword ptr [raceAmbientMaterials + 0x8] //0040fc95
-        mov ecx, dword ptr [ecx + ebx*4] //0040fc9b
-        mov eax, dword ptr [ecx] //0040fc9e
-        push esi //0040fca0
-        push dword ptr [raceAmbientVideo + 0xc] //0040fca1
-        call dword ptr [eax + 0x40] //0040fca7
-        inc ebx //0040fcaa
-        cmp ebx, dword ptr [raceAmbientMaterials + 0x4] //0040fcab
-        jl L_0040fc95 //0040fcb1
-        mov ebx, dword ptr [esp + 0x10] //0040fcb3
-        mov esi, dword ptr [esp + 0xc] //0040fcb7
-L_0040fcbb:
-        mov eax, dword ptr [raceAmbientVideo + 0x18] //0040fcbb
-        mov dword ptr [raceAmbientVideo + 0x14], eax //0040fcc0
-        mov byte ptr [raceAmbientVideo + 0x1c], 0 //0040fcc5
-        mov byte ptr [raceAmbientVideo + 0x1d], 1 //0040fccc
-        jmp L_0040fdde //0040fcd3
-L_0040fcd8:
-        movzx eax, byte ptr [raceAmbientVideo + 0x1d] //0040fcd8
-        test eax, eax //0040fcdf
-        je L_0040fdde //0040fce1
-        mov eax, dword ptr [ecx] //0040fce7
-        call dword ptr [eax + 0x14] //0040fce9
-        movzx eax, al //0040fcec
-        test eax, eax //0040fcef
-        jne L_0040fd6b //0040fcf1
-        mov ecx, dword ptr [raceAmbientVideo + 0x10] //0040fcf3
-        mov eax, dword ptr [ecx] //0040fcf9
-        lea edx, [esp] //0040fcfb
-        push edx //0040fcfe
-        call dword ptr [eax + 0x1c] //0040fcff
-        mov ecx, eax //0040fd02
-        test ecx, ecx //0040fd04
-        je L_0040fdde //0040fd06
-        cmp ecx, dword ptr [raceAmbientVideo + 0x4] //0040fd0c
-        je L_0040fdde //0040fd12
-        mov edx, dword ptr [esp] //0040fd18
-        xor eax, eax //0040fd1b
-        cmp dword ptr [raceAmbientMaterials + 0x4], 0 //0040fd1d
-        jle L_0040fd63 //0040fd24
-        mov dword ptr [esp + 0x10], ebx //0040fd26
-        mov ebx, eax //0040fd2a
-        mov dword ptr [esp + 0xc], esi //0040fd2c
-        mov esi, edx //0040fd30
-        mov dword ptr [esp + 8], edi //0040fd32
-        mov edi, ecx //0040fd36
-L_0040fd38:
-        mov eax, dword ptr [raceAmbientMaterials + 0x8] //0040fd38
-        mov ecx, dword ptr [eax + ebx*4] //0040fd3d
-        mov eax, dword ptr [ecx] //0040fd40
-        push esi //0040fd42
-        push dword ptr [raceAmbientVideo + 0xc] //0040fd43
-        call dword ptr [eax + 0x40] //0040fd49
-        inc ebx //0040fd4c
-        cmp ebx, dword ptr [raceAmbientMaterials + 0x4] //0040fd4d
-        jl L_0040fd38 //0040fd53
-        mov ecx, edi //0040fd55
-        mov ebx, dword ptr [esp + 0x10] //0040fd57
-        mov esi, dword ptr [esp + 0xc] //0040fd5b
-        mov edi, dword ptr [esp + 8] //0040fd5f
-L_0040fd63:
-        mov dword ptr [raceAmbientVideo + 0x4], ecx //0040fd63
-        jmp L_0040fdde //0040fd69
-L_0040fd6b:
-        mov ecx, dword ptr [raceAmbientVideo + 0x10] //0040fd6b
-        mov eax, dword ptr [ecx] //0040fd71
-        call dword ptr [eax + 0x10] //0040fd73
-        mov ecx, dword ptr [raceAmbientVideo + 0x10] //0040fd76
-        mov eax, dword ptr [ecx] //0040fd7c
-        push 1 //0040fd7e
-        call dword ptr [eax + 4] //0040fd80
-        mov edx, dword ptr [raceAmbientVideo + 0x8] //0040fd83
-        xor eax, eax //0040fd89
-        cmp dword ptr [raceAmbientMaterials + 0x4], 0 //0040fd8b
-        jle L_0040fdc6 //0040fd92
-        mov dword ptr [esp + 0x10], ebx //0040fd94
-        mov ebx, eax //0040fd98
-        mov dword ptr [esp + 0xc], esi //0040fd9a
-        mov esi, edx //0040fd9e
-L_0040fda0:
-        mov ecx, dword ptr [raceAmbientMaterials + 0x8] //0040fda0
-        mov ecx, dword ptr [ecx + ebx*4] //0040fda6
-        mov eax, dword ptr [ecx] //0040fda9
-        push esi //0040fdab
-        push dword ptr [raceAmbientVideo + 0xc] //0040fdac
-        call dword ptr [eax + 0x40] //0040fdb2
-        inc ebx //0040fdb5
-        cmp ebx, dword ptr [raceAmbientMaterials + 0x4] //0040fdb6
-        jl L_0040fda0 //0040fdbc
-        mov ebx, dword ptr [esp + 0x10] //0040fdbe
-        mov esi, dword ptr [esp + 0xc] //0040fdc2
-L_0040fdc6:
-        mov eax, dword ptr [raceAmbientVideo + 0x18] //0040fdc6
-        mov byte ptr [raceAmbientVideo + 0x1c], 1 //0040fdcb
-        mov byte ptr [raceAmbientVideo + 0x1d], 0 //0040fdd2
-        mov dword ptr [raceAmbientVideo + 0x14], eax //0040fdd9
-L_0040fdde:
-        add esp, 0x14 //0040fdde
-        ret 4 //0040fde1
     }
 }
 
@@ -164148,7 +156833,7 @@ L_00474dd9:
         test eax, eax //00474dd9
         jne L_00474de4 //00474ddb
         mov ecx, esi //00474ddd
-        call lrcFn_00473d80 //00474ddf
+        call removeSpatialVehicle //00474ddf
 L_00474de4:
         xor ecx, ecx //00474de4
         cmp dword ptr [raceVehiclePhysics + 0x10], 0 //00474de6
@@ -164984,827 +157669,6 @@ L_00475858:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0050b07c() { //original 0050b07c, 783 instructions
-    __asm {
-        sub esp, 0x18c //0050b07c
-        movzx eax, byte ptr [raceReplayRecording] //0050b082
-        test eax, eax //0050b089
-        jne L_0050b096 //0050b08b
-        add esp, 0x18c //0050b08d
-        ret 4 //0050b093
-L_0050b096:
-        call lrcTarget_0053ea18 //0050b096
-        movzx eax, al //0050b09b
-        test eax, eax //0050b09e
-        je L_0050b0b7 //0050b0a0
-        call lrcFn_0053f244 //0050b0a2
-        movzx eax, al //0050b0a7
-        test eax, eax //0050b0aa
-        jne L_0050b0b7 //0050b0ac
-        add esp, 0x18c //0050b0ae
-        ret 4 //0050b0b4
-L_0050b0b7:
-        mov ecx, dword ptr [raceReplay + 0x94] //0050b0b7
-        cmp dword ptr [ecx], 0 //0050b0bd
-        je L_0050b0d5 //0050b0c0
-        fld dword ptr [raceReplay + 0xc4] //0050b0c2
-        fadd dword ptr [esp + 0x190] //0050b0c8
-        fstp dword ptr [raceReplay + 0xc4] //0050b0cf
-L_0050b0d5:
-        mov eax, dword ptr [raceReplay + 0x8] //0050b0d5
-        inc eax //0050b0da
-        cmp eax, 0xa //0050b0db
-        jge L_0050b0ee //0050b0de
-        mov dword ptr [raceReplay + 0x8], eax //0050b0e0
-        add esp, 0x18c //0050b0e5
-        ret 4 //0050b0eb
-L_0050b0ee:
-        mov dword ptr [raceReplay + 0x8], 0 //0050b0ee
-        call lrcFn_0050bc38 //0050b0f8
-        mov ecx, dword ptr [raceReplay + 0x94] //0050b0fd
-        movzx eax, byte ptr [ecx + 0x10] //0050b103
-        test eax, eax //0050b107
-        jne L_0050bbb5 //0050b109
-        push dword ptr [raceReplay + 0xc4] //0050b10f
-        call lrcFn_0050bc84 //0050b115
-        xor edx, edx //0050b11a
-        mov eax, dword ptr [raceReplay + 0x94] //0050b11c
-        cmp dword ptr [eax + 4], 0 //0050b121
-        jle L_0050bab2 //0050b125
-        fldz  //0050b12b
-        fldz  //0050b12d
-        fldz  //0050b12f
-        fldz  //0050b131
-        mov dword ptr [esp + 4], ebx //0050b133
-        mov dword ptr [esp + 8], edi //0050b137
-        mov ebx, edx //0050b13b
-        mov dword ptr [esp + 0xc], ebp //0050b13d
-        fxch st(3) //0050b141
-        fstp dword ptr [esp + 0x2c] //0050b143
-        fxch st(1) //0050b147
-        fstp dword ptr [esp + 0x30] //0050b149
-        fstp dword ptr [esp + 0x34] //0050b14d
-        fstp dword ptr [esp + 0x38] //0050b151
-L_0050b155:
-        mov eax, dword ptr [eax + 0x4c] //0050b155
-        mov ebp, dword ptr [eax + ebx*8] //0050b158
-        mov eax, dword ptr [eax + ebx*8 + 4] //0050b15b
-        lea edi, [eax + eax] //0050b15f
-        add edi, edi //0050b162
-        sub edi, eax //0050b164
-        lea edi, [eax + edi*4] //0050b166
-        lea edi, [eax + edi*4] //0050b169
-        lea edx, [edi + edi] //0050b16c
-        mov dword ptr [esp + 0x40], edi //0050b16f
-        add edx, edx //0050b173
-        add edx, edx //0050b175
-        mov edi, dword ptr [ebp + 0x1f4] //0050b177
-        add edx, edi //0050b17d
-        mov dword ptr [esp + 0x10], edx //0050b17f
-        mov edx, dword ptr [edx + 0xe4] //0050b183
-        cmp edx, -1 //0050b189
-        je L_0050bbf2 //0050b18c
-        mov eax, dword ptr [ebp] //0050b192
-        mov ecx, ebp //0050b195
-        push 0x10000001 //0050b197
-        call dword ptr [eax + 0x78] //0050b19c
-        mov eax, dword ptr [esp + 0x40] //0050b19f
-        mov eax, dword ptr [edi + eax*8 + 0xe4] //0050b1a3
-        lea eax, [eax + eax*4] //0050b1aa
-        add eax, eax //0050b1ad
-        add eax, eax //0050b1af
-        lea edx, [eax + eax] //0050b1b1
-        add edx, edx //0050b1b4
-        add edx, edx //0050b1b6
-        add edx, edx //0050b1b8
-        sub edx, eax //0050b1ba
-        mov eax, dword ptr [ebp + 0x4bc] //0050b1bc
-        mov eax, dword ptr [edx + eax + 0xcc] //0050b1c2
-        mov dword ptr [esp + 0xb4], eax //0050b1c9
-L_0050b1d0:
-        mov eax, dword ptr [ebp + 0x168] //0050b1d0
-        mov dword ptr [esp + 0xb8], eax //0050b1d6
-        mov eax, dword ptr [ebp + 0x16c] //0050b1dd
-        mov dword ptr [esp + 0xbc], eax //0050b1e3
-        mov eax, dword ptr [ebp + 0x170] //0050b1ea
-        mov dword ptr [esp + 0xc0], eax //0050b1f0
-        xor eax, eax //0050b1f7
-        mov dword ptr [esp + 0x3c], eax //0050b1f9
-        mov byte ptr [esp + 0xc4], 0 //0050b1fd
-        mov eax, dword ptr [ebp + 0x250] //0050b205
-        test al, 1 //0050b20b
-        jne L_0050b226 //0050b20d
-        mov eax, 1 //0050b20f
-        mov dword ptr [esp + 0x3c], eax //0050b214
-        mov byte ptr [esp + 0xc4], 1 //0050b218
-        mov eax, dword ptr [ebp + 0x250] //0050b220
-L_0050b226:
-        test eax, 0x10000 //0050b226
-        je L_0050b23d //0050b22b
-        mov eax, dword ptr [esp + 0x3c] //0050b22d
-        or eax, 0xffffff02 //0050b231
-        mov byte ptr [esp + 0xc4], al //0050b236
-L_0050b23d:
-        lea eax, [esp + 0x104] //0050b23d
-        push dword ptr [ebp + 0x1c4] //0050b244
-        push eax //0050b24a
-        mov ecx, dword ptr [esp + 0x18] //0050b24b
-        call lrcTarget_00470df0 //0050b24f
-        fld dword ptr [esp + 0x104] //0050b254
-        mov eax, dword ptr [esp + 0x40] //0050b25b
-        fld st(0) //0050b25f
-        fld dword ptr [edi + eax*8 + 0xa8] //0050b261
-        fmul st(1), st(0) //0050b268
-        fld dword ptr [esp + 0x110] //0050b26a
-        fld st(0) //0050b271
-        fld dword ptr [edi + eax*8 + 0xac] //0050b273
-        fmul st(1), st(0) //0050b27a
-        fxch st(1) //0050b27c
-        faddp st(4), st //0050b27e
-        fld dword ptr [esp + 0x11c] //0050b280
-        fld st(0) //0050b287
-        fld st(1) //0050b289
-        fxch st(1) //0050b28b
-        fmul dword ptr [edi + eax*8 + 0xb0] //0050b28d
-        faddp st(6), st //0050b294
-        fld st(3) //0050b296
-        fxch st(6) //0050b298
-        fstp dword ptr [esp + 0xd4] //0050b29a
-        fld st(6) //0050b2a1
-        fmul dword ptr [edi + eax*8 + 0xb4] //0050b2a3
-        fxch st(6) //0050b2aa
-        fmul dword ptr [edi + eax*8 + 0xb8] //0050b2ac
-        faddp st(6), st //0050b2b3
-        fld st(1) //0050b2b5
-        fmul dword ptr [edi + eax*8 + 0xbc] //0050b2b7
-        faddp st(6), st //0050b2be
-        fld st(6) //0050b2c0
-        fxch st(6) //0050b2c2
-        fstp dword ptr [esp + 0xe0] //0050b2c4
-        fld st(3) //0050b2cb
-        fxch st(6) //0050b2cd
-        fmul dword ptr [edi + eax*8 + 0xc0] //0050b2cf
-        fxch st(6) //0050b2d6
-        fmul dword ptr [edi + eax*8 + 0xc4] //0050b2d8
-        faddp st(6), st //0050b2df
-        fld dword ptr [edi + eax*8 + 0xc8] //0050b2e1
-        fmul st(1), st(0) //0050b2e8
-        fxch st(1) //0050b2ea
-        faddp st(6), st //0050b2ec
-        fxch st(5) //0050b2ee
-        fstp dword ptr [esp + 0xec] //0050b2f0
-        fld dword ptr [edi + eax*8 + 0xcc] //0050b2f7
-        fmul st(6), st(0) //0050b2fe
-        fxch st(6) //0050b300
-        fadd dword ptr [esp + 0x128] //0050b302
-        fxch st(3) //0050b309
-        fmul dword ptr [edi + eax*8 + 0xd0] //0050b30b
-        faddp st(3), st //0050b312
-        fmul dword ptr [edi + eax*8 + 0xd4] //0050b314
-        faddp st(2), st //0050b31b
-        fxch st(1) //0050b31d
-        fstp dword ptr [esp + 0xf8] //0050b31f
-        fld dword ptr [esp + 0x108] //0050b326
-        fld st(0) //0050b32d
-        fmulp st(3), st //0050b32f
-        fld dword ptr [esp + 0x114] //0050b331
-        fld st(0) //0050b338
-        fmulp st(3), st //0050b33a
-        fxch st(2) //0050b33c
-        faddp st(3), st //0050b33e
-        fld st(1) //0050b340
-        fld dword ptr [esp + 0x120] //0050b342
-        fld st(0) //0050b349
-        fmul dword ptr [edi + eax*8 + 0xb0] //0050b34b
-        faddp st(5), st //0050b352
-        fld st(3) //0050b354
-        fxch st(5) //0050b356
-        fstp dword ptr [esp + 0xd8] //0050b358
-        fld st(2) //0050b35f
-        fmul dword ptr [edi + eax*8 + 0xb4] //0050b361
-        fxch st(5) //0050b368
-        fmul dword ptr [edi + eax*8 + 0xb8] //0050b36a
-        faddp st(5), st //0050b371
-        fld st(0) //0050b373
-        fmul dword ptr [edi + eax*8 + 0xbc] //0050b375
-        faddp st(5), st //0050b37c
-        fld st(2) //0050b37e
-        fxch st(5) //0050b380
-        fstp dword ptr [esp + 0xe4] //0050b382
-        fxch st(2) //0050b389
-        fmul st, st(6) //0050b38b
-        fxch st(4) //0050b38d
-        fmul dword ptr [edi + eax*8 + 0xc0] //0050b38f
-        fld dword ptr [edi + eax*8 + 0xc4] //0050b396
-        fmul st(2), st(0) //0050b39d
-        fxch st(2) //0050b39f
-        faddp st(1), st //0050b3a1
-        fld st(2) //0050b3a3
-        fmul st, st(6) //0050b3a5
-        faddp st(1), st //0050b3a7
-        fstp dword ptr [esp + 0xf0] //0050b3a9
-        fxch st(3) //0050b3b0
-        fadd dword ptr [esp + 0x12c] //0050b3b2
-        fxch st(2) //0050b3b9
-        fmul dword ptr [edi + eax*8 + 0xd0] //0050b3bb
-        faddp st(2), st //0050b3c2
-        fmul dword ptr [edi + eax*8 + 0xd4] //0050b3c4
-        faddp st(1), st //0050b3cb
-        fstp dword ptr [esp + 0xfc] //0050b3cd
-        fld dword ptr [esp + 0x10c] //0050b3d4
-        fld dword ptr [esp + 0x118] //0050b3db
-        fmul st(2), st(0) //0050b3e2
-        fld dword ptr [edi + eax*8 + 0xa8] //0050b3e4
-        fmul st, st(2) //0050b3eb
-        fld dword ptr [edi + eax*8 + 0xac] //0050b3ed
-        fmul st, st(2) //0050b3f4
-        faddp st(1), st //0050b3f6
-        fld dword ptr [esp + 0x124] //0050b3f8
-        fmul st(5), st(0) //0050b3ff
-        fld dword ptr [edi + eax*8 + 0xb0] //0050b401
-        fmul st, st(1) //0050b408
-        faddp st(2), st //0050b40a
-        fxch st(1) //0050b40c
-        fstp dword ptr [esp + 0xdc] //0050b40e
-        fld dword ptr [edi + eax*8 + 0xb4] //0050b415
-        fmul st, st(3) //0050b41c
-        fld dword ptr [edi + eax*8 + 0xb8] //0050b41e
-        fmul st, st(3) //0050b425
-        faddp st(1), st //0050b427
-        fld dword ptr [edi + eax*8 + 0xbc] //0050b429
-        fmul st, st(2) //0050b430
-        faddp st(1), st //0050b432
-        fstp dword ptr [esp + 0xe8] //0050b434
-        fld dword ptr [edi + eax*8 + 0xc0] //0050b43b
-        fmul st, st(3) //0050b442
-        faddp st(4), st //0050b444
-        fxch st(4) //0050b446
-        faddp st(3), st //0050b448
-        fxch st(2) //0050b44a
-        fstp dword ptr [esp + 0xf4] //0050b44c
-        fmulp st(3), st //0050b453
-        fxch st(2) //0050b455
-        fadd dword ptr [esp + 0x130] //0050b457
-        fxch st(2) //0050b45e
-        fmul dword ptr [edi + eax*8 + 0xd0] //0050b460
-        faddp st(2), st //0050b467
-        fmul dword ptr [edi + eax*8 + 0xd4] //0050b469
-        faddp st(1), st //0050b470
-        fstp dword ptr [esp + 0x100] //0050b472
-        mov ecx, dword ptr [esp + 0xd4] //0050b479
-        mov ebp, dword ptr [esp + 0xd8] //0050b480
-        mov edi, dword ptr [esp + 0xdc] //0050b487
-        mov dword ptr [esp + 0x104], ecx //0050b48e
-        mov eax, dword ptr [esp + 0xe0] //0050b495
-        mov dword ptr [esp + 0x108], ebp //0050b49c
-        mov dword ptr [esp + 0x10c], edi //0050b4a3
-        mov dword ptr [esp + 0x110], eax //0050b4aa
-        mov eax, dword ptr [esp + 0xe4] //0050b4b1
-        mov dword ptr [esp + 0x114], eax //0050b4b8
-        mov eax, dword ptr [esp + 0xe8] //0050b4bf
-        mov dword ptr [esp + 0x118], eax //0050b4c6
-        mov eax, dword ptr [esp + 0xec] //0050b4cd
-        mov dword ptr [esp + 0x11c], eax //0050b4d4
-        mov eax, dword ptr [esp + 0xf0] //0050b4db
-        mov dword ptr [esp + 0x120], eax //0050b4e2
-        mov eax, dword ptr [esp + 0xf4] //0050b4e9
-        mov dword ptr [esp + 0x124], eax //0050b4f0
-        mov eax, dword ptr [esp + 0xf8] //0050b4f7
-        mov dword ptr [esp + 0x128], eax //0050b4fe
-        mov eax, dword ptr [esp + 0xfc] //0050b505
-        mov dword ptr [esp + 0x12c], eax //0050b50c
-        mov eax, dword ptr [esp + 0x100] //0050b513
-        mov dword ptr [esp + 0x130], eax //0050b51a
-        mov ecx, dword ptr [esp + 0x128] //0050b521
-        mov ebp, dword ptr [esp + 0x12c] //0050b528
-        mov edi, dword ptr [esp + 0x130] //0050b52f
-        mov dword ptr [esp + 0x98], ecx //0050b536
-        mov eax, dword ptr [esp + 0x104] //0050b53d
-        mov dword ptr [esp + 0x9c], ebp //0050b544
-        mov dword ptr [esp + 0xa0], edi //0050b54b
-        mov dword ptr [esp + 0x134], eax //0050b552
-        mov eax, dword ptr [esp + 0x108] //0050b559
-        fld dword ptr [esp + 0x108] //0050b560
-        fld st(0) //0050b567
-        fxch st(1) //0050b569
-        fst dword ptr [esp + 0x14] //0050b56b
-        mov dword ptr [esp + 0x138], eax //0050b56f
-        mov eax, dword ptr [esp + 0x10c] //0050b576
-        fld dword ptr [esp + 0x10c] //0050b57d
-        fst dword ptr [esp + 0x20] //0050b584
-        mov dword ptr [esp + 0x13c], eax //0050b588
-        mov eax, dword ptr [esp + 0x110] //0050b58f
-        fld dword ptr [esp + 0x110] //0050b596
-        fmul st(2), st(0) //0050b59d
-        fst dword ptr [esp + 0x1c] //0050b59f
-        mov dword ptr [esp + 0x140], eax //0050b5a3
-        mov eax, dword ptr [esp + 0x114] //0050b5aa
-        mov dword ptr [esp + 0x144], eax //0050b5b1
-        mov eax, dword ptr [esp + 0x118] //0050b5b8
-        fld dword ptr [esp + 0x118] //0050b5bf
-        fst dword ptr [esp + 0x18] //0050b5c6
-        fmul st(4), st(0) //0050b5ca
-        mov dword ptr [esp + 0x148], eax //0050b5cc
-        mov eax, dword ptr [esp + 0x11c] //0050b5d3
-        fld dword ptr [esp + 0x11c] //0050b5da
-        fmul st(5), st(0) //0050b5e1
-        fst dword ptr [esp + 0x24] //0050b5e3
-        mov dword ptr [esp + 0x14c], eax //0050b5e7
-        mov eax, dword ptr [esp + 0x120] //0050b5ee
-        fld dword ptr [esp + 0x120] //0050b5f5
-        fst dword ptr [esp + 0x28] //0050b5fc
-        fmul st(2), st(0) //0050b600
-        mov dword ptr [esp + 0x150], eax //0050b602
-        mov eax, dword ptr [esp + 0x124] //0050b609
-        mov dword ptr [esp + 0x154], eax //0050b610
-        mov eax, dword ptr [esp + 0x128] //0050b617
-        mov dword ptr [esp + 0x158], eax //0050b61e
-        mov eax, dword ptr [esp + 0x12c] //0050b625
-        mov dword ptr [esp + 0x15c], eax //0050b62c
-        mov eax, dword ptr [esp + 0x130] //0050b633
-        mov dword ptr [esp + 0x160], eax //0050b63a
-        fld dword ptr [esp + 0x104] //0050b641
-        fmul dword ptr [esp + 0x114] //0050b648
-        fmul dword ptr [esp + 0x124] //0050b64f
-        faddp st(7), st //0050b656
-        fmulp st(3), st //0050b658
-        fxch st(2) //0050b65a
-        fmul st, st(3) //0050b65c
-        faddp st(5), st //0050b65e
-        fld dword ptr [esp + 0x114] //0050b660
-        fmul st(3), st(0) //0050b667
-        fxch st(2) //0050b669
-        fmulp st(3), st //0050b66b
-        fxch st(2) //0050b66d
-        fsubp st(4), st //0050b66f
-        fld dword ptr [esp + 0x124] //0050b671
-        fmul st(3), st(0) //0050b678
-        fxch st(3) //0050b67a
-        fsubp st(4), st //0050b67c
-        fld dword ptr [esp + 0x104] //0050b67e
-        fmul st(2), st(0) //0050b685
-        fxch st(2) //0050b687
-        fsubp st(4), st //0050b689
-        fld dword ptr [raceF_0_0] //0050b68b
-        fxch st(4) //0050b691
-        fcomp st(4) //0050b693
-        fnstsw ax //0050b695
-        sahf  //0050b697
-        jae L_0050b703 //0050b698
-        fstp st(2) //0050b69a
-        fld dword ptr [esp + 0x150] //0050b69c
-        fchs  //0050b6a3
-        fld dword ptr [esp + 0x154] //0050b6a5
-        fchs  //0050b6ac
-        fld dword ptr [esp + 0x24] //0050b6ae
-        fchs  //0050b6b2
-        fst dword ptr [esp + 0x24] //0050b6b4
-        fxch st(2) //0050b6b8
-        fst dword ptr [esp + 0x28] //0050b6ba
-        fxch st(2) //0050b6be
-        fstp dword ptr [esp + 0xc8] //0050b6c0
-        fxch st(1) //0050b6c7
-        fstp dword ptr [esp + 0xcc] //0050b6c9
-        fst dword ptr [esp + 0xd0] //0050b6d0
-        mov eax, dword ptr [esp + 0xc8] //0050b6d7
-        mov ecx, dword ptr [esp + 0xcc] //0050b6de
-        mov dword ptr [esp + 0x14c], eax //0050b6e5
-        mov ebp, dword ptr [esp + 0xd0] //0050b6ec
-        mov dword ptr [esp + 0x150], ecx //0050b6f3
-        mov dword ptr [esp + 0x154], ebp //0050b6fa
-        fxch st(2) //0050b701
-L_0050b703:
-        fld dword ptr [raceF_1_0] //0050b703
-        fld st(2) //0050b709
-        fadd st, st(1) //0050b70b
-        fld st(2) //0050b70d
-        fsubr st, st(1) //0050b70f
-        fsub st, st(5) //0050b711
-        fcom st(6) //0050b713
-        fnstsw ax //0050b715
-        sahf  //0050b717
-        jae L_0050b724 //0050b718
-        fstp st(0) //0050b71a
-        fld dword ptr [raceF_0_0] //0050b71c
-        jmp L_0050b72c //0050b722
-L_0050b724:
-        fsqrt  //0050b724
-        fmul dword ptr [raceF_0_5] //0050b726
-L_0050b72c:
-        fst dword ptr [esp + 0x184] //0050b72c
-        fchs  //0050b733
-        fxch st(2) //0050b735
-        fsubrp st(4), st //0050b737
-        fxch st(1) //0050b739
-        fstp dword ptr [esp + 0x188] //0050b73b
-        fld st(1) //0050b742
-        fadd st, st(3) //0050b744
-        fsub st, st(4) //0050b746
-        fcom st(5) //0050b748
-        fnstsw ax //0050b74a
-        sahf  //0050b74c
-        jae L_0050b759 //0050b74d
-        fstp st(0) //0050b74f
-        fld dword ptr [raceF_0_0] //0050b751
-        jmp L_0050b761 //0050b757
-L_0050b759:
-        fsqrt  //0050b759
-        fmul dword ptr [raceF_0_5] //0050b75b
-L_0050b761:
-        fst dword ptr [esp + 0x17c] //0050b761
-        fchs  //0050b768
-        fxch st(2) //0050b76a
-        fsub st(3), st(0) //0050b76c
-        fxch st(2) //0050b76e
-        fstp dword ptr [esp + 0x180] //0050b770
-        fxch st(2) //0050b777
-        fadd st, st(3) //0050b779
-        fcom st(4) //0050b77b
-        fnstsw ax //0050b77d
-        sahf  //0050b77f
-        jae L_0050b78c //0050b780
-        fstp st(0) //0050b782
-        fld dword ptr [raceF_0_0] //0050b784
-        jmp L_0050b794 //0050b78a
-L_0050b78c:
-        fsqrt  //0050b78c
-        fmul dword ptr [raceF_0_5] //0050b78e
-L_0050b794:
-        fst dword ptr [esp + 0x174] //0050b794
-        fchs  //0050b79b
-        fxch st(1) //0050b79d
-        faddp st(2), st //0050b79f
-        fstp dword ptr [esp + 0x178] //0050b7a1
-        faddp st(1), st //0050b7a8
-        fcom st(1) //0050b7aa
-        fnstsw ax //0050b7ac
-        sahf  //0050b7ae
-        jae L_0050b7b5 //0050b7af
-        fstp st(0) //0050b7b1
-        jmp L_0050b7bf //0050b7b3
-L_0050b7b5:
-        fstp st(1) //0050b7b5
-        fsqrt  //0050b7b7
-        fmul dword ptr [raceF_0_5] //0050b7b9
-L_0050b7bf:
-        fst dword ptr [esp + 0x16c] //0050b7bf
-        fld st(0) //0050b7c6
-        fchs  //0050b7c8
-        fst dword ptr [esp + 0x170] //0050b7ca
-        xor ecx, ecx //0050b7d1
-        fld dword ptr [raceF_3_4028235e38] //0050b7d3
-        fld dword ptr [raceF_2_0] //0050b7d9
-        fld dword ptr [raceF_neg2_0] //0050b7df
-        fxch st(2) //0050b7e5
-        fstp dword ptr [esp + 0x44] //0050b7e7
-        fxch st(3) //0050b7eb
-        fstp dword ptr [esp + 0x48] //0050b7ed
-        fxch st(2) //0050b7f1
-        fxch st(1) //0050b7f3
-L_0050b7f5:
-        xor ebp, ebp //0050b7f5
-        fld st(1) //0050b7f7
-        fld st(1) //0050b7f9
-        fld dword ptr [esp + ecx*4 + 0x184] //0050b7fb
-        fmul st(1), st(0) //0050b802
-        fld st(5) //0050b804
-        fld dword ptr [esp + 0x48] //0050b806
-        fmul st, st(2) //0050b80a
-        fmul st(4), st(0) //0050b80c
-        fmul st, st(7) //0050b80e
-        fxch st(1) //0050b810
-        fmul st, st(3) //0050b812
-        fxch st(3) //0050b814
-        fmul st, st(6) //0050b816
-        fstp dword ptr [esp + 0x58] //0050b818
-        fxch st(2) //0050b81c
-        fstp dword ptr [esp + 0x54] //0050b81e
-        fxch st(1) //0050b822
-        fstp dword ptr [esp + 0x50] //0050b824
-        fxch st(1) //0050b828
-        fstp dword ptr [esp + 0x4c] //0050b82a
-        fstp dword ptr [esp + 0x60] //0050b82e
-        fstp dword ptr [esp + 0x5c] //0050b832
-L_0050b836:
-        xor edi, edi //0050b836
-        fld st(0) //0050b838
-        fld st(1) //0050b83a
-        fld dword ptr [esp + ebp*4 + 0x17c] //0050b83c
-        fld dword ptr [esp + 0x60] //0050b843
-        fld st(0) //0050b847
-        fmul st, st(2) //0050b849
-        fxch st(1) //0050b84b
-        fmul st, st(2) //0050b84d
-        fxch st(1) //0050b84f
-        fmul st, st(5) //0050b851
-        fxch st(1) //0050b853
-        fmul st, st(5) //0050b855
-        fxch st(1) //0050b857
-        fsub dword ptr [esp + 0x1c] //0050b859
-        fxch st(1) //0050b85d
-        fsub dword ptr [esp + 0x14] //0050b85f
-        fld dword ptr [esp + 0x48] //0050b863
-        fmul st, st(3) //0050b867
-        fmul st(5), st(0) //0050b869
-        fxch st(5) //0050b86b
-        fstp dword ptr [esp + 0x68] //0050b86d
-        fxch st(4) //0050b871
-        fmul st, st(6) //0050b873
-        fld dword ptr [esp + 0x5c] //0050b875
-        fmul st, st(3) //0050b879
-        fmul st(4), st(0) //0050b87b
-        fxch st(4) //0050b87d
-        fstp dword ptr [esp + 0x64] //0050b87f
-        fxch st(3) //0050b883
-        fmul st, st(6) //0050b885
-        fstp dword ptr [esp + 0x6c] //0050b887
-        fxch st(2) //0050b88b
-        fstp dword ptr [esp + 0x70] //0050b88d
-        fxch st(2) //0050b891
-        fstp dword ptr [esp + 0x74] //0050b893
-        fstp dword ptr [esp + 0x78] //0050b897
-        fstp dword ptr [esp + 0x7c] //0050b89b
-        fstp st(1) //0050b89f
-        fstp st(0) //0050b8a1
-L_0050b8a3:
-        fld dword ptr [esp + edi*4 + 0x174] //0050b8a3
-        inc edi //0050b8aa
-        fld dword ptr [esp + 0x48] //0050b8ab
-        fmul st, st(1) //0050b8af
-        fld dword ptr [raceF_neg2_0] //0050b8b1
-        fmul st, st(1) //0050b8b7
-        fadd dword ptr [esp + 0x78] //0050b8b9
-        fmul st, st(0) //0050b8bd
-        fld dword ptr [esp + 0x60] //0050b8bf
-        fld st(0) //0050b8c3
-        fmul st, st(4) //0050b8c5
-        fld dword ptr [raceF_2_0] //0050b8c7
-        fmul st(1), st(0) //0050b8cd
-        fmul st(4), st(0) //0050b8cf
-        fxch st(1) //0050b8d1
-        fsub dword ptr [esp + 0x24] //0050b8d3
-        fxch st(2) //0050b8d7
-        fmul st, st(5) //0050b8d9
-        fxch st(2) //0050b8db
-        fst dword ptr [esp + 0x84] //0050b8dd
-        fxch st(1) //0050b8e4
-        fmul st(2), st(0) //0050b8e6
-        fld dword ptr [esp + 0x68] //0050b8e8
-        faddp st(2), st //0050b8ec
-        fxch st(1) //0050b8ee
-        fmul st, st(0) //0050b8f0
-        fxch st(4) //0050b8f2
-        fadd dword ptr [esp + 0x74] //0050b8f4
-        fmul st, st(0) //0050b8f8
-        fxch st(4) //0050b8fa
-        faddp st(3), st //0050b8fc
-        fxch st(3) //0050b8fe
-        fstp dword ptr [esp + 0x88] //0050b900
-        fld dword ptr [esp + 0x7c] //0050b907
-        fld st(0) //0050b90b
-        fmul st, st(5) //0050b90d
-        fmul st, st(4) //0050b90f
-        fsub dword ptr [esp + 0x28] //0050b911
-        fxch st(1) //0050b915
-        fmul st, st(5) //0050b917
-        fxch st(1) //0050b919
-        fst dword ptr [esp + 0x8c] //0050b91b
-        fxch st(4) //0050b922
-        fmulp st(1), st //0050b924
-        fld dword ptr [esp + 0x50] //0050b926
-        faddp st(4), st //0050b92a
-        fxch st(3) //0050b92c
-        fmul st, st(0) //0050b92e
-        fxch st(1) //0050b930
-        fsub dword ptr [esp + 0x20] //0050b932
-        fld dword ptr [esp + 0x70] //0050b936
-        fadd st, st(1) //0050b93a
-        fmul st, st(0) //0050b93c
-        fxch st(4) //0050b93e
-        fsub dword ptr [esp + 0x18] //0050b940
-        fld dword ptr [esp + 0x4c] //0050b944
-        fadd st, st(1) //0050b948
-        fmul st, st(0) //0050b94a
-        fxch st(4) //0050b94c
-        fadd dword ptr [esp + 0x88] //0050b94e
-        faddp st(3), st //0050b955
-        fxch st(4) //0050b957
-        faddp st(2), st //0050b959
-        fxch st(2) //0050b95b
-        faddp st(1), st //0050b95d
-        fst dword ptr [esp + 0x80] //0050b95f
-        fcomp dword ptr [esp + 0x44] //0050b966
-        fnstsw ax //0050b96a
-        sahf  //0050b96c
-        fld dword ptr [esp + 0x84] //0050b96d
-        fld dword ptr [esp + 0x8c] //0050b974
-        jae L_0050b9a8 //0050b97b
-        fld dword ptr [esp + 0x80] //0050b97d
-        fstp dword ptr [esp + 0x44] //0050b984
-        fld dword ptr [esp + 0x60] //0050b988
-        fstp dword ptr [esp + 0x38] //0050b98c
-        fld dword ptr [esp + 0x7c] //0050b990
-        fstp dword ptr [esp + 0x34] //0050b994
-        fxch st(4) //0050b998
-        fst dword ptr [esp + 0x30] //0050b99a
-        fld dword ptr [esp + 0x48] //0050b99e
-        fstp dword ptr [esp + 0x2c] //0050b9a2
-        fxch st(4) //0050b9a6
-L_0050b9a8:
-        fld st(4) //0050b9a8
-        fmul dword ptr [esp + 0x5c] //0050b9aa
-        fld dword ptr [raceF_neg2_0] //0050b9ae
-        fmul st, st(1) //0050b9b4
-        fadd dword ptr [esp + 0x78] //0050b9b6
-        fmul st, st(0) //0050b9ba
-        fxch st(3) //0050b9bc
-        fadd dword ptr [esp + 0x64] //0050b9be
-        fmul st, st(0) //0050b9c2
-        faddp st(3), st //0050b9c4
-        fmul dword ptr [raceF_2_0] //0050b9c6
-        fadd dword ptr [esp + 0x74] //0050b9cc
-        fmul st, st(0) //0050b9d0
-        faddp st(2), st //0050b9d2
-        fadd dword ptr [esp + 0x54] //0050b9d4
-        fmul st, st(0) //0050b9d8
-        faddp st(1), st //0050b9da
-        fxch st(1) //0050b9dc
-        fadd dword ptr [esp + 0x6c] //0050b9de
-        fmul st, st(0) //0050b9e2
-        faddp st(1), st //0050b9e4
-        fxch st(1) //0050b9e6
-        fadd dword ptr [esp + 0x58] //0050b9e8
-        fmul st, st(0) //0050b9ec
-        faddp st(1), st //0050b9ee
-        fcom dword ptr [esp + 0x44] //0050b9f0
-        fnstsw ax //0050b9f4
-        sahf  //0050b9f6
-        jae L_0050ba1d //0050b9f7
-        fst dword ptr [esp + 0x44] //0050b9f9
-        fld dword ptr [esp + 0x60] //0050b9fd
-        fstp dword ptr [esp + 0x38] //0050ba01
-        fld dword ptr [esp + 0x7c] //0050ba05
-        fstp dword ptr [esp + 0x34] //0050ba09
-        fxch st(1) //0050ba0d
-        fst dword ptr [esp + 0x30] //0050ba0f
-        fld dword ptr [esp + 0x5c] //0050ba13
-        fstp dword ptr [esp + 0x2c] //0050ba17
-        fxch st(1) //0050ba1b
-L_0050ba1d:
-        fstp st(1) //0050ba1d
-        fstp st(0) //0050ba1f
-        cmp edi, 2 //0050ba21
-        jl L_0050b8a3 //0050ba24
-        fld dword ptr [raceF_neg2_0] //0050ba2a
-        inc ebp //0050ba30
-        cmp ebp, 2 //0050ba31
-        fld dword ptr [raceF_2_0] //0050ba34
-        jl L_0050b836 //0050ba3a
-        fld dword ptr [esp + 0x5c] //0050ba40
-        inc ecx //0050ba44
-        cmp ecx, 2 //0050ba45
-        jl L_0050b7f5 //0050ba48
-        fstp st(0) //0050ba4e
-        fstp st(1) //0050ba50
-        fstp st(0) //0050ba52
-        fld dword ptr [esp + 0x38] //0050ba54
-        mov eax, dword ptr [raceReplay + 0x94] //0050ba58
-        lea ebp, [esp + 0x98] //0050ba5d
-        fstp dword ptr [esp + 0xa4] //0050ba64
-        fld dword ptr [esp + 0x34] //0050ba6b
-        fstp dword ptr [esp + 0xa8] //0050ba6f
-        fld dword ptr [esp + 0x30] //0050ba76
-        fstp dword ptr [esp + 0xac] //0050ba7a
-        fld dword ptr [esp + 0x2c] //0050ba81
-        fstp dword ptr [esp + 0xb0] //0050ba85
-        mov ecx, dword ptr [eax + 0x14] //0050ba8c
-        mov edi, dword ptr [ecx] //0050ba8f
-        push 0x30 //0050ba91
-        push ebp //0050ba93
-        call dword ptr [edi + 4] //0050ba94
-        inc ebx //0050ba97
-        mov eax, dword ptr [raceReplay + 0x94] //0050ba98
-        cmp ebx, dword ptr [eax + 4] //0050ba9d
-        jl L_0050b155 //0050baa0
-        mov ebx, dword ptr [esp + 4] //0050baa6
-        mov edi, dword ptr [esp + 8] //0050baaa
-        mov ebp, dword ptr [esp + 0xc] //0050baae
-L_0050bab2:
-        xor ecx, ecx //0050bab2
-        cmp dword ptr [eax + 8], 0 //0050bab4
-        jle L_0050bbae //0050bab8
-        mov dword ptr [esp + 4], ebx //0050babe
-        mov ebx, ecx //0050bac2
-        mov dword ptr [esp], esi //0050bac4
-        mov dword ptr [esp + 8], edi //0050bac7
-        mov dword ptr [esp + 0xc], ebp //0050bacb
-        mov ebp, eax //0050bacf
-L_0050bad1:
-        mov ecx, ebx //0050bad1
-        call lrcTarget_004deaa0 //0050bad3
-        test ebx, ebx //0050bad8
-        jl L_0050bbe7 //0050bada
-        mov edx, dword ptr [ebp + 0x6c] //0050bae0
-        mov edx, dword ptr [edx + ebx*4] //0050bae3
-L_0050bae6:
-        test edx, edx //0050bae6
-        je L_0050bbbe //0050bae8
-        lea esi, [ebp + 0x54] //0050baee
-        mov edx, dword ptr [ebp + 0x5c] //0050baf1
-        mov ecx, dword ptr [eax + 0x90] //0050baf4
-        mov dword ptr [esp + 0x10], esi //0050bafa
-        lea esi, [ebx + ebx] //0050bafe
-        fld dword ptr [edx + ebx*4] //0050bb01
-        fstp dword ptr [esp + 0x18] //0050bb04
-        call lrcTarget_004deb74 //0050bb08
-        fstp dword ptr [esp + 0x14] //0050bb0d
-        fld dword ptr [esp + 0x18] //0050bb11
-        lea edx, [ebx + ebx] //0050bb15
-        mov eax, dword ptr [ebp + 0x40] //0050bb18
-        fsubr dword ptr [esp + 0x14] //0050bb1b
-        mov edi, dword ptr [eax + edx*8] //0050bb1f
-        mov ecx, dword ptr [eax + edx*8 + 8] //0050bb22
-        fst dword ptr [esp + 0x18] //0050bb26
-        fld dword ptr [eax + edx*8 + 0xc] //0050bb2a
-        fsub dword ptr [edi + ecx*4] //0050bb2e
-        fadd st, st(1) //0050bb31
-        fstp dword ptr [eax + edx*8 + 0xc] //0050bb33
-        fstp dword ptr [edi + ecx*4] //0050bb37
-        mov edi, dword ptr [eax + edx*8 + 8] //0050bb3a
-        inc edi //0050bb3e
-        cmp edi, dword ptr [eax + edx*8 + 4] //0050bb3f
-        jl L_0050bb4f //0050bb43
-        mov dword ptr [eax + edx*8 + 8], 0 //0050bb45
-        jmp L_0050bb53 //0050bb4d
-L_0050bb4f:
-        mov dword ptr [eax + edx*8 + 8], edi //0050bb4f
-L_0050bb53:
-        mov edi, dword ptr [ebp + 0x40] //0050bb53
-        fild dword ptr [edi + edx*8 + 4] //0050bb56
-        fdivr dword ptr [edi + edx*8 + 0xc] //0050bb5a
-        lea edx, [esp + 0x164] //0050bb5e
-        fld dword ptr [esp + 0x18] //0050bb65
-        fstp dword ptr [esp + 0x164] //0050bb69
-        fstp dword ptr [esp + 0x168] //0050bb70
-        mov ecx, dword ptr [ebp + 0x18] //0050bb77
-        mov edi, dword ptr [ecx] //0050bb7a
-        push 8 //0050bb7c
-        push edx //0050bb7e
-        call dword ptr [edi + 4] //0050bb7f
-        mov edx, dword ptr [esp + 0x10] //0050bb82
-        mov edi, dword ptr [edx + 8] //0050bb86
-        fld dword ptr [esp + 0x14] //0050bb89
-        fstp dword ptr [edi + esi*2] //0050bb8d
-L_0050bb90:
-        inc ebx //0050bb90
-        cmp ebx, dword ptr [ebp + 8] //0050bb91
-        jl L_0050bad1 //0050bb94
-        mov ebx, dword ptr [esp + 4] //0050bb9a
-        mov esi, dword ptr [esp] //0050bb9e
-        mov edi, dword ptr [esp + 8] //0050bba1
-        mov ebp, dword ptr [esp + 0xc] //0050bba5
-        mov eax, dword ptr [raceReplay + 0x94] //0050bba9
-L_0050bbae:
-        mov ecx, eax //0050bbae
-        call lrcFn_0050bd44 //0050bbb0
-L_0050bbb5:
-        add esp, 0x18c //0050bbb5
-        ret 4 //0050bbbb
-L_0050bbbe:
-        call lrcTarget_004deaac //0050bbbe
-        xor edx, edx //0050bbc3
-        lea esi, [esp + 0x90] //0050bbc5
-        mov dword ptr [esp + 0x90], edx //0050bbcc
-        mov dword ptr [esp + 0x94], edx //0050bbd3
-        mov ecx, dword ptr [ebp + 0x18] //0050bbda
-        mov edi, dword ptr [ecx] //0050bbdd
-        push 8 //0050bbdf
-        push esi //0050bbe1
-        call dword ptr [edi + 4] //0050bbe2
-        jmp L_0050bb90 //0050bbe5
-L_0050bbe7:
-        mov edx, dword ptr [ebp + 0x84] //0050bbe7
-        jmp L_0050bae6 //0050bbed
-L_0050bbf2:
-        cmp eax, dword ptr [ebp + 0x22c] //0050bbf2
-        jne L_0050b1d0 //0050bbf8
-        mov eax, dword ptr [ebp] //0050bbfe
-        mov ecx, ebp //0050bc01
-        push 0x10000001 //0050bc03
-        call dword ptr [eax + 0x78] //0050bc08
-        movzx eax, al //0050bc0b
-        test eax, eax //0050bc0e
-        je L_0050b1d0 //0050bc10
-        push dword ptr [ebp + 0x4ac] //0050bc16
-        mov ecx, ebp //0050bc1c
-        call lrcTarget_004a7784 //0050bc1e
-        fld dword ptr [ebp + 0x528] //0050bc23
-        fmulp st(1), st //0050bc29
-        fstp dword ptr [esp + 0xb4] //0050bc2b
-        jmp L_0050b1d0 //0050bc32
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00583784() { //original 00583784, 102 instructions
     __asm {
         push edi //00583784
@@ -165963,512 +157827,6 @@ extern "C" __declspec(naked) void lrcFn_00500bb4() { //original 00500bb4, 3 inst
         call lrcFn_0050057c //00500bb4
         mov eax, 1 //00500bb9
         ret  //00500bbe
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00501860() { //original 00501860, 249 instructions
-    __asm {
-        push ebp //00501860
-        mov ebp, esp //00501861
-        push -1 //00501863
-        push 0 //00501865
-        xor eax, eax //0050186a
-        push eax //00501870
-        // 00501871 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x50 //00501878
-        mov dword ptr [ebp - 0x10], esp //0050187b
-        mov dword ptr [ebp - 0x28], edi //0050187e
-        mov dword ptr [ebp - 0x24], esi //00501881
-        mov dword ptr [ebp - 0x20], ebx //00501884
-        mov edi, dword ptr [ebp + 8] //00501887
-        mov dword ptr [ebp - 0x14], ecx //0050188a
-        call lrcFn_005016c8 //0050188d
-        test edi, edi //00501892
-        je L_0050189d //00501894
-        movzx eax, byte ptr [edi] //00501896
-        test eax, eax //00501899
-        jne L_005018b2 //0050189b
-L_0050189d:
-        xor eax, eax //0050189d
-        mov edi, dword ptr [ebp - 0x28] //0050189f
-        mov ecx, dword ptr [ebp - 0xc] //005018a2
-        // 005018a5 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //005018ac
-        pop ebp //005018ae
-        ret 4 //005018af
-L_005018b2:
-        mov eax, dword ptr [ebp - 0x14] //005018b2
-        lea edx, [eax + 0x14] //005018b5
-        mov dword ptr [ebp - 0x18], edx //005018b8
-        xor eax, eax //005018bb
-        mov dh, byte ptr [edi] //005018bd
-        mov ecx, edi //005018bf
-        test dh, dh //005018c1
-        je L_005018cd //005018c3
-L_005018c5:
-        inc ecx //005018c5
-        inc eax //005018c6
-        mov dl, byte ptr [ecx] //005018c7
-        test dl, dl //005018c9
-        jne L_005018c5 //005018cb
-L_005018cd:
-        mov esi, eax //005018cd
-        inc esi //005018cf
-        mov edx, dword ptr [ebp - 0x14] //005018d0
-        cmp esi, dword ptr [edx + 0x14] //005018d3
-        jg L_005018e0 //005018d6
-        mov ebx, dword ptr [edx + 0x1c] //005018d8
-        mov dword ptr [edx + 0x18], esi //005018db
-        jmp L_0050190d //005018de
-L_005018e0:
-        mov ecx, dword ptr [edx + 0x20] //005018e0
-        mov ebx, dword ptr [ecx] //005018e3
-        mov dword ptr [ebp - 0x1c], ecx //005018e5
-        push esi //005018e8
-        push dword ptr [edx + 0x1c] //005018e9
-        call dword ptr [ebx + 0x20] //005018ec
-        mov ebx, eax //005018ef
-        mov ecx, dword ptr [ebp - 0x1c] //005018f1
-        mov edx, dword ptr [ecx] //005018f4
-        push ebx //005018f6
-        call dword ptr [edx + 8] //005018f7
-        test ebx, ebx //005018fa
-        je L_00501918 //005018fc
-        mov edx, dword ptr [ebp - 0x14] //005018fe
-        shr eax, 0 //00501901
-        mov dword ptr [edx + 0x18], esi //00501904
-        mov dword ptr [edx + 0x14], eax //00501907
-        mov dword ptr [edx + 0x1c], ebx //0050190a
-L_0050190d:
-        push esi //0050190d
-        push edi //0050190e
-        push ebx //0050190f
-        call lrcTarget_007bde60 //00501910
-        add esp, 0xc //00501915
-L_00501918:
-        mov eax, dword ptr [ebp - 0x14] //00501918
-        mov ecx, dword ptr [eax + 0x18] //0050191b
-        test ecx, ecx //0050191e
-        jle L_00501b4c //00501920
-        lea edx, [ecx - 1] //00501926
-L_00501929:
-        mov eax, dword ptr [eax + 0x1c] //00501929
-        movzx edx, byte ptr [edx + eax - 1] //0050192c
-        cmp edx, 0x5c //00501931
-        je L_00501ab2 //00501934
-        test ecx, ecx //0050193a
-        jle L_00501b45 //0050193c
-        dec ecx //00501942
-L_00501943:
-        movzx eax, byte ptr [ecx + eax - 1] //00501943
-        cmp eax, 0x2f //00501948
-        je L_00501ab2 //0050194b
-        lea eax, [ebp - 0x44] //00501951
-        mov ecx, dword ptr [raceEditor + 0x4434] //00501954
-        mov edx, 0 //0050195a
-        mov dword ptr [ebp - 0x4c], eax //0050195f
-        mov dword ptr [ebp - 0x3c], edx //00501962
-        mov dword ptr [ebp - 0x40], edx //00501965
-        mov dword ptr [ebp - 0x44], edx //00501968
-        mov dword ptr [ebp - 0x38], ecx //0050196b
-        mov dword ptr [ebp - 4], 0 //0050196e
-        mov eax, offset raceText_punctuation_2 //00501975
-        test eax, eax //0050197a
-        je L_005019d2 //0050197c
-        mov eax, dword ptr [ebp - 0x44] //00501982
-        cmp eax, 2 //00501985
-        jl L_00501996 //00501988
-        mov dword ptr [ebp - 0x40], 2 //0050198a
-        mov ebx, dword ptr [ebp - 0x3c] //00501991
-        jmp L_005019c7 //00501994
-L_00501996:
-        mov esi, dword ptr [ebp - 0x38] //00501996
-        mov eax, dword ptr [esi] //00501999
-        mov ecx, esi //0050199b
-        push 2 //0050199d
-        push dword ptr [ebp - 0x3c] //0050199f
-        call dword ptr [eax + 0x20] //005019a2
-        mov ebx, eax //005019a5
-        mov edx, dword ptr [esi] //005019a7
-        mov ecx, esi //005019a9
-        push ebx //005019ab
-        call dword ptr [edx + 8] //005019ac
-        test ebx, ebx //005019af
-        je L_005019d2 //005019b1
-        mov dword ptr [ebp - 0x40], 2 //005019b7
-        shr eax, 0 //005019be
-        mov dword ptr [ebp - 0x44], eax //005019c1
-        mov dword ptr [ebp - 0x3c], ebx //005019c4
-L_005019c7:
-        mov edx, offset raceText_punctuation_2 //005019c7
-        movzx ecx, word ptr [edx] //005019cc
-        mov word ptr [ebx], cx //005019cf
-L_005019d2:
-        mov dword ptr [ebp - 4], 1 //005019d2
-        lea edx, [ebp - 0x5c] //005019d9
-        lea eax, [ebp - 0x44] //005019dc
-        mov ecx, dword ptr [ebp - 0x18] //005019df
-        push eax //005019e2
-        push edx //005019e3
-        call lrcTarget_00795cc4 //005019e4
-        mov dword ptr [ebp - 4], 2 //005019e9
-        mov edi, dword ptr [ebp - 0x54] //005019f0
-        test edi, edi //005019f3
-        je L_00501b3b //005019f5
-        cmp dword ptr [ebp - 0x58], 0 //005019fb
-        jle L_00501b3b //005019ff
-L_00501a05:
-        test edi, edi //00501a05
-        je L_00501aea //00501a07
-        xor eax, eax //00501a0d
-        mov dh, byte ptr [edi] //00501a0f
-        mov ecx, edi //00501a11
-        test dh, dh //00501a13
-        je L_00501a1f //00501a15
-L_00501a17:
-        inc ecx //00501a17
-        inc eax //00501a18
-        mov dl, byte ptr [ecx] //00501a19
-        test dl, dl //00501a1b
-        jne L_00501a17 //00501a1d
-L_00501a1f:
-        mov esi, eax //00501a1f
-        inc esi //00501a21
-        mov edx, dword ptr [ebp - 0x14] //00501a22
-        cmp esi, dword ptr [edx + 0x14] //00501a25
-        jg L_00501a32 //00501a28
-        mov ebx, dword ptr [edx + 0x1c] //00501a2a
-        mov dword ptr [edx + 0x18], esi //00501a2d
-        jmp L_00501a5f //00501a30
-L_00501a32:
-        mov ecx, dword ptr [edx + 0x20] //00501a32
-        mov ebx, dword ptr [ecx] //00501a35
-        mov dword ptr [ebp - 0x1c], ecx //00501a37
-        push esi //00501a3a
-        push dword ptr [edx + 0x1c] //00501a3b
-        call dword ptr [ebx + 0x20] //00501a3e
-        mov ebx, eax //00501a41
-        mov ecx, dword ptr [ebp - 0x1c] //00501a43
-        mov edx, dword ptr [ecx] //00501a46
-        push ebx //00501a48
-        call dword ptr [edx + 8] //00501a49
-        test ebx, ebx //00501a4c
-        je L_00501a6a //00501a4e
-        mov edx, dword ptr [ebp - 0x14] //00501a50
-        shr eax, 0 //00501a53
-        mov dword ptr [edx + 0x18], esi //00501a56
-        mov dword ptr [edx + 0x14], eax //00501a59
-        mov dword ptr [edx + 0x1c], ebx //00501a5c
-L_00501a5f:
-        push esi //00501a5f
-        push edi //00501a60
-        push ebx //00501a61
-        call lrcTarget_007bde60 //00501a62
-        add esp, 0xc //00501a67
-L_00501a6a:
-        lea eax, [ebp - 0x5c] //00501a6a
-        mov dword ptr [ebp - 0x2c], eax //00501a6d
-        mov dword ptr [ebp - 4], 3 //00501a70
-        mov dword ptr [ebp - 4], 1 //00501a77
-        mov eax, dword ptr [ebp - 0x54] //00501a7e
-        test eax, eax //00501a81
-        je L_00501a8e //00501a83
-        mov ecx, dword ptr [ebp - 0x50] //00501a85
-        mov edx, dword ptr [ecx] //00501a88
-        push eax //00501a8a
-        call dword ptr [edx + 0x24] //00501a8b
-L_00501a8e:
-        lea eax, [ebp - 0x44] //00501a8e
-        mov dword ptr [ebp - 0x34], eax //00501a91
-        mov dword ptr [ebp - 4], 4 //00501a94
-        mov dword ptr [ebp - 4], 0xffffffff //00501a9b
-        mov eax, dword ptr [ebp - 0x3c] //00501aa2
-        test eax, eax //00501aa5
-        je L_00501ab2 //00501aa7
-        mov ecx, dword ptr [ebp - 0x38] //00501aa9
-        mov edx, dword ptr [ecx] //00501aac
-        push eax //00501aae
-        call dword ptr [edx + 0x24] //00501aaf
-L_00501ab2:
-        push offset raceText_pfl //00501ab2
-        mov ecx, dword ptr [ebp - 0x14] //00501ab7
-        call lrcTarget_00501b54 //00501aba
-        push offset raceText_pfl_bin //00501abf
-        mov ecx, dword ptr [ebp - 0x14] //00501ac4
-        call lrcTarget_00501b54 //00501ac7
-        mov eax, 1 //00501acc
-        mov edi, dword ptr [ebp - 0x28] //00501ad1
-        mov esi, dword ptr [ebp - 0x24] //00501ad4
-        mov ebx, dword ptr [ebp - 0x20] //00501ad7
-        mov ecx, dword ptr [ebp - 0xc] //00501ada
-        // 00501add dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00501ae4
-        pop ebp //00501ae6
-        ret 4 //00501ae7
-L_00501aea:
-        mov eax, dword ptr [ebp - 0x14] //00501aea
-        cmp dword ptr [eax + 0x14], 0 //00501aed
-        jle L_00501aff //00501af1
-        mov ebx, dword ptr [eax + 0x1c] //00501af3
-        mov dword ptr [eax + 0x18], 1 //00501af6
-        jmp L_00501b33 //00501afd
-L_00501aff:
-        mov esi, dword ptr [eax + 0x20] //00501aff
-        mov edx, dword ptr [esi] //00501b02
-        push 1 //00501b04
-        mov ecx, esi //00501b06
-        push dword ptr [eax + 0x1c] //00501b08
-        call dword ptr [edx + 0x20] //00501b0b
-        mov ebx, eax //00501b0e
-        mov edx, dword ptr [esi] //00501b10
-        mov ecx, esi //00501b12
-        push ebx //00501b14
-        call dword ptr [edx + 8] //00501b15
-        test ebx, ebx //00501b18
-        je L_00501a6a //00501b1a
-        mov edx, dword ptr [ebp - 0x14] //00501b20
-        shr eax, 0 //00501b23
-        mov dword ptr [edx + 0x18], 1 //00501b26
-        mov dword ptr [edx + 0x14], eax //00501b2d
-        mov dword ptr [edx + 0x1c], ebx //00501b30
-L_00501b33:
-        mov byte ptr [ebx], 0 //00501b33
-        jmp L_00501a6a //00501b36
-L_00501b3b:
-        mov edi, offset raceText_empty //00501b3b
-        jmp L_00501a05 //00501b40
-L_00501b45:
-        xor ecx, ecx //00501b45
-        jmp L_00501943 //00501b47
-L_00501b4c:
-        xor edx, edx //00501b4c
-        jmp L_00501929 //00501b4e
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00437ea4() { //original 00437ea4, 12 instructions
-    __asm {
-        movzx eax, byte ptr [raceAudioSystem + 0x64] //00437ea4
-        test al, 1 //00437eab
-        jne L_00437ece //00437ead
-        or eax, 0xffffff01 //00437eaf
-        mov ecx, offset raceAudioSystem + 0x68 //00437eb4
-        mov byte ptr [raceAudioSystem + 0x64], al //00437eb9
-        call lrcFn_00437ed4 //00437ebe
-        push dword ptr [lrcPtr_00437d90_v] //00437ec3
-        call lrcTarget_007be280 //00437ec8
-        pop ecx //00437ecd
-L_00437ece:
-        mov eax, offset raceAudioSystem + 0x68 //00437ece
-        ret  //00437ed3
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00502718() { //original 00502718, 181 instructions
-    __asm {
-        push edi //00502718
-        push esi //00502719
-        push ebp //0050271a
-        push ebx //0050271b
-        push esi //0050271c
-        mov esi, ecx //0050271d
-        push dword ptr [esp + 0x18] //0050271f
-        mov ecx, esi //00502723
-        call lrcFn_005026ec //00502725
-        mov ebp, eax //0050272a
-        test ebp, ebp //0050272c
-        je L_00502739 //0050272e
-        cmp ebp, dword ptr [esi + 0x10] //00502730
-        je L_0050284a //00502733
-L_00502739:
-        call lrcFn_00437ea4 //00502739
-        mov ebx, eax //0050273e
-        mov edx, offset raceText_empty //00502740
-        test edx, edx //00502745
-        je L_005028c5 //00502747
-        cmp dword ptr [ebx], 0 //0050274d
-        jle L_0050275e //00502750
-        mov dword ptr [ebx + 4], 1 //00502752
-        mov edi, dword ptr [ebx + 8] //00502759
-        jmp L_0050278c //0050275c
-L_0050275e:
-        mov ecx, dword ptr [ebx + 0xc] //0050275e
-        mov edx, dword ptr [ecx] //00502761
-        mov dword ptr [esp], ecx //00502763
-        push 1 //00502766
-        push dword ptr [ebx + 8] //00502768
-        call dword ptr [edx + 0x20] //0050276b
-        mov edi, eax //0050276e
-        mov ecx, dword ptr [esp] //00502770
-        mov edx, dword ptr [ecx] //00502773
-        push edi //00502775
-        call dword ptr [edx + 8] //00502776
-        test edi, edi //00502779
-        je L_00502796 //0050277b
-        mov dword ptr [ebx + 4], 1 //0050277d
-        shr eax, 0 //00502784
-        mov dword ptr [ebx], eax //00502787
-        mov dword ptr [ebx + 8], edi //00502789
-L_0050278c:
-        mov edx, offset raceText_empty //0050278c
-        movzx ebx, byte ptr [edx] //00502791
-        mov byte ptr [edi], bl //00502794
-L_00502796:
-        mov ecx, dword ptr [esi + 0x10] //00502796
-        test ecx, ecx //00502799
-        je L_005027a2 //0050279b
-        call lrcFn_005010b4 //0050279d
-L_005027a2:
-        mov dword ptr [esi + 0x10], ebp //005027a2
-        test ebp, ebp //005027a5
-        je L_0050286e //005027a7
-        mov ecx, ebp //005027ad
-        call lrcTarget_005015a0 //005027af
-        movzx eax, al //005027b4
-        test eax, eax //005027b7
-        jne L_005027ce //005027b9
-        mov ecx, dword ptr [esi + 0x10] //005027bb
-        call lrcFn_00500e48 //005027be
-        movzx eax, al //005027c3
-        test eax, eax //005027c6
-        je L_00502857 //005027c8
-L_005027ce:
-        call lrcFn_00437ea4 //005027ce
-        mov ebx, eax //005027d3
-        mov edx, dword ptr [esi + 0x10] //005027d5
-        mov edi, dword ptr [edx + 0xc] //005027d8
-        test edi, edi //005027db
-        je L_005028bb //005027dd
-        cmp dword ptr [edx + 8], 0 //005027e3
-        jle L_005028bb //005027e7
-L_005027ed:
-        test edi, edi //005027ed
-        je L_00502878 //005027ef
-        xor eax, eax //005027f5
-        mov dh, byte ptr [edi] //005027f7
-        mov ecx, edi //005027f9
-        test dh, dh //005027fb
-        je L_00502807 //005027fd
-L_005027ff:
-        inc ecx //005027ff
-        inc eax //00502800
-        mov dl, byte ptr [ecx] //00502801
-        test dl, dl //00502803
-        jne L_005027ff //00502805
-L_00502807:
-        mov esi, eax //00502807
-        inc esi //00502809
-        cmp esi, dword ptr [ebx] //0050280a
-        jg L_00502816 //0050280c
-        mov dword ptr [ebx + 4], esi //0050280e
-        mov ebp, dword ptr [ebx + 8] //00502811
-        jmp L_0050283f //00502814
-L_00502816:
-        mov ecx, dword ptr [ebx + 0xc] //00502816
-        mov edx, dword ptr [ecx] //00502819
-        mov dword ptr [esp], ecx //0050281b
-        push esi //0050281e
-        push dword ptr [ebx + 8] //0050281f
-        call dword ptr [edx + 0x20] //00502822
-        mov ebp, eax //00502825
-        mov ecx, dword ptr [esp] //00502827
-        mov edx, dword ptr [ecx] //0050282a
-        push ebp //0050282c
-        call dword ptr [edx + 8] //0050282d
-        test ebp, ebp //00502830
-        je L_0050284a //00502832
-        mov dword ptr [ebx + 4], esi //00502834
-        shr eax, 0 //00502837
-        mov dword ptr [ebx], eax //0050283a
-        mov dword ptr [ebx + 8], ebp //0050283c
-L_0050283f:
-        push esi //0050283f
-        push edi //00502840
-        push ebp //00502841
-        call lrcTarget_007bde60 //00502842
-        add esp, 0xc //00502847
-L_0050284a:
-        mov eax, 1 //0050284a
-        pop ecx //0050284f
-        pop ebx //00502850
-        pop ebp //00502851
-        pop esi //00502852
-        pop edi //00502853
-        ret 4 //00502854
-L_00502857:
-        mov ecx, dword ptr [esi + 0x10] //00502857
-        test ecx, ecx //0050285a
-        je L_0050286e //0050285c
-        je L_00502867 //0050285e
-        push 1 //00502860
-        call lrcFn_00501608 //00502862
-L_00502867:
-        mov dword ptr [esi + 0x10], 0 //00502867
-L_0050286e:
-        xor eax, eax //0050286e
-        pop ecx //00502870
-        pop ebx //00502871
-        pop ebp //00502872
-        pop esi //00502873
-        pop edi //00502874
-        ret 4 //00502875
-L_00502878:
-        cmp dword ptr [ebx], 0 //00502878
-        jle L_00502889 //0050287b
-        mov dword ptr [ebx + 4], 1 //0050287d
-        mov ebp, dword ptr [ebx + 8] //00502884
-        jmp L_005028b5 //00502887
-L_00502889:
-        mov esi, dword ptr [ebx + 0xc] //00502889
-        mov edx, dword ptr [esi] //0050288c
-        mov ecx, esi //0050288e
-        push 1 //00502890
-        push dword ptr [ebx + 8] //00502892
-        call dword ptr [edx + 0x20] //00502895
-        mov ebp, eax //00502898
-        mov edx, dword ptr [esi] //0050289a
-        mov ecx, esi //0050289c
-        push ebp //0050289e
-        call dword ptr [edx + 8] //0050289f
-        test ebp, ebp //005028a2
-        je L_0050284a //005028a4
-        mov dword ptr [ebx + 4], 1 //005028a6
-        shr eax, 0 //005028ad
-        mov dword ptr [ebx], eax //005028b0
-        mov dword ptr [ebx + 8], ebp //005028b2
-L_005028b5:
-        mov byte ptr [ebp], 0 //005028b5
-        jmp L_0050284a //005028b9
-L_005028bb:
-        mov edi, offset raceText_empty //005028bb
-        jmp L_005027ed //005028c0
-L_005028c5:
-        cmp dword ptr [ebx], 0 //005028c5
-        jle L_005028d6 //005028c8
-        mov dword ptr [ebx + 4], 1 //005028ca
-        mov edi, dword ptr [ebx + 8] //005028d1
-        jmp L_00502908 //005028d4
-L_005028d6:
-        mov ecx, dword ptr [ebx + 0xc] //005028d6
-        mov edx, dword ptr [ecx] //005028d9
-        mov dword ptr [esp], ecx //005028db
-        push 1 //005028de
-        push dword ptr [ebx + 8] //005028e0
-        call dword ptr [edx + 0x20] //005028e3
-        mov edi, eax //005028e6
-        mov ecx, dword ptr [esp] //005028e8
-        mov edx, dword ptr [ecx] //005028eb
-        push edi //005028ed
-        call dword ptr [edx + 8] //005028ee
-        test edi, edi //005028f1
-        je L_00502796 //005028f3
-        mov dword ptr [ebx + 4], 1 //005028f9
-        shr eax, 0 //00502900
-        mov dword ptr [ebx], eax //00502903
-        mov dword ptr [ebx + 8], edi //00502905
-L_00502908:
-        mov byte ptr [edi], 0 //00502908
-        jmp L_00502796 //0050290b
     }
 }
 
@@ -168312,7 +159670,7 @@ extern "C" __declspec(naked) void lrcFn_0046ca38() { //original 0046ca38, 1542 i
         mov edx, dword ptr [ebp - 0x38] //0046cb05
         mov ecx, eax //0046cb08
         push edx //0046cb0a
-        call lrcFn_00458324 //0046cb0b
+        call findRoadSpline //0046cb0b
         mov dword ptr [ebp - 0x34], eax //0046cb10
         test eax, eax //0046cb13
         je L_0046dd82 //0046cb15
@@ -169267,7 +160625,7 @@ L_0046d4ae:
         mov edx, dword ptr [ebp - 0x38] //0046d599
         mov ecx, eax //0046d59c
         push edx //0046d59e
-        call lrcFn_00456c8c //0046d59f
+        call findRoad //0046d59f
         mov esi, eax //0046d5a4
         call lrcTarget_004566a0 //0046d5a6
         lea edi, [ebp - 0xd0] //0046d5ab
@@ -169978,7 +161336,7 @@ extern "C" __declspec(naked) void lrcFn_004720e0() { //original 004720e0, 164 in
         push ebp //004720e0
         sub esp, 0x18 //004720e1
         xor ecx, ecx //004720e4
-        call lrcFn_0049d56c //004720e6
+        call bindEffectOwner //004720e6
         xor ecx, ecx //004720eb
         mov edx, dword ptr [raceVehiclePhysics + 0x10] //004720ed
         test edx, edx //004720f3
@@ -170887,7 +162245,7 @@ extern "C" __declspec(naked) void lrcFn_0050afe0() { //original 0050afe0, 25 ins
         mov byte ptr [raceReplayRecording], 1 //0050b004
         mov ecx, dword ptr [raceReplay + 0x94] //0050b00b
         mov dword ptr [raceReplay + 0xc4], 0 //0050b011
-        call lrcFn_0050a57c //0050b01b
+        call beginReplayRecording //0050b01b
         xor eax, eax //0050b020
         cmp dword ptr [raceReplay + 0xcc], 0 //0050b022
         jle L_0050b042 //0050b029
@@ -171263,20 +162621,6 @@ L_004d04a7:
         mov dword ptr [edx + 0x10], 0 //004d04a7
         add esp, 0xc //004d04ae
         ret 4 //004d04b1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0051707c() { //original 0051707c, 2 instructions
-    __asm {
-        movzx eax, byte ptr [raceInput + 0x8] //0051707c
-        ret  //00517083
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00517084() { //original 00517084, 2 instructions
-    __asm {
-        movzx eax, byte ptr [raceInputEnabled] //00517084
-        ret  //0051708b
     }
 }
 
@@ -176468,7 +167812,7 @@ L_004eb380:
         push 0 //004eb385
         mov ecx, eax //004eb387
         push ebx //004eb389
-        call lrcFn_004f5d18 //004eb38a
+        call addGarageCar //004eb38a
         mov eax, dword ptr [ebp - 0x14] //004eb38f
         mov eax, dword ptr [eax + 0x18] //004eb392
 L_004eb395:
@@ -176742,7 +168086,7 @@ L_004eb64b:
         mov ecx, dword ptr [ebp - 0x1c] //004eb677
         push 1 //004eb67a
         push dword ptr [edi] //004eb67c
-        call lrcFn_004f5d18 //004eb67e
+        call addGarageCar //004eb67e
         mov ecx, dword ptr [racePlayers + 0x1c0] //004eb683
         mov eax, dword ptr [ecx] //004eb689
         call dword ptr [eax + 4] //004eb68b
@@ -176757,7 +168101,7 @@ L_004eb64b:
         mov ecx, eax //004eb6b1
         push edx //004eb6b3
         push edx //004eb6b4
-        call lrcFn_004fb144 //004eb6b5
+        call enableGarageCar //004eb6b5
         jmp L_004eb3a1 //004eb6ba
 L_004eb6bf:
         mov eax, ebx //004eb6bf
@@ -177427,14 +168771,14 @@ extern "C" __declspec(naked) void lrcFn_00514304() { //original 00514304, 285 in
         movzx eax, byte ptr [raceReplay + 0x1f8] //0051430a
         test eax, eax //00514311
         je L_00514338 //00514313
-        call lrcFn_00501720 //00514315
+        call savedProfiles //00514315
         push 1 //0051431a
         mov ecx, eax //0051431c
         call lrcTarget_00502d48 //0051431e
-        call lrcFn_00501720 //00514323
+        call savedProfiles //00514323
         push 0 //00514328
         mov ecx, eax //0051432a
-        call lrcFn_00502910 //0051432c
+        call saveProfile //0051432c
         mov byte ptr [raceReplay + 0x1f8], 0 //00514331
 L_00514338:
         mov eax, dword ptr [ebp + 0x20] //00514338
@@ -181121,7 +172465,7 @@ L_005d95f0:
         mov edi, dword ptr [esp + 0x20] //005d95f9
         jmp L_005d96f8 //005d95fd
 L_005d9602:
-        call lrcFn_005cde38 //005d9602
+        call dialogSettings //005d9602
         fld dword ptr [eax] //005d9607
         fstp dword ptr [esp + 0x18] //005d9609
         fld dword ptr [eax + 4] //005d960d
@@ -184969,54 +176313,6 @@ L_00892dc3:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005016c8() { //original 005016c8, 38 instructions
-    __asm {
-        push ebx //005016c8
-        push esi //005016c9
-        mov ebx, ecx //005016ca
-        xor ecx, ecx //005016cc
-        mov eax, dword ptr [ebx + 4] //005016ce
-        test eax, eax //005016d1
-        jle L_00501718 //005016d3
-        mov edx, dword ptr [ebx + 8] //005016d5
-        mov dword ptr [esp], esi //005016d8
-        mov esi, ecx //005016db
-L_005016dd:
-        mov ecx, dword ptr [edx + esi*4] //005016dd
-        test ecx, ecx //005016e0
-        je L_005016f3 //005016e2
-        je L_005016f3 //005016e4
-        push 1 //005016e6
-        call lrcFn_00501608 //005016e8
-        mov eax, dword ptr [ebx + 4] //005016ed
-        mov edx, dword ptr [ebx + 8] //005016f0
-L_005016f3:
-        inc esi //005016f3
-        cmp esi, eax //005016f4
-        jl L_005016dd //005016f6
-        mov esi, dword ptr [esp] //005016f8
-L_005016fb:
-        test edx, edx //005016fb
-        je L_00501708 //005016fd
-        mov ecx, dword ptr [ebx + 0xc] //005016ff
-        mov eax, dword ptr [ecx] //00501702
-        push edx //00501704
-        call dword ptr [eax + 0x24] //00501705
-L_00501708:
-        xor eax, eax //00501708
-        mov dword ptr [ebx + 8], eax //0050170a
-        mov dword ptr [ebx + 4], eax //0050170d
-        mov dword ptr [ebx], eax //00501710
-        mov dword ptr [ebx + 0x10], eax //00501712
-        pop ecx //00501715
-        pop ebx //00501716
-        ret  //00501717
-L_00501718:
-        mov edx, dword ptr [ebx + 8] //00501718
-        jmp L_005016fb //0050171b
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00612f90() { //original 00612f90, 11 instructions
     __asm {
         test edx, edx //00612f90
@@ -185876,7 +177172,7 @@ L_0062342b:
         push ebp //0062342b
         mov ecx, ebx //0062342c
         mov edx, edi //0062342e
-        call lrcFn_00623504 //00623430
+        call raceLuaSymbExec //00623430
         mov ebp, eax //00623435
         mov eax, ebp //00623437
         and eax, 0x3f //00623439
@@ -188188,230 +179484,6 @@ L_0065148a:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0042df98() { //original 0042df98, 12 instructions
-    __asm {
-        push ebx //0042df98
-        mov ebx, ecx //0042df99
-        mov ecx, ebx //0042df9b
-        call lrcFn_0065cc0c //0042df9d
-        test byte ptr [esp + 8], 1 //0042dfa2
-        jne L_0042dfad //0042dfa7
-        pop ebx //0042dfa9
-        ret 4 //0042dfaa
-L_0042dfad:
-        mov ecx, ebx //0042dfad
-        call lrcTarget_007a792c //0042dfaf
-        pop ebx //0042dfb4
-        ret 4 //0042dfb5
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006d3b2c() { //original 006d3b2c, 186 instructions
-    __asm {
-        push ebp //006d3b2c
-        mov ebp, esp //006d3b2d
-        push -1 //006d3b2f
-        push 0 //006d3b31
-        xor eax, eax //006d3b36
-        push eax //006d3b3c
-        // 006d3b3d dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x1c //006d3b44
-        mov dword ptr [ebp - 0x10], esp //006d3b47
-        mov dword ptr [ebp - 0x28], edi //006d3b4a
-        mov dword ptr [ebp - 0x24], esi //006d3b4d
-        mov dword ptr [ebp - 0x20], ebx //006d3b50
-        mov edx, 0xffffffff //006d3b53
-        mov dword ptr [ebp - 0x14], ecx //006d3b58
-        xor eax, eax //006d3b5b
-        mov ecx, dword ptr [ecx + 4] //006d3b5d
-        mov dword ptr [ebp - 0x18], ecx //006d3b60
-        test ecx, ecx //006d3b63
-        jle L_006d3ba7 //006d3b65
-        mov ecx, dword ptr [ebp - 0x14] //006d3b67
-        mov esi, dword ptr [ecx + 8] //006d3b6a
-L_006d3b6d:
-        lea ecx, [eax + eax] //006d3b6d
-        add ecx, ecx //006d3b70
-        lea ebx, [ecx + ecx] //006d3b72
-        add ebx, ecx //006d3b75
-        cmp dword ptr [ebx + esi], 0 //006d3b77
-        jne L_006d3b9d //006d3b7b
-        mov edx, eax //006d3b7d
-L_006d3b7f:
-        cmp edx, -1 //006d3b7f
-        je L_006d3ba7 //006d3b82
-L_006d3b84:
-        mov eax, edx //006d3b84
-        mov edi, dword ptr [ebp - 0x28] //006d3b86
-        mov esi, dword ptr [ebp - 0x24] //006d3b89
-        mov ebx, dword ptr [ebp - 0x20] //006d3b8c
-        mov ecx, dword ptr [ebp - 0xc] //006d3b8f
-        // 006d3b92 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //006d3b99
-        pop ebp //006d3b9b
-        ret  //006d3b9c
-L_006d3b9d:
-        inc eax //006d3b9d
-        mov ecx, dword ptr [ebp - 0x18] //006d3b9e
-        cmp eax, ecx //006d3ba1
-        jl L_006d3b6d //006d3ba3
-        jmp L_006d3b7f //006d3ba5
-L_006d3ba7:
-        mov eax, dword ptr [ebp - 0x18] //006d3ba7
-        lea eax, [eax + 1] //006d3baa
-        mov edx, dword ptr [ebp - 0x14] //006d3bad
-        mov edx, dword ptr [edx] //006d3bb0
-        cmp eax, edx //006d3bb2
-        jg L_006d3bbe //006d3bb4
-        mov edx, dword ptr [ebp - 0x14] //006d3bb6
-        mov dword ptr [edx + 4], eax //006d3bb9
-        jmp L_006d3c1c //006d3bbc
-L_006d3bbe:
-        add edx, 8 //006d3bbe
-        cmp eax, edx //006d3bc1
-        mov ebx, dword ptr [ebp - 0x14] //006d3bc3
-        jg L_006d3bca //006d3bc6
-        mov eax, edx //006d3bc8
-L_006d3bca:
-        mov esi, dword ptr [ebx + 0xc] //006d3bca
-        mov ebx, dword ptr [ebx + 8] //006d3bcd
-        add eax, eax //006d3bd0
-        add eax, eax //006d3bd2
-        lea edx, [eax + eax] //006d3bd4
-        add edx, eax //006d3bd7
-        mov eax, dword ptr [esi] //006d3bd9
-        mov ecx, esi //006d3bdb
-        push edx //006d3bdd
-        push ebx //006d3bde
-        call dword ptr [eax + 0x1c] //006d3bdf
-        mov edi, eax //006d3be2
-        mov edx, dword ptr [esi] //006d3be4
-        mov ecx, esi //006d3be6
-        push ebx //006d3be8
-        call dword ptr [edx + 8] //006d3be9
-        mov edx, eax //006d3bec
-        mov ecx, edi //006d3bee
-        and ecx, 0xff //006d3bf0
-        test ecx, ecx //006d3bf6
-        je L_006d3d01 //006d3bf8
-        mov esi, dword ptr [ebp - 0x14] //006d3bfe
-        mov ebx, dword ptr [esi + 4] //006d3c01
-        mov eax, 0xaaaaaaab //006d3c04
-        mul edx //006d3c09
-        shr edx, 3 //006d3c0b
-        mov dword ptr [ebp - 0x18], ebx //006d3c0e
-        mov dword ptr [esi], edx //006d3c11
-        mov dword ptr [esi + 8], ecx //006d3c13
-        lea ecx, [ebx + 1] //006d3c16
-        mov dword ptr [esi + 4], ecx //006d3c19
-L_006d3c1c:
-        mov eax, dword ptr [ebp - 0x18] //006d3c1c
-        lea edx, [eax + 1] //006d3c1f
-        cmp eax, edx //006d3c22
-        mov dword ptr [ebp - 0x1c], edx //006d3c24
-        jge L_006d3c61 //006d3c27
-L_006d3c29:
-        mov eax, dword ptr [ebp - 0x18] //006d3c29
-        lea edx, [eax + eax] //006d3c2c
-        add edx, edx //006d3c2f
-        lea eax, [edx + edx] //006d3c31
-        add eax, edx //006d3c34
-        mov ecx, dword ptr [ebp - 0x14] //006d3c36
-        add eax, dword ptr [ecx + 8] //006d3c39
-        je L_006d3c53 //006d3c3c
-        mov dword ptr [ebp - 4], 1 //006d3c3e
-        mov ecx, eax //006d3c45
-        call lrcFn_007a8884 //006d3c47
-        mov dword ptr [ebp - 4], 0xffffffff //006d3c4c
-L_006d3c53:
-        mov eax, dword ptr [ebp - 0x18] //006d3c53
-        inc eax //006d3c56
-        mov edx, dword ptr [ebp - 0x1c] //006d3c57
-        mov dword ptr [ebp - 0x18], eax //006d3c5a
-        cmp eax, edx //006d3c5d
-        jl L_006d3c29 //006d3c5f
-L_006d3c61:
-        mov ecx, dword ptr [ebp - 0x14] //006d3c61
-        lea ebx, [ecx + 0x10] //006d3c64
-        mov edx, dword ptr [ecx + 0x14] //006d3c67
-        lea esi, [edx + 1] //006d3c6a
-        mov ecx, dword ptr [ecx + 0x10] //006d3c6d
-        cmp esi, ecx //006d3c70
-        jg L_006d3c7f //006d3c72
-        mov ecx, dword ptr [ebp - 0x14] //006d3c74
-        mov dword ptr [ecx + 0x14], esi //006d3c77
-        jmp L_006d3b84 //006d3c7a
-L_006d3c7f:
-        jle L_006d3c9c //006d3c7f
-        add esi, 7 //006d3c81
-        mov eax, 0x80000001 //006d3c84
-        imul esi //006d3c89
-        add edx, esi //006d3c8b
-        sar edx, 2 //006d3c8d
-        sar esi, 0x1f //006d3c90
-        sub edx, esi //006d3c93
-        add edx, edx //006d3c95
-        add edx, edx //006d3c97
-        lea esi, [edx + edx] //006d3c99
-L_006d3c9c:
-        mov eax, dword ptr [ebp - 0x14] //006d3c9c
-        mov ecx, dword ptr [eax + 0x1c] //006d3c9f
-        add esi, esi //006d3ca2
-        mov dword ptr [ebp - 0x1c], ecx //006d3ca4
-        add esi, esi //006d3ca7
-        mov edx, dword ptr [ecx] //006d3ca9
-        push esi //006d3cab
-        push dword ptr [eax + 0x18] //006d3cac
-        call dword ptr [edx + 0x20] //006d3caf
-        mov esi, eax //006d3cb2
-        mov ecx, dword ptr [ebp - 0x1c] //006d3cb4
-        mov edx, dword ptr [ecx] //006d3cb7
-        push esi //006d3cb9
-        call dword ptr [edx + 8] //006d3cba
-        test esi, esi //006d3cbd
-        je L_006d3cdb //006d3cbf
-        shr eax, 2 //006d3cc1
-        mov ecx, dword ptr [ebp - 0x14] //006d3cc4
-        mov edx, dword ptr [ecx + 0x14] //006d3cc7
-        mov dword ptr [ecx + 0x10], eax //006d3cca
-        mov dword ptr [ecx + 0x18], esi //006d3ccd
-        lea esi, [edx + 1] //006d3cd0
-        mov dword ptr [ecx + 0x14], esi //006d3cd3
-        jmp L_006d3b84 //006d3cd6
-L_006d3cdb:
-        mov eax, dword ptr [ebp - 0x14] //006d3cdb
-        lea ecx, [eax + 0x18] //006d3cde
-        lea esi, [eax + 0x14] //006d3ce1
-        push 8 //006d3ce4
-        mov edx, ebx //006d3ce6
-        push 0 //006d3ce8
-        push 4 //006d3cea
-        push 1 //006d3cec
-        push dword ptr [eax + 0x14] //006d3cee
-        push dword ptr [eax + 0x1c] //006d3cf1
-        push esi //006d3cf4
-        call lrcTarget_00796d70 //006d3cf5
-        mov edx, eax //006d3cfa
-        jmp L_006d3b84 //006d3cfc
-L_006d3d01:
-        mov edx, dword ptr [ebp - 0x14] //006d3d01
-        lea ecx, [edx + 8] //006d3d04
-        lea eax, [edx + 4] //006d3d07
-        push 8 //006d3d0a
-        push 0 //006d3d0c
-        push 0xc //006d3d0e
-        push 1 //006d3d10
-        push dword ptr [edx + 4] //006d3d12
-        push dword ptr [edx + 0xc] //006d3d15
-        push eax //006d3d18
-        call lrcTarget_00796d70 //006d3d19
-        mov dword ptr [ebp - 0x18], eax //006d3d1e
-        test eax, eax //006d3d21
-        jl L_006d3c61 //006d3d23
-        jmp L_006d3c1c //006d3d29
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00753c7c() { //original 00753c7c, 182 instructions
     __asm {
         push ebp //00753c7c
@@ -188427,7 +179499,7 @@ extern "C" __declspec(naked) void lrcFn_00753c7c() { //original 00753c7c, 182 in
         mov dword ptr [ebp - 0x20], esi //00753c9d
         mov dword ptr [ebp - 0x1c], ebx //00753ca0
         mov dword ptr [ebp - 0x18], ecx //00753ca3
-        call lrcFn_00753ee0 //00753ca6
+        call releaseGroundMesh //00753ca6
         mov ecx, dword ptr [raceEditor + 0x4430] //00753cab
         mov dword ptr [ebp - 0x28], ecx //00753cb1
         mov eax, dword ptr [ecx] //00753cb4
@@ -188616,36 +179688,6 @@ L_00753ed3:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00753ee0() { //original 00753ee0, 22 instructions
-    __asm {
-        push edi //00753ee0
-        mov edi, ecx //00753ee1
-        mov ecx, dword ptr [edi] //00753ee3
-        test ecx, ecx //00753ee5
-        je L_00753ef7 //00753ee7
-        je L_00753ef1 //00753ee9
-        mov eax, dword ptr [ecx] //00753eeb
-        push 1 //00753eed
-        call dword ptr [eax] //00753eef
-L_00753ef1:
-        mov dword ptr [edi], 0 //00753ef1
-L_00753ef7:
-        mov edx, dword ptr [edi + 4] //00753ef7
-        test edx, edx //00753efa
-        je L_00753f0a //00753efc
-        mov ecx, dword ptr [raceEditor + 0x4430] //00753efe
-        mov eax, dword ptr [ecx] //00753f04
-        push edx //00753f06
-        call dword ptr [eax + 0x24] //00753f07
-L_00753f0a:
-        xor eax, eax //00753f0a
-        mov dword ptr [edi + 4], eax //00753f0c
-        mov dword ptr [edi + 8], eax //00753f0f
-        pop edi //00753f12
-        ret  //00753f13
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00653c0c() { //original 00653c0c, 47 instructions
     __asm {
         push edi //00653c0c
@@ -188676,7 +179718,7 @@ L_00653c40:
 L_00653c45:
         test ecx, ecx //00653c45
         jl L_00653c56 //00653c47
-        call lrcFn_006539c8 //00653c49
+        call renderRecordAt //00653c49
         mov ecx, dword ptr [eax + 4] //00653c4e
         cmp ecx, 2 //00653c51
         je L_00653c5c //00653c54
@@ -188733,7 +179775,7 @@ L_00653cb4:
 L_00653cb9:
         test ecx, ecx //00653cb9
         jl L_00653ccc //00653cbb
-        call lrcFn_006539c8 //00653cbd
+        call renderRecordAt //00653cbd
         mov ebp, eax //00653cc2
         mov ecx, dword ptr [ebp + 4] //00653cc4
         cmp ecx, 3 //00653cc7
@@ -189151,102 +180193,6 @@ L_004c6999:
         fstp dword ptr [esp + 0x64] //004c69cb
         mov dword ptr [esp + 0x5c], eax //004c69cf
         jmp L_004c6588 //004c69d3
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006539c8() { //original 006539c8, 6 instructions
-    __asm {
-        lea eax, [ecx + ecx*4] //006539c8
-        add eax, eax //006539cb
-        add eax, eax //006539cd
-        add eax, eax //006539cf
-        add eax, dword ptr [raceDialogs + 0x1838] //006539d1
-        ret  //006539d7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_006a58d4() { //original 006a58d4, 75 instructions
-    __asm {
-        push ebx //006a58d4
-        sub esp, 0x38 //006a58d5
-        mov ebx, ecx //006a58d8
-        mov ecx, 1 //006a58da
-        mov edx, 1 //006a58df
-        call lrcFn_0067fc98 //006a58e4
-        mov eax, dword ptr [ebx + 0x40] //006a58e9
-        dec eax //006a58ec
-        test eax, eax //006a58ed
-        jl L_006a59bb //006a58ef
-        lea edx, [eax + eax] //006a58f5
-        add edx, edx //006a58f8
-        lea ecx, [edx + edx*8] //006a58fa
-        mov dword ptr [esp + 8], esi //006a58fd
-        mov esi, ecx //006a5901
-        mov dword ptr [esp + 4], edi //006a5903
-        mov dword ptr [esp], ebp //006a5907
-        mov ebp, ebx //006a590a
-        mov ebx, eax //006a590c
-L_006a590e:
-        mov ecx, dword ptr [ebp] //006a590e
-        mov edx, dword ptr [ebp + 0x44] //006a5911
-        mov edi, dword ptr [ecx] //006a5914
-        push dword ptr [esi + edx + 0x1c] //006a5916
-        call dword ptr [edi + 0x1c] //006a591a
-        movzx eax, al //006a591d
-        test eax, eax //006a5920
-        jne L_006a5931 //006a5922
-        mov edx, 0xa0a0 //006a5924
-        or edx, 0xff000000 //006a5929
-        jmp L_006a595f //006a592f
-L_006a5931:
-        mov ecx, dword ptr [ebp] //006a5931
-        mov edx, dword ptr [ebp + 0x44] //006a5934
-        mov edi, dword ptr [ecx] //006a5937
-        push dword ptr [esi + edx + 0x1c] //006a5939
-        call dword ptr [edi + 0x20] //006a593d
-        movzx eax, al //006a5940
-        test eax, eax //006a5943
-        je L_006a5954 //006a5945
-        mov edx, 0xa0a0 //006a5947
-        or edx, 0xffff0000 //006a594c
-        jmp L_006a595f //006a5952
-L_006a5954:
-        mov edx, 0xc8c8 //006a5954
-        or edx, 0xffc80000 //006a5959
-L_006a595f:
-        mov dword ptr [esp + 0xc], esi //006a595f
-        mov ecx, esi //006a5963
-        mov eax, 0x3f800000 //006a5965
-        add ecx, dword ptr [ebp + 0x44] //006a596a
-        mov esi, dword ptr [ecx + 0xc] //006a596d
-        xor edi, edi //006a5970
-        mov dword ptr [esp + 0x18], edx //006a5972
-        mov dword ptr [esp + 0x2c], eax //006a5976
-        mov dword ptr [esp + 0x30], edi //006a597a
-        mov dword ptr [esp + 0x34], edi //006a597e
-        mov dword ptr [esp + 0x20], edi //006a5982
-        mov dword ptr [esp + 0x24], edi //006a5986
-        lea edi, [esp + 0x20] //006a598a
-        mov dword ptr [esp + 0x28], eax //006a598e
-        push 0x18 //006a5992
-        push edx //006a5994
-        push esi //006a5995
-        push edi //006a5996
-        lea edx, [esp + 0x3c] //006a5997
-        mov esi, dword ptr [esp + 0x1c] //006a599b
-        call lrcFn_0067fe2c //006a599f
-        add esi, -0x24 //006a59a4
-        dec ebx //006a59a7
-        test ebx, ebx //006a59a8
-        jge L_006a590e //006a59aa
-        mov esi, dword ptr [esp + 8] //006a59b0
-        mov edi, dword ptr [esp + 4] //006a59b4
-        mov ebp, dword ptr [esp] //006a59b8
-L_006a59bb:
-        call lrcFn_0067fddc //006a59bb
-        add esp, 0x38 //006a59c0
-        pop ebx //006a59c3
-        ret  //006a59c4
     }
 }
 
@@ -189928,13 +180874,13 @@ extern "C" __declspec(naked) void lrcFn_0050bc38() { //original 0050bc38, 25 ins
         push esi //0050bc38
         mov esi, ecx //0050bc39
         mov ecx, dword ptr [esi + 0x14] //0050bc3b
-        call lrcFn_0077c2bc //0050bc3e
+        call replayWriterLength //0050bc3e
         imul edx, dword ptr [esi + 4], -0x30 //0050bc43
         add edx, 0x4000000 //0050bc47
         cmp eax, edx //0050bc4d
         ja L_0050bc7d //0050bc4f
         mov ecx, dword ptr [esi + 0x18] //0050bc51
-        call lrcFn_0077c2bc //0050bc54
+        call replayWriterLength //0050bc54
         mov edx, dword ptr [esi + 8] //0050bc59
         add edx, edx //0050bc5c
         add edx, edx //0050bc5e
@@ -189944,7 +180890,7 @@ extern "C" __declspec(naked) void lrcFn_0050bc38() { //original 0050bc38, 25 ins
         cmp eax, edx //0050bc6a
         ja L_0050bc7d //0050bc6c
         mov ecx, dword ptr [esi + 0x1c] //0050bc6e
-        call lrcFn_0077c2bc //0050bc71
+        call replayWriterLength //0050bc71
         cmp eax, 0x1ffff00 //0050bc76
         jle L_0050bc81 //0050bc7b
 L_0050bc7d:
@@ -189952,100 +180898,6 @@ L_0050bc7d:
 L_0050bc81:
         pop esi //0050bc81
         ret  //0050bc82
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0050bc84() { //original 0050bc84, 78 instructions
-    __asm {
-        push edi //0050bc84
-        push esi //0050bc85
-        push ebp //0050bc86
-        push ebx //0050bc87
-        sub esp, 8 //0050bc88
-        mov edi, ecx //0050bc8b
-        lea ebp, [edi + 0x20] //0050bc8d
-        mov eax, dword ptr [edi + 0x24] //0050bc90
-        lea esi, [eax + 1] //0050bc93
-        mov ebx, dword ptr [edi + 0x20] //0050bc96
-        cmp esi, ebx //0050bc99
-        jg L_0050bca5 //0050bc9b
-        mov dword ptr [edi + 0x24], esi //0050bc9d
-        mov esi, dword ptr [edi + 0x28] //0050bca0
-        jmp L_0050bcf6 //0050bca3
-L_0050bca5:
-        jle L_0050bcc2 //0050bca5
-        add esi, 7 //0050bca7
-        mov eax, 0x80000001 //0050bcaa
-        imul esi //0050bcaf
-        add edx, esi //0050bcb1
-        sar edx, 2 //0050bcb3
-        sar esi, 0x1f //0050bcb6
-        sub edx, esi //0050bcb9
-        add edx, edx //0050bcbb
-        add edx, edx //0050bcbd
-        lea esi, [edx + edx] //0050bcbf
-L_0050bcc2:
-        mov ebx, dword ptr [edi + 0x2c] //0050bcc2
-        add esi, esi //0050bcc5
-        add esi, esi //0050bcc7
-        add esi, esi //0050bcc9
-        mov eax, dword ptr [ebx] //0050bccb
-        mov ecx, ebx //0050bccd
-        push esi //0050bccf
-        push dword ptr [edi + 0x28] //0050bcd0
-        call dword ptr [eax + 0x20] //0050bcd3
-        mov esi, eax //0050bcd6
-        mov eax, dword ptr [ebx] //0050bcd8
-        mov ecx, ebx //0050bcda
-        push esi //0050bcdc
-        call dword ptr [eax + 8] //0050bcdd
-        test esi, esi //0050bce0
-        je L_0050bd1f //0050bce2
-        shr eax, 3 //0050bce4
-        mov dword ptr [edi + 0x20], eax //0050bce7
-        mov dword ptr [edi + 0x28], esi //0050bcea
-        mov eax, dword ptr [edi + 0x24] //0050bced
-        lea edx, [eax + 1] //0050bcf0
-        mov dword ptr [edi + 0x24], edx //0050bcf3
-L_0050bcf6:
-        lea ebx, [eax + eax] //0050bcf6
-        mov edx, dword ptr [esp + 0x1c] //0050bcf9
-        mov dword ptr [esi + eax*8], edx //0050bcfd
-        mov ecx, dword ptr [edi + 0x14] //0050bd00
-        mov eax, dword ptr [ecx] //0050bd03
-        call dword ptr [eax + 8] //0050bd05
-        mov dword ptr [esp], eax //0050bd08
-        mov eax, dword ptr [edi + 0x28] //0050bd0b
-        fild dword ptr [esp] //0050bd0e
-        fstp dword ptr [eax + ebx*4 + 4] //0050bd11
-        add esp, 8 //0050bd15
-        pop ebx //0050bd18
-        pop ebp //0050bd19
-        pop esi //0050bd1a
-        pop edi //0050bd1b
-        ret 4 //0050bd1c
-L_0050bd1f:
-        lea ecx, [edi + 0x28] //0050bd1f
-        lea ebx, [edi + 0x24] //0050bd22
-        mov eax, 8 //0050bd25
-        push eax //0050bd2a
-        mov edx, ebp //0050bd2b
-        push 0 //0050bd2d
-        push eax //0050bd2f
-        push 1 //0050bd30
-        push dword ptr [edi + 0x24] //0050bd32
-        push dword ptr [edi + 0x2c] //0050bd35
-        push ebx //0050bd38
-        call lrcTarget_00796d70 //0050bd39
-        mov esi, dword ptr [edi + 0x28] //0050bd3e
-        jmp L_0050bcf6 //0050bd41
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0050bd44() { //original 0050bd44, 2 instructions
-    __asm {
-        inc dword ptr [ecx] //0050bd44
-        ret  //0050bd46
     }
 }
 
@@ -190578,443 +181430,6 @@ L_00500b3a:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00437ed4() { //original 00437ed4, 177 instructions
-    __asm {
-        push ebp //00437ed4
-        mov ebp, esp //00437ed5
-        push -1 //00437ed7
-        push 0 //00437ed9
-        xor eax, eax //00437ede
-        push eax //00437ee4
-        // 00437ee5 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x4c //00437eec
-        mov dword ptr [ebp - 0x10], esp //00437eef
-        mov dword ptr [ebp - 0x24], edi //00437ef2
-        mov dword ptr [ebp - 0x20], esi //00437ef5
-        mov dword ptr [ebp - 0x1c], ebx //00437ef8
-        mov eax, dword ptr [raceEditor + 0x4434] //00437efb
-        mov dword ptr [ebp - 0x28], ecx //00437f00
-        mov dword ptr [ebp - 0x30], ecx //00437f03
-        mov dword ptr [ebp - 0x2c], eax //00437f06
-        mov eax, 0 //00437f09
-        mov dword ptr [ecx + 8], eax //00437f0e
-        mov edx, dword ptr [ebp - 0x30] //00437f11
-        mov dword ptr [edx + 4], eax //00437f14
-        mov edx, dword ptr [ebp - 0x30] //00437f17
-        mov dword ptr [edx], eax //00437f1a
-        mov edx, dword ptr [ebp - 0x30] //00437f1c
-        mov eax, dword ptr [ebp - 0x2c] //00437f1f
-        mov dword ptr [edx + 0xc], eax //00437f22
-        mov dword ptr [ebp - 4], 0 //00437f25
-        cmp dword ptr [ebp - 0x2c], 0 //00437f2c
-        je L_0043807b //00437f30
-L_00437f36:
-        mov dword ptr [ebp - 4], 1 //00437f36
-        push 0 //00437f3d
-        lea ecx, [ebp - 0x58] //00437f3f
-        push offset raceText_resources_game_ini //00437f42
-        call lrcTarget_00797bd8 //00437f47
-        mov dword ptr [ebp - 4], 2 //00437f4c
-        push offset raceText_profile //00437f53
-        lea ecx, [ebp - 0x58] //00437f58
-        call lrcTarget_007990a8 //00437f5b
-        push offset raceText_empty //00437f60
-        lea ecx, [ebp - 0x58] //00437f65
-        push offset raceText_last //00437f68
-        call lrcTarget_007991b4 //00437f6d
-        mov edi, eax //00437f72
-        mov ebx, dword ptr [ebp - 0x28] //00437f74
-        test edi, edi //00437f77
-        je L_00438032 //00437f79
-        xor eax, eax //00437f7f
-        mov dh, byte ptr [edi] //00437f81
-        mov ecx, edi //00437f83
-        test dh, dh //00437f85
-        je L_00437f91 //00437f87
-L_00437f89:
-        inc ecx //00437f89
-        inc eax //00437f8a
-        mov dl, byte ptr [ecx] //00437f8b
-        test dl, dl //00437f8d
-        jne L_00437f89 //00437f8f
-L_00437f91:
-        mov esi, eax //00437f91
-        inc esi //00437f93
-        cmp esi, dword ptr [ebx] //00437f94
-        jg L_00437fa3 //00437f96
-        mov dword ptr [ebx + 4], esi //00437f98
-        mov edx, dword ptr [ebx + 8] //00437f9b
-        mov dword ptr [ebp - 0x14], edx //00437f9e
-        jmp L_00437fd0 //00437fa1
-L_00437fa3:
-        mov ecx, dword ptr [ebx + 0xc] //00437fa3
-        mov edx, dword ptr [ecx] //00437fa6
-        mov dword ptr [ebp - 0x18], ecx //00437fa8
-        push esi //00437fab
-        push dword ptr [ebx + 8] //00437fac
-        call dword ptr [edx + 0x20] //00437faf
-        mov dword ptr [ebp - 0x14], eax //00437fb2
-        mov ecx, dword ptr [ebp - 0x18] //00437fb5
-        mov edx, dword ptr [ecx] //00437fb8
-        push eax //00437fba
-        call dword ptr [edx + 8] //00437fbb
-        mov edx, dword ptr [ebp - 0x14] //00437fbe
-        test edx, edx //00437fc1
-        je L_00437fdd //00437fc3
-        mov dword ptr [ebx + 4], esi //00437fc5
-        shr eax, 0 //00437fc8
-        mov dword ptr [ebx], eax //00437fcb
-        mov dword ptr [ebx + 8], edx //00437fcd
-L_00437fd0:
-        push esi //00437fd0
-        mov eax, edx //00437fd1
-        push edi //00437fd3
-        push eax //00437fd4
-        call lrcTarget_007bde60 //00437fd5
-        add esp, 0xc //00437fda
-L_00437fdd:
-        push offset raceText_debug //00437fdd
-        lea ecx, [ebp - 0x58] //00437fe2
-        call lrcTarget_007990a8 //00437fe5
-        push 0 //00437fea
-        lea ecx, [ebp - 0x58] //00437fec
-        push offset raceText_logConnect //00437fef
-        call lrcTarget_00799384 //00437ff4
-        test eax, eax //00437ff9
-        mov eax, 0 //00437ffb
-        mov edx, dword ptr [ebp - 0x28] //00438000
-        setne al //00438003
-        mov byte ptr [edx + 0x10], al //00438006
-        mov dword ptr [ebp - 4], 1 //00438009
-        lea ecx, [ebp - 0x58] //00438010
-        call lrcTarget_00797dc0 //00438013
-        mov eax, dword ptr [ebp - 0x28] //00438018
-        mov edi, dword ptr [ebp - 0x24] //0043801b
-        mov esi, dword ptr [ebp - 0x20] //0043801e
-        mov ebx, dword ptr [ebp - 0x1c] //00438021
-        mov ecx, dword ptr [ebp - 0xc] //00438024
-        // 00438027 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0043802e
-        pop ebp //00438030
-        ret  //00438031
-L_00438032:
-        cmp dword ptr [ebx], 0 //00438032
-        jle L_00438043 //00438035
-        mov dword ptr [ebx + 4], 1 //00438037
-        mov esi, dword ptr [ebx + 8] //0043803e
-        jmp L_00438073 //00438041
-L_00438043:
-        mov edi, dword ptr [ebx + 0xc] //00438043
-        mov eax, dword ptr [edi] //00438046
-        mov ecx, edi //00438048
-        push 1 //0043804a
-        push dword ptr [ebx + 8] //0043804c
-        call dword ptr [eax + 0x20] //0043804f
-        mov esi, eax //00438052
-        mov edx, dword ptr [edi] //00438054
-        mov ecx, edi //00438056
-        push esi //00438058
-        call dword ptr [edx + 8] //00438059
-        test esi, esi //0043805c
-        je L_00437fdd //0043805e
-        mov dword ptr [ebx + 4], 1 //00438064
-        shr eax, 0 //0043806b
-        mov dword ptr [ebx], eax //0043806e
-        mov dword ptr [ebx + 8], esi //00438070
-L_00438073:
-        mov byte ptr [esi], 0 //00438073
-        jmp L_00437fdd //00438076
-L_0043807b:
-        call lrcTarget_007a7e50 //0043807b
-        mov edi, eax //00438080
-        mov ebx, dword ptr [ebp - 0x30] //00438082
-        cmp edi, dword ptr [ebx + 0xc] //00438085
-        je L_00437f36 //00438088
-        cmp dword ptr [ebx + 8], 0 //0043808e
-        je L_004380ed //00438092
-        mov edx, dword ptr [edi] //00438094
-        mov ecx, edi //00438096
-        push dword ptr [ebx + 4] //00438098
-        call dword ptr [edx + 0x10] //0043809b
-        mov esi, eax //0043809e
-        mov edx, dword ptr [edi] //004380a0
-        mov ecx, edi //004380a2
-        push esi //004380a4
-        call dword ptr [edx + 8] //004380a5
-        mov ebx, eax //004380a8
-        test esi, esi //004380aa
-        je L_00437f36 //004380ac
-        mov edx, dword ptr [ebp - 0x30] //004380b2
-        push dword ptr [edx + 4] //004380b5
-        push dword ptr [edx + 8] //004380b8
-        push esi //004380bb
-        call lrcTarget_007bde60 //004380bc
-        add esp, 0xc //004380c1
-        mov eax, dword ptr [ebp - 0x30] //004380c4
-        mov edx, dword ptr [eax + 8] //004380c7
-        test edx, edx //004380ca
-        je L_004380da //004380cc
-        mov ecx, dword ptr [eax + 0xc] //004380ce
-        mov eax, dword ptr [ecx] //004380d1
-        push edx //004380d3
-        call dword ptr [eax + 0x24] //004380d4
-        mov eax, dword ptr [ebp - 0x30] //004380d7
-L_004380da:
-        mov dword ptr [eax + 0xc], edi //004380da
-        mov edx, dword ptr [ebp - 0x30] //004380dd
-        mov dword ptr [edx + 8], esi //004380e0
-        mov ecx, dword ptr [ebp - 0x30] //004380e3
-        mov dword ptr [ecx], ebx //004380e6
-        jmp L_00437f36 //004380e8
-L_004380ed:
-        mov dword ptr [ebx + 0xc], edi //004380ed
-        jmp L_00437f36 //004380f0
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00500e48() { //original 00500e48, 144 instructions
-    __asm {
-        push edi //00500e48
-        push esi //00500e49
-        push ebp //00500e4a
-        push ebx //00500e4b
-        sub esp, 8 //00500e4c
-        mov ebp, ecx //00500e4f
-        mov ecx, dword ptr [ebp + 0xc] //00500e51
-        test ecx, ecx //00500e54
-        je L_00500fd9 //00500e56
-        cmp dword ptr [ebp + 8], 0 //00500e5c
-        jle L_00500fd9 //00500e60
-L_00500e66:
-        call lrcFn_007a0968 //00500e66
-        test eax, eax //00500e6b
-        je L_00500e94 //00500e6d
-        mov eax, dword ptr [ebp + 0xc] //00500e6f
-        test eax, eax //00500e72
-        je L_00500fcf //00500e74
-        cmp dword ptr [ebp + 8], 0 //00500e7a
-        jle L_00500fcf //00500e7e
-L_00500e84:
-        push eax //00500e84
-        mov ecx, dword ptr [ebp] //00500e85
-        call lrcFn_00682160 //00500e88
-        movzx eax, al //00500e8d
-        test eax, eax //00500e90
-        jne L_00500e9e //00500e92
-L_00500e94:
-        xor eax, eax //00500e94
-        add esp, 8 //00500e96
-        pop ebx //00500e99
-        pop ebp //00500e9a
-        pop esi //00500e9b
-        pop edi //00500e9c
-        ret  //00500e9d
-L_00500e9e:
-        mov ebx, dword ptr [ebp] //00500e9e
-        mov ecx, ebx //00500ea1
-        push offset raceText_Settings //00500ea3
-        call lrcTarget_00686d04 //00500ea8
-        push -1 //00500ead
-        mov ecx, ebx //00500eaf
-        push eax //00500eb1
-        call lrcTarget_00686c78 //00500eb2
-        mov ebx, eax //00500eb7
-        test ebx, ebx //00500eb9
-        je L_00500f70 //00500ebb
-        mov edx, dword ptr [ebp + 0x1c] //00500ec1
-        test edx, edx //00500ec4
-        je L_00500fc5 //00500ec6
-        cmp dword ptr [ebp + 0x18], 0 //00500ecc
-        jle L_00500fc5 //00500ed0
-L_00500ed6:
-        push edx //00500ed6
-        mov ecx, ebx //00500ed7
-        push offset raceText_name_2 //00500ed9
-        call lrcTarget_006873e0 //00500ede
-        mov edi, eax //00500ee3
-        test edi, edi //00500ee5
-        je L_00500f81 //00500ee7
-        xor eax, eax //00500eed
-        mov dh, byte ptr [edi] //00500eef
-        mov ecx, edi //00500ef1
-        test dh, dh //00500ef3
-        je L_00500eff //00500ef5
-L_00500ef7:
-        inc ecx //00500ef7
-        inc eax //00500ef8
-        mov dl, byte ptr [ecx] //00500ef9
-        test dl, dl //00500efb
-        jne L_00500ef7 //00500efd
-L_00500eff:
-        mov esi, eax //00500eff
-        inc esi //00500f01
-        cmp esi, dword ptr [ebp + 0x14] //00500f02
-        jg L_00500f13 //00500f05
-        mov dword ptr [ebp + 0x18], esi //00500f07
-        mov edx, dword ptr [ebp + 0x1c] //00500f0a
-        mov dword ptr [esp + 4], edx //00500f0d
-        jmp L_00500f43 //00500f11
-L_00500f13:
-        mov ecx, dword ptr [ebp + 0x20] //00500f13
-        mov edx, dword ptr [ecx] //00500f16
-        mov dword ptr [esp], ecx //00500f18
-        push esi //00500f1b
-        push dword ptr [ebp + 0x1c] //00500f1c
-        call dword ptr [edx + 0x20] //00500f1f
-        mov dword ptr [esp + 4], eax //00500f22
-        mov ecx, dword ptr [esp] //00500f26
-        mov edx, dword ptr [ecx] //00500f29
-        push eax //00500f2b
-        call dword ptr [edx + 8] //00500f2c
-        mov edx, dword ptr [esp + 4] //00500f2f
-        test edx, edx //00500f33
-        je L_00500f4e //00500f35
-        mov dword ptr [ebp + 0x18], esi //00500f37
-        shr eax, 0 //00500f3a
-        mov dword ptr [ebp + 0x14], eax //00500f3d
-        mov dword ptr [ebp + 0x1c], edx //00500f40
-L_00500f43:
-        push esi //00500f43
-        push edi //00500f44
-        push edx //00500f45
-        call lrcTarget_007bde60 //00500f46
-        add esp, 0xc //00500f4b
-L_00500f4e:
-        movzx edx, byte ptr [ebp + 0x24] //00500f4e
-        mov ecx, ebx //00500f52
-        push edx //00500f54
-        push offset raceText_isNew //00500f55
-        call lrcTarget_0068744c //00500f5a
-        mov byte ptr [ebp + 0x24], al //00500f5f
-        mov ecx, ebx //00500f62
-        push 0 //00500f64
-        push offset raceText_version //00500f66
-        call lrcTarget_006874b8 //00500f6b
-L_00500f70:
-        mov byte ptr [ebp + 0x25], 1 //00500f70
-        mov eax, 1 //00500f74
-        add esp, 8 //00500f79
-        pop ebx //00500f7c
-        pop ebp //00500f7d
-        pop esi //00500f7e
-        pop edi //00500f7f
-        ret  //00500f80
-L_00500f81:
-        cmp dword ptr [ebp + 0x14], 0 //00500f81
-        jle L_00500f93 //00500f85
-        mov dword ptr [ebp + 0x18], 1 //00500f87
-        mov esi, dword ptr [ebp + 0x1c] //00500f8e
-        jmp L_00500fc0 //00500f91
-L_00500f93:
-        mov edi, dword ptr [ebp + 0x20] //00500f93
-        mov edx, dword ptr [edi] //00500f96
-        mov ecx, edi //00500f98
-        push 1 //00500f9a
-        push dword ptr [ebp + 0x1c] //00500f9c
-        call dword ptr [edx + 0x20] //00500f9f
-        mov esi, eax //00500fa2
-        mov edx, dword ptr [edi] //00500fa4
-        mov ecx, edi //00500fa6
-        push esi //00500fa8
-        call dword ptr [edx + 8] //00500fa9
-        test esi, esi //00500fac
-        je L_00500f4e //00500fae
-        mov dword ptr [ebp + 0x18], 1 //00500fb0
-        shr eax, 0 //00500fb7
-        mov dword ptr [ebp + 0x14], eax //00500fba
-        mov dword ptr [ebp + 0x1c], esi //00500fbd
-L_00500fc0:
-        mov byte ptr [esi], 0 //00500fc0
-        jmp L_00500f4e //00500fc3
-L_00500fc5:
-        mov edx, offset raceText_empty //00500fc5
-        jmp L_00500ed6 //00500fca
-L_00500fcf:
-        mov eax, offset raceText_empty //00500fcf
-        jmp L_00500e84 //00500fd4
-L_00500fd9:
-        mov ecx, offset raceText_empty //00500fd9
-        jmp L_00500e66 //00500fde
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_005010b4() { //original 005010b4, 49 instructions
-    __asm {
-        push ebp //005010b4
-        mov ebp, esp //005010b5
-        push -1 //005010b7
-        push 0x8b2b86 //005010b9
-        xor eax, eax //005010be
-        push eax //005010c4
-        // 005010c5 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x20 //005010cc
-        mov dword ptr [ebp - 0x10], esp //005010cf
-        mov dword ptr [ebp - 0x24], edi //005010d2
-        mov dword ptr [ebp - 0x20], esi //005010d5
-        mov dword ptr [ebp - 0x1c], ebx //005010d8
-        movzx eax, byte ptr [ecx + 0x25] //005010db
-        mov dword ptr [ebp - 0x14], ecx //005010df
-        test eax, eax //005010e2
-        je L_00501134 //005010e4
-        mov eax, ecx //005010e6
-        mov ecx, dword ptr [eax] //005010e8
-        test ecx, ecx //005010ea
-        je L_00501100 //005010ec
-        je L_005010f7 //005010ee
-        push 1 //005010f0
-        call lrcFn_00406d00 //005010f2
-L_005010f7:
-        mov eax, dword ptr [ebp - 0x14] //005010f7
-        mov dword ptr [eax], 0 //005010fa
-L_00501100:
-        mov ecx, dword ptr [raceEditor + 0x4430] //00501100
-        mov dword ptr [ebp - 0x28], ecx //00501106
-        mov eax, dword ptr [ecx] //00501109
-        push 0x30 //0050110b
-        call dword ptr [eax + 0x10] //0050110d
-        mov dword ptr [ebp - 0x18], eax //00501110
-        test eax, eax //00501113
-        mov dword ptr [ebp - 0x2c], eax //00501115
-        je L_00501142 //00501118
-        mov dword ptr [ebp - 4], 0 //0050111a
-        mov ecx, eax //00501121
-        call lrcTarget_006806e4 //00501123
-L_00501128:
-        mov eax, dword ptr [ebp - 0x18] //00501128
-        mov edx, dword ptr [ebp - 0x14] //0050112b
-        mov dword ptr [edx], eax //0050112e
-        mov byte ptr [edx + 0x25], 0 //00501130
-L_00501134:
-        mov ecx, dword ptr [ebp - 0xc] //00501134
-        // 00501137 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0050113e
-        pop ebp //00501140
-        ret  //00501141
-L_00501142:
-        xor eax, eax //00501142
-        mov dword ptr [ebp - 0x18], eax //00501144
-        jmp L_00501128 //00501147
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00501608() { //original 00501608, 12 instructions
-    __asm {
-        push ebx //00501608
-        mov ebx, ecx //00501609
-        mov ecx, ebx //0050160b
-        call lrcFn_00500d94 //0050160d
-        test byte ptr [esp + 8], 1 //00501612
-        jne L_0050161d //00501617
-        pop ebx //00501619
-        ret 4 //0050161a
-L_0050161d:
-        mov ecx, ebx //0050161d
-        call lrcTarget_007a792c //0050161f
-        pop ebx //00501624
-        ret 4 //00501625
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00471fe4() { //original 00471fe4, 40 instructions
     __asm {
         push ebp //00471fe4
@@ -191114,13 +181529,6 @@ L_0047237f:
         jl L_0047236e //00472382
         mov eax, esi //00472384
         jmp L_0047235b //00472386
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0049d56c() { //original 0049d56c, 2 instructions
-    __asm {
-        mov dword ptr [raceEffects + 0xf8], ecx //0049d56c
-        ret  //0049d572
     }
 }
 
@@ -192307,893 +182715,6 @@ L_006db482:
 L_006db4b7:
         xor ecx, ecx //006db4b7
         jmp L_006db085 //006db4b9
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0050a57c() { //original 0050a57c, 834 instructions
-    __asm {
-        push edi //0050a57c
-        push esi //0050a57d
-        push ebp //0050a57e
-        push ebx //0050a57f
-        sub esp, 0x10c //0050a580
-        mov ebp, ecx //0050a586
-        mov ecx, ebp //0050a588
-        call lrcFn_00504fa8 //0050a58a
-        mov ecx, dword ptr [raceEditor + 0x4430] //0050a58f
-        mov eax, dword ptr [ecx] //0050a595
-        push 0x38 //0050a597
-        call dword ptr [eax + 0x10] //0050a599
-        mov ebx, eax //0050a59c
-        test ebx, ebx //0050a59e
-        je L_0050a5bc //0050a5a0
-        push 1 //0050a5a2
-        mov ecx, ebx //0050a5a4
-        push 0x4000000 //0050a5a6
-        push 0x10000 //0050a5ab
-        push 0x1000 //0050a5b0
-        call lrcFn_007a22b4 //0050a5b5
-        jmp L_0050a5be //0050a5ba
-L_0050a5bc:
-        xor ebx, ebx //0050a5bc
-L_0050a5be:
-        mov dword ptr [ebp + 0x14], ebx //0050a5be
-        mov ecx, dword ptr [raceEditor + 0x4430] //0050a5c1
-        mov eax, dword ptr [ecx] //0050a5c7
-        push 0x38 //0050a5c9
-        call dword ptr [eax + 0x10] //0050a5cb
-        mov ebx, eax //0050a5ce
-        test ebx, ebx //0050a5d0
-        je L_0050a5ee //0050a5d2
-        push 1 //0050a5d4
-        mov ecx, ebx //0050a5d6
-        push 0x800000 //0050a5d8
-        push 0x10000 //0050a5dd
-        push 0x1000 //0050a5e2
-        call lrcFn_007a22b4 //0050a5e7
-        jmp L_0050a5f0 //0050a5ec
-L_0050a5ee:
-        xor ebx, ebx //0050a5ee
-L_0050a5f0:
-        mov dword ptr [ebp + 0x18], ebx //0050a5f0
-        mov ecx, dword ptr [raceEditor + 0x4430] //0050a5f3
-        mov eax, dword ptr [ecx] //0050a5f9
-        push 0x38 //0050a5fb
-        call dword ptr [eax + 0x10] //0050a5fd
-        mov ebx, eax //0050a600
-        test ebx, ebx //0050a602
-        je L_0050a620 //0050a604
-        push 1 //0050a606
-        mov ecx, ebx //0050a608
-        push 0x2000000 //0050a60a
-        push 0x10000 //0050a60f
-        push 0x1000 //0050a614
-        call lrcFn_007a22b4 //0050a619
-        jmp L_0050a622 //0050a61e
-L_0050a620:
-        xor ebx, ebx //0050a620
-L_0050a622:
-        mov dword ptr [ebp + 0x1c], ebx //0050a622
-        xor ebx, ebx //0050a625
-        xor edi, edi //0050a627
-        cmp dword ptr [raceVehiclePhysics + 0x10], 0 //0050a629
-        jle L_0050a692 //0050a630
-L_0050a632:
-        mov esi, dword ptr [raceVehiclePhysics + 0x14] //0050a632
-        mov esi, dword ptr [esi + edi*4] //0050a638
-        mov eax, dword ptr [esi] //0050a63b
-        push 0x10000001 //0050a63d
-        mov ecx, esi //0050a642
-        call dword ptr [eax + 0x78] //0050a644
-        movzx eax, al //0050a647
-        test eax, eax //0050a64a
-        je L_0050a671 //0050a64c
-        mov ecx, dword ptr [esi + 0x11c] //0050a64e
-        test ecx, ecx //0050a654
-        je L_0050a671 //0050a656
-        mov eax, dword ptr [ecx] //0050a658
-        push 0x70637274 //0050a65a
-        call dword ptr [eax + 0xc] //0050a65f
-        movzx eax, al //0050a662
-        test eax, eax //0050a665
-        mov eax, 0 //0050a667
-        sete al //0050a66c
-        jmp L_0050a673 //0050a66f
-L_0050a671:
-        xor eax, eax //0050a671
-L_0050a673:
-        test eax, eax //0050a673
-        je L_0050a689 //0050a675
-        mov eax, dword ptr [raceVehiclePhysics + 0x14] //0050a677
-        mov edx, dword ptr [eax + edi*4] //0050a67c
-        mov ecx, dword ptr [edx + 0x1f0] //0050a67f
-        add dword ptr [ebp + 4], ecx //0050a685
-        inc ebx //0050a688
-L_0050a689:
-        inc edi //0050a689
-        cmp edi, dword ptr [raceVehiclePhysics + 0x10] //0050a68a
-        jl L_0050a632 //0050a690
-L_0050a692:
-        call lrcTarget_004deab4 //0050a692
-        mov edi, eax //0050a697
-        mov dword ptr [ebp + 8], edi //0050a699
-        cmp edi, dword ptr [ebp + 0x54] //0050a69c
-        jg L_0050a6a9 //0050a69f
-        mov dword ptr [ebp + 0x58], edi //0050a6a1
-        mov esi, dword ptr [ebp + 0x5c] //0050a6a4
-        jmp L_0050a6de //0050a6a7
-L_0050a6a9:
-        mov ecx, dword ptr [ebp + 0x60] //0050a6a9
-        lea edx, [edi + edi] //0050a6ac
-        add edx, edx //0050a6af
-        mov dword ptr [esp + 8], ecx //0050a6b1
-        mov esi, dword ptr [ecx] //0050a6b5
-        push edx //0050a6b7
-        push dword ptr [ebp + 0x5c] //0050a6b8
-        call dword ptr [esi + 0x20] //0050a6bb
-        mov esi, eax //0050a6be
-        mov ecx, dword ptr [esp + 8] //0050a6c0
-        mov edx, dword ptr [ecx] //0050a6c4
-        push esi //0050a6c6
-        call dword ptr [edx + 8] //0050a6c7
-        test esi, esi //0050a6ca
-        je L_0050af8d //0050a6cc
-        mov dword ptr [ebp + 0x58], edi //0050a6d2
-        shr eax, 2 //0050a6d5
-        mov dword ptr [ebp + 0x54], eax //0050a6d8
-        mov dword ptr [ebp + 0x5c], esi //0050a6db
-L_0050a6de:
-        add edi, edi //0050a6de
-        add edi, edi //0050a6e0
-        push edi //0050a6e2
-        push 0 //0050a6e3
-        push esi //0050a6e5
-        call lrcTarget_007be020 //0050a6e6
-        add esp, 0xc //0050a6eb
-        lea eax, [ebp + 0x44] //0050a6ee
-        mov esi, dword ptr [ebp + 4] //0050a6f1
-        test esi, esi //0050a6f4
-        mov dword ptr [esp + 0xc], eax //0050a6f6
-        jle L_0050a761 //0050a6fa
-        mov edi, dword ptr [ebp + 0x48] //0050a6fc
-        lea edx, [esi + edi] //0050a6ff
-        mov eax, dword ptr [ebp + 0x44] //0050a702
-        cmp edx, eax //0050a705
-        jg L_0050a70e //0050a707
-        mov dword ptr [ebp + 0x48], edx //0050a709
-        jmp L_0050a761 //0050a70c
-L_0050a70e:
-        jle L_0050a72b //0050a70e
-        lea edi, [esi + edi + 7] //0050a710
-        mov eax, 0x80000001 //0050a714
-        imul edi //0050a719
-        add edx, edi //0050a71b
-        sar edx, 2 //0050a71d
-        sar edi, 0x1f //0050a720
-        sub edx, edi //0050a723
-        add edx, edx //0050a725
-        add edx, edx //0050a727
-        add edx, edx //0050a729
-L_0050a72b:
-        mov ecx, dword ptr [ebp + 0x50] //0050a72b
-        add edx, edx //0050a72e
-        add edx, edx //0050a730
-        mov dword ptr [esp + 8], ecx //0050a732
-        add edx, edx //0050a736
-        mov eax, dword ptr [ecx] //0050a738
-        push edx //0050a73a
-        push dword ptr [ebp + 0x4c] //0050a73b
-        call dword ptr [eax + 0x20] //0050a73e
-        mov edi, eax //0050a741
-        mov ecx, dword ptr [esp + 8] //0050a743
-        mov edx, dword ptr [ecx] //0050a747
-        push edi //0050a749
-        call dword ptr [edx + 8] //0050a74a
-        test edi, edi //0050a74d
-        je L_0050af68 //0050a74f
-        shr eax, 3 //0050a755
-        mov dword ptr [ebp + 0x44], eax //0050a758
-        mov dword ptr [ebp + 0x4c], edi //0050a75b
-        add dword ptr [ebp + 0x48], esi //0050a75e
-L_0050a761:
-        xor edi, edi //0050a761
-        xor esi, esi //0050a763
-        cmp dword ptr [raceVehiclePhysics + 0x10], 0 //0050a765
-        jle L_0050a7f4 //0050a76c
-        mov dword ptr [esp + 4], ebx //0050a772
-        mov dword ptr [esp], ebp //0050a776
-L_0050a779:
-        mov ebx, dword ptr [raceVehiclePhysics + 0x14] //0050a779
-        mov ebx, dword ptr [ebx + esi*4] //0050a77f
-        mov eax, dword ptr [ebx] //0050a782
-        push 0x10000001 //0050a784
-        mov ecx, ebx //0050a789
-        call dword ptr [eax + 0x78] //0050a78b
-        movzx eax, al //0050a78e
-        test eax, eax //0050a791
-        je L_0050a7b8 //0050a793
-        mov ecx, dword ptr [ebx + 0x11c] //0050a795
-        test ecx, ecx //0050a79b
-        je L_0050a7b8 //0050a79d
-        mov eax, dword ptr [ecx] //0050a79f
-        push 0x70637274 //0050a7a1
-        call dword ptr [eax + 0xc] //0050a7a6
-        movzx eax, al //0050a7a9
-        test eax, eax //0050a7ac
-        mov eax, 0 //0050a7ae
-        sete al //0050a7b3
-        jmp L_0050a7ba //0050a7b6
-L_0050a7b8:
-        xor eax, eax //0050a7b8
-L_0050a7ba:
-        test eax, eax //0050a7ba
-        je L_0050a7e4 //0050a7bc
-        xor eax, eax //0050a7be
-        cmp dword ptr [ebx + 0x1f0], 0 //0050a7c0
-        jle L_0050a7e4 //0050a7c7
-        mov ecx, dword ptr [esp] //0050a7c9
-L_0050a7cc:
-        inc edi //0050a7cc
-        mov edx, dword ptr [ecx + 0x4c] //0050a7cd
-        mov dword ptr [edx + edi*8 - 8], ebx //0050a7d0
-        mov ebp, dword ptr [ecx + 0x4c] //0050a7d4
-        mov dword ptr [ebp + edi*8 - 4], eax //0050a7d7
-        inc eax //0050a7db
-        cmp eax, dword ptr [ebx + 0x1f0] //0050a7dc
-        jl L_0050a7cc //0050a7e2
-L_0050a7e4:
-        inc esi //0050a7e4
-        cmp esi, dword ptr [raceVehiclePhysics + 0x10] //0050a7e5
-        jl L_0050a779 //0050a7eb
-        mov ebx, dword ptr [esp + 4] //0050a7ed
-        mov ebp, dword ptr [esp] //0050a7f1
-L_0050a7f4:
-        lea eax, [ebp + 0x64] //0050a7f4
-        mov esi, dword ptr [ebp + 8] //0050a7f7
-        test esi, esi //0050a7fa
-        mov dword ptr [esp + 0xc], eax //0050a7fc
-        jle L_0050a86a //0050a800
-        mov edi, dword ptr [ebp + 0x68] //0050a802
-        add edi, esi //0050a805
-        mov eax, dword ptr [ebp + 0x64] //0050a807
-        cmp edi, eax //0050a80a
-        jg L_0050a816 //0050a80c
-        mov dword ptr [ebp + 0x68], edi //0050a80e
-        mov esi, dword ptr [ebp + 8] //0050a811
-        jmp L_0050a86a //0050a814
-L_0050a816:
-        jle L_0050a833 //0050a816
-        add edi, 7 //0050a818
-        mov eax, 0x80000001 //0050a81b
-        imul edi //0050a820
-        add edx, edi //0050a822
-        sar edx, 2 //0050a824
-        sar edi, 0x1f //0050a827
-        sub edx, edi //0050a82a
-        add edx, edx //0050a82c
-        add edx, edx //0050a82e
-        lea edi, [edx + edx] //0050a830
-L_0050a833:
-        mov ecx, dword ptr [ebp + 0x70] //0050a833
-        add edi, edi //0050a836
-        add edi, edi //0050a838
-        mov dword ptr [esp + 8], ecx //0050a83a
-        mov eax, dword ptr [ecx] //0050a83e
-        push edi //0050a840
-        push dword ptr [ebp + 0x6c] //0050a841
-        call dword ptr [eax + 0x20] //0050a844
-        mov edi, eax //0050a847
-        mov ecx, dword ptr [esp + 8] //0050a849
-        mov edx, dword ptr [ecx] //0050a84d
-        push edi //0050a84f
-        call dword ptr [edx + 8] //0050a850
-        test edi, edi //0050a853
-        je L_0050af43 //0050a855
-        shr eax, 2 //0050a85b
-        mov dword ptr [ebp + 0x64], eax //0050a85e
-        mov dword ptr [ebp + 0x6c], edi //0050a861
-        add dword ptr [ebp + 0x68], esi //0050a864
-        mov esi, dword ptr [ebp + 8] //0050a867
-L_0050a86a:
-        xor edi, edi //0050a86a
-        test esi, esi //0050a86c
-        jle L_0050a88a //0050a86e
-L_0050a870:
-        mov ecx, edi //0050a870
-        call lrcTarget_004deaa0 //0050a872
-        mov ecx, eax //0050a877
-        call lrcTarget_004f5584 //0050a879
-        mov edx, dword ptr [ebp + 0x6c] //0050a87e
-        mov dword ptr [edx + edi*4], eax //0050a881
-        inc edi //0050a884
-        cmp edi, dword ptr [ebp + 8] //0050a885
-        jl L_0050a870 //0050a888
-L_0050a88a:
-        call lrcTarget_004dad78 //0050a88a
-        mov ecx, eax //0050a88f
-        call lrcTarget_004f5584 //0050a891
-        mov dword ptr [ebp + 0x84], eax //0050a896
-        mov edi, dword ptr [ebp + 8] //0050a89c
-        cmp edi, dword ptr [ebp + 0x74] //0050a89f
-        jg L_0050a8a9 //0050a8a2
-        mov dword ptr [ebp + 0x78], edi //0050a8a4
-        jmp L_0050a8dd //0050a8a7
-L_0050a8a9:
-        mov ecx, dword ptr [ebp + 0x80] //0050a8a9
-        lea eax, [edi + edi] //0050a8af
-        add eax, eax //0050a8b2
-        mov dword ptr [esp + 8], ecx //0050a8b4
-        mov edx, dword ptr [ecx] //0050a8b8
-        push eax //0050a8ba
-        push dword ptr [ebp + 0x7c] //0050a8bb
-        call dword ptr [edx + 0x20] //0050a8be
-        mov esi, eax //0050a8c1
-        mov ecx, dword ptr [esp + 8] //0050a8c3
-        mov edx, dword ptr [ecx] //0050a8c7
-        push esi //0050a8c9
-        call dword ptr [edx + 8] //0050a8ca
-        test esi, esi //0050a8cd
-        je L_0050a8dd //0050a8cf
-        mov dword ptr [ebp + 0x78], edi //0050a8d1
-        shr eax, 2 //0050a8d4
-        mov dword ptr [ebp + 0x74], eax //0050a8d7
-        mov dword ptr [ebp + 0x7c], esi //0050a8da
-L_0050a8dd:
-        xor eax, eax //0050a8dd
-        mov edi, dword ptr [ebp + 8] //0050a8df
-        test edi, edi //0050a8e2
-        jle L_0050a8f8 //0050a8e4
-L_0050a8e6:
-        mov edx, dword ptr [ebp + 0x7c] //0050a8e6
-        mov dword ptr [edx + eax*4], 1 //0050a8e9
-        mov edi, dword ptr [ebp + 8] //0050a8f0
-        inc eax //0050a8f3
-        cmp eax, edi //0050a8f4
-        jl L_0050a8e6 //0050a8f6
-L_0050a8f8:
-        lea eax, [edi + edi] //0050a8f8
-        add eax, eax //0050a8fb
-        add eax, eax //0050a8fd
-        lea edx, [eax + eax + 4] //0050a8ff
-        mov ecx, dword ptr [raceEditor + 0x4430] //0050a903
-        mov esi, dword ptr [ecx] //0050a909
-        push edx //0050a90b
-        call dword ptr [esi + 0x10] //0050a90c
-        mov esi, eax //0050a90f
-        test esi, esi //0050a911
-        je L_0050a92f //0050a913
-        mov dword ptr [esi], edi //0050a915
-        add esi, 4 //0050a917
-        push dword ptr [lrcPtr_0044f1f4_v] //0050a91a
-        push dword ptr [lrcPtr_00899a74_v] //0050a91f
-        push edi //0050a924
-        push 0x10 //0050a925
-        push esi //0050a927
-        call lrcTarget_007bebc9 //0050a928
-        jmp L_0050a931 //0050a92d
-L_0050a92f:
-        xor esi, esi //0050a92f
-L_0050a931:
-        mov dword ptr [ebp + 0x40], esi //0050a931
-        xor eax, eax //0050a934
-        test edi, edi //0050a936
-        jle L_0050a9b6 //0050a938
-        mov dword ptr [esp + 8], edi //0050a93a
-        mov dword ptr [esp + 4], ebx //0050a93e
-        mov dword ptr [esp], ebp //0050a942
-        mov dword ptr [esp + 0xc], eax //0050a945
-        mov eax, esi //0050a949
-        mov esi, dword ptr [esp + 0xc] //0050a94b
-        jmp L_0050a957 //0050a94f
-L_0050a951:
-        mov edx, dword ptr [esp] //0050a951
-        mov eax, dword ptr [edx + 0x40] //0050a954
-L_0050a957:
-        lea edi, [esi + esi] //0050a957
-        add edi, edi //0050a95a
-        add edi, edi //0050a95c
-        add edi, edi //0050a95e
-        add edi, eax //0050a960
-        mov ebp, dword ptr [raceHistoryCapacity] //0050a962
-        cmp ebp, 2 //0050a968
-        jl L_0050a9a6 //0050a96b
-        mov ecx, dword ptr [edi] //0050a96d
-        test ecx, ecx //0050a96f
-        je L_0050a978 //0050a971
-        call lrcTarget_007a792c //0050a973
-L_0050a978:
-        call lrcTarget_007a7e44 //0050a978
-        lea ebx, [ebp + ebp] //0050a97d
-        add ebx, ebx //0050a981
-        mov edx, dword ptr [eax] //0050a983
-        push ebx //0050a985
-        mov ecx, eax //0050a986
-        call dword ptr [edx + 0x10] //0050a988
-        mov dword ptr [edi], eax //0050a98b
-        push ebx //0050a98d
-        push 0 //0050a98e
-        push eax //0050a990
-        call lrcTarget_007be020 //0050a991
-        add esp, 0xc //0050a996
-        mov dword ptr [edi + 4], ebp //0050a999
-        xor edx, edx //0050a99c
-        mov dword ptr [edi + 8], edx //0050a99e
-        add edi, 0xc //0050a9a1
-        mov dword ptr [edi], edx //0050a9a4
-L_0050a9a6:
-        inc esi //0050a9a6
-        mov edx, dword ptr [esp + 8] //0050a9a7
-        cmp esi, edx //0050a9ab
-        jl L_0050a951 //0050a9ad
-        mov ebx, dword ptr [esp + 4] //0050a9af
-        mov ebp, dword ptr [esp] //0050a9b3
-L_0050a9b6:
-        mov byte ptr [ebp + 0x10], 0 //0050a9b6
-        cmp ebx, dword ptr [ebp + 0x88] //0050a9ba
-        jg L_0050a9ca //0050a9c0
-        mov dword ptr [ebp + 0x8c], ebx //0050a9c2
-        jmp L_0050aa19 //0050a9c8
-L_0050a9ca:
-        mov edi, dword ptr [ebp + 0x94] //0050a9ca
-        lea eax, [ebx + ebx] //0050a9d0
-        add eax, eax //0050a9d3
-        sub eax, ebx //0050a9d5
-        add eax, eax //0050a9d7
-        add eax, eax //0050a9d9
-        add eax, eax //0050a9db
-        add eax, eax //0050a9dd
-        mov edx, dword ptr [edi] //0050a9df
-        push eax //0050a9e1
-        mov ecx, edi //0050a9e2
-        push dword ptr [ebp + 0x90] //0050a9e4
-        call dword ptr [edx + 0x20] //0050a9ea
-        mov esi, eax //0050a9ed
-        mov edx, dword ptr [edi] //0050a9ef
-        mov ecx, edi //0050a9f1
-        push esi //0050a9f3
-        call dword ptr [edx + 8] //0050a9f4
-        mov edx, eax //0050a9f7
-        test esi, esi //0050a9f9
-        je L_0050aa19 //0050a9fb
-        mov dword ptr [ebp + 0x8c], ebx //0050a9fd
-        mov eax, 0xaaaaaaab //0050aa03
-        mul edx //0050aa08
-        shr edx, 5 //0050aa0a
-        mov dword ptr [ebp + 0x88], edx //0050aa0d
-        mov dword ptr [ebp + 0x90], esi //0050aa13
-L_0050aa19:
-        xor esi, esi //0050aa19
-        xor ebx, ebx //0050aa1b
-        cmp dword ptr [raceVehiclePhysics + 0x10], 0 //0050aa1d
-        jle L_0050af34 //0050aa24
-        mov dword ptr [esp], ebp //0050aa2a
-L_0050aa2d:
-        mov ebp, dword ptr [raceVehiclePhysics + 0x14] //0050aa2d
-        mov ebp, dword ptr [ebp + ebx*4] //0050aa33
-        mov eax, dword ptr [ebp] //0050aa37
-        push 0x10000001 //0050aa3a
-        mov ecx, ebp //0050aa3f
-        call dword ptr [eax + 0x78] //0050aa41
-        movzx eax, al //0050aa44
-        test eax, eax //0050aa47
-        je L_0050aa6e //0050aa49
-        mov ecx, dword ptr [ebp + 0x11c] //0050aa4b
-        test ecx, ecx //0050aa51
-        je L_0050aa6e //0050aa53
-        mov eax, dword ptr [ecx] //0050aa55
-        push 0x70637274 //0050aa57
-        call dword ptr [eax + 0xc] //0050aa5c
-        movzx eax, al //0050aa5f
-        test eax, eax //0050aa62
-        mov eax, 0 //0050aa64
-        sete al //0050aa69
-        jmp L_0050aa70 //0050aa6c
-L_0050aa6e:
-        xor eax, eax //0050aa6e
-L_0050aa70:
-        test eax, eax //0050aa70
-        je L_0050af24 //0050aa72
-        lea ecx, [esp + 0xa0] //0050aa78
-        lea edi, [esp + 0x58] //0050aa7f
-        lea edx, [esp + 0xdc] //0050aa83
-        lea eax, [esp + 0x64] //0050aa8a
-        push eax //0050aa8e
-        push edx //0050aa8f
-        push edi //0050aa90
-        push ecx //0050aa91
-        mov ecx, ebp //0050aa92
-        call lrcTarget_00482614 //0050aa94
-        mov ecx, ebp //0050aa99
-        call lrcTarget_0048acb8 //0050aa9b
-        mov edi, dword ptr [eax + 0x40] //0050aaa0
-        lea ebp, [esi + esi] //0050aaa3
-        add ebp, ebp //0050aaa6
-        fld dword ptr [eax + 0x40] //0050aaa8
-        sub ebp, esi //0050aaab
-        add ebp, ebp //0050aaad
-        fst dword ptr [esp + 0x10] //0050aaaf
-        mov ecx, dword ptr [esp] //0050aab3
-        mov dword ptr [esp + 0xac], edi //0050aab6
-        mov edx, dword ptr [eax + 0x44] //0050aabd
-        inc esi //0050aac0
-        fld dword ptr [eax + 0x44] //0050aac1
-        fst dword ptr [esp + 0x14] //0050aac4
-        mov dword ptr [esp + 0xb0], edx //0050aac8
-        mov edx, dword ptr [eax + 0x48] //0050aacf
-        fld dword ptr [eax + 0x48] //0050aad2
-        fstp dword ptr [esp + 0x18] //0050aad5
-        mov dword ptr [esp + 0xb4], edx //0050aad9
-        mov edx, dword ptr [eax + 0x4c] //0050aae0
-        fld dword ptr [eax + 0x4c] //0050aae3
-        fst dword ptr [esp + 0x1c] //0050aae6
-        mov dword ptr [esp + 0xb8], edx //0050aaea
-        mov edx, dword ptr [eax + 0x50] //0050aaf1
-        fld dword ptr [eax + 0x50] //0050aaf4
-        fmul st(3), st(0) //0050aaf7
-        fst dword ptr [esp + 0x20] //0050aaf9
-        mov dword ptr [esp + 0xbc], edx //0050aafd
-        mov edx, dword ptr [eax + 0x54] //0050ab04
-        fld dword ptr [eax + 0x54] //0050ab07
-        fst dword ptr [esp + 0x24] //0050ab0a
-        mov dword ptr [esp + 0xc0], edx //0050ab0e
-        mov edx, dword ptr [eax + 0x58] //0050ab15
-        fld dword ptr [eax + 0x58] //0050ab18
-        fstp dword ptr [esp + 0x28] //0050ab1b
-        mov dword ptr [esp + 0xc4], edx //0050ab1f
-        mov edx, dword ptr [eax + 0x5c] //0050ab26
-        fld dword ptr [eax + 0x5c] //0050ab29
-        fst dword ptr [esp + 0x2c] //0050ab2c
-        mov dword ptr [esp + 0xc8], edx //0050ab30
-        mov edx, dword ptr [eax + 0x60] //0050ab37
-        fld dword ptr [eax + 0x60] //0050ab3a
-        fst dword ptr [esp + 0x30] //0050ab3d
-        fmul st, st(6) //0050ab41
-        mov dword ptr [esp + 0xcc], edx //0050ab43
-        mov edx, dword ptr [eax + 0x64] //0050ab4a
-        fld dword ptr [eax + 0x64] //0050ab4d
-        fstp dword ptr [esp + 0x34] //0050ab50
-        mov dword ptr [esp + 0xd0], edx //0050ab54
-        mov edx, dword ptr [eax + 0x68] //0050ab5b
-        fld dword ptr [eax + 0x68] //0050ab5e
-        fstp dword ptr [esp + 0x38] //0050ab61
-        mov dword ptr [esp + 0xd4], edx //0050ab65
-        mov edx, dword ptr [eax + 0x6c] //0050ab6c
-        fld dword ptr [eax + 0x6c] //0050ab6f
-        fstp dword ptr [esp + 0x3c] //0050ab72
-        mov dword ptr [esp + 0xd8], edx //0050ab76
-        fld st(5) //0050ab7d
-        fmulp st(3), st //0050ab7f
-        fxch st(6) //0050ab81
-        fstp dword ptr [esp + 0x40] //0050ab83
-        fld st(3) //0050ab87
-        fmulp st(1), st //0050ab89
-        fxch st(1) //0050ab8b
-        fst dword ptr [esp + 0x44] //0050ab8d
-        fxch st(1) //0050ab91
-        fst dword ptr [esp + 0x48] //0050ab93
-        fld dword ptr [esp + 0x28] //0050ab97
-        fld st(0) //0050ab9b
-        fmulp st(3), st //0050ab9d
-        fxch st(2) //0050ab9f
-        faddp st(6), st //0050aba1
-        fld dword ptr [esp + 0x18] //0050aba3
-        fld st(0) //0050aba7
-        fmulp st(2), st //0050aba9
-        fxch st(1) //0050abab
-        faddp st(6), st //0050abad
-        fmul st, st(2) //0050abaf
-        fmulp st(1), st //0050abb1
-        fsubp st(4), st //0050abb3
-        fld st(2) //0050abb5
-        fmulp st(2), st //0050abb7
-        fld dword ptr [esp + 0x30] //0050abb9
-        fmul st(2), st(0) //0050abbd
-        fxch st(2) //0050abbf
-        fsubp st(4), st //0050abc1
-        fld dword ptr [esp + 0x24] //0050abc3
-        fld st(0) //0050abc7
-        fld st(2) //0050abc9
-        fld dword ptr [esp + 0x2c] //0050abcb
-        fmul st(2), st(0) //0050abcf
-        fxch st(1) //0050abd1
-        fmul st, st(5) //0050abd3
-        fxch st(2) //0050abd5
-        fmul dword ptr [esp + 0x10] //0050abd7
-        fsubp st(7), st //0050abdb
-        fld st(0) //0050abdd
-        fmul st, st(3) //0050abdf
-        fsubp st(2), st //0050abe1
-        fxch st(1) //0050abe3
-        fdiv st, st(6) //0050abe5
-        fstp dword ptr [esp + 0x4c] //0050abe7
-        fxch st(4) //0050abeb
-        fchs  //0050abed
-        fmul st, st(3) //0050abef
-        fld dword ptr [esp + 0x18] //0050abf1
-        fmul st(5), st(0) //0050abf5
-        fxch st(5) //0050abf7
-        faddp st(1), st //0050abf9
-        fdiv st, st(5) //0050abfb
-        fxch st(2) //0050abfd
-        fmul st, st(4) //0050abff
-        fxch st(2) //0050ac01
-        fstp dword ptr [esp + 0x50] //0050ac03
-        fld dword ptr [esp + 0x44] //0050ac07
-        fsubrp st(2), st //0050ac0b
-        fxch st(1) //0050ac0d
-        fdiv st, st(4) //0050ac0f
-        fstp dword ptr [esp + 0x44] //0050ac11
-        fld dword ptr [esp + 0x1c] //0050ac15
-        fld st(0) //0050ac19
-        fchs  //0050ac1b
-        fmul st, st(3) //0050ac1d
-        fld dword ptr [esp + 0x28] //0050ac1f
-        fld st(0) //0050ac23
-        fmul st, st(4) //0050ac25
-        faddp st(2), st //0050ac27
-        fxch st(1) //0050ac29
-        fdiv st, st(6) //0050ac2b
-        fstp dword ptr [esp + 0x54] //0050ac2d
-        fld st(0) //0050ac31
-        fmul st, st(5) //0050ac33
-        fld dword ptr [esp + 0x10] //0050ac35
-        fmul st(5), st(0) //0050ac39
-        fxch st(1) //0050ac3b
-        fsubp st(5), st //0050ac3d
-        fxch st(4) //0050ac3f
-        fdiv st, st(6) //0050ac41
-        fxch st(4) //0050ac43
-        fchs  //0050ac45
-        fmul st(3), st(0) //0050ac47
-        fxch st(2) //0050ac49
-        fmul st(5), st(0) //0050ac4b
-        fxch st(5) //0050ac4d
-        faddp st(3), st //0050ac4f
-        fxch st(2) //0050ac51
-        fdiv st, st(5) //0050ac53
-        fld dword ptr [esp + 0x20] //0050ac55
-        fmul st, st(3) //0050ac59
-        fld dword ptr [esp + 0x48] //0050ac5b
-        fsubrp st(1), st //0050ac5f
-        fdiv st, st(6) //0050ac61
-        fxch st(2) //0050ac63
-        fmul dword ptr [esp + 0x2c] //0050ac65
-        fld dword ptr [esp + 0x14] //0050ac69
-        fmul st(4), st(0) //0050ac6d
-        fxch st(4) //0050ac6f
-        faddp st(1), st //0050ac71
-        fdiv st, st(6) //0050ac73
-        fxch st(3) //0050ac75
-        fmulp st(5), st //0050ac77
-        fld dword ptr [esp + 0x40] //0050ac79
-        fsubrp st(5), st //0050ac7d
-        fxch st(5) //0050ac7f
-        fdivp st(4), st //0050ac81
-        fld dword ptr [esp + 0x34] //0050ac83
-        fsubr dword ptr [esp + 0xa0] //0050ac87
-        fld dword ptr [esp + 0x38] //0050ac8e
-        fsubr dword ptr [esp + 0xa4] //0050ac92
-        fld dword ptr [esp + 0x3c] //0050ac99
-        fsubr dword ptr [esp + 0xa8] //0050ac9d
-        fxch st(2) //0050aca4
-        fst dword ptr [esp + 0x100] //0050aca6
-        fxch st(1) //0050acad
-        fst dword ptr [esp + 0x104] //0050acaf
-        fxch st(2) //0050acb6
-        fst dword ptr [esp + 0x108] //0050acb8
-        fmulp st(3), st //0050acbf
-        fxch st(1) //0050acc1
-        fmul dword ptr [esp + 0x54] //0050acc3
-        faddp st(2), st //0050acc7
-        fmul dword ptr [esp + 0x4c] //0050acc9
-        faddp st(1), st //0050accd
-        fstp dword ptr [esp + 0x94] //0050accf
-        fmul dword ptr [esp + 0x108] //0050acd6
-        fxch st(1) //0050acdd
-        fmul dword ptr [esp + 0x104] //0050acdf
-        faddp st(1), st //0050ace6
-        fld dword ptr [esp + 0x50] //0050ace8
-        fmul dword ptr [esp + 0x100] //0050acec
-        faddp st(1), st //0050acf3
-        fstp dword ptr [esp + 0x98] //0050acf5
-        fmul dword ptr [esp + 0x108] //0050acfc
-        fxch st(1) //0050ad03
-        fmul dword ptr [esp + 0x104] //0050ad05
-        faddp st(1), st //0050ad0c
-        fld dword ptr [esp + 0x44] //0050ad0e
-        fmul dword ptr [esp + 0x100] //0050ad12
-        faddp st(1), st //0050ad19
-        fstp dword ptr [esp + 0x9c] //0050ad1b
-        mov edx, dword ptr [ecx + 0x90] //0050ad22
-        mov eax, dword ptr [esp + 0x94] //0050ad28
-        mov dword ptr [edx + ebp*8], eax //0050ad2f
-        mov eax, dword ptr [esp + 0x98] //0050ad32
-        mov dword ptr [edx + ebp*8 + 4], eax //0050ad39
-        mov eax, dword ptr [esp + 0x9c] //0050ad3d
-        mov dword ptr [edx + ebp*8 + 8], eax //0050ad44
-        mov eax, dword ptr [ecx + 0x90] //0050ad48
-        fld dword ptr [esp + 0xec] //0050ad4e
-        fld dword ptr [esp + 0xdc] //0050ad55
-        fmul st, st(1) //0050ad5c
-        fst dword ptr [esp + 0x54] //0050ad5e
-        fld dword ptr [esp + 0xe0] //0050ad62
-        fld st(0) //0050ad69
-        fmul dword ptr [esp + 0xf0] //0050ad6b
-        fst dword ptr [esp + 0x50] //0050ad72
-        fld dword ptr [esp + 0xe8] //0050ad76
-        fld st(0) //0050ad7d
-        fmul dword ptr [esp + 0xf8] //0050ad7f
-        fst dword ptr [esp + 0x4c] //0050ad86
-        fld dword ptr [esp + 0xfc] //0050ad8a
-        fmulp st(5), st //0050ad91
-        fld dword ptr [esp + 0xf4] //0050ad93
-        fld st(0) //0050ad9a
-        fmulp st(4), st //0050ad9c
-        fxch st(3) //0050ad9e
-        faddp st(5), st //0050ada0
-        fld dword ptr [esp + 0xe4] //0050ada2
-        fld st(0) //0050ada9
-        fmulp st(2), st //0050adab
-        fxch st(1) //0050adad
-        faddp st(5), st //0050adaf
-        fmul st, st(5) //0050adb1
-        fmulp st(2), st //0050adb3
-        fxch st(1) //0050adb5
-        fsubp st(3), st //0050adb7
-        fld st(1) //0050adb9
-        fmulp st(1), st //0050adbb
-        fld dword ptr [esp + 0xfc] //0050adbd
-        fmul st(1), st(0) //0050adc4
-        fxch st(1) //0050adc6
-        fsubp st(3), st //0050adc8
-        fld dword ptr [esp + 0xf0] //0050adca
-        fld st(0) //0050add1
-        fld st(5) //0050add3
-        fld dword ptr [esp + 0xf8] //0050add5
-        fmul st(2), st(0) //0050addc
-        fxch st(1) //0050adde
-        fmul st, st(4) //0050ade0
-        fxch st(2) //0050ade2
-        fmul dword ptr [esp + 0xdc] //0050ade4
-        fsubp st(6), st //0050adeb
-        fld st(0) //0050aded
-        fmul st, st(3) //0050adef
-        fsubp st(2), st //0050adf1
-        fxch st(1) //0050adf3
-        fdiv st, st(5) //0050adf5
-        fstp dword ptr [esp + 0x70] //0050adf7
-        fxch st(3) //0050adfb
-        fchs  //0050adfd
-        fmul st, st(2) //0050adff
-        fld dword ptr [esp + 0xe4] //0050ae01
-        fmul st(4), st(0) //0050ae08
-        fxch st(4) //0050ae0a
-        faddp st(1), st //0050ae0c
-        fdiv st, st(4) //0050ae0e
-        fxch st(3) //0050ae10
-        fmul st(5), st(0) //0050ae12
-        mov edx, dword ptr [esp + 0x70] //0050ae14
-        fxch st(3) //0050ae18
-        fstp dword ptr [esp + 0x74] //0050ae1a
-        fld dword ptr [esp + 0x50] //0050ae1e
-        fsubrp st(5), st //0050ae22
-        fxch st(3) //0050ae24
-        fdiv st(4), st(0) //0050ae26
-        fxch st(4) //0050ae28
-        fstp dword ptr [esp + 0x78] //0050ae2a
-        fld dword ptr [esp + 0xe8] //0050ae2e
-        fld st(0) //0050ae35
-        fchs  //0050ae37
-        fmul st, st(2) //0050ae39
-        fld dword ptr [esp + 0xf4] //0050ae3b
-        fld st(0) //0050ae42
-        fmul st, st(6) //0050ae44
-        faddp st(2), st //0050ae46
-        fxch st(1) //0050ae48
-        fdiv st, st(6) //0050ae4a
-        fstp dword ptr [esp + 0x7c] //0050ae4c
-        fld st(0) //0050ae50
-        fmul st, st(4) //0050ae52
-        fld dword ptr [esp + 0xdc] //0050ae54
-        fmul st(4), st(0) //0050ae5b
-        fxch st(1) //0050ae5d
-        fsubp st(4), st //0050ae5f
-        fxch st(3) //0050ae61
-        fdiv st, st(6) //0050ae63
-        fxch st(3) //0050ae65
-        fchs  //0050ae67
-        fmul st(5), st(0) //0050ae69
-        fxch st(3) //0050ae6b
-        fstp dword ptr [esp + 0x80] //0050ae6d
-        fxch st(1) //0050ae74
-        fmul st(3), st(0) //0050ae76
-        fxch st(3) //0050ae78
-        faddp st(4), st //0050ae7a
-        fxch st(3) //0050ae7c
-        fdiv st, st(4) //0050ae7e
-        fstp dword ptr [esp + 0x84] //0050ae80
-        fld dword ptr [esp + 0xec] //0050ae87
-        fmul st, st(3) //0050ae8e
-        fld dword ptr [esp + 0x4c] //0050ae90
-        fsubrp st(1), st //0050ae94
-        fdiv st, st(4) //0050ae96
-        fstp dword ptr [esp + 0x88] //0050ae98
-        fmul dword ptr [esp + 0xf8] //0050ae9f
-        fld dword ptr [esp + 0xe0] //0050aea6
-        fmul st(3), st(0) //0050aead
-        fxch st(3) //0050aeaf
-        faddp st(1), st //0050aeb1
-        fdiv st, st(3) //0050aeb3
-        fxch st(2) //0050aeb5
-        fmulp st(1), st //0050aeb7
-        fxch st(1) //0050aeb9
-        fstp dword ptr [esp + 0x8c] //0050aebb
-        fld dword ptr [esp + 0x54] //0050aec2
-        fsubrp st(1), st //0050aec6
-        fdivrp st(1), st //0050aec8
-        fstp dword ptr [esp + 0x90] //0050aeca
-        mov dword ptr [eax + ebp*8 + 0xc], edx //0050aed1
-        mov edx, dword ptr [esp + 0x74] //0050aed5
-        mov dword ptr [eax + ebp*8 + 0x10], edx //0050aed9
-        mov edx, dword ptr [esp + 0x78] //0050aedd
-        mov dword ptr [eax + ebp*8 + 0x14], edx //0050aee1
-        mov edx, dword ptr [esp + 0x7c] //0050aee5
-        mov dword ptr [eax + ebp*8 + 0x18], edx //0050aee9
-        mov edx, dword ptr [esp + 0x80] //0050aeed
-        mov dword ptr [eax + ebp*8 + 0x1c], edx //0050aef4
-        mov edx, dword ptr [esp + 0x84] //0050aef8
-        mov dword ptr [eax + ebp*8 + 0x20], edx //0050aeff
-        mov edx, dword ptr [esp + 0x88] //0050af03
-        mov dword ptr [eax + ebp*8 + 0x24], edx //0050af0a
-        mov edx, dword ptr [esp + 0x8c] //0050af0e
-        mov dword ptr [eax + ebp*8 + 0x28], edx //0050af15
-        mov edx, dword ptr [esp + 0x90] //0050af19
-        mov dword ptr [eax + ebp*8 + 0x2c], edx //0050af20
-L_0050af24:
-        inc ebx //0050af24
-        cmp ebx, dword ptr [raceVehiclePhysics + 0x10] //0050af25
-        jl L_0050aa2d //0050af2b
-        mov ebp, dword ptr [esp] //0050af31
-L_0050af34:
-        mov byte ptr [ebp + 0x11], 0 //0050af34
-        add esp, 0x10c //0050af38
-        pop ebx //0050af3e
-        pop ebp //0050af3f
-        pop esi //0050af40
-        pop edi //0050af41
-        ret  //0050af42
-L_0050af43:
-        lea ecx, [ebp + 0x6c] //0050af43
-        lea eax, [ebp + 0x68] //0050af46
-        push 8 //0050af49
-        push 0 //0050af4b
-        push 4 //0050af4d
-        push esi //0050af4f
-        push dword ptr [ebp + 0x68] //0050af50
-        push dword ptr [ebp + 0x70] //0050af53
-        push eax //0050af56
-        mov edx, dword ptr [esp + 0x28] //0050af57
-        call lrcTarget_00796d70 //0050af5b
-        mov esi, dword ptr [ebp + 8] //0050af60
-        jmp L_0050a86a //0050af63
-L_0050af68:
-        lea ecx, [ebp + 0x4c] //0050af68
-        lea edi, [ebp + 0x48] //0050af6b
-        mov eax, 8 //0050af6e
-        push eax //0050af73
-        push 0 //0050af74
-        push eax //0050af76
-        push esi //0050af77
-        push dword ptr [ebp + 0x48] //0050af78
-        push dword ptr [ebp + 0x50] //0050af7b
-        push edi //0050af7e
-        mov edx, dword ptr [esp + 0x28] //0050af7f
-        call lrcTarget_00796d70 //0050af83
-        jmp L_0050a761 //0050af88
-L_0050af8d:
-        mov esi, dword ptr [ebp + 0x5c] //0050af8d
-        mov edi, dword ptr [ebp + 0x58] //0050af90
-        jmp L_0050a6de //0050af93
     }
 }
 
@@ -195815,171 +185336,6 @@ L_004ec220:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004f5d18() { //original 004f5d18, 149 instructions
-    __asm {
-        push ebp //004f5d18
-        mov ebp, esp //004f5d19
-        push -1 //004f5d1b
-        push 0x8b193e //004f5d1d
-        xor eax, eax //004f5d22
-        push eax //004f5d28
-        // 004f5d29 dropped: mov dword ptr fs:[0], esp
-        add esp, -0x28 //004f5d30
-        mov dword ptr [ebp - 0x10], esp //004f5d33
-        mov dword ptr [ebp - 0x24], edi //004f5d36
-        mov dword ptr [ebp - 0x20], esi //004f5d39
-        mov dword ptr [ebp - 0x1c], ebx //004f5d3c
-        mov eax, dword ptr [ebp + 8] //004f5d3f
-        mov dword ptr [ebp - 0x14], ecx //004f5d42
-        push eax //004f5d45
-        call lrcTarget_004f5f08 //004f5d46
-        movzx eax, al //004f5d4b
-        test eax, eax //004f5d4e
-        jne L_004f5e75 //004f5d50
-        mov dword ptr [ebp - 0x28], 0 //004f5d56
-        mov ecx, dword ptr [raceEditor + 0x4438] //004f5d5d
-        mov eax, dword ptr [ecx] //004f5d63
-        push 0x224 //004f5d65
-        call dword ptr [eax + 0x10] //004f5d6a
-        mov dword ptr [ebp - 0x18], eax //004f5d6d
-        mov dword ptr [ebp - 0x34], eax //004f5d70
-        mov dword ptr [ebp - 0x2c], 0 //004f5d73
-        mov dword ptr [ebp - 4], 0 //004f5d7a
-        test eax, eax //004f5d81
-        je L_004f5da5 //004f5d83
-        mov eax, 1 //004f5d85
-        mov edx, dword ptr [ebp + 8] //004f5d8a
-        mov ecx, dword ptr [ebp - 0x18] //004f5d8d
-        mov dword ptr [ebp - 0x28], eax //004f5d90
-        mov dword ptr [ebp - 0x2c], eax //004f5d93
-        push edx //004f5d96
-        call lrcFn_004f894c //004f5d97
-        mov dword ptr [ebp - 0x28], 0 //004f5d9c
-        jmp L_004f5daa //004f5da3
-L_004f5da5:
-        xor eax, eax //004f5da5
-        mov dword ptr [ebp - 0x18], eax //004f5da7
-L_004f5daa:
-        mov edx, dword ptr [ebp - 0x18] //004f5daa
-        mov eax, dword ptr [ebp - 0x14] //004f5dad
-        lea ebx, [eax + 0x9c] //004f5db0
-        mov dword ptr [ebp - 0x30], edx //004f5db6
-        mov ecx, dword ptr [eax + 0xa0] //004f5db9
-        lea edx, [ecx + 1] //004f5dbf
-        mov eax, dword ptr [eax + 0x9c] //004f5dc2
-        cmp edx, eax //004f5dc8
-        jg L_004f5df0 //004f5dca
-        add ecx, ecx //004f5dcc
-        add ecx, ecx //004f5dce
-        mov eax, dword ptr [ebp - 0x14] //004f5dd0
-        add ecx, dword ptr [eax + 0xa4] //004f5dd3
-        mov edx, dword ptr [ebp - 0x30] //004f5dd9
-        mov dword ptr [ecx], edx //004f5ddc
-        mov edx, dword ptr [eax + 0xa0] //004f5dde
-        inc edx //004f5de4
-        mov dword ptr [eax + 0xa0], edx //004f5de5
-        jmp L_004f5e6e //004f5deb
-L_004f5df0:
-        jle L_004f5e0c //004f5df0
-        add ecx, 8 //004f5df2
-        mov eax, 0x80000001 //004f5df5
-        imul ecx //004f5dfa
-        add edx, ecx //004f5dfc
-        sar edx, 2 //004f5dfe
-        sar ecx, 0x1f //004f5e01
-        sub edx, ecx //004f5e04
-        add edx, edx //004f5e06
-        add edx, edx //004f5e08
-        add edx, edx //004f5e0a
-L_004f5e0c:
-        mov eax, dword ptr [ebp - 0x14] //004f5e0c
-        mov ecx, dword ptr [eax + 0xa8] //004f5e0f
-        add edx, edx //004f5e15
-        mov dword ptr [ebp - 0x18], ecx //004f5e17
-        add edx, edx //004f5e1a
-        mov esi, dword ptr [ecx] //004f5e1c
-        push edx //004f5e1e
-        push dword ptr [eax + 0xa4] //004f5e1f
-        call dword ptr [esi + 0x20] //004f5e25
-        mov esi, eax //004f5e28
-        mov ecx, dword ptr [ebp - 0x18] //004f5e2a
-        mov edx, dword ptr [ecx] //004f5e2d
-        push esi //004f5e2f
-        call dword ptr [edx + 8] //004f5e30
-        test esi, esi //004f5e33
-        je L_004f5ed4 //004f5e35
-        shr eax, 2 //004f5e3b
-        mov edx, dword ptr [ebp - 0x14] //004f5e3e
-        mov dword ptr [edx + 0x9c], eax //004f5e41
-        mov dword ptr [edx + 0xa4], esi //004f5e47
-        mov edx, dword ptr [edx + 0xa0] //004f5e4d
-        add edx, edx //004f5e53
-        add edx, edx //004f5e55
-        add edx, esi //004f5e57
-        mov eax, dword ptr [ebp - 0x30] //004f5e59
-        mov dword ptr [edx], eax //004f5e5c
-        mov eax, dword ptr [ebp - 0x14] //004f5e5e
-        mov edx, dword ptr [eax + 0xa0] //004f5e61
-        inc edx //004f5e67
-        mov dword ptr [eax + 0xa0], edx //004f5e68
-L_004f5e6e:
-        mov dword ptr [ebp - 4], 0xffffffff //004f5e6e
-L_004f5e75:
-        movzx eax, byte ptr [ebp + 0xc] //004f5e75
-        test eax, eax //004f5e79
-        jne L_004f5e96 //004f5e7b
-L_004f5e7d:
-        mov edi, dword ptr [ebp - 0x24] //004f5e7d
-        mov esi, dword ptr [ebp - 0x20] //004f5e80
-        mov ebx, dword ptr [ebp - 0x1c] //004f5e83
-        mov ecx, dword ptr [ebp - 0xc] //004f5e86
-        // 004f5e89 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //004f5e90
-        pop ebp //004f5e92
-        ret 8 //004f5e93
-L_004f5e96:
-        mov eax, dword ptr [ebp + 8] //004f5e96
-        test eax, eax //004f5e99
-        je L_004f5e7d //004f5e9b
-        xor eax, eax //004f5e9d
-        mov edx, dword ptr [ebp - 0x14] //004f5e9f
-        mov esi, dword ptr [edx + 0xa0] //004f5ea2
-        test esi, esi //004f5ea8
-        jle L_004f5e7d //004f5eaa
-        mov ebx, dword ptr [edx + 0xa4] //004f5eac
-L_004f5eb2:
-        mov ecx, dword ptr [ebx + eax*4] //004f5eb2
-        mov edx, dword ptr [ebp + 8] //004f5eb5
-        cmp edx, dword ptr [ecx + 0x1c4] //004f5eb8
-        je L_004f5ec7 //004f5ebe
-        inc eax //004f5ec0
-        cmp eax, esi //004f5ec1
-        jl L_004f5eb2 //004f5ec3
-        jmp L_004f5e7d //004f5ec5
-L_004f5ec7:
-        push 0 //004f5ec7
-        mov ecx, dword ptr [ebp - 0x14] //004f5ec9
-        push eax //004f5ecc
-        call lrcFn_004f5c94 //004f5ecd
-        jmp L_004f5e7d //004f5ed2
-L_004f5ed4:
-        mov esi, dword ptr [ebp - 0x14] //004f5ed4
-        lea ecx, [esi + 0xa4] //004f5ed7
-        lea edi, [esi + 0xa0] //004f5edd
-        lea eax, [ebp - 0x30] //004f5ee3
-        mov edx, ebx //004f5ee6
-        push 8 //004f5ee8
-        push eax //004f5eea
-        push 4 //004f5eeb
-        push 1 //004f5eed
-        push dword ptr [esi + 0xa0] //004f5eef
-        push dword ptr [esi + 0xa8] //004f5ef5
-        push edi //004f5efb
-        call lrcTarget_00796d70 //004f5efc
-        jmp L_004f5e6e //004f5f01
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004f6e28() { //original 004f6e28, 21 instructions
     __asm {
         push ebx //004f6e28
@@ -195996,7 +185352,7 @@ extern "C" __declspec(naked) void lrcFn_004f6e28() { //original 004f6e28, 21 ins
 L_004f6e45:
         mov edx, dword ptr [esi + 0xa4] //004f6e45
         mov ecx, dword ptr [edx + ebx*4] //004f6e4b
-        call lrcFn_004fba9c //004f6e4e
+        call releaseGarageCar //004f6e4e
         inc ebx //004f6e53
         cmp ebx, dword ptr [esi + 0xa0] //004f6e54
         jl L_004f6e45 //004f6e5a
@@ -196005,77 +185361,6 @@ L_004f6e5f:
         pop ecx //004f6e5f
         pop ebx //004f6e60
         ret  //004f6e61
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004fb144() { //original 004fb144, 60 instructions
-    __asm {
-        push esi //004fb144
-        push ebx //004fb145
-        sub esp, 8 //004fb146
-        mov ebx, ecx //004fb149
-        movzx esi, byte ptr [esp + 0x14] //004fb14b
-        movzx eax, byte ptr [esp + 0x18] //004fb150
-        mov ecx, dword ptr [ebx + 0x1c4] //004fb155
-        push eax //004fb15b
-        push esi //004fb15c
-        call lrcFn_004fb204 //004fb15d
-        test esi, esi //004fb162
-        je L_004fb1e1 //004fb164
-        lea esi, [ebx + 0x1c8] //004fb166
-        cmp dword ptr [esi + 4], 0 //004fb16c
-        je L_004fb1f4 //004fb170
-        mov eax, esi //004fb176
-L_004fb178:
-        push dword ptr [eax + 4] //004fb178
-        mov ecx, dword ptr [ebx + 0x1bc] //004fb17b
-        call lrcFn_00503600 //004fb181
-        cmp dword ptr [esi + 4], 0 //004fb186
-        je L_004fb1e9 //004fb18a
-L_004fb18c:
-        mov eax, dword ptr [esi + 4] //004fb18c
-        mov edx, dword ptr [eax + 0x230] //004fb18f
-        mov esi, dword ptr [edx + 0xc] //004fb195
-        mov ecx, dword ptr [esi + 0x28] //004fb198
-        mov eax, dword ptr [ecx] //004fb19b
-        call dword ptr [eax + 0x48] //004fb19d
-        xor esi, esi //004fb1a0
-L_004fb1a2:
-        xor eax, eax //004fb1a2
-        lea edx, [esp] //004fb1a4
-        mov ecx, ebx //004fb1a7
-        mov dword ptr [esp + 4], eax //004fb1a9
-        mov dword ptr [esp], eax //004fb1ad
-        lea eax, [esp + 4] //004fb1b0
-        push edx //004fb1b4
-        push eax //004fb1b5
-        push esi //004fb1b6
-        call lrcFn_004fae20 //004fb1b7
-        push 1 //004fb1bc
-        mov ecx, ebx //004fb1be
-        push dword ptr [esp + 4] //004fb1c0
-        push dword ptr [esp + 0xc] //004fb1c4
-        push esi //004fb1c8
-        call lrcFn_004f8c94 //004fb1c9
-        inc esi //004fb1ce
-        cmp esi, 5 //004fb1cf
-        jl L_004fb1a2 //004fb1d2
-        add ebx, 0x1d0 //004fb1d4
-        mov ecx, ebx //004fb1da
-        call lrcTarget_0045f510 //004fb1dc
-L_004fb1e1:
-        add esp, 8 //004fb1e1
-        pop ebx //004fb1e4
-        pop esi //004fb1e5
-        ret 8 //004fb1e6
-L_004fb1e9:
-        mov esi, dword ptr [ebx + 0x1c4] //004fb1e9
-        add esi, 0x44 //004fb1ef
-        jmp L_004fb18c //004fb1f2
-L_004fb1f4:
-        mov eax, dword ptr [ebx + 0x1c4] //004fb1f4
-        add eax, 0x44 //004fb1fa
-        jmp L_004fb178 //004fb1fd
     }
 }
 
@@ -196106,183 +185391,6 @@ L_004fc0e8:
 L_004fc0ea:
         mov dword ptr [racePlayers + 0x208], ebp //004fc0ea
         jmp L_004fc0c7 //004fc0f0
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00502910() { //original 00502910, 158 instructions
-    __asm {
-        push ebp //00502910
-        mov ebp, esp //00502911
-        push -1 //00502913
-        push 0x8b2ea8 //00502915
-        xor eax, eax //0050291a
-        push eax //00502920
-        // 00502921 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x7c //00502928
-        mov dword ptr [ebp - 0x10], esp //0050292b
-        mov dword ptr [ebp - 0x24], edi //0050292e
-        mov dword ptr [ebp - 0x20], esi //00502931
-        mov dword ptr [ebp - 0x1c], ebx //00502934
-        mov esi, ecx //00502937
-        movzx ebx, byte ptr [ebp + 8] //00502939
-        call lrcTarget_0053ea18 //0050293d
-        movzx eax, al //00502942
-        test eax, eax //00502945
-        je L_00502a45 //00502947
-        test ebx, ebx //0050294d
-        jne L_0050295d //0050294f
-        call lrcTarget_004dad78 //00502951
-        mov ecx, eax //00502956
-        call lrcFn_0053ea2c //00502958
-L_0050295d:
-        call lrcTarget_004dad78 //0050295d
-        mov dword ptr [ebp - 0x14], eax //00502962
-        test eax, eax //00502965
-        je L_00502a8f //00502967
-        lea ecx, [ebp - 0x58] //0050296d
-        call lrcTarget_006806e4 //00502970
-        mov dword ptr [ebp - 4], 0 //00502975
-        push offset raceText_resources_saves_multiplayer_blk_bin //0050297c
-        lea ecx, [ebp - 0x58] //00502981
-        call lrcFn_00682160 //00502984
-        xor eax, eax //00502989
-        mov edx, dword ptr [ebp - 0x14] //0050298b
-        mov edi, dword ptr [edx + 0x6c] //0050298e
-        mov dword ptr [ebp - 0x18], eax //00502991
-        test edi, edi //00502994
-        je L_00502b33 //00502996
-        mov eax, edx //0050299c
-        cmp dword ptr [eax + 0x68], 0 //0050299e
-        jle L_00502b33 //005029a2
-L_005029a8:
-        xor esi, esi //005029a8
-        cmp dword ptr [ebp - 0x4c], 0 //005029aa
-        jle L_00502b1e //005029ae
-L_005029b4:
-        push esi //005029b4
-        lea ecx, [ebp - 0x58] //005029b5
-        call lrcTarget_00686c5c //005029b8
-        mov ebx, eax //005029bd
-        push 0 //005029bf
-        mov ecx, ebx //005029c1
-        push offset raceText_player //005029c3
-        call lrcTarget_006873e0 //005029c8
-        test eax, eax //005029cd
-        je L_005029df //005029cf
-        push edi //005029d1
-        push eax //005029d2
-        call lrcTarget_007ce5cd //005029d3
-        add esp, 8 //005029d8
-        test eax, eax //005029db
-        je L_005029e7 //005029dd
-L_005029df:
-        inc esi //005029df
-        cmp esi, dword ptr [ebp - 0x4c] //005029e0
-        jl L_005029b4 //005029e3
-        jmp L_005029ea //005029e5
-L_005029e7:
-        mov dword ptr [ebp - 0x18], ebx //005029e7
-L_005029ea:
-        mov eax, dword ptr [ebp - 0x18] //005029ea
-        test eax, eax //005029ed
-        je L_00502b1e //005029ef
-L_005029f5:
-        mov ecx, eax //005029f5
-        call lrcFn_006856d8 //005029f7
-        push edi //005029fc
-        mov ecx, dword ptr [ebp - 0x18] //005029fd
-        push offset raceText_player //00502a00
-        call lrcTarget_00687a7c //00502a05
-        xor ebx, ebx //00502a0a
-        mov eax, dword ptr [ebp - 0x14] //00502a0c
-        cmp dword ptr [eax + 0xa0], 0 //00502a0f
-        jle L_00502a73 //00502a16
-L_00502a18:
-        push offset raceText_Car //00502a18
-        mov ecx, dword ptr [ebp - 0x18] //00502a1d
-        call lrcTarget_00680a1c //00502a20
-        mov edx, dword ptr [ebp - 0x14] //00502a25
-        mov esi, dword ptr [edx + 0xa4] //00502a28
-        mov ecx, dword ptr [esi + ebx*4] //00502a2e
-        push eax //00502a31
-        call lrcFn_004f9dd8 //00502a32
-        inc ebx //00502a37
-        mov eax, dword ptr [ebp - 0x14] //00502a38
-        cmp ebx, dword ptr [eax + 0xa0] //00502a3b
-        jl L_00502a18 //00502a41
-        jmp L_00502a73 //00502a43
-L_00502a45:
-        mov ecx, dword ptr [esi + 0x10] //00502a45
-        test ecx, ecx //00502a48
-        je L_00502b3d //00502a4a
-        call lrcTarget_0050139c //00502a50
-        mov ecx, dword ptr [esi + 0x10] //00502a55
-        call lrcFn_00500fe4 //00502a58
-        mov esi, dword ptr [ebp - 0x20] //00502a5d
-        mov ebx, dword ptr [ebp - 0x1c] //00502a60
-        mov ecx, dword ptr [ebp - 0xc] //00502a63
-        // 00502a66 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00502a6d
-        pop ebp //00502a6f
-        ret 4 //00502a70
-L_00502a73:
-        push offset raceText_resources_saves_multiplayer_blk_bin //00502a73
-        lea ecx, [ebp - 0x58] //00502a78
-        call lrcFn_006862e4 //00502a7b
-        mov dword ptr [ebp - 4], 0xffffffff //00502a80
-        lea ecx, [ebp - 0x58] //00502a87
-        call lrcTarget_00680464 //00502a8a
-L_00502a8f:
-        lea ecx, [ebp - 0x88] //00502a8f
-        call lrcTarget_006806e4 //00502a95
-        mov dword ptr [ebp - 0x28], 1 //00502a9a
-        mov dword ptr [ebp - 4], 1 //00502aa1
-        push offset raceText_shorcuts //00502aa8
-        lea ecx, [ebp - 0x88] //00502aad
-        call lrcTarget_00686cb0 //00502ab3
-        mov ecx, eax //00502ab8
-        call lrcFn_006da5c0 //00502aba
-        call lrcTarget_00410824 //00502abf
-        mov ebx, eax //00502ac4
-        push offset raceText_prefs //00502ac6
-        lea ecx, [ebp - 0x88] //00502acb
-        call lrcTarget_00686cb0 //00502ad1
-        push eax //00502ad6
-        mov ecx, ebx //00502ad7
-        call lrcTarget_004108a0 //00502ad9
-        push offset raceText_resources_Saves_mp_prefs_blk_bin //00502ade
-        lea ecx, [ebp - 0x88] //00502ae3
-        call lrcFn_006862e4 //00502ae9
-        mov dword ptr [ebp - 0x28], 0 //00502aee
-        lea ecx, [ebp - 0x88] //00502af5
-        call lrcTarget_00680464 //00502afb
-        mov eax, 1 //00502b00
-        mov edi, dword ptr [ebp - 0x24] //00502b05
-        mov esi, dword ptr [ebp - 0x20] //00502b08
-        mov ebx, dword ptr [ebp - 0x1c] //00502b0b
-        mov ecx, dword ptr [ebp - 0xc] //00502b0e
-        // 00502b11 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00502b18
-        pop ebp //00502b1a
-        ret 4 //00502b1b
-L_00502b1e:
-        push offset raceText_playerCarPresets //00502b1e
-        lea ecx, [ebp - 0x58] //00502b23
-        call lrcTarget_00680a1c //00502b26
-        mov dword ptr [ebp - 0x18], eax //00502b2b
-        jmp L_005029f5 //00502b2e
-L_00502b33:
-        mov edi, offset raceText_empty //00502b33
-        jmp L_005029a8 //00502b38
-L_00502b3d:
-        xor eax, eax //00502b3d
-        mov esi, dword ptr [ebp - 0x20] //00502b3f
-        mov ebx, dword ptr [ebp - 0x1c] //00502b42
-        mov ecx, dword ptr [ebp - 0xc] //00502b45
-        // 00502b48 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00502b4f
-        pop ebp //00502b51
-        ret 4 //00502b52
     }
 }
 
@@ -198074,13 +187182,6 @@ L_005cd468:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_005cde38() { //original 005cde38, 2 instructions
-    __asm {
-        mov eax, offset raceDialogs + 0x980 //005cde38
-        ret  //005cde3d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00882624() { //original 00882624, 30 instructions
     __asm {
         mov eax, dword ptr [esp + 0xc] //00882624
@@ -199722,10 +188823,6 @@ L_006234fc:
         add eax, 0x10 //00623500
         ret  //00623503
     }
-}
-
-extern "C" __declspec(naked) void lrcFn_00623504() {
-    __asm { jmp raceLuaSymbExec }
 }
 
 extern "C" __declspec(naked) void lrcFn_00623a3c() { //original 00623a3c, 19 instructions
@@ -202221,7 +191318,7 @@ L_0065176e:
         mov ecx, offset raceText_prog_engine_Shaders_ScriptSMat_cpp //0065176e
         mov edx, 0x1cb //00651773
         call lrcTarget_0079455c //00651778
-        call lrcFn_00664f94 //0065177d
+        call currentRenderContext //0065177d
         mov edx, dword ptr [ebp - 0x14] //00651782
         mov edx, dword ptr [edx] //00651785
         mov ecx, dword ptr [edx + 0x60] //00651787
@@ -202677,17 +191774,6 @@ L_0065d01c:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_007a8884() { //original 007a8884, 6 instructions
-    __asm {
-        xor edx, edx //007a8884
-        mov eax, ecx //007a8886
-        mov dword ptr [ecx], edx //007a8888
-        mov dword ptr [ecx + 4], edx //007a888a
-        mov dword ptr [ecx + 8], edx //007a888d
-        ret  //007a8890
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0071b088() { //original 0071b088, 72 instructions
     __asm {
         push ebp //0071b088
@@ -202703,7 +191789,7 @@ extern "C" __declspec(naked) void lrcFn_0071b088() { //original 0071b088, 72 ins
         mov dword ptr [ebp - 0x1c], esi //0071b0a9
         mov dword ptr [ebp - 0x18], ebx //0071b0ac
         push dword ptr [ebp + 8] //0071b0af
-        call lrcFn_005026ec //0071b0b2
+        call pointerEntryAt //0071b0b2
         mov dword ptr [ebp - 0x14], eax //0071b0b7
         movzx eax, byte ptr [raceEditor + 0x4] //0071b0ba
         test al, 1 //0071b0c1
@@ -202837,329 +191923,6 @@ extern "C" __declspec(naked) void lrcFn_004c6b60() { //original 004c6b60, 29 ins
         mov dword ptr [raceCamera + 0x68], eax //004c6be3
         add esp, 0xc //004c6be8
         ret  //004c6beb
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0067fc98() { //original 0067fc98, 66 instructions
-    __asm {
-        push edi //0067fc98
-        push esi //0067fc99
-        mov edi, edx //0067fc9a
-        mov esi, ecx //0067fc9c
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fc9e
-        mov eax, dword ptr [ecx] //0067fca4
-        push 0x42 //0067fca6
-        call dword ptr [eax + 0x14c] //0067fca8
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fcae
-        mov eax, dword ptr [ecx] //0067fcb4
-        and esi, 0xff //0067fcb6
-        push esi //0067fcbc
-        call dword ptr [eax + 0x1d8] //0067fcbd
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fcc3
-        mov eax, dword ptr [ecx] //0067fcc9
-        and edi, 0xff //0067fccb
-        push edi //0067fcd1
-        call dword ptr [eax + 0x1dc] //0067fcd2
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fcd8
-        mov eax, dword ptr [ecx] //0067fcde
-        push 2 //0067fce0
-        push 0 //0067fce2
-        call dword ptr [eax + 0x64] //0067fce4
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fce7
-        mov edx, dword ptr [ecx] //0067fced
-        xor eax, eax //0067fcef
-        push eax //0067fcf1
-        push eax //0067fcf2
-        call dword ptr [edx + 0x68] //0067fcf3
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fcf6
-        mov eax, dword ptr [ecx] //0067fcfc
-        push 2 //0067fcfe
-        push 0 //0067fd00
-        call dword ptr [eax + 0x84] //0067fd02
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd08
-        mov edx, dword ptr [ecx] //0067fd0e
-        xor eax, eax //0067fd10
-        push eax //0067fd12
-        push eax //0067fd13
-        call dword ptr [edx + 0x88] //0067fd14
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd1a
-        mov edx, dword ptr [ecx] //0067fd20
-        mov eax, 1 //0067fd22
-        push eax //0067fd27
-        push eax //0067fd28
-        call dword ptr [edx + 0x64] //0067fd29
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd2c
-        mov eax, dword ptr [ecx] //0067fd32
-        push 0 //0067fd34
-        call dword ptr [eax + 0x1b0] //0067fd36
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd3c
-        mov eax, dword ptr [ecx] //0067fd42
-        push 0 //0067fd44
-        call dword ptr [eax + 0x1c0] //0067fd46
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd4c
-        mov eax, dword ptr [ecx] //0067fd52
-        push 0 //0067fd54
-        call dword ptr [eax + 0x208] //0067fd56
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fd5c
-        mov eax, dword ptr [ecx] //0067fd62
-        push offset raceWorldTransform //0067fd64
-        push 0x100 //0067fd69
-        call dword ptr [eax + 0x104] //0067fd6e
-        pop esi //0067fd74
-        pop edi //0067fd75
-        ret  //0067fd76
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0067fddc() { //original 0067fddc, 20 instructions
-    __asm {
-        mov edx, dword ptr [raceCamera + 0x276a0] //0067fddc
-        test edx, edx //0067fde2
-        jle L_0067fe08 //0067fde4
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fde6
-        mov eax, dword ptr [ecx] //0067fdec
-        push 0x10 //0067fdee
-        push offset raceCamera + 0x5a0 //0067fdf0
-        push edx //0067fdf5
-        push 2 //0067fdf6
-        call dword ptr [eax + 0x158] //0067fdf8
-        mov dword ptr [raceCamera + 0x276a0], 0 //0067fdfe
-L_0067fe08:
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fe08
-        mov eax, dword ptr [ecx] //0067fe0e
-        push 1 //0067fe10
-        call dword ptr [eax + 0x1d8] //0067fe12
-        mov ecx, dword ptr [raceEditor + 0x300c] //0067fe18
-        mov eax, dword ptr [ecx] //0067fe1e
-        push 1 //0067fe20
-        call dword ptr [eax + 0x1dc] //0067fe22
-        ret  //0067fe28
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0067fe2c() { //original 0067fe2c, 210 instructions
-    __asm {
-        push edi //0067fe2c
-        push esi //0067fe2d
-        push ebp //0067fe2e
-        sub esp, 0x270 //0067fe2f
-        mov edi, edx //0067fe35
-        mov ebp, ecx //0067fe37
-        fld dword ptr [esp + 0x284] //0067fe39
-        fcomp dword ptr [raceF_0_0] //0067fe40
-        fnstsw ax //0067fe46
-        sahf  //0067fe48
-        jb L_006800e6 //0067fe49
-        mov eax, dword ptr [esp + 0x28c] //0067fe4f
-        cmp eax, 0x40 //0067fe56
-        mov edx, 0x40 //0067fe59
-        jg L_0067fe62 //0067fe5e
-        mov edx, eax //0067fe60
-L_0067fe62:
-        mov eax, 3 //0067fe62
-        cmp edx, 3 //0067fe67
-        jg L_0067fe6e //0067fe6a
-        mov edx, eax //0067fe6c
-L_0067fe6e:
-        xor eax, eax //0067fe6e
-        test edx, edx //0067fe70
-        jle L_0067fecc //0067fe72
-        fld dword ptr [raceF_6_2831855] //0067fe74
-        mov dword ptr [esp], edx //0067fe7a
-        fild dword ptr [esp] //0067fe7d
-        fld dword ptr [esp + 0x284] //0067fe80
-L_0067fe87:
-        mov dword ptr [esp + 8], eax //0067fe87
-        fild dword ptr [esp + 8] //0067fe8b
-        fmul st, st(3) //0067fe8f
-        fdiv st, st(2) //0067fe91
-        fsincos  //0067fe93
-        fmul st, st(2) //0067fe95
-        fxch st(1) //0067fe97
-        fmul st, st(2) //0067fe99
-        fxch st(1) //0067fe9b
-        fstp dword ptr [esp + 0x268] //0067fe9d
-        mov esi, dword ptr [esp + 0x268] //0067fea4
-        fstp dword ptr [esp + 0x26c] //0067feab
-        mov dword ptr [esp + eax*8 + 0x20], esi //0067feb2
-        mov esi, dword ptr [esp + 0x26c] //0067feb6
-        mov dword ptr [esp + eax*8 + 0x24], esi //0067febd
-        inc eax //0067fec1
-        cmp eax, edx //0067fec2
-        jl L_0067fe87 //0067fec4
-        fstp st(1) //0067fec6
-        fstp st(1) //0067fec8
-        fstp st(0) //0067feca
-L_0067fecc:
-        xor eax, eax //0067fecc
-        test edx, edx //0067fece
-        jle L_0067ffd6 //0067fed0
-        lea ecx, [edx - 1] //0067fed6
-        mov esi, dword ptr [esp + 0x280] //0067fed9
-        mov dword ptr [esp + 0x10], ecx //0067fee0
-        mov dword ptr [esp + 0x18], edx //0067fee4
-        mov dword ptr [esp + 0x14], ebx //0067fee8
-        mov ebx, eax //0067feec
-        mov eax, ecx //0067feee
-        jmp L_0067fef6 //0067fef0
-L_0067fef2:
-        mov eax, dword ptr [esp + 0x10] //0067fef2
-L_0067fef6:
-        mov edx, eax //0067fef6
-        jmp L_0067fefd //0067fef8
-L_0067fefa:
-        lea edx, [ebx - 1] //0067fefa
-L_0067fefd:
-        fld dword ptr [esp + edx*8 + 0x20] //0067fefd
-        fld dword ptr [edi] //0067ff01
-        fld st(0) //0067ff03
-        fmul st, st(2) //0067ff05
-        fld dword ptr [edi + 4] //0067ff07
-        fmul st, st(3) //0067ff0a
-        fxch st(3) //0067ff0c
-        fmul dword ptr [edi + 8] //0067ff0e
-        fxch st(1) //0067ff11
-        fadd dword ptr [ebp] //0067ff13
-        fxch st(3) //0067ff16
-        fadd dword ptr [ebp + 4] //0067ff18
-        fxch st(1) //0067ff1b
-        fadd dword ptr [ebp + 8] //0067ff1d
-        fld dword ptr [esp + edx*8 + 0x24] //0067ff20
-        fld dword ptr [esi] //0067ff24
-        fmul st, st(1) //0067ff26
-        faddp st(5), st //0067ff28
-        fld dword ptr [esi + 4] //0067ff2a
-        fmul st, st(1) //0067ff2d
-        faddp st(3), st //0067ff2f
-        fld dword ptr [esi + 8] //0067ff31
-        fmul st(1), st(0) //0067ff34
-        fxch st(1) //0067ff36
-        faddp st(2), st //0067ff38
-        fxch st(4) //0067ff3a
-        fstp dword ptr [esp + 0x25c] //0067ff3c
-        fxch st(1) //0067ff43
-        fstp dword ptr [esp + 0x260] //0067ff45
-        fstp dword ptr [esp + 0x264] //0067ff4c
-        fld dword ptr [esp + ebx*8 + 0x20] //0067ff53
-        fmul st(1), st(0) //0067ff57
-        fld dword ptr [edi + 4] //0067ff59
-        fmul st, st(1) //0067ff5c
-        fld dword ptr [edi + 8] //0067ff5e
-        fmulp st(2), st //0067ff61
-        fxch st(2) //0067ff63
-        fadd dword ptr [ebp] //0067ff65
-        fxch st(2) //0067ff68
-        fadd dword ptr [ebp + 4] //0067ff6a
-        fxch st(1) //0067ff6d
-        fadd dword ptr [ebp + 8] //0067ff6f
-        fld dword ptr [esp + ebx*8 + 0x24] //0067ff72
-        fmul st(4), st(0) //0067ff76
-        fxch st(4) //0067ff78
-        faddp st(1), st //0067ff7a
-        fld dword ptr [esi] //0067ff7c
-        fmul st, st(4) //0067ff7e
-        faddp st(3), st //0067ff80
-        fld dword ptr [esi + 4] //0067ff82
-        fmulp st(4), st //0067ff85
-        fxch st(3) //0067ff87
-        faddp st(1), st //0067ff89
-        fxch st(1) //0067ff8b
-        fstp dword ptr [esp + 0x250] //0067ff8d
-        fstp dword ptr [esp + 0x254] //0067ff94
-        fstp dword ptr [esp + 0x258] //0067ff9b
-        push dword ptr [esp + 0x288] //0067ffa2
-        lea ecx, [esp + 0x260] //0067ffa9
-        lea edx, [esp + 0x254] //0067ffb0
-        call lrcFn_006800f4 //0067ffb7
-        inc ebx //0067ffbc
-        mov edx, dword ptr [esp + 0x18] //0067ffbd
-        cmp ebx, edx //0067ffc1
-        jge L_0067ffd2 //0067ffc3
-        test ebx, ebx //0067ffc5
-        je L_0067fef2 //0067ffc7
-        jmp L_0067fefa //0067ffcd
-L_0067ffd2:
-        mov ebx, dword ptr [esp + 0x14] //0067ffd2
-L_0067ffd6:
-        fld dword ptr [edi] //0067ffd6
-        fld dword ptr [esp + 0x284] //0067ffd8
-        fmul st(1), st(0) //0067ffdf
-        fld dword ptr [edi + 4] //0067ffe1
-        fmul st, st(1) //0067ffe4
-        fld dword ptr [edi + 8] //0067ffe6
-        fmulp st(2), st //0067ffe9
-        fld dword ptr [ebp] //0067ffeb
-        fld st(0) //0067ffee
-        fsub st, st(4) //0067fff0
-        fxch st(4) //0067fff2
-        faddp st(1), st //0067fff4
-        fld dword ptr [ebp + 4] //0067fff6
-        fld st(0) //0067fff9
-        fsub st, st(3) //0067fffb
-        fld dword ptr [ebp + 8] //0067fffd
-        fsub st, st(5) //00680000
-        fxch st(4) //00680002
-        faddp st(2), st //00680004
-        fxch st(5) //00680006
-        fstp dword ptr [esp + 0x244] //00680008
-        fxch st(4) //0068000f
-        fstp dword ptr [esp + 0x248] //00680011
-        fxch st(1) //00680018
-        fstp dword ptr [esp + 0x24c] //0068001a
-        fld dword ptr [ebp + 8] //00680021
-        faddp st(2), st //00680024
-        fstp dword ptr [esp + 0x238] //00680026
-        fxch st(1) //0068002d
-        fstp dword ptr [esp + 0x23c] //0068002f
-        fstp dword ptr [esp + 0x240] //00680036
-        push dword ptr [esp + 0x288] //0068003d
-        lea ecx, [esp + 0x248] //00680044
-        lea edx, [esp + 0x23c] //0068004b
-        call lrcFn_006800f4 //00680052
-        mov eax, dword ptr [esp + 0x280] //00680057
-        fld dword ptr [eax] //0068005e
-        fld dword ptr [esp + 0x284] //00680060
-        fmul st(1), st(0) //00680067
-        fld dword ptr [eax + 4] //00680069
-        fmul st, st(1) //0068006c
-        fld dword ptr [eax + 8] //0068006e
-        fmulp st(2), st //00680071
-        fld dword ptr [ebp] //00680073
-        fld st(0) //00680076
-        fsub st, st(4) //00680078
-        fld dword ptr [ebp + 4] //0068007a
-        fld st(0) //0068007d
-        fsub st, st(4) //0068007f
-        fld dword ptr [ebp + 8] //00680081
-        fxch st(7) //00680084
-        faddp st(4), st //00680086
-        fxch st(4) //00680088
-        faddp st(1), st //0068008a
-        fxch st(5) //0068008c
-        fst dword ptr [esp + 0x1c] //0068008e
-        fsub st, st(4) //00680092
-        fxch st(1) //00680094
-        fstp dword ptr [esp + 0x22c] //00680096
-        fxch st(2) //0068009d
-        fstp dword ptr [esp + 0x230] //0068009f
-        fxch st(1) //006800a6
-        fstp dword ptr [esp + 0x234] //006800a8
-        fld dword ptr [esp + 0x1c] //006800af
-        faddp st(2), st //006800b3
-        fstp dword ptr [esp + 0x220] //006800b5
-        fxch st(1) //006800bc
-        fstp dword ptr [esp + 0x224] //006800be
-        fstp dword ptr [esp + 0x228] //006800c5
-        push dword ptr [esp + 0x288] //006800cc
-        lea ecx, [esp + 0x230] //006800d3
-        lea edx, [esp + 0x224] //006800da
-        call lrcFn_006800f4 //006800e1
-L_006800e6:
-        add esp, 0x270 //006800e6
-        pop ebp //006800ec
-        pop esi //006800ed
-        pop edi //006800ee
-        ret 0x10 //006800ef
     }
 }
 
@@ -204330,69 +193093,6 @@ L_007a09b4:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00500d94() { //original 00500d94, 54 instructions
-    __asm {
-        push ebp //00500d94
-        mov ebp, esp //00500d95
-        push -1 //00500d97
-        push 0x8b2b6a //00500d99
-        xor eax, eax //00500d9e
-        push eax //00500da4
-        // 00500da5 dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x20 //00500dac
-        mov dword ptr [ebp - 0x10], esp //00500daf
-        mov dword ptr [ebp - 0x1c], edi //00500db2
-        mov dword ptr [ebp - 0x18], esi //00500db5
-        mov dword ptr [ebp - 0x14], ebx //00500db8
-        mov dword ptr [ebp - 0x20], ecx //00500dbb
-        mov dword ptr [ebp - 4], 0 //00500dbe
-        mov dword ptr [ebp - 4], 1 //00500dc5
-        mov eax, dword ptr [ebp - 0x20] //00500dcc
-        mov ecx, dword ptr [eax] //00500dcf
-        test ecx, ecx //00500dd1
-        je L_00500de7 //00500dd3
-        je L_00500de1 //00500dd5
-        push 1 //00500dd7
-        call lrcFn_00406d00 //00500dd9
-        mov eax, dword ptr [ebp - 0x20] //00500dde
-L_00500de1:
-        mov dword ptr [eax], 0 //00500de1
-L_00500de7:
-        add eax, 0x14 //00500de7
-        mov dword ptr [ebp - 0x24], eax //00500dea
-        mov dword ptr [ebp - 4], 2 //00500ded
-        mov dword ptr [ebp - 4], 0 //00500df4
-        mov eax, dword ptr [ebp - 0x24] //00500dfb
-        mov edx, dword ptr [eax + 8] //00500dfe
-        test edx, edx //00500e01
-        je L_00500e0e //00500e03
-        mov ecx, dword ptr [eax + 0xc] //00500e05
-        mov eax, dword ptr [ecx] //00500e08
-        push edx //00500e0a
-        call dword ptr [eax + 0x24] //00500e0b
-L_00500e0e:
-        mov eax, dword ptr [ebp - 0x20] //00500e0e
-        add eax, 4 //00500e11
-        mov dword ptr [ebp - 0x2c], eax //00500e14
-        mov dword ptr [ebp - 4], 3 //00500e17
-        mov dword ptr [ebp - 4], 0xffffffff //00500e1e
-        mov eax, dword ptr [ebp - 0x2c] //00500e25
-        mov edx, dword ptr [eax + 8] //00500e28
-        test edx, edx //00500e2b
-        je L_00500e38 //00500e2d
-        mov ecx, dword ptr [eax + 0xc] //00500e2f
-        mov eax, dword ptr [ecx] //00500e32
-        push edx //00500e34
-        call dword ptr [eax + 0x24] //00500e35
-L_00500e38:
-        mov ecx, dword ptr [ebp - 0xc] //00500e38
-        // 00500e3b dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00500e42
-        pop ebp //00500e44
-        ret  //00500e45
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_006db4c0() { //original 006db4c0, 218 instructions
     __asm {
         push ebp //006db4c0
@@ -204639,145 +193339,6 @@ L_006db788:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00504fa8() { //original 00504fa8, 122 instructions
-    __asm {
-        push edi //00504fa8
-        push ebx //00504fa9
-        mov edi, ecx //00504faa
-        xor eax, eax //00504fac
-        mov ecx, dword ptr [edi + 0x14] //00504fae
-        test ecx, ecx //00504fb1
-        mov dword ptr [edi], eax //00504fb3
-        mov dword ptr [edi + 4], eax //00504fb5
-        mov dword ptr [edi + 8], eax //00504fb8
-        mov dword ptr [edi + 0xc], eax //00504fbb
-        je L_00504fc6 //00504fbe
-        mov eax, dword ptr [ecx] //00504fc0
-        push 1 //00504fc2
-        call dword ptr [eax] //00504fc4
-L_00504fc6:
-        mov dword ptr [edi + 0x14], 0 //00504fc6
-        mov ecx, dword ptr [edi + 0x18] //00504fcd
-        test ecx, ecx //00504fd0
-        je L_00504fda //00504fd2
-        mov eax, dword ptr [ecx] //00504fd4
-        push 1 //00504fd6
-        call dword ptr [eax] //00504fd8
-L_00504fda:
-        mov dword ptr [edi + 0x18], 0 //00504fda
-        mov ecx, dword ptr [edi + 0x1c] //00504fe1
-        test ecx, ecx //00504fe4
-        je L_00504fee //00504fe6
-        mov eax, dword ptr [ecx] //00504fe8
-        push 1 //00504fea
-        call dword ptr [eax] //00504fec
-L_00504fee:
-        mov dword ptr [edi + 0x1c], 0 //00504fee
-        mov eax, dword ptr [edi + 0x28] //00504ff5
-        test eax, eax //00504ff8
-        je L_00505005 //00504ffa
-        mov ecx, dword ptr [edi + 0x2c] //00504ffc
-        mov edx, dword ptr [ecx] //00504fff
-        push eax //00505001
-        call dword ptr [edx + 0x24] //00505002
-L_00505005:
-        xor eax, eax //00505005
-        mov dword ptr [edi + 0x28], eax //00505007
-        mov dword ptr [edi + 0x24], eax //0050500a
-        mov dword ptr [edi + 0x20], eax //0050500d
-        mov eax, dword ptr [edi + 0x38] //00505010
-        test eax, eax //00505013
-        je L_00505020 //00505015
-        mov ecx, dword ptr [edi + 0x3c] //00505017
-        mov edx, dword ptr [ecx] //0050501a
-        push eax //0050501c
-        call dword ptr [edx + 0x24] //0050501d
-L_00505020:
-        xor eax, eax //00505020
-        mov dword ptr [edi + 0x38], eax //00505022
-        mov dword ptr [edi + 0x34], eax //00505025
-        mov dword ptr [edi + 0x30], eax //00505028
-        mov eax, dword ptr [edi + 0x5c] //0050502b
-        test eax, eax //0050502e
-        je L_0050503b //00505030
-        mov ecx, dword ptr [edi + 0x60] //00505032
-        mov edx, dword ptr [ecx] //00505035
-        push eax //00505037
-        call dword ptr [edx + 0x24] //00505038
-L_0050503b:
-        xor eax, eax //0050503b
-        mov dword ptr [edi + 0x5c], eax //0050503d
-        mov dword ptr [edi + 0x58], eax //00505040
-        mov dword ptr [edi + 0x54], eax //00505043
-        mov eax, dword ptr [edi + 0x4c] //00505046
-        test eax, eax //00505049
-        je L_00505056 //0050504b
-        mov ecx, dword ptr [edi + 0x50] //0050504d
-        mov edx, dword ptr [ecx] //00505050
-        push eax //00505052
-        call dword ptr [edx + 0x24] //00505053
-L_00505056:
-        xor eax, eax //00505056
-        mov dword ptr [edi + 0x4c], eax //00505058
-        mov dword ptr [edi + 0x48], eax //0050505b
-        mov dword ptr [edi + 0x44], eax //0050505e
-        mov eax, dword ptr [edi + 0x6c] //00505061
-        test eax, eax //00505064
-        je L_00505071 //00505066
-        mov ecx, dword ptr [edi + 0x70] //00505068
-        mov edx, dword ptr [ecx] //0050506b
-        push eax //0050506d
-        call dword ptr [edx + 0x24] //0050506e
-L_00505071:
-        xor eax, eax //00505071
-        mov dword ptr [edi + 0x6c], eax //00505073
-        mov dword ptr [edi + 0x68], eax //00505076
-        mov dword ptr [edi + 0x64], eax //00505079
-        mov eax, dword ptr [edi + 0x7c] //0050507c
-        test eax, eax //0050507f
-        je L_0050508f //00505081
-        mov ecx, dword ptr [edi + 0x80] //00505083
-        mov edx, dword ptr [ecx] //00505089
-        push eax //0050508b
-        call dword ptr [edx + 0x24] //0050508c
-L_0050508f:
-        xor eax, eax //0050508f
-        mov dword ptr [edi + 0x7c], eax //00505091
-        mov dword ptr [edi + 0x78], eax //00505094
-        mov dword ptr [edi + 0x74], eax //00505097
-        mov eax, dword ptr [edi + 0x40] //0050509a
-        test eax, eax //0050509d
-        je L_005050c4 //0050509f
-        je L_005050bd //005050a1
-        lea ebx, [eax - 4] //005050a3
-        push dword ptr [lrcPtr_0044f1f4_v] //005050a6
-        push dword ptr [eax - 4] //005050ab
-        push 0x10 //005050ae
-        push eax //005050b0
-        call raceDestroyArray //005050b1 library
-        mov ecx, ebx //005050b6
-        call lrcTarget_007a792c //005050b8
-L_005050bd:
-        mov dword ptr [edi + 0x40], 0 //005050bd
-L_005050c4:
-        mov eax, dword ptr [edi + 0x90] //005050c4
-        test eax, eax //005050ca
-        je L_005050da //005050cc
-        mov ecx, dword ptr [edi + 0x94] //005050ce
-        mov edx, dword ptr [ecx] //005050d4
-        push eax //005050d6
-        call dword ptr [edx + 0x24] //005050d7
-L_005050da:
-        xor eax, eax //005050da
-        mov dword ptr [edi + 0x90], eax //005050dc
-        mov dword ptr [edi + 0x8c], eax //005050e2
-        mov dword ptr [edi + 0x88], eax //005050e8
-        pop ebx //005050ee
-        pop edi //005050ef
-        ret  //005050f0
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_007a22b4() { //original 007a22b4, 116 instructions
     __asm {
         push ebp //007a22b4
@@ -204806,7 +193367,7 @@ extern "C" __declspec(naked) void lrcFn_007a22b4() { //original 007a22b4, 116 in
         mov ecx, dword ptr [ebp - 0x30] //007a2303
         mov dword ptr [ecx], offset lrcVt_00a0fb94 //007a2306
         add ecx, 0x14 //007a230c
-        call lrcFn_007a8884 //007a230f
+        call initializeEmptyBuffer //007a230f
         mov dword ptr [ebp - 4], 1 //007a2314
         mov ecx, dword ptr [ebp - 0x30] //007a231b
         xor eax, eax //007a231e
@@ -204906,327 +193467,6 @@ L_007a23dd:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004f5c94() { //original 004f5c94, 39 instructions
-    __asm {
-        movzx edx, byte ptr [esp + 8] //004f5c94
-        push edi //004f5c99
-        mov edi, ecx //004f5c9a
-        push ebp //004f5c9c
-        mov ebp, dword ptr [esp + 0xc] //004f5c9d
-        test ebp, ebp //004f5ca1
-        jl L_004f5d02 //004f5ca3
-        cmp dword ptr [edi + 0xa0], ebp //004f5ca5
-        jle L_004f5d02 //004f5cab
-        cmp dword ptr [edi + 0xa4], 0 //004f5cad
-        jle L_004f5d02 //004f5cb4
-        mov eax, dword ptr [edi + 0x98] //004f5cb6
-        test eax, eax //004f5cbc
-        jl L_004f5cd3 //004f5cbe
-        cmp eax, dword ptr [edi + 0xa0] //004f5cc0
-        jge L_004f5ccf //004f5cc6
-        mov edx, 1 //004f5cc8
-        jmp L_004f5cd5 //004f5ccd
-L_004f5ccf:
-        xor edx, edx //004f5ccf
-        jmp L_004f5cd5 //004f5cd1
-L_004f5cd3:
-        xor edx, edx //004f5cd3
-L_004f5cd5:
-        test edx, edx //004f5cd5
-        je L_004f5ceb //004f5cd7
-        mov edx, dword ptr [edi + 0xa4] //004f5cd9
-        mov ecx, dword ptr [edx + eax*4] //004f5cdf
-        push 1 //004f5ce2
-        push 0 //004f5ce4
-        call lrcFn_004fb144 //004f5ce6
-L_004f5ceb:
-        mov dword ptr [edi + 0x98], ebp //004f5ceb
-        mov ecx, dword ptr [edi + 0x90] //004f5cf1
-        push edi //004f5cf7
-        call lrcTarget_004debe4 //004f5cf8
-        pop ebp //004f5cfd
-        pop edi //004f5cfe
-        ret 8 //004f5cff
-L_004f5d02:
-        xor eax, eax //004f5d02
-        pop ebp //004f5d04
-        pop edi //004f5d05
-        ret 8 //004f5d06
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004f894c() { //original 004f894c, 201 instructions
-    __asm {
-        push ebp //004f894c
-        mov ebp, esp //004f894d
-        push -1 //004f894f
-        push 0x8b1e68 //004f8951
-        xor eax, eax //004f8956
-        push eax //004f895c
-        // 004f895d dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x6c //004f8964
-        mov dword ptr [ebp - 0x10], esp //004f8967
-        mov dword ptr [ebp - 0x24], edi //004f896a
-        mov dword ptr [ebp - 0x20], esi //004f896d
-        mov dword ptr [ebp - 0x1c], ebx //004f8970
-        mov eax, dword ptr [ebp + 8] //004f8973
-        mov dword ptr [ebp - 0x28], ecx //004f8976
-        mov byte ptr [ecx + 0x1a4], 0 //004f8979
-        mov dword ptr [ecx + 0x1c4], eax //004f8980
-        add ecx, 0x1c8 //004f8986
-        call lrcFn_004f8c24 //004f898c
-        mov dword ptr [ebp - 4], 0 //004f8991
-        mov eax, dword ptr [ebp - 0x28] //004f8998
-        add eax, 0x1d4 //004f899b
-        push dword ptr [lrcPtr_004f7ba8_v] //004f89a0
-        push dword ptr [lrcPtr_006e51d4_v] //004f89a5
-        push 5 //004f89aa
-        push 0x10 //004f89ac
-        push eax //004f89ae
-        call lrcTarget_007bebc9 //004f89af
-        mov dword ptr [ebp - 4], 1 //004f89b4
-        mov eax, dword ptr [ebp - 0x28] //004f89bb
-        mov dword ptr [eax + 0x1d0], eax //004f89be
-        mov dword ptr [ebp - 0x2c], 0 //004f89c4
-        mov ecx, dword ptr [raceEditor + 0x4438] //004f89cb
-        mov edx, dword ptr [ecx] //004f89d1
-        push 0x10 //004f89d3
-        call dword ptr [edx + 0x10] //004f89d5
-        mov dword ptr [ebp - 0x14], eax //004f89d8
-        mov dword ptr [ebp - 0x3c], eax //004f89db
-        mov dword ptr [ebp - 0x34], 0 //004f89de
-        mov dword ptr [ebp - 4], 2 //004f89e5
-        test eax, eax //004f89ec
-        je L_004f8a15 //004f89ee
-        mov eax, 1 //004f89f0
-        mov edx, dword ptr [ebp - 0x28] //004f89f5
-        mov ecx, dword ptr [ebp - 0x14] //004f89f8
-        mov dword ptr [ebp - 0x2c], eax //004f89fb
-        mov dword ptr [ebp - 0x34], eax //004f89fe
-        push dword ptr [edx + 0x1c4] //004f8a01
-        call lrcFn_00502f3c //004f8a07
-        mov dword ptr [ebp - 0x2c], 0 //004f8a0c
-        jmp L_004f8a1a //004f8a13
-L_004f8a15:
-        xor eax, eax //004f8a15
-        mov dword ptr [ebp - 0x14], eax //004f8a17
-L_004f8a1a:
-        mov edx, dword ptr [ebp - 0x28] //004f8a1a
-        mov eax, dword ptr [ebp - 0x14] //004f8a1d
-        mov dword ptr [edx + 0x1bc], eax //004f8a20
-        mov dword ptr [ebp - 4], 1 //004f8a26
-        mov eax, dword ptr [edx + 0x1c4] //004f8a2d
-        test eax, eax //004f8a33
-        je L_004f8c0a //004f8a35
-        mov dword ptr [edx + 0x1c8], eax //004f8a3b
-        lea ecx, [ebp - 0x78] //004f8a41
-        push offset raceText_resources_cars_dyncache_blk //004f8a44
-        call lrcTarget_00682000 //004f8a49
-        mov dword ptr [ebp - 4], 3 //004f8a4e
-        mov eax, dword ptr [ebp - 0x28] //004f8a55
-        mov eax, dword ptr [eax + 0x1c4] //004f8a58
-        mov edx, dword ptr [eax + 0x20] //004f8a5e
-        mov dword ptr [ebp - 0x14], edx //004f8a61
-        test edx, edx //004f8a64
-        je L_004f8bfd //004f8a66
-        cmp dword ptr [eax + 0x1c], 0 //004f8a6c
-        jle L_004f8bfd //004f8a70
-L_004f8a76:
-        mov eax, dword ptr [raceScene + 0x8] //004f8a76
-        test eax, eax //004f8a7b
-        mov dword ptr [ebp - 0x18], eax //004f8a7d
-        je L_004f8bba //004f8a80
-L_004f8a86:
-        mov ecx, eax //004f8a86
-        call lrcTarget_00684e80 //004f8a88
-        mov ebx, dword ptr [raceScene + 0x8] //004f8a8d
-        mov eax, dword ptr [ebp - 0x14] //004f8a93
-        lea ecx, [ebp - 0x78] //004f8a96
-        push eax //004f8a99
-        call lrcTarget_00686d04 //004f8a9a
-        push -1 //004f8a9f
-        lea ecx, [ebp - 0x78] //004f8aa1
-        push eax //004f8aa4
-        call lrcTarget_00686c78 //004f8aa5
-        test eax, eax //004f8aaa
-        je L_004f8bb3 //004f8aac
-L_004f8ab2:
-        mov ecx, dword ptr [ebp - 0x28] //004f8ab2
-        add ecx, 0x1a8 //004f8ab5
-        push eax //004f8abb
-        call lrcFn_004cd4f4 //004f8abc
-        mov dword ptr [ebp - 4], 1 //004f8ac1
-        lea ecx, [ebp - 0x78] //004f8ac8
-        call lrcTarget_00680464 //004f8acb
-L_004f8ad0:
-        mov ebx, dword ptr [ebp - 0x28] //004f8ad0
-        xor esi, esi //004f8ad3
-        mov edx, 1 //004f8ad5
-        fld dword ptr [ebx + 0x1a8] //004f8ada
-        mov ecx, dword ptr [raceEditor + 0x4428] //004f8ae0
-        fcomp dword ptr [raceF_0_0] //004f8ae6
-        fnstsw ax //004f8aec
-        sahf  //004f8aee
-        ja L_004f8af3 //004f8aef
-        mov edx, esi //004f8af1
-L_004f8af3:
-        mov byte ptr [ebx + 0x1b8], dl //004f8af3
-        mov dword ptr [ebp - 0x30], esi //004f8af9
-        mov edi, dword ptr [ecx] //004f8afc
-        push 0x30 //004f8afe
-        call dword ptr [edi + 0x10] //004f8b00
-        mov dword ptr [ebp - 0x14], eax //004f8b03
-        mov dword ptr [ebp - 0x40], eax //004f8b06
-        mov dword ptr [ebp - 0x38], 0 //004f8b09
-        mov dword ptr [ebp - 4], 5 //004f8b10
-        test eax, eax //004f8b17
-        je L_004f8b37 //004f8b19
-        mov eax, 1 //004f8b1b
-        mov ecx, dword ptr [ebp - 0x14] //004f8b20
-        mov dword ptr [ebp - 0x30], eax //004f8b23
-        mov dword ptr [ebp - 0x38], eax //004f8b26
-        call lrcTarget_006806e4 //004f8b29
-        mov dword ptr [ebp - 0x30], 0 //004f8b2e
-        jmp L_004f8b3c //004f8b35
-L_004f8b37:
-        xor eax, eax //004f8b37
-        mov dword ptr [ebp - 0x14], eax //004f8b39
-L_004f8b3c:
-        mov ecx, dword ptr [ebp - 0x28] //004f8b3c
-        mov eax, dword ptr [ebp - 0x14] //004f8b3f
-        mov dword ptr [ecx + 0x1c0], eax //004f8b42
-        mov dword ptr [ebp - 4], 1 //004f8b48
-        xor ebx, ebx //004f8b4f
-L_004f8b51:
-        mov eax, dword ptr [ecx + 0x1c4] //004f8b51
-        test eax, eax //004f8b57
-        je L_004f8b60 //004f8b59
-        mov eax, dword ptr [eax + ebx*4] //004f8b5b
-        jmp L_004f8b62 //004f8b5e
-L_004f8b60:
-        xor eax, eax //004f8b60
-L_004f8b62:
-        xor edx, edx //004f8b62
-        push edx //004f8b64
-        push eax //004f8b65
-        push edx //004f8b66
-        push ebx //004f8b67
-        call lrcFn_004f8c94 //004f8b68
-        inc ebx //004f8b6d
-        cmp ebx, 3 //004f8b6e
-        jge L_004f8b78 //004f8b71
-        mov ecx, dword ptr [ebp - 0x28] //004f8b73
-        jmp L_004f8b51 //004f8b76
-L_004f8b78:
-        mov ecx, dword ptr [ebp - 0x28] //004f8b78
-        mov eax, dword ptr [ecx + 0x1c4] //004f8b7b
-        test eax, eax //004f8b81
-        je L_004f8b89 //004f8b83
-        mov eax, dword ptr [eax] //004f8b85
-        jmp L_004f8b8b //004f8b87
-L_004f8b89:
-        xor eax, eax //004f8b89
-L_004f8b8b:
-        xor edx, edx //004f8b8b
-        push edx //004f8b8d
-        push eax //004f8b8e
-        push edx //004f8b8f
-        push 3 //004f8b90
-        call lrcFn_004f8c94 //004f8b92
-        mov eax, dword ptr [ebp - 0x28] //004f8b97
-        mov edi, dword ptr [ebp - 0x24] //004f8b9a
-        mov esi, dword ptr [ebp - 0x20] //004f8b9d
-        mov ebx, dword ptr [ebp - 0x1c] //004f8ba0
-        mov ecx, dword ptr [ebp - 0xc] //004f8ba3
-        // 004f8ba6 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //004f8bad
-        pop ebp //004f8baf
-        ret 4 //004f8bb0
-L_004f8bb3:
-        mov eax, ebx //004f8bb3
-        jmp L_004f8ab2 //004f8bb5
-L_004f8bba:
-        mov ecx, dword ptr [raceEditor + 0x442c] //004f8bba
-        mov dword ptr [ebp - 0x44], ecx //004f8bc0
-        mov eax, dword ptr [ecx] //004f8bc3
-        push 0x30 //004f8bc5
-        call dword ptr [eax + 0x10] //004f8bc7
-        mov dword ptr [ebp - 0x18], eax //004f8bca
-        test eax, eax //004f8bcd
-        mov dword ptr [ebp - 0x48], eax //004f8bcf
-        je L_004f8bf6 //004f8bd2
-        mov dword ptr [ebp - 4], 4 //004f8bd4
-        mov ecx, eax //004f8bdb
-        call lrcTarget_006806e4 //004f8bdd
-        mov dword ptr [ebp - 4], 3 //004f8be2
-L_004f8be9:
-        mov eax, dword ptr [ebp - 0x18] //004f8be9
-        mov dword ptr [raceScene + 0x8], eax //004f8bec
-        jmp L_004f8a86 //004f8bf1
-L_004f8bf6:
-        xor eax, eax //004f8bf6
-        mov dword ptr [ebp - 0x18], eax //004f8bf8
-        jmp L_004f8be9 //004f8bfb
-L_004f8bfd:
-        mov eax, offset raceText_empty //004f8bfd
-        mov dword ptr [ebp - 0x14], eax //004f8c02
-        jmp L_004f8a76 //004f8c05
-L_004f8c0a:
-        add edx, 0x1a8 //004f8c0a
-        xor eax, eax //004f8c10
-        mov dword ptr [edx], eax //004f8c12
-        mov dword ptr [edx + 4], eax //004f8c14
-        mov dword ptr [edx + 8], eax //004f8c17
-        mov dword ptr [edx + 0xc], eax //004f8c1a
-        jmp L_004f8ad0 //004f8c1d
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004fba9c() { //original 004fba9c, 3 instructions
-    __asm {
-        add ecx, 0x1c8 //004fba9c
-        call lrcFn_004f9d94 //004fbaa2
-        ret  //004fbaa7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004fb204() { //original 004fb204, 28 instructions
-    __asm {
-        push esi //004fb204
-        push ebx //004fb205
-        mov ebx, ecx //004fb206
-        movzx esi, byte ptr [esp + 0xc] //004fb208
-        movzx eax, byte ptr [esp + 0x10] //004fb20d
-        test esi, esi //004fb212
-        je L_004fb22a //004fb214
-        test eax, eax //004fb216
-        jne L_004fb21f //004fb218
-        add ebx, 0x44 //004fb21a
-        jmp L_004fb22d //004fb21d
-L_004fb21f:
-        add ebx, 0x44 //004fb21f
-        cmp dword ptr [ebx + 4], 0 //004fb222
-        je L_004fb23a //004fb226
-        jmp L_004fb22d //004fb228
-L_004fb22a:
-        add ebx, 0x44 //004fb22a
-L_004fb22d:
-        push esi //004fb22d
-        mov ecx, ebx //004fb22e
-        call lrcFn_004fba14 //004fb230
-        pop ebx //004fb235
-        pop esi //004fb236
-        ret 8 //004fb237
-L_004fb23a:
-        push 1 //004fb23a
-        mov ecx, dword ptr [ebx] //004fb23c
-        push -1 //004fb23e
-        call lrcTarget_004fb24c //004fb240
-        mov dword ptr [ebx + 4], eax //004fb245
-        jmp L_004fb22d //004fb248
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004f8144() { //original 004f8144, 75 instructions
     __asm {
         push ebp //004f8144
@@ -205306,171 +193546,6 @@ L_004f8232:
         pop ecx //004f824b
         mov eax, dword ptr [racePlayers + 0x22c] //004f824c
         jmp L_004f8181 //004f8251
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00500fe4() { //original 00500fe4, 73 instructions
-    __asm {
-        push edi //00500fe4
-        push esi //00500fe5
-        mov edi, ecx //00500fe6
-        push offset raceText_Settings //00500fe8
-        mov ecx, dword ptr [edi] //00500fed
-        call lrcTarget_00686cb0 //00500fef
-        mov esi, eax //00500ff4
-        mov edx, dword ptr [edi + 0x1c] //00500ff6
-        test edx, edx //00500ff9
-        je L_005010a4 //00500ffb
-        cmp dword ptr [edi + 0x18], 0 //00501001
-        jle L_005010a4 //00501005
-L_0050100b:
-        push edx //0050100b
-        mov ecx, esi //0050100c
-        push offset raceText_name_2 //0050100e
-        call lrcTarget_00687a7c //00501013
-        movzx edx, byte ptr [edi + 0x24] //00501018
-        mov ecx, esi //0050101c
-        push edx //0050101e
-        push offset raceText_isNew //0050101f
-        call lrcTarget_00687b18 //00501024
-        push 2 //00501029
-        mov ecx, esi //0050102b
-        push offset raceText_version //0050102d
-        call lrcTarget_00687b98 //00501032
-        mov ecx, dword ptr [edi + 0xc] //00501037
-        test ecx, ecx //0050103a
-        je L_0050109d //0050103c
-        cmp dword ptr [edi + 8], 0 //0050103e
-        jle L_0050109d //00501042
-L_00501044:
-        call lrcFn_007a0968 //00501044
-        test eax, eax //00501049
-        je L_005010ae //0050104b
-        push offset raceText_bin //0050104d
-        push eax //00501052
-        call lrcTarget_007ce5cd //00501053
-        add esp, 8 //00501058
-        test eax, eax //0050105b
-        jne L_00501077 //0050105d
-        mov eax, dword ptr [edi + 0xc] //0050105f
-        test eax, eax //00501062
-        je L_0050108f //00501064
-        cmp dword ptr [edi + 8], 0 //00501066
-        jle L_0050108f //0050106a
-L_0050106c:
-        push eax //0050106c
-        mov ecx, dword ptr [edi] //0050106d
-        call lrcFn_006862e4 //0050106f
-        pop esi //00501074
-        pop edi //00501075
-        ret  //00501076
-L_00501077:
-        mov eax, dword ptr [edi + 0xc] //00501077
-        test eax, eax //0050107a
-        je L_00501096 //0050107c
-        cmp dword ptr [edi + 8], 0 //0050107e
-        jle L_00501096 //00501082
-L_00501084:
-        push eax //00501084
-        mov ecx, dword ptr [edi] //00501085
-        call lrcFn_006857a4 //00501087
-        pop esi //0050108c
-        pop edi //0050108d
-        ret  //0050108e
-L_0050108f:
-        mov eax, offset raceText_empty //0050108f
-        jmp L_0050106c //00501094
-L_00501096:
-        mov eax, offset raceText_empty //00501096
-        jmp L_00501084 //0050109b
-L_0050109d:
-        mov ecx, offset raceText_empty //0050109d
-        jmp L_00501044 //005010a2
-L_005010a4:
-        mov edx, offset raceText_empty //005010a4
-        jmp L_0050100b //005010a9
-L_005010ae:
-        xor eax, eax //005010ae
-        pop esi //005010b0
-        pop edi //005010b1
-        ret  //005010b2
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0053ea2c() { //original 0053ea2c, 66 instructions
-    __asm {
-        push ebp //0053ea2c
-        mov ebp, esp //0053ea2d
-        push -1 //0053ea2f
-        push 0 //0053ea31
-        xor eax, eax //0053ea36
-        push eax //0053ea3c
-        // 0053ea3d dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x44 //0053ea44
-        mov dword ptr [ebp - 0x10], esp //0053ea47
-        mov dword ptr [ebp - 0x20], edi //0053ea4a
-        mov dword ptr [ebp - 0x1c], esi //0053ea4d
-        mov dword ptr [ebp - 0x18], ebx //0053ea50
-        mov dword ptr [ebp - 0x14], ecx //0053ea53
-        mov ecx, dword ptr [raceNetwork + 0x20] //0053ea56
-        test ecx, ecx //0053ea5c
-        je L_0053eaf2 //0053ea5e
-        mov eax, dword ptr [ecx] //0053ea64
-        call dword ptr [eax + 0x20] //0053ea66
-        movzx eax, al //0053ea69
-        test eax, eax //0053ea6c
-        jne L_0053ea7e //0053ea6e
-        mov ecx, dword ptr [ebp - 0xc] //0053ea70
-        // 0053ea73 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0053ea7a
-        pop ebp //0053ea7c
-        ret  //0053ea7d
-L_0053ea7e:
-        lea ecx, [ebp - 0x50] //0053ea7e
-        call lrcTarget_006806e4 //0053ea81
-        mov dword ptr [ebp - 4], 0 //0053ea86
-        mov eax, dword ptr [raceMinimap + 0x80] //0053ea8d
-        test eax, eax //0053ea92
-        je L_0053eb07 //0053ea94
-        cmp dword ptr [raceMinimap + 0x7c], 0 //0053ea96
-        jle L_0053eb07 //0053ea9d
-L_0053ea9f:
-        push eax //0053ea9f
-        lea ecx, [ebp - 0x50] //0053eaa0
-        push offset raceText_login //0053eaa3
-        call lrcTarget_00687a7c //0053eaa8
-        mov eax, dword ptr [raceMinimap + 0x90] //0053eaad
-        test eax, eax //0053eab2
-        je L_0053eb00 //0053eab4
-        cmp dword ptr [raceMinimap + 0x8c], 0 //0053eab6
-        jle L_0053eb00 //0053eabd
-L_0053eabf:
-        push eax //0053eabf
-        lea ecx, [ebp - 0x50] //0053eac0
-        push offset raceText_password //0053eac3
-        call lrcTarget_00687a7c //0053eac8
-        lea eax, [ebp - 0x50] //0053eacd
-        mov ecx, dword ptr [ebp - 0x14] //0053ead0
-        push 1 //0053ead3
-        push eax //0053ead5
-        call lrcFn_004f5f8c //0053ead6
-        lea ecx, [ebp - 0x50] //0053eadb
-        call lrcFn_0053eb10 //0053eade
-        mov dword ptr [ebp - 4], 0xffffffff //0053eae3
-        lea ecx, [ebp - 0x50] //0053eaea
-        call lrcTarget_00680464 //0053eaed
-L_0053eaf2:
-        mov ecx, dword ptr [ebp - 0xc] //0053eaf2
-        // 0053eaf5 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //0053eafc
-        pop ebp //0053eafe
-        ret  //0053eaff
-L_0053eb00:
-        mov eax, offset raceText_empty //0053eb00
-        jmp L_0053eabf //0053eb05
-L_0053eb07:
-        mov eax, offset raceText_empty //0053eb07
-        jmp L_0053ea9f //0053eb0c
     }
 }
 
@@ -206750,13 +194825,6 @@ L_0055f130:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00664f94() { //original 00664f94, 2 instructions
-    __asm {
-        mov eax, dword ptr [raceDialogs + 0x1ed0] //00664f94
-        ret  //00664f99
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00663e98() { //original 00663e98, 61 instructions
     __asm {
         push ebp //00663e98
@@ -207680,16 +195748,6 @@ extern "C" __declspec(naked) void lrcFn_004cd4f4() { //original 004cd4f4, 29 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004f8c24() { //original 004f8c24, 5 instructions
-    __asm {
-        xor edx, edx //004f8c24
-        mov eax, ecx //004f8c26
-        mov dword ptr [ecx], edx //004f8c28
-        mov dword ptr [ecx + 4], edx //004f8c2a
-        ret  //004f8c2d
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00502f3c() { //original 00502f3c, 222 instructions
     __asm {
         push ebp //00502f3c
@@ -207928,49 +195986,6 @@ L_00503186:
         test esi, esi //005031a5
         jl L_00503064 //005031a7
         jmp L_00503022 //005031ad
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004f9d94() { //original 004f9d94, 22 instructions
-    __asm {
-        push edi //004f9d94
-        mov edi, ecx //004f9d95
-        mov eax, dword ptr [edi + 4] //004f9d97
-        test eax, eax //004f9d9a
-        je L_004f9dd0 //004f9d9c
-        lea ecx, [eax + 0x5b0] //004f9d9e
-        mov eax, dword ptr [ecx] //004f9da4
-        push 0 //004f9da6
-        call dword ptr [eax + 0x10] //004f9da8
-        mov ecx, dword ptr [edi + 4] //004f9dab
-        call lrcFn_00487150 //004f9dae
-        mov ecx, dword ptr [edi + 4] //004f9db3
-        call lrcFn_004870a4 //004f9db6
-        mov ecx, dword ptr [edi + 4] //004f9dbb
-        test ecx, ecx //004f9dbe
-        je L_004f9dd0 //004f9dc0
-        mov eax, dword ptr [ecx] //004f9dc2
-        push 1 //004f9dc4
-        call dword ptr [eax + 0x10] //004f9dc6
-        mov dword ptr [edi + 4], 0 //004f9dc9
-L_004f9dd0:
-        pop edi //004f9dd0
-        ret  //004f9dd1
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004fba14() { //original 004fba14, 9 instructions
-    __asm {
-        mov eax, dword ptr [ecx + 4] //004fba14
-        test eax, eax //004fba17
-        je L_004fba30 //004fba19
-        lea ecx, [eax + 0x5b0] //004fba1b
-        mov eax, dword ptr [eax + 0x5b0] //004fba21
-        movzx edx, byte ptr [esp + 4] //004fba27
-        push edx //004fba2c
-        call dword ptr [eax + 0x10] //004fba2d
-L_004fba30:
-        ret 4 //004fba30
     }
 }
 
@@ -210107,80 +198122,6 @@ L_007a88bd:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004870a4() { //original 004870a4, 64 instructions
-    __asm {
-        push edi //004870a4
-        push esi //004870a5
-        push ebp //004870a6
-        push ebx //004870a7
-        mov ebx, ecx //004870a8
-        mov ebp, dword ptr [raceSpatial + 0x44] //004870aa
-        lea ecx, [ebp - 1] //004870b0
-        mov edx, ecx //004870b3
-        test ecx, ecx //004870b5
-        jl L_004870d4 //004870b7
-        mov edi, dword ptr [raceSpatial + 0x48] //004870b9
-        lea esi, [edx + edx] //004870bf
-        add esi, esi //004870c2
-L_004870c4:
-        lea eax, [edi + esi] //004870c4
-        cmp ebx, dword ptr [edi + edx*4] //004870c7
-        je L_0048711a //004870ca
-        add esi, -4 //004870cc
-        dec edx //004870cf
-        test edx, edx //004870d0
-        jge L_004870c4 //004870d2
-L_004870d4:
-        mov eax, dword ptr [ebx] //004870d4
-        mov ecx, ebx //004870d6
-        push 0x10000001 //004870d8
-        call dword ptr [eax + 0x78] //004870dd
-        movzx eax, al //004870e0
-        test eax, eax //004870e3
-        je L_00487115 //004870e5
-        mov ebp, dword ptr [ebx + 0x790] //004870e7
-        movzx eax, byte ptr [ebp + 8] //004870ed
-        movzx edx, byte ptr [ebp + 9] //004870f1
-        xor ecx, ecx //004870f5
-        mov byte ptr [ebp + 8], cl //004870f7
-        mov esi, dword ptr [ebx + 0x790] //004870fa
-        mov byte ptr [esi + 9], cl //00487100
-        mov edi, dword ptr [ebx + 0x790] //00487103
-        mov byte ptr [edi + 8], al //00487109
-        mov ebx, dword ptr [ebx + 0x790] //0048710c
-        mov byte ptr [ebx + 9], dl //00487112
-L_00487115:
-        pop ebx //00487115
-        pop ebp //00487116
-        pop esi //00487117
-        pop edi //00487118
-        ret  //00487119
-L_0048711a:
-        mov esi, ebp //0048711a
-        sub esi, edx //0048711c
-        dec esi //0048711e
-        test esi, esi //0048711f
-        jle L_00487146 //00487121
-        lea esi, [eax + 4] //00487123
-        lea ebp, [ebp + ebp - 2] //00487126
-        add ebp, ebp //0048712a
-        neg edx //0048712c
-        add edx, edx //0048712e
-        add edx, edx //00487130
-        add ebp, edx //00487132
-        push ebp //00487134
-        push esi //00487135
-        push eax //00487136
-        call lrcTarget_007bde60 //00487137
-        add esp, 0xc //0048713c
-        mov ecx, dword ptr [raceSpatial + 0x44] //0048713f
-        dec ecx //00487145
-L_00487146:
-        mov dword ptr [raceSpatial + 0x44], ecx //00487146
-        jmp L_004870d4 //0048714c
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004dedd8() { //original 004dedd8, 267 instructions
     __asm {
         push ebp //004dedd8
@@ -211002,7 +198943,7 @@ L_004a2c65:
         mov edx, dword ptr [ebp - 0x88] //004a2fa0
         mov dword ptr [eax + 0x2c], edx //004a2fa6
         mov ecx, dword ptr [ebp - 0x28] //004a2fa9
-        call lrcFn_00486fd8 //004a2fac
+        call registerVehicle //004a2fac
         mov ecx, dword ptr [raceEditor + 0x4430] //004a2fb1
         mov eax, dword ptr [ecx] //004a2fb7
         push 0x54 //004a2fb9
@@ -211135,7 +199076,7 @@ L_004a303f:
         je L_004a3173 //004a3165
         push dword ptr [ebp - 0x28] //004a3167
         mov ecx, ebx //004a316a
-        call lrcFn_004c98e8 //004a316c
+        call initializeHandle //004a316c
         jmp L_004a3175 //004a3171
 L_004a3173:
         xor ebx, ebx //004a3173
@@ -211231,7 +199172,7 @@ extern "C" __declspec(naked) void lrcFn_0055f778() { //original 0055f778, 8 inst
         mov ebp, ecx //0055f779
         push dword ptr [esp + 8] //0055f77b
         mov ecx, ebp //0055f77f
-        call lrcFn_004c98e8 //0055f781
+        call initializeHandle //0055f781
         mov eax, ebp //0055f786
         pop ebp //0055f788
         ret 4 //0055f789
@@ -212134,98 +200075,6 @@ extern "C" __declspec(naked) void lrcFn_00462930() { //original 00462930, 58 ins
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00486fd8() { //original 00486fd8, 83 instructions
-    __asm {
-        push edi //00486fd8
-        push esi //00486fd9
-        push ebp //00486fda
-        push ebx //00486fdb
-        sub esp, 8 //00486fdc
-        mov ebp, ecx //00486fdf
-        mov ebx, offset raceSpatial + 0x40 //00486fe1
-        mov dword ptr [esp], ebx //00486fe6
-        mov dword ptr [esp + 4], ebp //00486fe9
-        mov ecx, dword ptr [ebx + 4] //00486fed
-        lea edx, [ecx + 1] //00486ff0
-        mov eax, dword ptr [ebx] //00486ff3
-        cmp edx, eax //00486ff5
-        jg L_0048700f //00486ff7
-        add ecx, ecx //00486ff9
-        add ecx, ecx //00486ffb
-        add ecx, dword ptr [ebx + 8] //00486ffd
-        mov eax, dword ptr [esp + 4] //00487000
-        mov dword ptr [ecx], eax //00487004
-        mov edx, dword ptr [ebx + 4] //00487006
-        inc edx //00487009
-        mov dword ptr [ebx + 4], edx //0048700a
-        jmp L_00487069 //0048700d
-L_0048700f:
-        jle L_0048702b //0048700f
-        add ecx, 8 //00487011
-        mov eax, 0x80000001 //00487014
-        imul ecx //00487019
-        add edx, ecx //0048701b
-        sar edx, 2 //0048701d
-        sar ecx, 0x1f //00487020
-        sub edx, ecx //00487023
-        add edx, edx //00487025
-        add edx, edx //00487027
-        add edx, edx //00487029
-L_0048702b:
-        mov edi, dword ptr [ebx + 0xc] //0048702b
-        add edx, edx //0048702e
-        add edx, edx //00487030
-        mov eax, dword ptr [edi] //00487032
-        mov ecx, edi //00487034
-        push edx //00487036
-        push dword ptr [ebx + 8] //00487037
-        call dword ptr [eax + 0x20] //0048703a
-        mov esi, eax //0048703d
-        mov eax, dword ptr [edi] //0048703f
-        mov ecx, edi //00487041
-        push esi //00487043
-        call dword ptr [eax + 8] //00487044
-        test esi, esi //00487047
-        je L_00487082 //00487049
-        shr eax, 2 //0048704b
-        mov edi, dword ptr [ebx + 4] //0048704e
-        mov dword ptr [ebx], eax //00487051
-        mov dword ptr [ebx + 8], esi //00487053
-        add edi, edi //00487056
-        add edi, edi //00487058
-        add edi, esi //0048705a
-        mov eax, dword ptr [esp + 4] //0048705c
-        mov dword ptr [edi], eax //00487060
-        mov edi, dword ptr [ebx + 4] //00487062
-        inc edi //00487065
-        mov dword ptr [ebx + 4], edi //00487066
-L_00487069:
-        mov eax, dword ptr [ebp + 0x250] //00487069
-        or eax, 0x100 //0048706f
-        mov dword ptr [ebp + 0x250], eax //00487074
-        add esp, 8 //0048707a
-        pop ebx //0048707d
-        pop ebp //0048707e
-        pop esi //0048707f
-        pop edi //00487080
-        ret  //00487081
-L_00487082:
-        lea ecx, [ebx + 8] //00487082
-        lea esi, [ebx + 4] //00487085
-        lea eax, [esp + 4] //00487088
-        push 8 //0048708c
-        mov edx, ebx //0048708e
-        push eax //00487090
-        push 4 //00487091
-        push 1 //00487093
-        push dword ptr [ebx + 4] //00487095
-        push dword ptr [ebx + 0xc] //00487098
-        push esi //0048709b
-        call lrcTarget_00796d70 //0048709c
-        jmp L_00487069 //004870a1
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004a3250() { //original 004a3250, 435 instructions
     __asm {
         push ebp //004a3250
@@ -212687,15 +200536,6 @@ L_004a3919:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004c98e8() { //original 004c98e8, 4 instructions
-    __asm {
-        mov edx, dword ptr [esp + 4] //004c98e8
-        mov eax, ecx //004c98ec
-        mov dword ptr [ecx], edx //004c98ee
-        ret 4 //004c98f0
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004cf870() { //original 004cf870, 19 instructions
     __asm {
         mov eax, ecx //004cf870
@@ -213068,7 +200908,7 @@ L_004c8a84:
         push 3 //004c8a84
         lea ecx, [ebp - 0xe8] //004c8a86
         push offset raceText_sideskirt_r //004c8a8c
-        call lrcFn_004c9788 //004c8a91
+        call initializePair //004c8a91
         mov ebx, eax //004c8a96
         mov ecx, dword ptr [ebp - 0x60] //004c8a98
         lea edx, [ecx + 1] //004c8a9b
@@ -213141,7 +200981,7 @@ L_004c8b30:
         push 5 //004c8b30
         lea ecx, [ebp - 0xf0] //004c8b32
         push offset raceText_hood //004c8b38
-        call lrcFn_004c9788 //004c8b3d
+        call initializePair //004c8b3d
         mov ebx, eax //004c8b42
         mov ecx, dword ptr [ebp - 0x60] //004c8b44
         lea edx, [ecx + 1] //004c8b47
@@ -213214,7 +201054,7 @@ L_004c8bdc:
         push 5 //004c8bdc
         lea ecx, [ebp - 0xf8] //004c8bde
         push offset raceText_ldoor //004c8be4
-        call lrcFn_004c9788 //004c8be9
+        call initializePair //004c8be9
         mov ebx, eax //004c8bee
         mov ecx, dword ptr [ebp - 0x60] //004c8bf0
         lea edx, [ecx + 1] //004c8bf3
@@ -213287,7 +201127,7 @@ L_004c8c88:
         push 5 //004c8c88
         lea ecx, [ebp - 0x100] //004c8c8a
         push offset raceText_rdoor //004c8c90
-        call lrcFn_004c9788 //004c8c95
+        call initializePair //004c8c95
         mov ebx, eax //004c8c9a
         mov ecx, dword ptr [ebp - 0x60] //004c8c9c
         lea edx, [ecx + 1] //004c8c9f
@@ -213360,7 +201200,7 @@ L_004c8d34:
         push 5 //004c8d34
         lea ecx, [ebp - 0x108] //004c8d36
         push offset raceText_fwindow //004c8d3c
-        call lrcFn_004c9788 //004c8d41
+        call initializePair //004c8d41
         mov ebx, eax //004c8d46
         mov ecx, dword ptr [ebp - 0x60] //004c8d48
         lea edx, [ecx + 1] //004c8d4b
@@ -213433,7 +201273,7 @@ L_004c8de0:
         push 5 //004c8de0
         lea ecx, [ebp - 0x110] //004c8de2
         push offset raceText_flwing //004c8de8
-        call lrcFn_004c9788 //004c8ded
+        call initializePair //004c8ded
         mov ebx, eax //004c8df2
         mov ecx, dword ptr [ebp - 0x60] //004c8df4
         lea edx, [ecx + 1] //004c8df7
@@ -213506,7 +201346,7 @@ L_004c8e8c:
         push 5 //004c8e8c
         lea ecx, [ebp - 0x118] //004c8e8e
         push offset raceText_frwing //004c8e94
-        call lrcFn_004c9788 //004c8e99
+        call initializePair //004c8e99
         mov ebx, eax //004c8e9e
         mov ecx, dword ptr [ebp - 0x60] //004c8ea0
         lea edx, [ecx + 1] //004c8ea3
@@ -215300,17 +203140,6 @@ L_00691174:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004c9788() { //original 004c9788, 6 instructions
-    __asm {
-        mov edx, dword ptr [esp + 4] //004c9788
-        mov eax, dword ptr [esp + 8] //004c978c
-        mov dword ptr [ecx], edx //004c9790
-        mov dword ptr [ecx + 4], eax //004c9792
-        mov eax, ecx //004c9795
-        ret 8 //004c9797
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004fe9a4() { //original 004fe9a4, 643 instructions
     __asm {
         push ebp //004fe9a4
@@ -216053,23 +203882,6 @@ L_004ff63f:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00437d90() { //original 00437d90, 3 instructions
-    __asm {
-        mov ecx, offset raceAudioSystem + 0x68 //00437d90
-        call lrcFn_00437d9c //00437d95
-        ret  //00437d9a
-    }
-}
-
-
-extern "C" __declspec(naked) void lrcFn_0048f1e4() { //original 0048f1e4, 3 instructions
-    __asm {
-        mov dword ptr [ecx], 0xffffffff //0048f1e4
-        mov eax, ecx //0048f1ea
-        ret  //0048f1ec
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00490f38() { //original 00490f38, 7 instructions
     __asm {
         mov eax, dword ptr [ecx] //00490f38
@@ -216134,129 +203946,6 @@ extern "C" __declspec(naked) void lrcFn_004a2178() { //original 004a2178, 49 ins
         mov esp, ebp //004a2217
         pop ebp //004a2219
         ret  //004a221a
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc884() { //original 004dc884, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc884
-        mov edx, dword ptr [edx] //004dc886
-        mov eax, dword ptr [eax + 0x1c] //004dc888
-        sub eax, dword ptr [edx + 0x1c] //004dc88b
-        ret  //004dc88e
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc890() { //original 004dc890, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc890
-        mov edx, dword ptr [edx] //004dc892
-        mov eax, dword ptr [eax + 0xc] //004dc894
-        sub eax, dword ptr [edx + 0xc] //004dc897
-        ret  //004dc89a
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc89c() { //original 004dc89c, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc89c
-        mov edx, dword ptr [edx] //004dc89e
-        mov eax, dword ptr [eax + 4] //004dc8a0
-        sub eax, dword ptr [edx + 4] //004dc8a3
-        ret  //004dc8a6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8a8() { //original 004dc8a8, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8a8
-        mov edx, dword ptr [edx] //004dc8aa
-        mov eax, dword ptr [eax + 0x20] //004dc8ac
-        sub eax, dword ptr [edx + 0x20] //004dc8af
-        ret  //004dc8b2
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8b4() { //original 004dc8b4, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8b4
-        mov edx, dword ptr [edx] //004dc8b6
-        mov eax, dword ptr [eax + 8] //004dc8b8
-        sub eax, dword ptr [edx + 8] //004dc8bb
-        ret  //004dc8be
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8c0() { //original 004dc8c0, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8c0
-        mov edx, dword ptr [edx] //004dc8c2
-        mov eax, dword ptr [eax + 0x10] //004dc8c4
-        sub eax, dword ptr [edx + 0x10] //004dc8c7
-        ret  //004dc8ca
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8cc() { //original 004dc8cc, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8cc
-        mov edx, dword ptr [edx] //004dc8ce
-        mov eax, dword ptr [eax + 0x14] //004dc8d0
-        sub eax, dword ptr [edx + 0x14] //004dc8d3
-        ret  //004dc8d6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8d8() { //original 004dc8d8, 5 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8d8
-        mov edx, dword ptr [edx] //004dc8da
-        mov eax, dword ptr [eax + 0x18] //004dc8dc
-        sub eax, dword ptr [edx + 0x18] //004dc8df
-        ret  //004dc8e2
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004dc8e4() { //original 004dc8e4, 36 instructions
-    __asm {
-        mov eax, dword ptr [ecx] //004dc8e4
-        mov eax, dword ptr [eax + 0x90] //004dc8e6
-        fld dword ptr [eax + 0xc] //004dc8ec
-        fadd dword ptr [eax + 0x10] //004dc8ef
-        fadd dword ptr [eax + 0x14] //004dc8f2
-        fld dword ptr [eax] //004dc8f5
-        fadd dword ptr [eax + 4] //004dc8f7
-        fadd dword ptr [eax + 8] //004dc8fa
-        mov eax, dword ptr [edx] //004dc8fd
-        mov eax, dword ptr [eax + 0x90] //004dc8ff
-        faddp st(1), st //004dc905
-        fld dword ptr [eax + 0xc] //004dc907
-        fadd dword ptr [eax + 0x10] //004dc90a
-        fadd dword ptr [eax + 0x14] //004dc90d
-        fld dword ptr [eax] //004dc910
-        fadd dword ptr [eax + 4] //004dc912
-        fadd dword ptr [eax + 8] //004dc915
-        faddp st(1), st //004dc918
-        fsubp st(1), st //004dc91a
-        fld dword ptr [raceF_0_0] //004dc91c
-        fcom st(1) //004dc922
-        fnstsw ax //004dc924
-        sahf  //004dc926
-        ja L_004dc939 //004dc927
-        fcompp  //004dc929
-        fnstsw ax //004dc92b
-        sahf  //004dc92d
-        jae L_004dc936 //004dc92e
-        mov eax, 0xffffffff //004dc930
-        ret  //004dc935
-L_004dc936:
-        xor eax, eax //004dc936
-        ret  //004dc938
-L_004dc939:
-        fstp st(0) //004dc939
-        fstp st(0) //004dc93b
-        mov eax, 1 //004dc93d
-        ret  //004dc942
     }
 }
 
@@ -216611,7 +204300,6 @@ L_004dcc08:
         ret  //004dcc11
     }
 }
-
 
 extern "C" __declspec(naked) void lrcFn_004f7ba8() { //original 004f7ba8, 28 instructions
     __asm {
@@ -218205,17 +205893,6 @@ L_0071a998:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_007971e0() { //original 007971e0, 5 instructions
-    __asm {
-        push dword ptr [edx] //007971e0
-        push ecx //007971e2
-        call lrcTarget_007ce5cd //007971e3
-        add esp, 8 //007971e8
-        ret  //007971eb
-    }
-}
-
-
 extern "C" __declspec(naked) void lrcFn_0088fce8() { //original 0088fce8, 37 instructions
     __asm {
         push edi //0088fce8
@@ -218258,208 +205935,6 @@ L_0088fd3f:
 L_0088fd51:
         mov edx, offset raceText_empty //0088fd51
         jmp L_0088fd3f //0088fd56
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_00899a74() { //original 00899a74, 3 instructions
-    __asm {
-        mov dword ptr [ecx], 0 //00899a74
-        mov eax, ecx //00899a7a
-        ret  //00899a7c
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-extern "C" __declspec(naked) void lrcFn_00437d9c() { //original 00437d9c, 33 instructions
-    __asm {
-        push ebp //00437d9c
-        mov ebp, esp //00437d9d
-        push -1 //00437d9f
-        push 0x8a70ee //00437da1
-        xor eax, eax //00437da6
-        push eax //00437dac
-        // 00437dad dropped: mov dword ptr fs:[0], esp
-        sub esp, 0x18 //00437db4
-        mov dword ptr [ebp - 0x10], esp //00437db7
-        mov dword ptr [ebp - 0x1c], edi //00437dba
-        mov dword ptr [ebp - 0x18], esi //00437dbd
-        mov dword ptr [ebp - 0x14], ebx //00437dc0
-        mov dword ptr [ebp - 0x20], ecx //00437dc3
-        mov dword ptr [ebp - 4], 0 //00437dc6
-        mov ecx, dword ptr [ebp - 0x20] //00437dcd
-        call lrcTarget_00437e0c //00437dd0
-        mov eax, dword ptr [ebp - 0x20] //00437dd5
-        mov dword ptr [ebp - 0x24], eax //00437dd8
-        mov dword ptr [ebp - 4], 1 //00437ddb
-        mov dword ptr [ebp - 4], 0xffffffff //00437de2
-        mov eax, dword ptr [ebp - 0x24] //00437de9
-        mov edx, dword ptr [eax + 8] //00437dec
-        test edx, edx //00437def
-        je L_00437dfc //00437df1
-        mov ecx, dword ptr [eax + 0xc] //00437df3
-        mov eax, dword ptr [ecx] //00437df6
-        push edx //00437df8
-        call dword ptr [eax + 0x24] //00437df9
-L_00437dfc:
-        mov ecx, dword ptr [ebp - 0xc] //00437dfc
-        // 00437dff dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //00437e06
-        pop ebp //00437e08
-        ret  //00437e09
     }
 }
 
@@ -219430,22 +206905,6 @@ L_007082b0:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_0052c1e0() { //original 0052c1e0, 3 instructions
-    __asm {
-        call lrcTarget_0053e624 //0052c1e0
-        xor eax, eax //0052c1e5
-        ret  //0052c1e7
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0052c1e8() { //original 0052c1e8, 3 instructions
-    __asm {
-        call lrcTarget_00542c5c //0052c1e8
-        xor eax, eax //0052c1ed
-        ret  //0052c1ef
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_0052c218() { //original 0052c218, 10 instructions
     __asm {
         push edi //0052c218
@@ -219555,23 +207014,6 @@ extern "C" __declspec(naked) void lrcFn_0052c2ec() { //original 0052c2ec, 22 ins
         add esp, 0x14 //0052c32e
         pop ebx //0052c331
         ret  //0052c332
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0052c334() { //original 0052c334, 4 instructions
-    __asm {
-        call lrcTarget_00540570 //0052c334
-        call lrcTarget_0053ed04 //0052c339
-        xor eax, eax //0052c33e
-        ret  //0052c340
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0052c344() { //original 0052c344, 3 instructions
-    __asm {
-        call lrcTarget_0053ed04 //0052c344
-        xor eax, eax //0052c349
-        ret  //0052c34b
     }
 }
 
@@ -219990,14 +207432,6 @@ extern "C" __declspec(naked) void lrcFn_0052ca8c() { //original 0052ca8c, 10 ins
         mov eax, 1 //0052caa0
         pop edi //0052caa5
         ret  //0052caa6
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_0052caa8() { //original 0052caa8, 3 instructions
-    __asm {
-        call lrcTarget_00541ae8 //0052caa8
-        xor eax, eax //0052caad
-        ret  //0052caaf
     }
 }
 
@@ -220461,13 +207895,6 @@ L_0052d1d5:
     }
 }
 
-
-
-
-
-
-
-
 extern "C" __declspec(naked) void lrcFn_0053f194() { //original 0053f194, 29 instructions
     __asm {
         push ebx //0053f194
@@ -220725,7 +208152,7 @@ L_00540944:
         ret  //0054095a
 L_0054095b:
         mov ecx, 0x32 //0054095b
-        call lrcFn_00793d6c //00540960
+        call alertableSleep //00540960
         add ebx, -0x32 //00540965
         test ebx, ebx //00540968
         jg L_005408af //0054096a
@@ -220902,7 +208329,7 @@ L_00540b60:
         ret  //00540b78
 L_00540b79:
         mov ecx, 0x32 //00540b79
-        call lrcFn_00793d6c //00540b7e
+        call alertableSleep //00540b7e
         add ebx, -0x32 //00540b83
         test ebx, ebx //00540b86
         jg L_00540b2f //00540b88
@@ -221153,7 +208580,7 @@ L_00540e43:
         ret  //00540e5b
 L_00540e5c:
         mov ecx, 0x32 //00540e5c
-        call lrcFn_00793d6c //00540e61
+        call alertableSleep //00540e61
         add ebx, -0x32 //00540e66
         test ebx, ebx //00540e69
         jg L_00540df6 //00540e6b
@@ -221827,7 +209254,7 @@ L_0053f418:
         jmp L_0053f44c //0053f42a
 L_0053f42c:
         mov ecx, 0x32 //0053f42c
-        call lrcFn_00793d6c //0053f431
+        call alertableSleep //0053f431
         add ebx, -0x32 //0053f436
         test ebx, ebx //0053f439
         jg L_0053f39d //0053f43b
@@ -222187,7 +209614,7 @@ L_0053f8e3:
         jmp L_0053f917 //0053f8f5
 L_0053f8f7:
         mov ecx, 0x32 //0053f8f7
-        call lrcFn_00793d6c //0053f8fc
+        call alertableSleep //0053f8fc
         add ebx, -0x32 //0053f901
         test ebx, ebx //0053f904
         jg L_0053f63b //0053f906
@@ -222591,7 +210018,7 @@ L_0053fdb6:
         jmp L_0053fde6 //0053fdc4
 L_0053fdc6:
         mov ecx, 0x32 //0053fdc6
-        call lrcFn_00793d6c //0053fdcb
+        call alertableSleep //0053fdcb
         add ebx, -0x32 //0053fdd0
         test ebx, ebx //0053fdd3
         jg L_0053fb20 //0053fdd5
@@ -223079,15 +210506,6 @@ L_00540380:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_00793d6c() { //original 00793d6c, 4 instructions
-    __asm {
-        push 1 //00793d6c
-        push ecx //00793d6e
-        call dword ptr [raceWinSleepEx] //00793d6f
-        ret  //00793d75
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_007a3390() { //original 007a3390, 15 instructions
     __asm {
         push edi //007a3390
@@ -223486,7 +210904,7 @@ L_004f645a:
         je L_004f6479 //004f645f
         je L_004f6479 //004f6461
         push 1 //004f6463
-        call lrcFn_004f48c4 //004f6465
+        call deleteGarageCar //004f6465
         mov eax, dword ptr [ebp - 0x18] //004f646a
         mov edx, dword ptr [eax + 0xa0] //004f646d
         mov eax, dword ptr [eax + 0xa4] //004f6473
@@ -223529,7 +210947,7 @@ L_004f64c7:
         push offset raceText_model //004f64e5
         call lrcTarget_006873e0 //004f64ea
         mov ecx, eax //004f64ef
-        call lrcFn_004fa61c //004f64f1
+        call lookupGarageModel //004f64f1
         mov dword ptr [ebp - 0x24], eax //004f64f6
         mov ecx, dword ptr [raceEditor + 0x4430] //004f64f9
         mov edx, dword ptr [ecx] //004f64ff
@@ -223541,7 +210959,7 @@ L_004f64c7:
         mov edx, dword ptr [ebp - 0x24] //004f650f
         mov ecx, esi //004f6512
         push edx //004f6514
-        call lrcFn_004f894c //004f6515
+        call initializeGarageCar //004f6515
         jmp L_004f651e //004f651a
 L_004f651c:
         xor esi, esi //004f651c
@@ -223624,7 +211042,7 @@ L_004f65fd:
         test ecx, ecx //004f6600
         je L_004f660b //004f6602
         push 1 //004f6604
-        call lrcFn_004f48c4 //004f6606
+        call deleteGarageCar //004f6606
 L_004f660b:
         xor eax, eax //004f660b
         mov edi, dword ptr [ebp - 0x38] //004f660d
@@ -223679,7 +211097,7 @@ L_004f6686:
         mov ecx, dword ptr [esi + ecx*4] //004f6693
         push 1 //004f6696
         push 0 //004f6698
-        call lrcFn_004fb144 //004f669a
+        call enableGarageCar //004f669a
 L_004f669f:
         mov edx, dword ptr [ebp - 0x18] //004f669f
         mov ecx, dword ptr [edx + 0x90] //004f66a2
@@ -223698,7 +211116,7 @@ L_004f66b4:
         je L_004f66e9 //004f66d1
         je L_004f66dc //004f66d3
         push 1 //004f66d5
-        call lrcFn_00406d00 //004f66d7
+        call destroyScriptData //004f66d7
 L_004f66dc:
         mov eax, dword ptr [ebp - 0x18] //004f66dc
         mov dword ptr [eax + 0xb0], 0 //004f66df
@@ -223748,7 +211166,7 @@ L_004f6779:
         je L_004f679c //004f6784
         je L_004f678f //004f6786
         push 1 //004f6788
-        call lrcFn_00406d00 //004f678a
+        call destroyScriptData //004f678a
 L_004f678f:
         mov eax, dword ptr [ebp - 0x18] //004f678f
         mov dword ptr [eax + 0xac], 0 //004f6792
@@ -223798,7 +211216,7 @@ L_004f6826:
         je L_004f6849 //004f6831
         je L_004f683c //004f6833
         push 1 //004f6835
-        call lrcFn_00406d00 //004f6837
+        call destroyScriptData //004f6837
 L_004f683c:
         mov eax, dword ptr [ebp - 0x18] //004f683c
         mov dword ptr [eax + 0xb4], 0 //004f683f
@@ -223848,7 +211266,7 @@ L_004f68d9:
         je L_004f68fb //004f68e3
         je L_004f68ee //004f68e5
         push 1 //004f68e7
-        call lrcFn_00406d00 //004f68e9
+        call destroyScriptData //004f68e9
 L_004f68ee:
         mov eax, dword ptr [ebp - 0x18] //004f68ee
         mov dword ptr [eax + 0xb8], 0 //004f68f1
@@ -224938,24 +212356,6 @@ L_004df661:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004f48c4() { //original 004f48c4, 12 instructions
-    __asm {
-        push ebx //004f48c4
-        mov ebx, ecx //004f48c5
-        mov ecx, ebx //004f48c7
-        call lrcFn_004f9cb4 //004f48c9
-        test byte ptr [esp + 8], 1 //004f48ce
-        jne L_004f48d9 //004f48d3
-        pop ebx //004f48d5
-        ret 4 //004f48d6
-L_004f48d9:
-        mov ecx, ebx //004f48d9
-        call lrcTarget_007a792c //004f48db
-        pop ebx //004f48e0
-        ret 4 //004f48e1
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_004fa304() { //original 004fa304, 219 instructions
     __asm {
         push ebp //004fa304
@@ -224982,7 +212382,7 @@ extern "C" __declspec(naked) void lrcFn_004fa304() { //original 004fa304, 219 in
         push offset raceText_model //004fa349
         call lrcTarget_006873e0 //004fa34e
         mov ecx, eax //004fa353
-        call lrcFn_004fa61c //004fa355
+        call lookupGarageModel //004fa355
         mov edx, dword ptr [ebp - 0x14] //004fa35a
         test eax, eax //004fa35d
         mov dword ptr [edx + 0x1c4], eax //004fa35f
@@ -225006,7 +212406,7 @@ L_004fa374:
         test ecx, ecx //004fa39c
         je L_004fa3a7 //004fa39e
         push 1 //004fa3a0
-        call lrcFn_00406d00 //004fa3a2
+        call destroyScriptData //004fa3a2
 L_004fa3a7:
         mov dword ptr [ebp - 0x2c], 0 //004fa3a7
         mov ecx, dword ptr [raceEditor + 0x4428] //004fa3ae
@@ -225203,84 +212603,6 @@ L_004fa60a:
     }
 }
 
-extern "C" __declspec(naked) void lrcFn_004fa61c() { //original 004fa61c, 63 instructions
-    __asm {
-        push edi //004fa61c
-        push esi //004fa61d
-        push ebp //004fa61e
-        push ebx //004fa61f
-        sub esp, 8 //004fa620
-        mov ebx, ecx //004fa623
-        call lrcFn_004fc0bc //004fa625
-        mov edx, eax //004fa62a
-        test ebx, ebx //004fa62c
-        je L_004fa698 //004fa62e
-        movzx eax, byte ptr [ebx] //004fa630
-        test eax, eax //004fa633
-        je L_004fa698 //004fa635
-        xor eax, eax //004fa637
-        mov ecx, dword ptr [edx + 0x18] //004fa639
-        test ecx, ecx //004fa63c
-        mov dword ptr [esp], ecx //004fa63e
-        jle L_004fa694 //004fa641
-        mov ecx, dword ptr [edx + 0x1c] //004fa643
-        mov ebp, eax //004fa646
-        mov dword ptr [esp + 4], ebx //004fa648
-L_004fa64c:
-        mov ebx, dword ptr [ecx + ebp*4] //004fa64c
-        lea edx, [ebx + 0x18] //004fa64f
-        mov edi, dword ptr [ebx + 0x20] //004fa652
-        inc ebp //004fa655
-        test edi, edi //004fa656
-        je L_004fa6a4 //004fa658
-        cmp dword ptr [edx + 4], 0 //004fa65a
-        jle L_004fa6a4 //004fa65e
-L_004fa660:
-        mov esi, dword ptr [esp + 4] //004fa660
-L_004fa664:
-        mov dl, byte ptr [edi] //004fa664
-        cmp dl, byte ptr [esi] //004fa666
-        jne L_004fa684 //004fa668
-        or dl, dl //004fa66a
-        je L_004fa680 //004fa66c
-        mov dl, byte ptr [edi + 1] //004fa66e
-        cmp dl, byte ptr [esi + 1] //004fa671
-        jne L_004fa684 //004fa674
-        add edi, 2 //004fa676
-        add esi, 2 //004fa679
-        or dl, dl //004fa67c
-        jne L_004fa664 //004fa67e
-L_004fa680:
-        xor eax, eax //004fa680
-        jmp L_004fa689 //004fa682
-L_004fa684:
-        sbb eax, eax //004fa684
-        or eax, 1 //004fa686
-L_004fa689:
-        test eax, eax //004fa689
-        je L_004fa69a //004fa68b
-        mov edx, dword ptr [esp] //004fa68d
-        cmp ebp, edx //004fa690
-        jl L_004fa64c //004fa692
-L_004fa694:
-        xor ebx, ebx //004fa694
-        jmp L_004fa69a //004fa696
-L_004fa698:
-        xor ebx, ebx //004fa698
-L_004fa69a:
-        mov eax, ebx //004fa69a
-        add esp, 8 //004fa69c
-        pop ebx //004fa69f
-        pop ebp //004fa6a0
-        pop esi //004fa6a1
-        pop edi //004fa6a2
-        ret  //004fa6a3
-L_004fa6a4:
-        mov edi, offset raceText_empty //004fa6a4
-        jmp L_004fa660 //004fa6a9
-    }
-}
-
 extern "C" __declspec(naked) void lrcFn_00680828() { //original 00680828, 116 instructions
     __asm {
         push ebp //00680828
@@ -225333,7 +212655,7 @@ L_0068086b:
         mov edx, dword ptr [ebx + 0x2c] //006808c5
         mov dword ptr [ecx + 0x2c], edx //006808c8
         push ebx //006808cb
-        call lrcFn_00680c68 //006808cc
+        call raceCopyParams //006808cc
         mov eax, ebx //006808d1
         mov ecx, dword ptr [eax + 0xc] //006808d3
         xor edx, edx //006808d6
@@ -225367,7 +212689,7 @@ L_00680900:
         mov dword ptr [ebp - 0x14], eax //00680917
         push esi //0068091a
         mov ecx, eax //0068091b
-        call lrcFn_00680c68 //0068091d
+        call raceCopyParams //0068091d
         lea ebx, [esi + 8] //00680922
         mov edi, dword ptr [esi + 0xc] //00680925
         xor esi, esi //00680928
@@ -225477,72 +212799,6 @@ extern "C" __declspec(naked) void lrcFn_004deb2c() { //original 004deb2c, 26 ins
         mov dword ptr [edx + 8], eax //004deb67
         mov dword ptr [ecx + 0x40], 0x3f800000 //004deb6a
         ret  //004deb71
-    }
-}
-
-extern "C" __declspec(naked) void lrcFn_004f9cb4() { //original 004f9cb4, 57 instructions
-    __asm {
-        push ebp //004f9cb4
-        mov ebp, esp //004f9cb5
-        push -1 //004f9cb7
-        push 0 //004f9cb9
-        xor eax, eax //004f9cbe
-        push eax //004f9cc4
-        // 004f9cc5 dropped: mov dword ptr fs:[0], esp
-        add esp, -0x18 //004f9ccc
-        mov dword ptr [ebp - 0x10], esp //004f9ccf
-        mov dword ptr [ebp - 0x1c], edi //004f9cd2
-        mov dword ptr [ebp - 0x18], esi //004f9cd5
-        mov dword ptr [ebp - 0x14], ebx //004f9cd8
-        mov dword ptr [ebp - 0x20], ecx //004f9cdb
-        mov dword ptr [ebp - 4], 0 //004f9cde
-        mov dword ptr [ebp - 4], 1 //004f9ce5
-        mov ecx, dword ptr [ebp - 0x20] //004f9cec
-        add ecx, 0x1c8 //004f9cef
-        call lrcFn_004f9d94 //004f9cf5
-        mov eax, dword ptr [ebp - 0x20] //004f9cfa
-        mov ecx, dword ptr [eax + 0x1c0] //004f9cfd
-        test ecx, ecx //004f9d03
-        je L_004f9d1d //004f9d05
-        je L_004f9d13 //004f9d07
-        push 1 //004f9d09
-        call lrcFn_00406d00 //004f9d0b
-        mov eax, dword ptr [ebp - 0x20] //004f9d10
-L_004f9d13:
-        mov dword ptr [eax + 0x1c0], 0 //004f9d13
-L_004f9d1d:
-        mov ecx, dword ptr [eax + 0x1bc] //004f9d1d
-        test ecx, ecx //004f9d23
-        je L_004f9d3d //004f9d25
-        je L_004f9d33 //004f9d27
-        push 1 //004f9d29
-        call lrcFn_004f77b8 //004f9d2b
-        mov eax, dword ptr [ebp - 0x20] //004f9d30
-L_004f9d33:
-        mov dword ptr [eax + 0x1bc], 0 //004f9d33
-L_004f9d3d:
-        add eax, 0x1d0 //004f9d3d
-        mov dword ptr [ebp - 0x24], eax //004f9d42
-        mov dword ptr [ebp - 4], 2 //004f9d45
-        mov ecx, dword ptr [ebp - 0x24] //004f9d4c
-        call lrcFn_0045e744 //004f9d4f
-        mov dword ptr [ebp - 4], 0 //004f9d54
-        mov eax, dword ptr [ebp - 0x24] //004f9d5b
-        add eax, 4 //004f9d5e
-        push dword ptr [lrcPtr_004f7ba8_v] //004f9d61
-        push 5 //004f9d66
-        push 0x10 //004f9d68
-        push eax //004f9d6a
-        call raceDestroyArray //004f9d6b library
-        mov dword ptr [ebp - 4], 0xffffffff //004f9d70
-        mov ecx, dword ptr [ebp - 0x20] //004f9d77
-        add ecx, 0x1c8 //004f9d7a
-        call lrcFn_004f9d94 //004f9d80
-        mov ecx, dword ptr [ebp - 0xc] //004f9d85
-        // 004f9d88 dropped: mov dword ptr fs:[0], ecx
-        mov esp, ebp //004f9d8f
-        pop ebp //004f9d91
-        ret  //004f9d92
     }
 }
 
@@ -226916,17 +214172,6 @@ L_0045f0c3:
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
 namespace {
 struct VtInit_race { VtInit_race() {
     lrcVt_008fbce0[0] = (void*)&lrcFn_004db94b;
@@ -227044,149 +214289,149 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00907b00[61] = (void*)&lrcFn_007a631f;
     lrcVt_00907b00[62] = (void*)&lrcFn_007a6966;
     lrcVt_00907b00[63] = (void*)&lrcFn_007a684f;
-    lrcVt_00926e70[0] = (void*)&lrcFn_00807782;
-    lrcVt_00926e70[1] = (void*)&lrcFn_0080777a;
-    lrcVt_00926e70[2] = (void*)&lrcFn_00807772;
-    lrcVt_00926e70[3] = (void*)&lrcFn_0080776a;
-    lrcVt_00926e70[4] = (void*)&lrcFn_00807762;
-    lrcVt_00926e70[5] = (void*)&lrcFn_0080775a;
-    lrcVt_00926e70[6] = (void*)&lrcFn_00807752;
-    lrcVt_00926e70[7] = (void*)&lrcFn_0080774a;
+    lrcVt_00926e70[0] = (void*)&nameOfname_2;
+    lrcVt_00926e70[1] = (void*)&nameOfinOrientEulerAngles;
+    lrcVt_00926e70[2] = (void*)&nameOfoutOrientEulerAngles;
+    lrcVt_00926e70[3] = (void*)&nameOfinTangentLength;
+    lrcVt_00926e70[4] = (void*)&nameOfoutTangentLength;
+    lrcVt_00926e70[5] = (void*)&nameOfangleFlag;
+    lrcVt_00926e70[6] = (void*)&nameOfpos;
+    lrcVt_00926e70[7] = (void*)&nameOfselected;
     lrcVt_009bc038[0] = (void*)&lrcFn_0040100c;
     lrcVt_009bc038[1] = (void*)&lrcFn_004b3f04;
     lrcVt_009bc038[2] = (void*)&lrcFn_00401248;
     lrcVt_009bc038[3] = (void*)&lrcFn_00401bcc;
     lrcVt_009bc038[4] = (void*)&lrcTarget_004010c4;
     lrcVt_009bc038[5] = (void*)&lrcTarget_004010c0;
-    lrcVt_009bc038[6] = (void*)&lrcFn_0046a104;
-    lrcVt_009bc038[7] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009bc038[8] = (void*)&lrcFn_0046a01c;
+    lrcVt_009bc038[6] = (void*)&startCarPlayer;
+    lrcVt_009bc038[7] = (void*)&deactivateCarPlayer;
+    lrcVt_009bc038[8] = (void*)&startPlayerScore;
     lrcVt_009bc038[9] = (void*)&lrcFn_0046828c;
     lrcVt_009bc038[10] = (void*)&lrcTarget_00525288;
-    lrcVt_009bc038[11] = (void*)&lrcFn_00469d6c;
-    lrcVt_009bc038[12] = (void*)&lrcFn_005942d0;
-    lrcVt_009bc038[13] = (void*)&lrcFn_004010c8;
+    lrcVt_009bc038[11] = (void*)&finishCarPlayer;
+    lrcVt_009bc038[12] = (void*)&carRoadIndex;
+    lrcVt_009bc038[13] = (void*)&carRoadParameter;
     lrcVt_009bc038[14] = (void*)&lrcFn_00469cf8;
     lrcVt_009bc3d4[0] = (void*)&lrcTarget_00401db0;
-    lrcVt_009bc3d4[1] = (void*)&lrcFn_00401db4;
+    lrcVt_009bc3d4[1] = (void*)&controllerAt;
     lrcVt_009bc3d4[2] = (void*)&lrcFn_00401dc4;
-    lrcVt_009bc3e0[0] = (void*)&lrcFn_00401ff4;
+    lrcVt_009bc3e0[0] = (void*)&queryTrafficModel;
     lrcVt_009bc3e0[1] = (void*)&lrcFn_00401f24;
     lrcVt_009bc3e0[2] = (void*)&lrcFn_00401f3c;
     lrcVt_009bc3e0[3] = (void*)&lrcFn_00401dd0;
-    lrcVt_009bc3e0[4] = (void*)&lrcFn_00401f60;
-    lrcVt_009bc3e0[5] = (void*)&lrcFn_00401f78;
+    lrcVt_009bc3e0[4] = (void*)&setControllerEnabled;
+    lrcVt_009bc3e0[5] = (void*)&isControllerEnabled;
     lrcVt_009bc3e0[6] = (void*)&lrcFn_00401f88;
-    lrcVt_009bc3e0[7] = (void*)&lrcFn_00401f98;
-    lrcVt_009bc3e0[8] = (void*)&lrcFn_00402004;
-    lrcVt_009bc3e0[9] = (void*)&lrcFn_0040204c;
+    lrcVt_009bc3e0[7] = (void*)&trafficModelBounds;
+    lrcVt_009bc3e0[8] = (void*)&trafficModelPhysics;
+    lrcVt_009bc3e0[9] = (void*)&trafficModelTransform;
     lrcVt_009bc3f8[0] = (void*)&lrcFn_00401f88;
-    lrcVt_009bc3f8[1] = (void*)&lrcFn_00401f98;
-    lrcVt_009bc3f8[2] = (void*)&lrcFn_00402004;
-    lrcVt_009bc3f8[3] = (void*)&lrcFn_0040204c;
-    lrcVt_009bc3f8[4] = (void*)&lrcFn_0040205c;
-    lrcVt_009bc3f8[5] = (void*)&lrcFn_00401fd0;
-    lrcVt_009bc3f8[6] = (void*)&lrcFn_00401ff4;
-    lrcVt_009bc3f8[7] = (void*)&lrcFn_00401f98;
-    lrcVt_009bc3f8[8] = (void*)&lrcFn_00402004;
-    lrcVt_009bc3f8[9] = (void*)&lrcFn_0040204c;
-    lrcVt_009bc3f8[10] = (void*)&lrcFn_0040205c;
-    lrcVt_009bc3f8[11] = (void*)&lrcFn_00401fd0;
+    lrcVt_009bc3f8[1] = (void*)&trafficModelBounds;
+    lrcVt_009bc3f8[2] = (void*)&trafficModelPhysics;
+    lrcVt_009bc3f8[3] = (void*)&trafficModelTransform;
+    lrcVt_009bc3f8[4] = (void*)&trafficModelPosition;
+    lrcVt_009bc3f8[5] = (void*)&trafficModelVelocity;
+    lrcVt_009bc3f8[6] = (void*)&queryTrafficModel;
+    lrcVt_009bc3f8[7] = (void*)&trafficModelBounds;
+    lrcVt_009bc3f8[8] = (void*)&trafficModelPhysics;
+    lrcVt_009bc3f8[9] = (void*)&trafficModelTransform;
+    lrcVt_009bc3f8[10] = (void*)&trafficModelPosition;
+    lrcVt_009bc3f8[11] = (void*)&trafficModelVelocity;
     lrcVt_009bc3f8[12] = (void*)&lrcFn_00402080;
-    lrcVt_009bc410[0] = (void*)&lrcFn_00401ff4;
-    lrcVt_009bc410[1] = (void*)&lrcFn_00401f98;
-    lrcVt_009bc410[2] = (void*)&lrcFn_00402004;
-    lrcVt_009bc410[3] = (void*)&lrcFn_0040204c;
-    lrcVt_009bc410[4] = (void*)&lrcFn_0040205c;
-    lrcVt_009bc410[5] = (void*)&lrcFn_00401fd0;
+    lrcVt_009bc410[0] = (void*)&queryTrafficModel;
+    lrcVt_009bc410[1] = (void*)&trafficModelBounds;
+    lrcVt_009bc410[2] = (void*)&trafficModelPhysics;
+    lrcVt_009bc410[3] = (void*)&trafficModelTransform;
+    lrcVt_009bc410[4] = (void*)&trafficModelPosition;
+    lrcVt_009bc410[5] = (void*)&trafficModelVelocity;
     lrcVt_009bc410[6] = (void*)&lrcFn_00402080;
-    lrcVt_009bc440[0] = (void*)&lrcFn_00402ba0;
-    lrcVt_009bc440[1] = (void*)&lrcFn_00402bb0;
-    lrcVt_009bc440[2] = (void*)&lrcFn_00402be8;
-    lrcVt_009bc440[3] = (void*)&lrcFn_00402c30;
-    lrcVt_009bc440[4] = (void*)&lrcFn_00402c40;
-    lrcVt_009bc440[5] = (void*)&lrcFn_00402c64;
-    lrcVt_009bc440[6] = (void*)&lrcFn_00402150;
-    lrcVt_009bc440[7] = (void*)&lrcFn_0040219c;
-    lrcVt_009bc440[8] = (void*)&lrcFn_004021b4;
-    lrcVt_009bc440[9] = (void*)&lrcFn_004022d0;
-    lrcVt_009bc440[10] = (void*)&lrcFn_00402280;
-    lrcVt_009bc440[11] = (void*)&lrcFn_00402308;
-    lrcVt_009bc440[12] = (void*)&lrcFn_0040232c;
-    lrcVt_009bc440[13] = (void*)&lrcFn_00402338;
+    lrcVt_009bc440[0] = (void*)&queryTrafficCar;
+    lrcVt_009bc440[1] = (void*)&trafficCarBounds;
+    lrcVt_009bc440[2] = (void*)&trafficCarPhysics;
+    lrcVt_009bc440[3] = (void*)&trafficCarTransform;
+    lrcVt_009bc440[4] = (void*)&trafficCarPosition;
+    lrcVt_009bc440[5] = (void*)&trafficCarVelocity;
+    lrcVt_009bc440[6] = (void*)&enableTrafficSimulation;
+    lrcVt_009bc440[7] = (void*)&vehicleFlag800Clear;
+    lrcVt_009bc440[8] = (void*)&queueTrafficPose;
+    lrcVt_009bc440[9] = (void*)&steerTrafficCar;
+    lrcVt_009bc440[10] = (void*)&driveTrafficToPoint;
+    lrcVt_009bc440[11] = (void*)&setTrafficReverse;
+    lrcVt_009bc440[12] = (void*)&trafficIsReversing;
+    lrcVt_009bc440[13] = (void*)&setActorFlag;
     lrcVt_009bc440[14] = (void*)&lrcFn_0040234c;
-    lrcVt_009bc440[15] = (void*)&lrcFn_004024cc;
+    lrcVt_009bc440[15] = (void*)&controllerSpeed;
     lrcVt_009bc440[16] = (void*)&lrcFn_004024d8;
     lrcVt_009bc440[17] = (void*)&lrcFn_004025dc;
     lrcVt_009bc440[18] = (void*)&lrcFn_004027b4;
     lrcVt_009bc440[19] = (void*)&lrcFn_004029b0;
     lrcVt_009bc440[20] = (void*)&lrcTarget_004010c4;
-    lrcVt_009bc440[21] = (void*)&lrcFn_00402b24;
+    lrcVt_009bc440[21] = (void*)&noAcceleration;
     lrcVt_009bc440[22] = (void*)&lrcFn_004026b4;
-    lrcVt_009bc440[23] = (void*)&lrcFn_0040279c;
+    lrcVt_009bc440[23] = (void*)&vehicleFlag10000Clear;
     lrcVt_009bc440[24] = (void*)&lrcFn_00402b2c;
-    lrcVt_009bc440[25] = (void*)&lrcFn_00402b78;
-    lrcVt_009bc440[26] = (void*)&lrcFn_00402b8c;
+    lrcVt_009bc440[25] = (void*)&setControllerState;
+    lrcVt_009bc440[26] = (void*)&trafficAlarm;
     lrcVt_009bc4c0[0] = (void*)&lrcFn_00402fbc;
     lrcVt_009bc4c0[1] = (void*)&lrcFn_004032b0;
     lrcVt_009bc4c0[2] = (void*)&lrcFn_004035d8;
     lrcVt_009bc4c0[3] = (void*)&lrcFn_00403c94;
     lrcVt_009bc4c0[4] = (void*)&lrcFn_004040e4;
     lrcVt_009bc4c0[5] = (void*)&lrcFn_004041d8;
-    lrcVt_009bc4c0[6] = (void*)&lrcFn_00404258;
+    lrcVt_009bc4c0[6] = (void*)&trafficMinimapScale;
     lrcVt_009bc4c0[7] = (void*)&lrcFn_004035a4;
-    lrcVt_009bc4c0[8] = (void*)&lrcFn_00402c88;
-    lrcVt_009bc4c0[9] = (void*)&lrcFn_00402cfc;
+    lrcVt_009bc4c0[8] = (void*)&trafficCameraTransform;
+    lrcVt_009bc4c0[9] = (void*)&trafficGroundTrace;
     lrcVt_009bc4c0[10] = (void*)&lrcFn_00406c20;
     lrcVt_009bc4c0[11] = (void*)&lrcFn_00402d10;
-    lrcVt_009bc4c0[12] = (void*)&lrcFn_00402f74;
+    lrcVt_009bc4c0[12] = (void*)&scriptBlockFromFile;
     lrcVt_009bc4c0[13] = (void*)&lrcFn_00402f80;
-    lrcVt_009bc4c0[14] = (void*)&lrcFn_00402fa8;
-    lrcVt_009bc4c0[15] = (void*)&lrcFn_00402f94;
+    lrcVt_009bc4c0[14] = (void*)&AddTrafficLine;
+    lrcVt_009bc4c0[15] = (void*)&drawTrafficPolyline;
     lrcVt_009bc4c0[16] = (void*)&lrcFn_00404264;
-    lrcVt_009bc4c0[17] = (void*)&lrcFn_00404270;
-    lrcVt_009bc780[0] = (void*)&raceMethod_00406d2c;
+    lrcVt_009bc4c0[17] = (void*)&trafficDifficulty;
+    lrcVt_009bc780[0] = (void*)&block_findName;
     lrcVt_009bc780[1] = (void*)&raceChildCount; // 00406d80
-    lrcVt_009bc780[2] = (void*)&raceMethod_00406d9c;
-    lrcVt_009bc780[3] = (void*)&raceMethod_00406e7c;
+    lrcVt_009bc780[2] = (void*)&scriptChildAt;
+    lrcVt_009bc780[3] = (void*)&scriptChildByName;
     lrcVt_009bc780[4] = (void*)&raceBlockName; // 00406d88
     lrcVt_009bc780[5] = (void*)&raceBlockNameId; // 00406d94
     lrcVt_009bc780[6] = (void*)&raceParamCount; // 00406d3c
-    lrcVt_009bc780[7] = (void*)&raceMethod_00406d44;
+    lrcVt_009bc780[7] = (void*)&block_paramType;
     lrcVt_009bc780[8] = (void*)&raceParamName; // 00406d54
     lrcVt_009bc780[9] = (void*)&raceParamNameId; // 00406d70
-    lrcVt_009bc780[10] = (void*)&raceMethod_00406eec;
-    lrcVt_009bc780[11] = (void*)&raceMethod_00406edc;
-    lrcVt_009bc780[12] = (void*)&raceMethod_00406fa8;
-    lrcVt_009bc780[13] = (void*)&raceMethod_00406f00;
-    lrcVt_009bc780[14] = (void*)&raceMethod_00406fc0;
-    lrcVt_009bc780[15] = (void*)&raceMethod_00406f10;
-    lrcVt_009bc780[16] = (void*)&raceMethod_00406ff0;
-    lrcVt_009bc780[17] = (void*)&raceMethod_00406f20;
-    lrcVt_009bc780[18] = (void*)&raceMethod_00407004;
-    lrcVt_009bc780[19] = (void*)&raceMethod_00406f30;
-    lrcVt_009bc780[20] = (void*)&raceMethod_00407020;
-    lrcVt_009bc780[21] = (void*)&raceMethod_00406f48;
-    lrcVt_009bc780[22] = (void*)&raceMethod_0040703c;
-    lrcVt_009bc780[23] = (void*)&raceMethod_00406f60;
-    lrcVt_009bc780[24] = (void*)&raceMethod_00406fd4;
-    lrcVt_009bc780[25] = (void*)&raceMethod_00406f78;
-    lrcVt_009bc780[26] = (void*)&raceMethod_00407058;
-    lrcVt_009bc780[27] = (void*)&raceMethod_00406f90;
-    lrcVt_009bc780[28] = (void*)&raceMethod_00406d20;
+    lrcVt_009bc780[10] = (void*)&block_GetStr;
+    lrcVt_009bc780[11] = (void*)&block_stringAt;
+    lrcVt_009bc780[12] = (void*)&block_GetBool;
+    lrcVt_009bc780[13] = (void*)&block_boolAt;
+    lrcVt_009bc780[14] = (void*)&block_GetInt;
+    lrcVt_009bc780[15] = (void*)&block_integerAt;
+    lrcVt_009bc780[16] = (void*)&block_GetReal;
+    lrcVt_009bc780[17] = (void*)&block_realAt;
+    lrcVt_009bc780[18] = (void*)&block_GetPoint2;
+    lrcVt_009bc780[19] = (void*)&block_GetPoint2At;
+    lrcVt_009bc780[20] = (void*)&block_GetPoint3;
+    lrcVt_009bc780[21] = (void*)&block_GetPoint3At;
+    lrcVt_009bc780[22] = (void*)&block_GetPoint4;
+    lrcVt_009bc780[23] = (void*)&block_GetPoint4At;
+    lrcVt_009bc780[24] = (void*)&block_GetColor;
+    lrcVt_009bc780[25] = (void*)&block_GetColorAt;
+    lrcVt_009bc780[26] = (void*)&block_GetMatrix;
+    lrcVt_009bc780[27] = (void*)&block_GetMatrixAt;
+    lrcVt_009bc780[28] = (void*)&releaseScriptBlock;
     lrcVt_009be070[0] = (void*)&lrcTarget_004010c4;
     lrcVt_009be070[1] = (void*)&lrcTarget_004010c4;
     lrcVt_009be070[2] = (void*)&lrcFn_004145d8;
     lrcVt_009be070[3] = (void*)&lrcTarget_00453994;
     lrcVt_009be070[4] = (void*)&lrcTarget_00453994;
     lrcVt_009be070[5] = (void*)&lrcTarget_00453994;
-    lrcVt_009be070[6] = (void*)&lrcFn_004145d0;
+    lrcVt_009be070[6] = (void*)&nameOfpause_helper;
     lrcVt_009becb0[0] = (void*)&lrcTarget_0041aa5c;
     lrcVt_009becb0[1] = (void*)&lrcTarget_00453994;
     lrcVt_009becb0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009becb0[3] = (void*)&lrcFn_00688280;
     lrcVt_009becb0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009becb0[5] = (void*)&lrcFn_00688220;
+    lrcVt_009becb0[5] = (void*)&nameOfDObject;
     lrcVt_009becb0[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becb0[7] = (void*)&lrcTarget_0041b278;
     lrcVt_009becb0[8] = (void*)&lrcFn_0041aa7c;
@@ -227194,7 +214439,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[10] = (void*)&lrcFn_006881e0;
     lrcVt_009becb0[11] = (void*)&lrcFn_00688280;
     lrcVt_009becb0[12] = (void*)&lrcTarget_006881fc;
-    lrcVt_009becb0[13] = (void*)&lrcFn_00688220;
+    lrcVt_009becb0[13] = (void*)&nameOfDObject;
     lrcVt_009becb0[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becb0[15] = (void*)&_purecall;
     lrcVt_009becb0[16] = (void*)&lrcFn_0041aadc;
@@ -227202,7 +214447,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[18] = (void*)&lrcFn_006881e0;
     lrcVt_009becb0[19] = (void*)&lrcFn_00688280;
     lrcVt_009becb0[20] = (void*)&lrcFn_0041b3a0;
-    lrcVt_009becb0[21] = (void*)&lrcFn_0041b398;
+    lrcVt_009becb0[21] = (void*)&nameOfDynamicRenderableSceneLodsResource;
     lrcVt_009becb0[22] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becb0[23] = (void*)&lrcFn_0068bae8;
     lrcVt_009becb0[24] = (void*)&lrcFn_0068b984;
@@ -227214,7 +214459,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[30] = (void*)&lrcFn_006881e0;
     lrcVt_009becb0[31] = (void*)&lrcFn_00688280;
     lrcVt_009becb0[32] = (void*)&lrcFn_0041b418;
-    lrcVt_009becb0[33] = (void*)&lrcFn_0041b410;
+    lrcVt_009becb0[33] = (void*)&nameOfDynPaintResource;
     lrcVt_009becb0[34] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becb0[35] = (void*)&lrcFn_0041bcf0;
     lrcVt_009becb0[36] = (void*)&lrcFn_0041cde8;
@@ -227227,7 +214472,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009beccc[3] = (void*)&lrcFn_006881e0;
     lrcVt_009beccc[4] = (void*)&lrcFn_00688280;
     lrcVt_009beccc[5] = (void*)&lrcTarget_006881fc;
-    lrcVt_009beccc[6] = (void*)&lrcFn_00688220;
+    lrcVt_009beccc[6] = (void*)&nameOfDObject;
     lrcVt_009beccc[7] = (void*)&lrcTarget_0048fda8;
     lrcVt_009beccc[8] = (void*)&_purecall;
     lrcVt_009beccc[9] = (void*)&lrcFn_0041aadc;
@@ -227235,7 +214480,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009beccc[11] = (void*)&lrcFn_006881e0;
     lrcVt_009beccc[12] = (void*)&lrcFn_00688280;
     lrcVt_009beccc[13] = (void*)&lrcFn_0041b3a0;
-    lrcVt_009beccc[14] = (void*)&lrcFn_0041b398;
+    lrcVt_009beccc[14] = (void*)&nameOfDynamicRenderableSceneLodsResource;
     lrcVt_009beccc[15] = (void*)&lrcTarget_0048fda8;
     lrcVt_009beccc[16] = (void*)&lrcFn_0068bae8;
     lrcVt_009beccc[17] = (void*)&lrcFn_0068b984;
@@ -227247,7 +214492,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009beccc[23] = (void*)&lrcFn_006881e0;
     lrcVt_009beccc[24] = (void*)&lrcFn_00688280;
     lrcVt_009beccc[25] = (void*)&lrcFn_0041b418;
-    lrcVt_009beccc[26] = (void*)&lrcFn_0041b410;
+    lrcVt_009beccc[26] = (void*)&nameOfDynPaintResource;
     lrcVt_009beccc[27] = (void*)&lrcTarget_0048fda8;
     lrcVt_009beccc[28] = (void*)&lrcFn_0041bcf0;
     lrcVt_009beccc[29] = (void*)&lrcFn_0041cde8;
@@ -227259,7 +214504,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009becd0[3] = (void*)&lrcFn_00688280;
     lrcVt_009becd0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009becd0[5] = (void*)&lrcFn_00688220;
+    lrcVt_009becd0[5] = (void*)&nameOfDObject;
     lrcVt_009becd0[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becd0[7] = (void*)&_purecall;
     lrcVt_009becd0[8] = (void*)&lrcFn_0041aadc;
@@ -227267,7 +214512,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[10] = (void*)&lrcFn_006881e0;
     lrcVt_009becd0[11] = (void*)&lrcFn_00688280;
     lrcVt_009becd0[12] = (void*)&lrcFn_0041b3a0;
-    lrcVt_009becd0[13] = (void*)&lrcFn_0041b398;
+    lrcVt_009becd0[13] = (void*)&nameOfDynamicRenderableSceneLodsResource;
     lrcVt_009becd0[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becd0[15] = (void*)&lrcFn_0068bae8;
     lrcVt_009becd0[16] = (void*)&lrcFn_0068b984;
@@ -227279,7 +214524,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[22] = (void*)&lrcFn_006881e0;
     lrcVt_009becd0[23] = (void*)&lrcFn_00688280;
     lrcVt_009becd0[24] = (void*)&lrcFn_0041b418;
-    lrcVt_009becd0[25] = (void*)&lrcFn_0041b410;
+    lrcVt_009becd0[25] = (void*)&nameOfDynPaintResource;
     lrcVt_009becd0[26] = (void*)&lrcTarget_0048fda8;
     lrcVt_009becd0[27] = (void*)&lrcFn_0041bcf0;
     lrcVt_009becd0[28] = (void*)&lrcFn_0041cde8;
@@ -227291,7 +214536,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bed20[2] = (void*)&lrcFn_006881e0;
     lrcVt_009bed20[3] = (void*)&lrcFn_00688280;
     lrcVt_009bed20[4] = (void*)&lrcFn_0041b418;
-    lrcVt_009bed20[5] = (void*)&lrcFn_0041b410;
+    lrcVt_009bed20[5] = (void*)&nameOfDynPaintResource;
     lrcVt_009bed20[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009bed20[7] = (void*)&lrcFn_0041bcf0;
     lrcVt_009bed20[8] = (void*)&lrcFn_0041cde8;
@@ -227329,51 +214574,51 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c1068[10] = (void*)&lrcFn_007a20e8;
     lrcVt_009c1068[11] = (void*)&lrcTarget_00401db0;
     lrcVt_009c1068[12] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c1068[13] = (void*)&lrcFn_00806bbc;
+    lrcVt_009c1068[13] = (void*)&pointPropertyCount;
     lrcVt_009c1068[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009c1068[15] = (void*)&lrcFn_0042e398;
-    lrcVt_009c1068[16] = (void*)&lrcFn_0042e3b0;
+    lrcVt_009c1068[15] = (void*)&testWorldPath;
+    lrcVt_009c1068[16] = (void*)&acceptSceneEvent;
     lrcVt_009c1068[17] = (void*)&lrcTarget_0070310c;
-    lrcVt_009c1068[18] = (void*)&lrcFn_0042e3b8;
-    lrcVt_009c1068[19] = (void*)&lrcFn_0042e3cc;
+    lrcVt_009c1068[18] = (void*)&assignWorldSky;
+    lrcVt_009c1068[19] = (void*)&registerWorldScene;
     lrcVt_009c1068[20] = (void*)&lrcTarget_0070310c;
     lrcVt_009c1068[21] = (void*)&lrcFn_0042e3e0;
     lrcVt_009c1068[22] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c1068[23] = (void*)&lrcFn_0043771c;
-    lrcVt_009c1068[24] = (void*)&lrcFn_00437700;
-    lrcVt_009c1068[25] = (void*)&lrcFn_004376f4;
-    lrcVt_009c1068[26] = (void*)&lrcFn_004354e0;
-    lrcVt_009c1068[27] = (void*)&lrcFn_00435500;
+    lrcVt_009c1068[23] = (void*)&removeWorldScene;
+    lrcVt_009c1068[24] = (void*)&worldRegionDistanceSquared;
+    lrcVt_009c1068[25] = (void*)&clearWorldScenes;
+    lrcVt_009c1068[26] = (void*)&hasFloatingPointTarget;
+    lrcVt_009c1068[27] = (void*)&worldTargetMode;
     lrcVt_009c1068[28] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009c1068[29] = (void*)&lrcFn_0042e398;
-    lrcVt_009c1068[30] = (void*)&lrcFn_0042e3b0;
+    lrcVt_009c1068[29] = (void*)&testWorldPath;
+    lrcVt_009c1068[30] = (void*)&acceptSceneEvent;
     lrcVt_009c1068[31] = (void*)&lrcTarget_0070310c;
-    lrcVt_009c1068[32] = (void*)&lrcFn_0042e3b8;
-    lrcVt_009c1068[33] = (void*)&lrcFn_0042e3cc;
+    lrcVt_009c1068[32] = (void*)&assignWorldSky;
+    lrcVt_009c1068[33] = (void*)&registerWorldScene;
     lrcVt_009c1068[34] = (void*)&lrcTarget_0070310c;
     lrcVt_009c1068[35] = (void*)&lrcFn_00439254;
     lrcVt_009c1068[36] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c1068[37] = (void*)&lrcFn_00439608;
-    lrcVt_009c1068[38] = (void*)&lrcFn_00437700;
-    lrcVt_009c1068[39] = (void*)&lrcFn_004395d4;
+    lrcVt_009c1068[37] = (void*)&removeWorldSceneAndGround;
+    lrcVt_009c1068[38] = (void*)&worldRegionDistanceSquared;
+    lrcVt_009c1068[39] = (void*)&clearWorldGeometry;
     lrcVt_009c1068[40] = (void*)&lrcFn_00437854;
     lrcVt_009c1068[41] = (void*)&_purecall;
     lrcVt_009c1068[42] = (void*)&lrcFn_0042e620;
     lrcVt_009c1068[43] = (void*)&lrcFn_00437678;
     lrcVt_009c1068[44] = (void*)&lrcTarget_004010c4;
     lrcVt_009c1068[45] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c1068[46] = (void*)&lrcFn_0042e644;
+    lrcVt_009c1068[46] = (void*)&sceneRenderBackground;
     lrcVt_009c1068[47] = (void*)&lrcTarget_00453994;
     lrcVt_009c1068[48] = (void*)&lrcTarget_00453994;
     lrcVt_009c1068[49] = (void*)&lrcTarget_00453994;
-    lrcVt_009c1068[50] = (void*)&lrcFn_0042e63c;
-    lrcVt_009c1068[51] = (void*)&lrcFn_0042ec00;
+    lrcVt_009c1068[50] = (void*)&nameOfenvironment;
+    lrcVt_009c1068[51] = (void*)&prepareRaceFrame;
     lrcVt_009c1068[52] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c1068[53] = (void*)&lrcFn_0042eee4;
-    lrcVt_009c1068[54] = (void*)&lrcFn_0042f114;
+    lrcVt_009c1068[53] = (void*)&sceneRenderOpaque;
+    lrcVt_009c1068[54] = (void*)&sceneRenderTransparent;
     lrcVt_009c1068[55] = (void*)&lrcTarget_00453994;
-    lrcVt_009c1068[56] = (void*)&lrcFn_0042e950;
-    lrcVt_009c1068[57] = (void*)&lrcFn_0042e948;
+    lrcVt_009c1068[56] = (void*)&sceneAct;
+    lrcVt_009c1068[57] = (void*)&nameOfadrenalin_scene;
     lrcVt_009c1068[58] = (void*)&lrcFn_004377c0;
     lrcVt_009c1068[59] = (void*)&lrcFn_00437450;
     lrcVt_009c1068[60] = (void*)&lrcFn_0043772c;
@@ -227395,15 +214640,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4640[6] = (void*)&_purecall;
     lrcVt_009c4640[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4660[0] = (void*)&raceMethod_00444488;
-    lrcVt_009c4660[1] = (void*)&raceMethod_00444814;
+    lrcVt_009c4660[1] = (void*)&nameOfStandardRaceRoot;
     lrcVt_009c4660[2] = (void*)&raceMethod_00445044;
     lrcVt_009c4660[3] = (void*)&raceMethod_00444928;
     lrcVt_009c4660[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c4660[5] = (void*)&raceMethod_0044c9ec;
-    lrcVt_009c4660[6] = (void*)&raceMethod_00444968;
+    lrcVt_009c4660[6] = (void*)&standardDriveWeight;
     lrcVt_009c4660[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4680[0] = (void*)&raceMethod_0044458c;
-    lrcVt_009c4680[1] = (void*)&raceMethod_0044481c;
+    lrcVt_009c4680[1] = (void*)&nameOfBlocking;
     lrcVt_009c4680[2] = (void*)&raceMethod_00444f6c;
     lrcVt_009c4680[3] = (void*)&raceMethod_00444970;
     lrcVt_009c4680[4] = (void*)&lrcTarget_00453994;
@@ -227411,7 +214656,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4680[6] = (void*)&raceMethod_00444af8;
     lrcVt_009c4680[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c46a0[0] = (void*)&raceMethod_00444690;
-    lrcVt_009c46a0[1] = (void*)&raceMethod_00444824;
+    lrcVt_009c46a0[1] = (void*)&nameOfRaceAttack;
     lrcVt_009c46a0[2] = (void*)&lrcTarget_004010c4;
     lrcVt_009c46a0[3] = (void*)&raceMethod_00444b14;
     lrcVt_009c46a0[4] = (void*)&lrcTarget_00453994;
@@ -227419,7 +214664,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c46a0[6] = (void*)&raceMethod_00444e18;
     lrcVt_009c46a0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c46c0[0] = (void*)&raceMethod_00444794;
-    lrcVt_009c46c0[1] = (void*)&raceMethod_0044482c;
+    lrcVt_009c46c0[1] = (void*)&nameOfNormalDrive;
     lrcVt_009c46c0[2] = (void*)&raceMethod_0044eca8;
     lrcVt_009c46c0[3] = (void*)&raceMethod_0044dda8;
     lrcVt_009c46c0[4] = (void*)&raceMethod_0044e2e8;
@@ -227427,15 +214672,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c46c0[6] = (void*)&raceMethod_0044e32c;
     lrcVt_009c46c0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c46e0[0] = (void*)&raceMethod_004447b4;
-    lrcVt_009c46e0[1] = (void*)&raceMethod_00444834;
+    lrcVt_009c46e0[1] = (void*)&nameOfAirAutoAdjust;
     lrcVt_009c46e0[2] = (void*)&raceMethod_0044ebc0;
     lrcVt_009c46e0[3] = (void*)&raceMethod_0044e364;
-    lrcVt_009c46e0[4] = (void*)&raceMethod_0044e684;
-    lrcVt_009c46e0[5] = (void*)&raceMethod_0044e684;
+    lrcVt_009c46e0[4] = (void*)&resetBehavior;
+    lrcVt_009c46e0[5] = (void*)&resetBehavior;
     lrcVt_009c46e0[6] = (void*)&raceMethod_0044e68c;
     lrcVt_009c46e0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4700[0] = (void*)&raceMethod_004447d4;
-    lrcVt_009c4700[1] = (void*)&raceMethod_0044483c;
+    lrcVt_009c4700[1] = (void*)&nameOfSpringboardJump;
     lrcVt_009c4700[2] = (void*)&lrcTarget_004010c4;
     lrcVt_009c4700[3] = (void*)&raceMethod_0044e730;
     lrcVt_009c4700[4] = (void*)&lrcTarget_00453994;
@@ -227443,23 +214688,23 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4700[6] = (void*)&raceMethod_0044e768;
     lrcVt_009c4700[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4720[0] = (void*)&raceMethod_004447f4;
-    lrcVt_009c4720[1] = (void*)&raceMethod_00444844;
+    lrcVt_009c4720[1] = (void*)&nameOfTurboSkidAlign;
     lrcVt_009c4720[2] = (void*)&raceMethod_0044eabc;
     lrcVt_009c4720[3] = (void*)&raceMethod_0044e85c;
-    lrcVt_009c4720[4] = (void*)&raceMethod_0044e894;
+    lrcVt_009c4720[4] = (void*)&enableBehavior;
     lrcVt_009c4720[5] = (void*)&lrcExp_004492a0;
     lrcVt_009c4720[6] = (void*)&raceMethod_0044e89c;
     lrcVt_009c4720[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4870[0] = (void*)&raceMethod_00445f48;
-    lrcVt_009c4870[1] = (void*)&raceMethod_00445f40;
+    lrcVt_009c4870[1] = (void*)&nameOfDriftRaceRoot;
     lrcVt_009c4870[2] = (void*)&raceMethod_00445cd0;
     lrcVt_009c4870[3] = (void*)&raceMethod_00445cb0;
     lrcVt_009c4870[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c4870[5] = (void*)&raceMethod_0044c9ec;
-    lrcVt_009c4870[6] = (void*)&raceMethod_00445ca8;
+    lrcVt_009c4870[6] = (void*)&driftDriveWeight;
     lrcVt_009c4870[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4890[0] = (void*)&raceMethod_004459f0;
-    lrcVt_009c4890[1] = (void*)&raceMethod_00445af4;
+    lrcVt_009c4890[1] = (void*)&nameOfDriftDrive;
     lrcVt_009c4890[2] = (void*)&raceMethod_00445bc8;
     lrcVt_009c4890[3] = (void*)&raceMethod_00445afc;
     lrcVt_009c4890[4] = (void*)&lrcTarget_00453994;
@@ -227467,31 +214712,31 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4890[6] = (void*)&raceMethod_00445b54;
     lrcVt_009c4890[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4b28[0] = (void*)&raceMethod_0044766c;
-    lrcVt_009c4b28[1] = (void*)&raceMethod_00447770;
-    lrcVt_009c4b28[2] = (void*)&raceMethod_00447b70;
+    lrcVt_009c4b28[1] = (void*)&nameOfTwoWheelTrick;
+    lrcVt_009c4b28[2] = (void*)&resetTrickTimer;
     lrcVt_009c4b28[3] = (void*)&raceMethod_00447778;
     lrcVt_009c4b28[4] = (void*)&raceMethod_004477d0;
     lrcVt_009c4b28[5] = (void*)&raceMethod_00447858;
     lrcVt_009c4b28[6] = (void*)&raceMethod_0044787c;
     lrcVt_009c4b28[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4f00[0] = (void*)&raceMethod_00447d58;
-    lrcVt_009c4f00[1] = (void*)&raceMethod_00448578;
+    lrcVt_009c4f00[1] = (void*)&nameOfDMRoot;
     lrcVt_009c4f00[2] = (void*)&raceMethod_0044bd40;
     lrcVt_009c4f00[3] = (void*)&raceMethod_004485b8;
     lrcVt_009c4f00[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c4f00[5] = (void*)&raceMethod_0044c9ec;
-    lrcVt_009c4f00[6] = (void*)&raceMethod_004486cc;
+    lrcVt_009c4f00[6] = (void*)&arenaDriveWeight;
     lrcVt_009c4f00[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4f40[0] = (void*)&raceMethod_00447f60;
-    lrcVt_009c4f40[1] = (void*)&raceMethod_00448588;
+    lrcVt_009c4f40[1] = (void*)&nameOfDMEvade;
     lrcVt_009c4f40[2] = (void*)&raceMethod_0044bb78;
     lrcVt_009c4f40[3] = (void*)&raceMethod_00448e00;
-    lrcVt_009c4f40[4] = (void*)&raceMethod_00448ef0;
+    lrcVt_009c4f40[4] = (void*)&resetArenaState;
     lrcVt_009c4f40[5] = (void*)&raceMethod_00448efc;
     lrcVt_009c4f40[6] = (void*)&raceMethod_00448f18;
     lrcVt_009c4f40[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4f60[0] = (void*)&raceMethod_00448064;
-    lrcVt_009c4f60[1] = (void*)&raceMethod_00448590;
+    lrcVt_009c4f60[1] = (void*)&nameOfDMGatherSpeed;
     lrcVt_009c4f60[2] = (void*)&raceMethod_0044ba98;
     lrcVt_009c4f60[3] = (void*)&raceMethod_004491e0;
     lrcVt_009c4f60[4] = (void*)&raceMethod_00449208;
@@ -227499,7 +214744,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4f60[6] = (void*)&raceMethod_004492a8;
     lrcVt_009c4f60[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4f80[0] = (void*)&raceMethod_00448168;
-    lrcVt_009c4f80[1] = (void*)&raceMethod_00448598;
+    lrcVt_009c4f80[1] = (void*)&nameOfDMAttackRoot;
     lrcVt_009c4f80[2] = (void*)&raceMethod_0044b4d8;
     lrcVt_009c4f80[3] = (void*)&raceMethod_00449840;
     lrcVt_009c4f80[4] = (void*)&lrcTarget_00453994;
@@ -227507,15 +214752,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4f80[6] = (void*)&raceMethod_00449888;
     lrcVt_009c4f80[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4fa0[0] = (void*)&raceMethod_0044826c;
-    lrcVt_009c4fa0[1] = (void*)&raceMethod_004485a0;
+    lrcVt_009c4fa0[1] = (void*)&nameOfDMPush;
     lrcVt_009c4fa0[2] = (void*)&raceMethod_0044b3b8;
     lrcVt_009c4fa0[3] = (void*)&raceMethod_004499bc;
-    lrcVt_009c4fa0[4] = (void*)&raceMethod_00449a9c;
+    lrcVt_009c4fa0[4] = (void*)&resetSteering;
     lrcVt_009c4fa0[5] = (void*)&lrcTarget_00453994;
-    lrcVt_009c4fa0[6] = (void*)&raceMethod_00449aa8;
+    lrcVt_009c4fa0[6] = (void*)&shortDecisionInterval;
     lrcVt_009c4fa0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4fc0[0] = (void*)&raceMethod_00448370;
-    lrcVt_009c4fc0[1] = (void*)&raceMethod_004485a8;
+    lrcVt_009c4fc0[1] = (void*)&nameOfDMAdrAttack;
     lrcVt_009c4fc0[2] = (void*)&raceMethod_0044b05c;
     lrcVt_009c4fc0[3] = (void*)&raceMethod_00449abc;
     lrcVt_009c4fc0[4] = (void*)&lrcTarget_00453994;
@@ -227523,27 +214768,27 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4fc0[6] = (void*)&raceMethod_00449b88;
     lrcVt_009c4fc0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4fe0[0] = (void*)&raceMethod_00448474;
-    lrcVt_009c4fe0[1] = (void*)&raceMethod_004485b0;
+    lrcVt_009c4fe0[1] = (void*)&nameOfDMAdrShockWave;
     lrcVt_009c4fe0[2] = (void*)&raceMethod_0044ad8c;
     lrcVt_009c4fe0[3] = (void*)&raceMethod_00449d98;
     lrcVt_009c4fe0[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c4fe0[5] = (void*)&lrcTarget_00453994;
     lrcVt_009c4fe0[6] = (void*)&raceMethod_00449e2c;
     lrcVt_009c4fe0[7] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c5b00[0] = (void*)&raceMethod_00450bfc;
+    lrcVt_009c5b00[0] = (void*)&deleteOpponent;
     lrcVt_009c5b00[1] = (void*)&lrcFn_004b3f04;
     lrcVt_009c5b00[2] = (void*)&raceMethod_00451688;
     lrcVt_009c5b00[3] = (void*)&raceMethod_00450e08;
     lrcVt_009c5b00[4] = (void*)&lrcTarget_004010c4;
     lrcVt_009c5b00[5] = (void*)&lrcTarget_004010c0;
-    lrcVt_009c5b00[6] = (void*)&raceMethod_00453160;
-    lrcVt_009c5b00[7] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009c5b00[8] = (void*)&lrcFn_0046a01c;
+    lrcVt_009c5b00[6] = (void*)&initializeOpponent;
+    lrcVt_009c5b00[7] = (void*)&deactivateCarPlayer;
+    lrcVt_009c5b00[8] = (void*)&startPlayerScore;
     lrcVt_009c5b00[9] = (void*)&raceMethod_00452650;
     lrcVt_009c5b00[10] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c5b00[11] = (void*)&raceMethod_00452a68;
-    lrcVt_009c5b00[12] = (void*)&lrcFn_005942d0;
-    lrcVt_009c5b00[13] = (void*)&lrcFn_004010c8;
+    lrcVt_009c5b00[12] = (void*)&carRoadIndex;
+    lrcVt_009c5b00[13] = (void*)&carRoadParameter;
     lrcVt_009c5b00[14] = (void*)&lrcFn_00469cf8;
     lrcVt_009c5b3c[0] = (void*)&raceMethod_00450d90;
     lrcVt_009c5b3c[1] = (void*)&_purecall;
@@ -227552,12 +214797,12 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c5b48[1] = (void*)&raceMethod_00455870;
     lrcVt_009c5b48[2] = (void*)&raceMethod_00455738;
     lrcVt_009c5b54[0] = (void*)&raceMethod_00450da8;
-    lrcVt_009c5b54[1] = (void*)&raceMethod_00450e38;
+    lrcVt_009c5b54[1] = (void*)&nameOfMaxTricksRoot;
     lrcVt_009c5b54[2] = (void*)&raceMethod_00447b80;
     lrcVt_009c5b54[3] = (void*)&raceMethod_00446398;
     lrcVt_009c5b54[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c5b54[5] = (void*)&raceMethod_0044c9ec;
-    lrcVt_009c5b54[6] = (void*)&raceMethod_00446908;
+    lrcVt_009c5b54[6] = (void*)&trickWeight;
     lrcVt_009c5b54[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c6160[0] = (void*)&raceMethod_004561e8;
     lrcVt_009c6b88[0] = (void*)&lrcTarget_00461034;
@@ -227567,7 +214812,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c6b9c[0] = (void*)&lrcFn_00739e80;
     lrcVt_009c6b9c[1] = (void*)&_purecall;
     lrcVt_009c6b9c[2] = (void*)&_purecall;
-    lrcVt_009c6b9c[3] = (void*)&raceMethod_004611f0;
+    lrcVt_009c6b9c[3] = (void*)&defaultEffectClass;
     lrcVt_009c6b9c[4] = (void*)&raceMethod_00461204;
     lrcVt_009c6b9c[5] = (void*)&_purecall;
     lrcVt_009c6b9c[6] = (void*)&_purecall;
@@ -227579,20 +214824,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72e0[3] = (void*)&_purecall;
     lrcVt_009c72e0[4] = (void*)&_purecall;
     lrcVt_009c72e0[5] = (void*)&lrcTarget_004010c0;
-    lrcVt_009c72e0[6] = (void*)&lrcFn_00467dec;
+    lrcVt_009c72e0[6] = (void*)&deleteCarPlayer;
     lrcVt_009c72e0[7] = (void*)&_purecall;
     lrcVt_009c72e0[8] = (void*)&lrcFn_00468874;
-    lrcVt_009c72e0[9] = (void*)&lrcFn_004682e4;
+    lrcVt_009c72e0[9] = (void*)&isCarPlayerClass;
     lrcVt_009c72e0[10] = (void*)&lrcTarget_004010c4;
     lrcVt_009c72e0[11] = (void*)&lrcTarget_004010c0;
-    lrcVt_009c72e0[12] = (void*)&lrcFn_0046a104;
-    lrcVt_009c72e0[13] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009c72e0[14] = (void*)&lrcFn_0046a01c;
+    lrcVt_009c72e0[12] = (void*)&startCarPlayer;
+    lrcVt_009c72e0[13] = (void*)&deactivateCarPlayer;
+    lrcVt_009c72e0[14] = (void*)&startPlayerScore;
     lrcVt_009c72e0[15] = (void*)&lrcFn_0046828c;
     lrcVt_009c72e0[16] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c72e0[17] = (void*)&lrcFn_00469d6c;
-    lrcVt_009c72e0[18] = (void*)&lrcFn_005942d0;
-    lrcVt_009c72e0[19] = (void*)&lrcFn_004010c8;
+    lrcVt_009c72e0[17] = (void*)&finishCarPlayer;
+    lrcVt_009c72e0[18] = (void*)&carRoadIndex;
+    lrcVt_009c72e0[19] = (void*)&carRoadParameter;
     lrcVt_009c72e0[20] = (void*)&lrcFn_00469cf8;
     lrcVt_009c72e0[21] = (void*)&lrcFn_00467c60;
     lrcVt_009c72e0[22] = (void*)&lrcFn_004b3f04;
@@ -227601,34 +214846,34 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72e0[25] = (void*)&lrcTarget_004010c4;
     lrcVt_009c72e0[26] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72e0[27] = (void*)&lrcFn_00469f7c;
-    lrcVt_009c72e0[28] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009c72e0[29] = (void*)&lrcFn_0046a01c;
+    lrcVt_009c72e0[28] = (void*)&deactivateCarPlayer;
+    lrcVt_009c72e0[29] = (void*)&startPlayerScore;
     lrcVt_009c72e0[30] = (void*)&lrcFn_0046828c;
     lrcVt_009c72e0[31] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c72e0[32] = (void*)&lrcFn_00469d2c;
-    lrcVt_009c72e0[33] = (void*)&lrcFn_005942d0;
-    lrcVt_009c72e0[34] = (void*)&lrcFn_004010c8;
+    lrcVt_009c72e0[33] = (void*)&carRoadIndex;
+    lrcVt_009c72e0[34] = (void*)&carRoadParameter;
     lrcVt_009c72e0[35] = (void*)&lrcTarget_00469cbc;
     lrcVt_009c72e0[36] = (void*)&lrcFn_00467e0c;
     lrcVt_009c72e0[37] = (void*)&_purecall;
     lrcVt_009c72e0[38] = (void*)&_purecall;
     lrcVt_009c72e0[39] = (void*)&lrcFn_00467e0c;
     lrcVt_009c72e0[40] = (void*)&lrcTarget_00467e54;
-    lrcVt_009c72e0[41] = (void*)&lrcFn_00467e4c;
-    lrcVt_009c72f8[0] = (void*)&lrcFn_00467dec;
+    lrcVt_009c72e0[41] = (void*)&nameOflocal;
+    lrcVt_009c72f8[0] = (void*)&deleteCarPlayer;
     lrcVt_009c72f8[1] = (void*)&_purecall;
     lrcVt_009c72f8[2] = (void*)&lrcFn_00468874;
-    lrcVt_009c72f8[3] = (void*)&lrcFn_004682e4;
+    lrcVt_009c72f8[3] = (void*)&isCarPlayerClass;
     lrcVt_009c72f8[4] = (void*)&lrcTarget_004010c4;
     lrcVt_009c72f8[5] = (void*)&lrcTarget_004010c0;
-    lrcVt_009c72f8[6] = (void*)&lrcFn_0046a104;
-    lrcVt_009c72f8[7] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009c72f8[8] = (void*)&lrcFn_0046a01c;
+    lrcVt_009c72f8[6] = (void*)&startCarPlayer;
+    lrcVt_009c72f8[7] = (void*)&deactivateCarPlayer;
+    lrcVt_009c72f8[8] = (void*)&startPlayerScore;
     lrcVt_009c72f8[9] = (void*)&lrcFn_0046828c;
     lrcVt_009c72f8[10] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c72f8[11] = (void*)&lrcFn_00469d6c;
-    lrcVt_009c72f8[12] = (void*)&lrcFn_005942d0;
-    lrcVt_009c72f8[13] = (void*)&lrcFn_004010c8;
+    lrcVt_009c72f8[11] = (void*)&finishCarPlayer;
+    lrcVt_009c72f8[12] = (void*)&carRoadIndex;
+    lrcVt_009c72f8[13] = (void*)&carRoadParameter;
     lrcVt_009c72f8[14] = (void*)&lrcFn_00469cf8;
     lrcVt_009c72f8[15] = (void*)&lrcFn_00467c60;
     lrcVt_009c72f8[16] = (void*)&lrcFn_004b3f04;
@@ -227637,33 +214882,33 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72f8[19] = (void*)&lrcTarget_004010c4;
     lrcVt_009c72f8[20] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72f8[21] = (void*)&lrcFn_00469f7c;
-    lrcVt_009c72f8[22] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009c72f8[23] = (void*)&lrcFn_0046a01c;
+    lrcVt_009c72f8[22] = (void*)&deactivateCarPlayer;
+    lrcVt_009c72f8[23] = (void*)&startPlayerScore;
     lrcVt_009c72f8[24] = (void*)&lrcFn_0046828c;
     lrcVt_009c72f8[25] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c72f8[26] = (void*)&lrcFn_00469d2c;
-    lrcVt_009c72f8[27] = (void*)&lrcFn_005942d0;
-    lrcVt_009c72f8[28] = (void*)&lrcFn_004010c8;
+    lrcVt_009c72f8[27] = (void*)&carRoadIndex;
+    lrcVt_009c72f8[28] = (void*)&carRoadParameter;
     lrcVt_009c72f8[29] = (void*)&lrcTarget_00469cbc;
     lrcVt_009c72f8[30] = (void*)&lrcFn_00467e0c;
     lrcVt_009c72f8[31] = (void*)&_purecall;
     lrcVt_009c72f8[32] = (void*)&_purecall;
     lrcVt_009c72f8[33] = (void*)&lrcFn_00467e0c;
     lrcVt_009c72f8[34] = (void*)&lrcTarget_00467e54;
-    lrcVt_009c72f8[35] = (void*)&lrcFn_00467e4c;
+    lrcVt_009c72f8[35] = (void*)&nameOflocal;
     lrcVt_009c7370[0] = (void*)&lrcFn_00467e0c;
     lrcVt_009c7370[1] = (void*)&_purecall;
     lrcVt_009c7370[2] = (void*)&_purecall;
     lrcVt_009c7370[3] = (void*)&lrcFn_00467e0c;
     lrcVt_009c7370[4] = (void*)&lrcTarget_00467e54;
-    lrcVt_009c7370[5] = (void*)&lrcFn_00467e4c;
+    lrcVt_009c7370[5] = (void*)&nameOflocal;
     lrcVt_009c7714[0] = (void*)&lrcTarget_004010c4;
     lrcVt_009c7714[1] = (void*)&lrcTarget_004010c4;
     lrcVt_009c7714[2] = (void*)&lrcTarget_00453994;
     lrcVt_009c7714[3] = (void*)&lrcFn_0046af44;
     lrcVt_009c7714[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c7714[5] = (void*)&lrcTarget_00453994;
-    lrcVt_009c7714[6] = (void*)&lrcFn_0046af3c;
+    lrcVt_009c7714[6] = (void*)&nameOfcarai;
     lrcVt_009c7730[0] = (void*)&lrcFn_0046ae40;
     lrcVt_009c7730[1] = (void*)&lrcTarget_00453994;
     lrcVt_009c7730[2] = (void*)&lrcFn_0046ddf0;
@@ -227732,7 +214977,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c9388[15] = (void*)&_purecall;
     lrcVt_009c9388[16] = (void*)&lrcTarget_004010c4;
     lrcVt_009c9388[17] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c9388[18] = (void*)&lrcFn_0048fda0;
+    lrcVt_009c9388[18] = (void*)&acceptSceneRequest;
     lrcVt_009c9388[19] = (void*)&_purecall;
     lrcVt_009c9388[20] = (void*)&raceMethod_0048e0ac;
     lrcVt_009c9388[21] = (void*)&_purecall;
@@ -227752,7 +214997,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c9388[35] = (void*)&_purecall;
     lrcVt_009c9388[36] = (void*)&lrcTarget_00453994;
     lrcVt_009c9388[37] = (void*)&lrcTarget_00453994;
-    lrcVt_009c9388[38] = (void*)&lrcFn_0048f1f0;
+    lrcVt_009c9388[38] = (void*)&declineSceneRequest;
     lrcVt_009c9388[39] = (void*)&lrcTarget_00492ed0;
     lrcVt_009c9388[40] = (void*)&lrcTarget_0048fda8;
     lrcVt_009c9388[41] = (void*)&lrcTarget_0070310c;
@@ -227773,7 +215018,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93a4[8] = (void*)&_purecall;
     lrcVt_009c93a4[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009c93a4[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c93a4[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009c93a4[11] = (void*)&acceptSceneRequest;
     lrcVt_009c93a4[12] = (void*)&_purecall;
     lrcVt_009c93a4[13] = (void*)&raceMethod_0048e0ac;
     lrcVt_009c93a4[14] = (void*)&_purecall;
@@ -227793,7 +215038,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93a4[28] = (void*)&_purecall;
     lrcVt_009c93a4[29] = (void*)&lrcTarget_00453994;
     lrcVt_009c93a4[30] = (void*)&lrcTarget_00453994;
-    lrcVt_009c93a4[31] = (void*)&lrcFn_0048f1f0;
+    lrcVt_009c93a4[31] = (void*)&declineSceneRequest;
     lrcVt_009c93a4[32] = (void*)&lrcTarget_00492ed0;
     lrcVt_009c93a4[33] = (void*)&lrcTarget_0048fda8;
     lrcVt_009c93a4[34] = (void*)&lrcTarget_0070310c;
@@ -227821,7 +215066,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93d8[15] = (void*)&_purecall;
     lrcVt_009c93d8[16] = (void*)&lrcTarget_00453994;
     lrcVt_009c93d8[17] = (void*)&lrcTarget_00453994;
-    lrcVt_009c93d8[18] = (void*)&lrcFn_0048f1f0;
+    lrcVt_009c93d8[18] = (void*)&declineSceneRequest;
     lrcVt_009c93d8[19] = (void*)&lrcTarget_00492ed0;
     lrcVt_009c93d8[20] = (void*)&lrcTarget_0048fda8;
     lrcVt_009c93d8[21] = (void*)&lrcTarget_0070310c;
@@ -227962,16 +215207,16 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c97c0[0] = (void*)&lrcTarget_00521c6c;
     lrcVt_009c97c0[1] = (void*)&_purecall;
     lrcVt_009c97c8[0] = (void*)&lrcTarget_00521c6c;
-    lrcVt_009c97c8[1] = (void*)&raceMethod_0048fd94;
+    lrcVt_009c97c8[1] = (void*)&restorePlayerInputState;
     lrcVt_009c97d0[0] = (void*)&lrcTarget_00525288;
     lrcVt_009c97d0[1] = (void*)&lrcTarget_0048fda8;
     lrcVt_009c97d0[2] = (void*)&raceMethod_0048fdb0;
-    lrcVt_009c97d0[3] = (void*)&lrcFn_0048fda0;
+    lrcVt_009c97d0[3] = (void*)&acceptSceneRequest;
     lrcVt_009c97e0[0] = (void*)&lrcFn_0048f0a0;
-    lrcVt_009c97e0[1] = (void*)&lrcFn_0048fe60;
+    lrcVt_009c97e0[1] = (void*)&nameOfadrenalin2;
     lrcVt_009c97e0[2] = (void*)&lrcTarget_0048fe68;
     lrcVt_009c97e0[3] = (void*)&lrcTarget_00490f4c;
-    lrcVt_009c97e0[4] = (void*)&lrcFn_0048f1f0;
+    lrcVt_009c97e0[4] = (void*)&declineSceneRequest;
     lrcVt_009c97e0[5] = (void*)&lrcTarget_00492ed0;
     lrcVt_009c97e0[6] = (void*)&lrcFn_00492ed8;
     lrcVt_009c97e0[7] = (void*)&lrcFn_00491630;
@@ -227994,7 +215239,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb3b0[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb3b0[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb3b0[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb3b0[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb3b0[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb3b0[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb3b0[13] = (void*)&raceMethod_004aefbc;
     lrcVt_009cb414[0] = (void*)&lrcFn_004ae2c4;
@@ -228008,7 +215253,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb414[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb414[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb414[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb414[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb414[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb414[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb414[13] = (void*)&lrcFn_004b6b0c;
     lrcVt_009cb44c[0] = (void*)&lrcFn_004ae364;
@@ -228022,7 +215267,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb44c[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb44c[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb44c[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb44c[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb44c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb44c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb44c[13] = (void*)&lrcFn_004af814;
     lrcVt_009cb484[0] = (void*)&lrcFn_004ae3fc;
@@ -228036,7 +215281,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb484[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb484[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb484[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb484[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb484[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb484[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb484[13] = (void*)&lrcFn_004b0420;
     lrcVt_009cb4bc[0] = (void*)&lrcFn_004ae494;
@@ -228050,11 +215295,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb4bc[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb4bc[9] = (void*)&lrcFn_004b1ad4;
     lrcVt_009cb4bc[10] = (void*)&lrcFn_004b1b08;
-    lrcVt_009cb4bc[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb4bc[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb4bc[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb4bc[13] = (void*)&lrcFn_004b1018;
     lrcVt_009cb4f4[0] = (void*)&lrcFn_004ae52c;
-    lrcVt_009cb4f4[1] = (void*)&lrcFn_004c50d0;
+    lrcVt_009cb4f4[1] = (void*)&setEffectParameter;
     lrcVt_009cb4f4[2] = (void*)&lrcTarget_0077c2c0;
     lrcVt_009cb4f4[3] = (void*)&lrcFn_004b3f04;
     lrcVt_009cb4f4[4] = (void*)&lrcFn_004b246c;
@@ -228064,11 +215309,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb4f4[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb4f4[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb4f4[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb4f4[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb4f4[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb4f4[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb4f4[13] = (void*)&lrcFn_004b1b2c;
     lrcVt_009cb52c[0] = (void*)&lrcFn_004ae5c4;
-    lrcVt_009cb52c[1] = (void*)&lrcFn_004c50d0;
+    lrcVt_009cb52c[1] = (void*)&setEffectParameter;
     lrcVt_009cb52c[2] = (void*)&lrcTarget_0077c2c0;
     lrcVt_009cb52c[3] = (void*)&lrcFn_004b3f04;
     lrcVt_009cb52c[4] = (void*)&lrcFn_004b2d68;
@@ -228078,7 +215323,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb52c[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb52c[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb52c[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb52c[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb52c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb52c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb52c[13] = (void*)&lrcFn_004b2778;
     lrcVt_009cb564[0] = (void*)&lrcFn_004ae65c;
@@ -228092,7 +215337,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb564[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb564[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb564[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb564[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb564[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb564[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb564[13] = (void*)&lrcFn_004ba3a8;
     lrcVt_009cb59c[0] = (void*)&raceMethod_004ae748;
@@ -228106,7 +215351,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb59c[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb59c[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb59c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[13] = (void*)&raceMethod_004ba218;
     lrcVt_009cb59c[14] = (void*)&raceMethod_004ae920;
@@ -228120,11 +215365,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[22] = (void*)&lrcFn_004aef64;
     lrcVt_009cb59c[23] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb59c[24] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[25] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb59c[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[27] = (void*)&raceMethod_004bea3c;
     lrcVt_009cb59c[28] = (void*)&raceMethod_004aea18;
-    lrcVt_009cb59c[29] = (void*)&lrcFn_004c50d0;
+    lrcVt_009cb59c[29] = (void*)&setEffectParameter;
     lrcVt_009cb59c[30] = (void*)&lrcTarget_0077c2c0;
     lrcVt_009cb59c[31] = (void*)&raceMethod_004b3568;
     lrcVt_009cb59c[32] = (void*)&raceMethod_004b3b38;
@@ -228134,7 +215379,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[36] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb59c[37] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb59c[38] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[39] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb59c[39] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[40] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[41] = (void*)&raceMethod_004b3594;
     lrcVt_009cb59c[42] = (void*)&lrcFn_004aeab8;
@@ -228148,7 +215393,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[50] = (void*)&lrcFn_004aef64;
     lrcVt_009cb59c[51] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb59c[52] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[53] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb59c[53] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[54] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[55] = (void*)&lrcFn_004c19d8;
     lrcVt_009cb5d4[0] = (void*)&raceMethod_004ae920;
@@ -228162,11 +215407,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb5d4[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb5d4[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb5d4[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[13] = (void*)&raceMethod_004bea3c;
     lrcVt_009cb5d4[14] = (void*)&raceMethod_004aea18;
-    lrcVt_009cb5d4[15] = (void*)&lrcFn_004c50d0;
+    lrcVt_009cb5d4[15] = (void*)&setEffectParameter;
     lrcVt_009cb5d4[16] = (void*)&lrcTarget_0077c2c0;
     lrcVt_009cb5d4[17] = (void*)&raceMethod_004b3568;
     lrcVt_009cb5d4[18] = (void*)&raceMethod_004b3b38;
@@ -228176,7 +215421,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[22] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb5d4[23] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb5d4[24] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[25] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb5d4[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[27] = (void*)&raceMethod_004b3594;
     lrcVt_009cb5d4[28] = (void*)&lrcFn_004aeab8;
@@ -228190,11 +215435,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[36] = (void*)&lrcFn_004aef64;
     lrcVt_009cb5d4[37] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb5d4[38] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[39] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb5d4[39] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[40] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[41] = (void*)&lrcFn_004c19d8;
     lrcVt_009cb60c[0] = (void*)&raceMethod_004aea18;
-    lrcVt_009cb60c[1] = (void*)&lrcFn_004c50d0;
+    lrcVt_009cb60c[1] = (void*)&setEffectParameter;
     lrcVt_009cb60c[2] = (void*)&lrcTarget_0077c2c0;
     lrcVt_009cb60c[3] = (void*)&raceMethod_004b3568;
     lrcVt_009cb60c[4] = (void*)&raceMethod_004b3b38;
@@ -228204,7 +215449,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb60c[8] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb60c[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb60c[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb60c[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb60c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb60c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb60c[13] = (void*)&raceMethod_004b3594;
     lrcVt_009cb60c[14] = (void*)&lrcFn_004aeab8;
@@ -228218,7 +215463,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb60c[22] = (void*)&lrcFn_004aef64;
     lrcVt_009cb60c[23] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb60c[24] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb60c[25] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb60c[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb60c[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb60c[27] = (void*)&lrcFn_004c19d8;
     lrcVt_009cb644[0] = (void*)&lrcFn_004aeab8;
@@ -228232,7 +215477,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb644[8] = (void*)&lrcFn_004aef64;
     lrcVt_009cb644[9] = (void*)&lrcTarget_004010c4;
     lrcVt_009cb644[10] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb644[11] = (void*)&lrcFn_0048fda0;
+    lrcVt_009cb644[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb644[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb644[13] = (void*)&lrcFn_004c19d8;
     lrcVt_009d08a0[0] = (void*)&raceMethod_004f48e4;
@@ -228249,10 +215494,10 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d28c8[7] = (void*)&lrcTarget_007a1d28;
     lrcVt_009d28c8[8] = (void*)&lrcTarget_00401db0;
     lrcVt_009d32f8[0] = (void*)&lrcFn_00512214;
-    lrcVt_009d32f8[1] = (void*)&lrcFn_0051228c;
+    lrcVt_009d32f8[1] = (void*)&nameOfend_race;
     lrcVt_009d32f8[2] = (void*)&lrcFn_00514040;
     lrcVt_009d32f8[3] = (void*)&lrcTarget_005140b4;
-    lrcVt_009d32f8[4] = (void*)&lrcFn_0048f1f0;
+    lrcVt_009d32f8[4] = (void*)&declineSceneRequest;
     lrcVt_009d32f8[5] = (void*)&lrcTarget_00492ed0;
     lrcVt_009d32f8[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009d32f8[7] = (void*)&lrcFn_005140cc;
@@ -228280,7 +215525,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d6228[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009d6228[3] = (void*)&lrcTarget_00521efc;
     lrcVt_009d6228[4] = (void*)&lrcTarget_00521fb8;
-    lrcVt_009d6228[5] = (void*)&raceMethod_00521fd8;
+    lrcVt_009d6228[5] = (void*)&nameOfEventHandlerNode;
     lrcVt_009d6228[6] = (void*)&raceMethod_00521fe0;
     lrcVt_009d78f0[0] = (void*)&lrcTarget_00521c6c;
     lrcVt_009d78f0[1] = (void*)&lrcFn_0053a2d4;
@@ -228318,14 +215563,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d85e0[3] = (void*)&raceMethod_00542d0c;
     lrcVt_009d85e0[4] = (void*)&lrcTarget_004010c4;
     lrcVt_009d85e0[5] = (void*)&lrcTarget_004010c0;
-    lrcVt_009d85e0[6] = (void*)&raceMethod_005445fc;
-    lrcVt_009d85e0[7] = (void*)&lrcFn_0046a0c0;
-    lrcVt_009d85e0[8] = (void*)&lrcFn_0046a01c;
+    lrcVt_009d85e0[6] = (void*)&startCarPlayer;
+    lrcVt_009d85e0[7] = (void*)&deactivateCarPlayer;
+    lrcVt_009d85e0[8] = (void*)&startPlayerScore;
     lrcVt_009d85e0[9] = (void*)&lrcFn_0046828c;
     lrcVt_009d85e0[10] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009d85e0[11] = (void*)&lrcFn_00469d6c;
-    lrcVt_009d85e0[12] = (void*)&lrcFn_005942d0;
-    lrcVt_009d85e0[13] = (void*)&lrcFn_004010c8;
+    lrcVt_009d85e0[11] = (void*)&finishCarPlayer;
+    lrcVt_009d85e0[12] = (void*)&carRoadIndex;
+    lrcVt_009d85e0[13] = (void*)&carRoadParameter;
     lrcVt_009d85e0[14] = (void*)&lrcFn_00469cf8;
     lrcVt_009d85e0[15] = (void*)&lrcTarget_004010c4;
     lrcVt_009d85e0[16] = (void*)&lrcTarget_004010c4;
@@ -228333,35 +215578,35 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d85e0[18] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[19] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[20] = (void*)&lrcFn_00542d44;
-    lrcVt_009d85e0[21] = (void*)&lrcFn_00542d3c;
+    lrcVt_009d85e0[21] = (void*)&nameOfnet_client;
     lrcVt_009d85e0[22] = (void*)&lrcTarget_004010c4;
     lrcVt_009d85e0[23] = (void*)&lrcTarget_004010c4;
     lrcVt_009d85e0[24] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[25] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[26] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[27] = (void*)&lrcFn_005434e8;
-    lrcVt_009d85e0[28] = (void*)&lrcFn_005434e0;
+    lrcVt_009d85e0[28] = (void*)&nameOfclient_last;
     lrcVt_009d861c[0] = (void*)&lrcTarget_004010c4;
     lrcVt_009d861c[1] = (void*)&lrcTarget_004010c4;
     lrcVt_009d861c[2] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[3] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[4] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[5] = (void*)&lrcFn_00542d44;
-    lrcVt_009d861c[6] = (void*)&lrcFn_00542d3c;
+    lrcVt_009d861c[6] = (void*)&nameOfnet_client;
     lrcVt_009d861c[7] = (void*)&lrcTarget_004010c4;
     lrcVt_009d861c[8] = (void*)&lrcTarget_004010c4;
     lrcVt_009d861c[9] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[10] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[11] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[12] = (void*)&lrcFn_005434e8;
-    lrcVt_009d861c[13] = (void*)&lrcFn_005434e0;
+    lrcVt_009d861c[13] = (void*)&nameOfclient_last;
     lrcVt_009d8638[0] = (void*)&lrcTarget_004010c4;
     lrcVt_009d8638[1] = (void*)&lrcTarget_004010c4;
     lrcVt_009d8638[2] = (void*)&lrcTarget_00453994;
     lrcVt_009d8638[3] = (void*)&lrcTarget_00453994;
     lrcVt_009d8638[4] = (void*)&lrcTarget_00453994;
     lrcVt_009d8638[5] = (void*)&lrcFn_005434e8;
-    lrcVt_009d8638[6] = (void*)&lrcFn_005434e0;
+    lrcVt_009d8638[6] = (void*)&nameOfclient_last;
     lrcVt_009dc400[0] = (void*)&lrcTarget_00476a7c;
     lrcVt_009dc400[1] = (void*)&lrcTarget_00472060;
     lrcVt_009dc400[2] = (void*)&lrcTarget_00472084;
@@ -228439,24 +215684,24 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e2d90[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e2d90[3] = (void*)&lrcFn_00688280;
     lrcVt_009e2d90[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e2d90[5] = (void*)&lrcFn_005a9b88;
+    lrcVt_009e2d90[5] = (void*)&nameOfNameMap;
     lrcVt_009e2d90[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e2d90[7] = (void*)&lrcFn_005a92f8;
     lrcVt_009e2d90[8] = (void*)&lrcTarget_00453994;
     lrcVt_009e2d90[9] = (void*)&lrcFn_006881e0;
     lrcVt_009e2d90[10] = (void*)&lrcFn_00688280;
     lrcVt_009e2d90[11] = (void*)&lrcFn_005a9b98;
-    lrcVt_009e2d90[12] = (void*)&lrcFn_00688220;
+    lrcVt_009e2d90[12] = (void*)&nameOfDObject;
     lrcVt_009e2d90[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e2d90[14] = (void*)&lrcFn_005a9b90;
+    lrcVt_009e2d90[14] = (void*)&nameOfAnimationGraph;
     lrcVt_009e37c0[0] = (void*)&raceMethod_005b5c24;
     lrcVt_009e37c0[1] = (void*)&lrcTarget_00453994;
     lrcVt_009e37c0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e37c0[3] = (void*)&lrcFn_00688280;
     lrcVt_009e37c0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e37c0[5] = (void*)&lrcFn_00688220;
+    lrcVt_009e37c0[5] = (void*)&nameOfDObject;
     lrcVt_009e37c0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e37c0[7] = (void*)&raceMethod_005b61a0;
+    lrcVt_009e37c0[7] = (void*)&nameOfAnimData;
     lrcVt_009e5500[0] = (void*)&raceMethod_005c9414;
     lrcVt_009e5500[1] = (void*)&raceMethod_005c9f78;
     lrcVt_009e5500[2] = (void*)&raceMethod_006ca480;
@@ -228470,7 +215715,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7a40[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7a40[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7a40[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7a40[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7a40[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7a40[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7a40[7] = (void*)&_purecall;
     lrcVt_009e7a40[8] = (void*)&lrcTarget_007ef7e8;
@@ -228480,10 +215725,10 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7a40[12] = (void*)&lrcFn_007066f0;
     lrcVt_009e7a40[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7a40[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7a40[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7a40[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7a40[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7a40[16] = (void*)&emptyVector;
     lrcVt_009e7a40[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7a40[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7a40[18] = (void*)&nameOfempty;
     lrcVt_009e7a40[19] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7a40[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7a40[21] = (void*)&lrcTarget_0049627c;
@@ -228510,7 +215755,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7a40[42] = (void*)&raceMethod_005d97d0;
     lrcVt_009e7a40[43] = (void*)&raceMethod_00518f68;
     lrcVt_009e7a40[44] = (void*)&raceMethod_00519038;
-    lrcVt_009e7a40[45] = (void*)&raceMethod_00519058;
+    lrcVt_009e7a40[45] = (void*)&nameOfGuiVisual;
     lrcVt_009e7a40[46] = (void*)&raceMethod_005d3858;
     lrcVt_009e7ac0[0] = (void*)&raceMethod_005d3708;
     lrcVt_009e7ac0[1] = (void*)&raceMethod_005d2778;
@@ -228525,7 +215770,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ac0[10] = (void*)&raceMethod_005d97d0;
     lrcVt_009e7ac0[11] = (void*)&raceMethod_00518f68;
     lrcVt_009e7ac0[12] = (void*)&raceMethod_00519038;
-    lrcVt_009e7ac0[13] = (void*)&raceMethod_00519058;
+    lrcVt_009e7ac0[13] = (void*)&nameOfGuiVisual;
     lrcVt_009e7ac0[14] = (void*)&raceMethod_005d3858;
     lrcVt_009e7ac4[0] = (void*)&raceMethod_005d2778;
     lrcVt_009e7ac4[1] = (void*)&lrcFn_005d9154;
@@ -228539,14 +215784,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ac4[9] = (void*)&raceMethod_005d97d0;
     lrcVt_009e7ac4[10] = (void*)&raceMethod_00518f68;
     lrcVt_009e7ac4[11] = (void*)&raceMethod_00519038;
-    lrcVt_009e7ac4[12] = (void*)&raceMethod_00519058;
+    lrcVt_009e7ac4[12] = (void*)&nameOfGuiVisual;
     lrcVt_009e7ac4[13] = (void*)&raceMethod_005d3858;
     lrcVt_009e7b00[0] = (void*)&raceMethod_005d1a44;
     lrcVt_009e7b00[1] = (void*)&lrcFn_00701304;
     lrcVt_009e7b00[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7b00[3] = (void*)&raceMethod_005d39ac;
     lrcVt_009e7b00[4] = (void*)&raceMethod_005d3bb4;
-    lrcVt_009e7b00[5] = (void*)&raceMethod_005d3bd4;
+    lrcVt_009e7b00[5] = (void*)&nameOfGuiNode;
     lrcVt_009e7b00[6] = (void*)&raceMethod_005d3bdc;
     lrcVt_009e7b00[7] = (void*)&lrcFn_005e111c;
     lrcVt_009e7b00[8] = (void*)&lrcTarget_00453994;
@@ -228570,20 +215815,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7ba0[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7ba0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7ba0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7ba0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7ba0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ba0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7ba0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ba0[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7ba0[9] = (void*)&raceMethod_005df0ac;
+    lrcVt_009e7ba0[9] = (void*)&propertyCountSeven;
     lrcVt_009e7ba0[10] = (void*)&raceMethod_005df0b4;
     lrcVt_009e7ba0[11] = (void*)&raceMethod_005df0d0;
     lrcVt_009e7ba0[12] = (void*)&lrcFn_007066f0;
     lrcVt_009e7ba0[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ba0[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ba0[15] = (void*)&raceMethod_005df134;
-    lrcVt_009e7ba0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7ba0[16] = (void*)&emptyVector;
     lrcVt_009e7ba0[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7ba0[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7ba0[18] = (void*)&nameOfempty;
     lrcVt_009e7ba0[19] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ba0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7ba0[21] = (void*)&lrcTarget_0049627c;
@@ -228602,7 +215847,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[34] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ba0[35] = (void*)&lrcFn_005c9c98;
     lrcVt_009e7ba0[36] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_009e7ba0[37] = (void*)&lrcFn_005c9e1c;
+    lrcVt_009e7ba0[37] = (void*)&nameOfEventHandlerHub;
     lrcVt_009e7ba0[38] = (void*)&lrcFn_005c9e24;
     lrcVt_009e7ba0[39] = (void*)&lrcFn_005e17f4;
     lrcVt_009e7ba0[40] = (void*)&lrcFn_005d3268;
@@ -228610,7 +215855,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[42] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ba0[43] = (void*)&lrcFn_005c9c98;
     lrcVt_009e7ba0[44] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_009e7ba0[45] = (void*)&lrcFn_005c9e1c;
+    lrcVt_009e7ba0[45] = (void*)&nameOfEventHandlerHub;
     lrcVt_009e7ba0[46] = (void*)&lrcFn_005c9e24;
     lrcVt_009e7ba0[47] = (void*)&lrcFn_005e17a4;
     lrcVt_009e7ba0[48] = (void*)&lrcFn_005d2e28;
@@ -228618,9 +215863,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[50] = (void*)&lrcFn_006881e0;
     lrcVt_009e7ba0[51] = (void*)&lrcFn_00688280;
     lrcVt_009e7ba0[52] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7ba0[53] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7ba0[53] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7ba0[54] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ba0[55] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7ba0[55] = (void*)&readResourceHandle;
     lrcVt_009e7ba0[56] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7ba0[57] = (void*)&lrcTarget_008076ec;
     lrcVt_009e7ba0[58] = (void*)&lrcFn_005df7e4;
@@ -228628,13 +215873,13 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[60] = (void*)&lrcFn_007066f0;
     lrcVt_009e7ba0[61] = (void*)&lrcFn_005df874;
     lrcVt_009e7ba0[62] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ba0[63] = (void*)&lrcFn_00706770;
+    lrcVt_009e7ba0[63] = (void*)&emptyTrackTime;
     lrcVt_009e7c20[0] = (void*)&lrcFn_005d3088;
     lrcVt_009e7c20[1] = (void*)&lrcFn_00701304;
     lrcVt_009e7c20[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7c20[3] = (void*)&lrcFn_005c9c98;
     lrcVt_009e7c20[4] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_009e7c20[5] = (void*)&lrcFn_005c9e1c;
+    lrcVt_009e7c20[5] = (void*)&nameOfEventHandlerHub;
     lrcVt_009e7c20[6] = (void*)&lrcFn_005c9e24;
     lrcVt_009e7c20[7] = (void*)&lrcFn_005e17f4;
     lrcVt_009e7c20[8] = (void*)&lrcFn_005d3268;
@@ -228642,7 +215887,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[10] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7c20[11] = (void*)&lrcFn_005c9c98;
     lrcVt_009e7c20[12] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_009e7c20[13] = (void*)&lrcFn_005c9e1c;
+    lrcVt_009e7c20[13] = (void*)&nameOfEventHandlerHub;
     lrcVt_009e7c20[14] = (void*)&lrcFn_005c9e24;
     lrcVt_009e7c20[15] = (void*)&lrcFn_005e17a4;
     lrcVt_009e7c20[16] = (void*)&lrcFn_005d2e28;
@@ -228650,9 +215895,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[18] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c20[19] = (void*)&lrcFn_00688280;
     lrcVt_009e7c20[20] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c20[21] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c20[21] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c20[22] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c20[23] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c20[23] = (void*)&readResourceHandle;
     lrcVt_009e7c20[24] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c20[25] = (void*)&lrcTarget_008076ec;
     lrcVt_009e7c20[26] = (void*)&lrcFn_005df7e4;
@@ -228660,8 +215905,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[28] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c20[29] = (void*)&lrcFn_005df874;
     lrcVt_009e7c20[30] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c20[31] = (void*)&lrcFn_00706770;
-    lrcVt_009e7c20[32] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7c20[31] = (void*)&emptyTrackTime;
+    lrcVt_009e7c20[32] = (void*)&emptyVector;
     lrcVt_009e7c20[33] = (void*)&lrcFn_00706790;
     lrcVt_009e7c20[34] = (void*)&lrcFn_005df8e0;
     lrcVt_009e7c20[35] = (void*)&lrcFn_005df904;
@@ -228682,23 +215927,23 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[50] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c20[51] = (void*)&lrcFn_00688280;
     lrcVt_009e7c20[52] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c20[53] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c20[53] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c20[54] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c20[55] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c20[55] = (void*)&readResourceHandle;
     lrcVt_009e7c20[56] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c20[57] = (void*)&lrcFn_00808e9c;
+    lrcVt_009e7c20[57] = (void*)&keyPropertyCount;
     lrcVt_009e7c20[58] = (void*)&lrcFn_005e040c;
     lrcVt_009e7c20[59] = (void*)&lrcFn_005e0444;
     lrcVt_009e7c20[60] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c20[61] = (void*)&lrcFn_005e0490;
     lrcVt_009e7c20[62] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c20[63] = (void*)&lrcFn_00706770;
+    lrcVt_009e7c20[63] = (void*)&emptyTrackTime;
     lrcVt_009e7c40[0] = (void*)&lrcFn_005d3268;
     lrcVt_009e7c40[1] = (void*)&lrcFn_00701304;
     lrcVt_009e7c40[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7c40[3] = (void*)&lrcFn_005c9c98;
     lrcVt_009e7c40[4] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_009e7c40[5] = (void*)&lrcFn_005c9e1c;
+    lrcVt_009e7c40[5] = (void*)&nameOfEventHandlerHub;
     lrcVt_009e7c40[6] = (void*)&lrcFn_005c9e24;
     lrcVt_009e7c40[7] = (void*)&lrcFn_005e17a4;
     lrcVt_009e7c40[8] = (void*)&lrcFn_005d2e28;
@@ -228706,9 +215951,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[10] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c40[11] = (void*)&lrcFn_00688280;
     lrcVt_009e7c40[12] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c40[13] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c40[13] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c40[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c40[15] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c40[15] = (void*)&readResourceHandle;
     lrcVt_009e7c40[16] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c40[17] = (void*)&lrcTarget_008076ec;
     lrcVt_009e7c40[18] = (void*)&lrcFn_005df7e4;
@@ -228716,8 +215961,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[20] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c40[21] = (void*)&lrcFn_005df874;
     lrcVt_009e7c40[22] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c40[23] = (void*)&lrcFn_00706770;
-    lrcVt_009e7c40[24] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7c40[23] = (void*)&emptyTrackTime;
+    lrcVt_009e7c40[24] = (void*)&emptyVector;
     lrcVt_009e7c40[25] = (void*)&lrcFn_00706790;
     lrcVt_009e7c40[26] = (void*)&lrcFn_005df8e0;
     lrcVt_009e7c40[27] = (void*)&lrcFn_005df904;
@@ -228738,18 +215983,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[42] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c40[43] = (void*)&lrcFn_00688280;
     lrcVt_009e7c40[44] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c40[45] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c40[45] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c40[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c40[47] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c40[47] = (void*)&readResourceHandle;
     lrcVt_009e7c40[48] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c40[49] = (void*)&lrcFn_00808e9c;
+    lrcVt_009e7c40[49] = (void*)&keyPropertyCount;
     lrcVt_009e7c40[50] = (void*)&lrcFn_005e040c;
     lrcVt_009e7c40[51] = (void*)&lrcFn_005e0444;
     lrcVt_009e7c40[52] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c40[53] = (void*)&lrcFn_005e0490;
     lrcVt_009e7c40[54] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c40[55] = (void*)&lrcFn_00706770;
-    lrcVt_009e7c40[56] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7c40[55] = (void*)&emptyTrackTime;
+    lrcVt_009e7c40[56] = (void*)&emptyVector;
     lrcVt_009e7c40[57] = (void*)&lrcFn_00706790;
     lrcVt_009e7c40[58] = (void*)&lrcFn_005e04b0;
     lrcVt_009e7c40[59] = (void*)&lrcFn_005e04d4;
@@ -228762,9 +216007,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c60[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7c60[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c60[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c60[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c60[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c60[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c60[7] = (void*)&readResourceHandle;
     lrcVt_009e7c60[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c60[9] = (void*)&lrcTarget_008076ec;
     lrcVt_009e7c60[10] = (void*)&lrcFn_005df7e4;
@@ -228772,8 +216017,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[12] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c60[13] = (void*)&lrcFn_005df874;
     lrcVt_009e7c60[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c60[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7c60[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7c60[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7c60[16] = (void*)&emptyVector;
     lrcVt_009e7c60[17] = (void*)&lrcFn_00706790;
     lrcVt_009e7c60[18] = (void*)&lrcFn_005df8e0;
     lrcVt_009e7c60[19] = (void*)&lrcFn_005df904;
@@ -228794,18 +216039,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[34] = (void*)&lrcFn_006881e0;
     lrcVt_009e7c60[35] = (void*)&lrcFn_00688280;
     lrcVt_009e7c60[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7c60[37] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7c60[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7c60[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c60[39] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7c60[39] = (void*)&readResourceHandle;
     lrcVt_009e7c60[40] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c60[41] = (void*)&lrcFn_00808e9c;
+    lrcVt_009e7c60[41] = (void*)&keyPropertyCount;
     lrcVt_009e7c60[42] = (void*)&lrcFn_005e040c;
     lrcVt_009e7c60[43] = (void*)&lrcFn_005e0444;
     lrcVt_009e7c60[44] = (void*)&lrcFn_007066f0;
     lrcVt_009e7c60[45] = (void*)&lrcFn_005e0490;
     lrcVt_009e7c60[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7c60[47] = (void*)&lrcFn_00706770;
-    lrcVt_009e7c60[48] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7c60[47] = (void*)&emptyTrackTime;
+    lrcVt_009e7c60[48] = (void*)&emptyVector;
     lrcVt_009e7c60[49] = (void*)&lrcFn_00706790;
     lrcVt_009e7c60[50] = (void*)&lrcFn_005e04b0;
     lrcVt_009e7c60[51] = (void*)&lrcFn_005e04d4;
@@ -228826,18 +216071,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ce0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7ce0[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7ce0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7ce0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7ce0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7ce0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ce0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7ce0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ce0[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7ce0[9] = (void*)&lrcFn_00808e9c;
+    lrcVt_009e7ce0[9] = (void*)&keyPropertyCount;
     lrcVt_009e7ce0[10] = (void*)&lrcFn_005e040c;
     lrcVt_009e7ce0[11] = (void*)&lrcFn_005e0444;
     lrcVt_009e7ce0[12] = (void*)&lrcFn_007066f0;
     lrcVt_009e7ce0[13] = (void*)&lrcFn_005e0490;
     lrcVt_009e7ce0[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ce0[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7ce0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7ce0[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7ce0[16] = (void*)&emptyVector;
     lrcVt_009e7ce0[17] = (void*)&lrcFn_00706790;
     lrcVt_009e7ce0[18] = (void*)&lrcFn_005e04b0;
     lrcVt_009e7ce0[19] = (void*)&lrcFn_005e04d4;
@@ -228858,20 +216103,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ce0[34] = (void*)&lrcFn_006881e0;
     lrcVt_009e7ce0[35] = (void*)&lrcFn_00688280;
     lrcVt_009e7ce0[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7ce0[37] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7ce0[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7ce0[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ce0[39] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7ce0[39] = (void*)&readResourceHandle;
     lrcVt_009e7ce0[40] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7ce0[41] = (void*)&lrcFn_005df22c;
+    lrcVt_009e7ce0[41] = (void*)&propertyCountTen;
     lrcVt_009e7ce0[42] = (void*)&lrcFn_005df234;
     lrcVt_009e7ce0[43] = (void*)&lrcFn_005df264;
     lrcVt_009e7ce0[44] = (void*)&lrcFn_007066f0;
     lrcVt_009e7ce0[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ce0[46] = (void*)&lrcFn_005df2cc;
     lrcVt_009e7ce0[47] = (void*)&lrcFn_005df320;
-    lrcVt_009e7ce0[48] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7ce0[48] = (void*)&emptyVector;
     lrcVt_009e7ce0[49] = (void*)&lrcFn_00706790;
-    lrcVt_009e7ce0[50] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7ce0[50] = (void*)&nameOfempty;
     lrcVt_009e7ce0[51] = (void*)&lrcFn_005df364;
     lrcVt_009e7ce0[52] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7ce0[53] = (void*)&lrcFn_005df74c;
@@ -228890,20 +216135,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7d60[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7d60[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7d60[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7d60[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7d60[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7d60[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7d60[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7d60[7] = (void*)&readResourceHandle;
     lrcVt_009e7d60[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7d60[9] = (void*)&lrcFn_005df22c;
+    lrcVt_009e7d60[9] = (void*)&propertyCountTen;
     lrcVt_009e7d60[10] = (void*)&lrcFn_005df234;
     lrcVt_009e7d60[11] = (void*)&lrcFn_005df264;
     lrcVt_009e7d60[12] = (void*)&lrcFn_007066f0;
     lrcVt_009e7d60[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7d60[14] = (void*)&lrcFn_005df2cc;
     lrcVt_009e7d60[15] = (void*)&lrcFn_005df320;
-    lrcVt_009e7d60[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7d60[16] = (void*)&emptyVector;
     lrcVt_009e7d60[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7d60[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7d60[18] = (void*)&nameOfempty;
     lrcVt_009e7d60[19] = (void*)&lrcFn_005df364;
     lrcVt_009e7d60[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7d60[21] = (void*)&lrcFn_005df74c;
@@ -228922,20 +216167,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7d60[34] = (void*)&lrcFn_006881e0;
     lrcVt_009e7d60[35] = (void*)&lrcFn_00688280;
     lrcVt_009e7d60[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7d60[37] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7d60[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7d60[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7d60[39] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7d60[39] = (void*)&readResourceHandle;
     lrcVt_009e7d60[40] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7d60[41] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7d60[42] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7d60[41] = (void*)&pointChannelCount;
+    lrcVt_009e7d60[42] = (void*)&pointPropertyType;
     lrcVt_009e7d60[43] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7d60[44] = (void*)&lrcFn_007071cc;
     lrcVt_009e7d60[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7d60[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7d60[47] = (void*)&lrcFn_00706770;
-    lrcVt_009e7d60[48] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7d60[47] = (void*)&emptyTrackTime;
+    lrcVt_009e7d60[48] = (void*)&emptyVector;
     lrcVt_009e7d60[49] = (void*)&lrcFn_00706790;
-    lrcVt_009e7d60[50] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7d60[50] = (void*)&nameOfempty;
     lrcVt_009e7d60[51] = (void*)&lrcFn_005df7bc;
     lrcVt_009e7d60[52] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7d60[53] = (void*)&lrcTarget_0049627c;
@@ -228954,20 +216199,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7de0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7de0[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7de0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7de0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7de0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7de0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7de0[7] = (void*)&readResourceHandle;
     lrcVt_009e7de0[8] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7de0[9] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7de0[10] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7de0[9] = (void*)&pointChannelCount;
+    lrcVt_009e7de0[10] = (void*)&pointPropertyType;
     lrcVt_009e7de0[11] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7de0[12] = (void*)&lrcFn_007071cc;
     lrcVt_009e7de0[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7de0[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7de0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7de0[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7de0[16] = (void*)&emptyVector;
     lrcVt_009e7de0[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7de0[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7de0[18] = (void*)&nameOfempty;
     lrcVt_009e7de0[19] = (void*)&lrcFn_005df7bc;
     lrcVt_009e7de0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7de0[21] = (void*)&lrcTarget_0049627c;
@@ -228986,20 +216231,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7de0[34] = (void*)&lrcFn_006881e0;
     lrcVt_009e7de0[35] = (void*)&lrcFn_00688280;
     lrcVt_009e7de0[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7de0[37] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7de0[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7de0[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[39] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7de0[39] = (void*)&readResourceHandle;
     lrcVt_009e7de0[40] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7de0[41] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7de0[42] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7de0[41] = (void*)&pointChannelCount;
+    lrcVt_009e7de0[42] = (void*)&pointPropertyType;
     lrcVt_009e7de0[43] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7de0[44] = (void*)&lrcFn_007071cc;
     lrcVt_009e7de0[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7de0[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[47] = (void*)&lrcFn_00706770;
-    lrcVt_009e7de0[48] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7de0[47] = (void*)&emptyTrackTime;
+    lrcVt_009e7de0[48] = (void*)&emptyVector;
     lrcVt_009e7de0[49] = (void*)&lrcFn_00706790;
-    lrcVt_009e7de0[50] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7de0[50] = (void*)&nameOfempty;
     lrcVt_009e7de0[51] = (void*)&lrcFn_005e03c4;
     lrcVt_009e7de0[52] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7de0[53] = (void*)&lrcTarget_0049627c;
@@ -229018,20 +216263,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7e60[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7e60[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7e60[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7e60[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7e60[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7e60[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7e60[7] = (void*)&readResourceHandle;
     lrcVt_009e7e60[8] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7e60[9] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7e60[10] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7e60[9] = (void*)&pointChannelCount;
+    lrcVt_009e7e60[10] = (void*)&pointPropertyType;
     lrcVt_009e7e60[11] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7e60[12] = (void*)&lrcFn_007071cc;
     lrcVt_009e7e60[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7e60[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7e60[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7e60[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7e60[16] = (void*)&emptyVector;
     lrcVt_009e7e60[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7e60[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7e60[18] = (void*)&nameOfempty;
     lrcVt_009e7e60[19] = (void*)&lrcFn_005e03c4;
     lrcVt_009e7e60[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7e60[21] = (void*)&lrcTarget_0049627c;
@@ -229050,20 +216295,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7e60[34] = (void*)&lrcFn_006881e0;
     lrcVt_009e7e60[35] = (void*)&lrcFn_00688280;
     lrcVt_009e7e60[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7e60[37] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7e60[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7e60[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[39] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7e60[39] = (void*)&readResourceHandle;
     lrcVt_009e7e60[40] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7e60[41] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7e60[42] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7e60[41] = (void*)&pointChannelCount;
+    lrcVt_009e7e60[42] = (void*)&pointPropertyType;
     lrcVt_009e7e60[43] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7e60[44] = (void*)&lrcFn_007071cc;
     lrcVt_009e7e60[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7e60[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[47] = (void*)&lrcFn_00706770;
-    lrcVt_009e7e60[48] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7e60[47] = (void*)&emptyTrackTime;
+    lrcVt_009e7e60[48] = (void*)&emptyVector;
     lrcVt_009e7e60[49] = (void*)&lrcFn_00706790;
-    lrcVt_009e7e60[50] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7e60[50] = (void*)&nameOfempty;
     lrcVt_009e7e60[51] = (void*)&lrcFn_005e03c4;
     lrcVt_009e7e60[52] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7e60[53] = (void*)&lrcTarget_0049627c;
@@ -229082,20 +216327,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ee0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009e7ee0[3] = (void*)&lrcFn_00688280;
     lrcVt_009e7ee0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009e7ee0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009e7ee0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009e7ee0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ee0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_009e7ee0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ee0[8] = (void*)&lrcTarget_00525288;
-    lrcVt_009e7ee0[9] = (void*)&lrcFn_00806a7c;
-    lrcVt_009e7ee0[10] = (void*)&lrcFn_00806a84;
+    lrcVt_009e7ee0[9] = (void*)&pointChannelCount;
+    lrcVt_009e7ee0[10] = (void*)&pointPropertyType;
     lrcVt_009e7ee0[11] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ee0[12] = (void*)&lrcFn_007071cc;
     lrcVt_009e7ee0[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_009e7ee0[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ee0[15] = (void*)&lrcFn_00706770;
-    lrcVt_009e7ee0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009e7ee0[15] = (void*)&emptyTrackTime;
+    lrcVt_009e7ee0[16] = (void*)&emptyVector;
     lrcVt_009e7ee0[17] = (void*)&lrcFn_00706790;
-    lrcVt_009e7ee0[18] = (void*)&lrcFn_007067a4;
+    lrcVt_009e7ee0[18] = (void*)&nameOfempty;
     lrcVt_009e7ee0[19] = (void*)&lrcFn_005e03c4;
     lrcVt_009e7ee0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7ee0[21] = (void*)&lrcTarget_0049627c;
@@ -229119,7 +216364,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb5c0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009eb5c0[3] = (void*)&lrcFn_005ec2c8;
     lrcVt_009eb5c0[4] = (void*)&lrcFn_005ec578;
-    lrcVt_009eb5c0[5] = (void*)&lrcFn_005ec598;
+    lrcVt_009eb5c0[5] = (void*)&nameOfGuiVisualList;
     lrcVt_009eb5c0[6] = (void*)&raceMethod_005ec170;
     lrcVt_009eb5c0[7] = (void*)&lrcFn_005e111c;
     lrcVt_009eb5c0[8] = (void*)&raceMethod_005ffa30;
@@ -229162,7 +216407,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb5c0[45] = (void*)&lrcFn_005eee98;
     lrcVt_009eb5c0[46] = (void*)&lrcFn_005eeec8;
     lrcVt_009eb5c0[47] = (void*)&raceMethod_005eeeec;
-    lrcVt_009eb5c0[48] = (void*)&lrcFn_005eef14;
+    lrcVt_009eb5c0[48] = (void*)&setSelectionFlag;
     lrcVt_009eb5c0[49] = (void*)&raceMethod_005ef0e4;
     lrcVt_009eb5c0[50] = (void*)&lrcFn_005efcb4;
     lrcVt_009eb720[0] = (void*)&raceMethod_005ebb74;
@@ -229170,18 +216415,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb720[2] = (void*)&lrcFn_006881e0;
     lrcVt_009eb720[3] = (void*)&lrcFn_00688280;
     lrcVt_009eb720[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009eb720[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009eb720[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009eb720[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009eb720[7] = (void*)&lrcFn_005e9354;
+    lrcVt_009eb720[7] = (void*)&readGuiState;
     lrcVt_009eb720[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009eb720[9] = (void*)&raceMethod_005fd3fc;
+    lrcVt_009eb720[9] = (void*)&propertyCountTwentySeven;
     lrcVt_009eb720[10] = (void*)&raceMethod_005fd404;
     lrcVt_009eb720[11] = (void*)&raceMethod_005fd444;
     lrcVt_009eb720[12] = (void*)&lrcFn_007066f0;
     lrcVt_009eb720[13] = (void*)&raceMethod_005fd500;
     lrcVt_009eb720[14] = (void*)&raceMethod_005fd57c;
     lrcVt_009eb720[15] = (void*)&raceMethod_005fd59c;
-    lrcVt_009eb720[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009eb720[16] = (void*)&emptyVector;
     lrcVt_009eb720[17] = (void*)&lrcFn_00706790;
     lrcVt_009eb720[18] = (void*)&lrcFn_005df8e0;
     lrcVt_009eb720[19] = (void*)&raceMethod_005fd620;
@@ -229202,7 +216447,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ec4a0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009ec4a0[3] = (void*)&raceMethod_006001a0;
     lrcVt_009ec4a0[4] = (void*)&raceMethod_00600450;
-    lrcVt_009ec4a0[5] = (void*)&raceMethod_00600470;
+    lrcVt_009ec4a0[5] = (void*)&nameOfGuiButton;
     lrcVt_009ec4a0[6] = (void*)&raceMethod_00600478;
     lrcVt_009ec4a0[7] = (void*)&lrcFn_005e111c;
     lrcVt_009ec4a0[8] = (void*)&raceMethod_00604f6c;
@@ -229227,18 +216472,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ec560[2] = (void*)&lrcFn_006881e0;
     lrcVt_009ec560[3] = (void*)&lrcFn_00688280;
     lrcVt_009ec560[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009ec560[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009ec560[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009ec560[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009ec560[7] = (void*)&lrcFn_005e9354;
+    lrcVt_009ec560[7] = (void*)&readGuiState;
     lrcVt_009ec560[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009ec560[9] = (void*)&raceMethod_00602c48;
+    lrcVt_009ec560[9] = (void*)&propertyCountTwelve;
     lrcVt_009ec560[10] = (void*)&raceMethod_00602c50;
     lrcVt_009ec560[11] = (void*)&raceMethod_00602c7c;
     lrcVt_009ec560[12] = (void*)&lrcFn_007066f0;
     lrcVt_009ec560[13] = (void*)&raceMethod_00602dfc;
     lrcVt_009ec560[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009ec560[15] = (void*)&lrcFn_00706770;
-    lrcVt_009ec560[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009ec560[15] = (void*)&emptyTrackTime;
+    lrcVt_009ec560[16] = (void*)&emptyVector;
     lrcVt_009ec560[17] = (void*)&lrcFn_00706790;
     lrcVt_009ec560[18] = (void*)&raceMethod_00602cc0;
     lrcVt_009ec560[19] = (void*)&lrcFn_005df904;
@@ -229259,7 +216504,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ed9c0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_009ed9c0[3] = (void*)&raceMethod_0060ab70;
     lrcVt_009ed9c0[4] = (void*)&raceMethod_0060ae20;
-    lrcVt_009ed9c0[5] = (void*)&raceMethod_0060ae40;
+    lrcVt_009ed9c0[5] = (void*)&nameOfGuiNodeList;
     lrcVt_009ed9c0[6] = (void*)&raceMethod_0060aa20;
     lrcVt_009ed9c0[7] = (void*)&lrcFn_0060cd88;
     lrcVt_009ed9c0[8] = (void*)&lrcFn_0060d24c;
@@ -229283,18 +216528,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ed9c0[26] = (void*)&lrcFn_006881e0;
     lrcVt_009ed9c0[27] = (void*)&lrcFn_00688280;
     lrcVt_009ed9c0[28] = (void*)&lrcTarget_006881fc;
-    lrcVt_009ed9c0[29] = (void*)&lrcFn_005d3598;
+    lrcVt_009ed9c0[29] = (void*)&nameOfPropertiesAccess;
     lrcVt_009ed9c0[30] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009ed9c0[31] = (void*)&lrcFn_005e9354;
+    lrcVt_009ed9c0[31] = (void*)&readGuiState;
     lrcVt_009ed9c0[32] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009ed9c0[33] = (void*)&lrcFn_005df22c;
+    lrcVt_009ed9c0[33] = (void*)&propertyCountTen;
     lrcVt_009ed9c0[34] = (void*)&raceMethod_0060c6d4;
     lrcVt_009ed9c0[35] = (void*)&raceMethod_0060c6f4;
     lrcVt_009ed9c0[36] = (void*)&lrcFn_007066f0;
     lrcVt_009ed9c0[37] = (void*)&lrcFn_005df874;
     lrcVt_009ed9c0[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009ed9c0[39] = (void*)&lrcFn_00706770;
-    lrcVt_009ed9c0[40] = (void*)&lrcFn_0070677c;
+    lrcVt_009ed9c0[39] = (void*)&emptyTrackTime;
+    lrcVt_009ed9c0[40] = (void*)&emptyVector;
     lrcVt_009ed9c0[41] = (void*)&lrcFn_00706790;
     lrcVt_009ed9c0[42] = (void*)&lrcFn_005df8e0;
     lrcVt_009ed9c0[43] = (void*)&raceMethod_0060c71c;
@@ -229315,18 +216560,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eda20[2] = (void*)&lrcFn_006881e0;
     lrcVt_009eda20[3] = (void*)&lrcFn_00688280;
     lrcVt_009eda20[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009eda20[5] = (void*)&lrcFn_005d3598;
+    lrcVt_009eda20[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_009eda20[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009eda20[7] = (void*)&lrcFn_005e9354;
+    lrcVt_009eda20[7] = (void*)&readGuiState;
     lrcVt_009eda20[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009eda20[9] = (void*)&lrcFn_005df22c;
+    lrcVt_009eda20[9] = (void*)&propertyCountTen;
     lrcVt_009eda20[10] = (void*)&raceMethod_0060c6d4;
     lrcVt_009eda20[11] = (void*)&raceMethod_0060c6f4;
     lrcVt_009eda20[12] = (void*)&lrcFn_007066f0;
     lrcVt_009eda20[13] = (void*)&lrcFn_005df874;
     lrcVt_009eda20[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009eda20[15] = (void*)&lrcFn_00706770;
-    lrcVt_009eda20[16] = (void*)&lrcFn_0070677c;
+    lrcVt_009eda20[15] = (void*)&emptyTrackTime;
+    lrcVt_009eda20[16] = (void*)&emptyVector;
     lrcVt_009eda20[17] = (void*)&lrcFn_00706790;
     lrcVt_009eda20[18] = (void*)&lrcFn_005df8e0;
     lrcVt_009eda20[19] = (void*)&raceMethod_0060c71c;
@@ -229350,14 +216595,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009f95e8[2] = (void*)&lrcFn_006881e0;
     lrcVt_009f95e8[3] = (void*)&lrcFn_00688280;
     lrcVt_009f95e8[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009f95e8[5] = (void*)&raceMethod_0068897c;
+    lrcVt_009f95e8[5] = (void*)&nameOfNameMapCI;
     lrcVt_009f95e8[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009f9620[0] = (void*)&raceMethod_00688300;
     lrcVt_009f9620[1] = (void*)&lrcTarget_00453994;
     lrcVt_009f9620[2] = (void*)&lrcFn_006881e0;
     lrcVt_009f9620[3] = (void*)&lrcFn_00688280;
     lrcVt_009f9620[4] = (void*)&raceMethod_0068898c;
-    lrcVt_009f9620[5] = (void*)&raceMethod_00688984;
+    lrcVt_009f9620[5] = (void*)&nameOfDynamicRenderableSceneResource;
     lrcVt_009f9620[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009f9620[7] = (void*)&raceMethod_00688b38;
     lrcVt_009f9620[8] = (void*)&raceMethod_006890d8;
@@ -229375,23 +216620,23 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009fa3b0[2] = (void*)&lrcFn_006881e0;
     lrcVt_009fa3b0[3] = (void*)&lrcFn_00688280;
     lrcVt_009fa3b0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_009fa3b0[5] = (void*)&lrcFn_00688220;
+    lrcVt_009fa3b0[5] = (void*)&nameOfDObject;
     lrcVt_009fa3b0[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_009fdc80[0] = (void*)&lrcFn_00739e80;
     lrcVt_009fdc80[1] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009fdc80[2] = (void*)&lrcTarget_00453994;
-    lrcVt_009fdc80[3] = (void*)&lrcFn_006c4f7c;
+    lrcVt_009fdc80[3] = (void*)&clipMeshClass;
     lrcVt_009fdc80[4] = (void*)&lrcFn_006c4f90;
     lrcVt_009fdc80[5] = (void*)&lrcFn_006c6f1c;
-    lrcVt_009fdc80[6] = (void*)&lrcFn_0048fda0;
-    lrcVt_009fdc80[7] = (void*)&lrcFn_0048fda0;
+    lrcVt_009fdc80[6] = (void*)&acceptSceneRequest;
+    lrcVt_009fdc80[7] = (void*)&acceptSceneRequest;
     lrcVt_009fdc80[8] = (void*)&lrcTarget_0049627c;
     lrcVt_009fdc80[9] = (void*)&lrcFn_006c4fe4;
     lrcVt_009fdc80[10] = (void*)&lrcFn_006c523c;
     lrcVt_009fdc80[11] = (void*)&lrcFn_006c5314;
     lrcVt_009fdc80[12] = (void*)&lrcTarget_00772858;
-    lrcVt_009fdc80[13] = (void*)&lrcFn_006c5554;
-    lrcVt_009fdc80[14] = (void*)&lrcFn_006c5558;
+    lrcVt_009fdc80[13] = (void*)&moduleTime;
+    lrcVt_009fdc80[14] = (void*)&moduleFrameTime;
     lrcVt_009fdc80[15] = (void*)&lrcFn_006c6790;
     lrcVt_009fdc80[16] = (void*)&lrcFn_006c5d9c;
     lrcVt_009fdc80[17] = (void*)&lrcFn_006c5560;
@@ -229401,7 +216646,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a02dd8[3] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a02dd8[4] = (void*)&lrcFn_005c9c98;
     lrcVt_00a02dd8[5] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_00a02dd8[6] = (void*)&lrcFn_005c9e1c;
+    lrcVt_00a02dd8[6] = (void*)&nameOfEventHandlerHub;
     lrcVt_00a02dd8[7] = (void*)&lrcFn_005c9e24;
     lrcVt_00a02dd8[8] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a02ddc[0] = (void*)&raceMethod_006fe0b8;
@@ -229409,7 +216654,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a02ddc[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a02ddc[3] = (void*)&lrcFn_005c9c98;
     lrcVt_00a02ddc[4] = (void*)&lrcTarget_005c9dfc;
-    lrcVt_00a02ddc[5] = (void*)&lrcFn_005c9e1c;
+    lrcVt_00a02ddc[5] = (void*)&nameOfEventHandlerHub;
     lrcVt_00a02ddc[6] = (void*)&lrcFn_005c9e24;
     lrcVt_00a02ddc[7] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a0fabc[0] = (void*)&raceMethod_007a1810;
@@ -229608,7 +216853,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a10260[4] = (void*)&raceMethod_007a86c8;
     lrcVt_00a10260[5] = (void*)&raceMethod_007a8710;
     lrcVt_00a10260[6] = (void*)&raceMethod_007a87ac;
-    lrcVt_00a10260[7] = (void*)&raceMethod_007a8814;
+    lrcVt_00a10260[7] = (void*)&hasAllocationCapacity;
     lrcVt_00a10260[8] = (void*)&raceMethod_007a882c;
     lrcVt_00a10260[9] = (void*)&raceMethod_007a8734;
     lrcVt_00a13208[0] = (void*)&lrcFn_008013ec;
@@ -229625,8 +216870,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13208[11] = (void*)&_purecall;
     lrcVt_00a13208[12] = (void*)&_purecall;
     lrcVt_00a13208[13] = (void*)&_purecall;
-    lrcVt_00a13208[14] = (void*)&lrcFn_00801504;
-    lrcVt_00a13208[15] = (void*)&lrcFn_0080150c;
+    lrcVt_00a13208[14] = (void*)&movingPointActorClass;
+    lrcVt_00a13208[15] = (void*)&nameOfCutSceneMovingPointActor;
     lrcVt_00a13208[16] = (void*)&lrcFn_008014cc;
     lrcVt_00a13208[17] = (void*)&lrcFn_00801514;
     lrcVt_00a13208[18] = (void*)&lrcFn_00801528;
@@ -229643,10 +216888,10 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13208[29] = (void*)&lrcFn_008008c8;
     lrcVt_00a13208[30] = (void*)&lrcFn_008015e4;
     lrcVt_00a13208[31] = (void*)&lrcFn_008015fc;
-    lrcVt_00a13208[32] = (void*)&lrcFn_0080161c;
+    lrcVt_00a13208[32] = (void*)&readActorTime;
     lrcVt_00a13208[33] = (void*)&lrcFn_00808e64;
     lrcVt_00a13208[34] = (void*)&lrcFn_00808e7c;
-    lrcVt_00a13208[35] = (void*)&lrcFn_004c50d0;
+    lrcVt_00a13208[35] = (void*)&setEffectParameter;
     lrcVt_00a13220[0] = (void*)&lrcFn_008013ec;
     lrcVt_00a13220[1] = (void*)&_purecall;
     lrcVt_00a13220[2] = (void*)&_purecall;
@@ -229655,8 +216900,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13220[5] = (void*)&_purecall;
     lrcVt_00a13220[6] = (void*)&_purecall;
     lrcVt_00a13220[7] = (void*)&_purecall;
-    lrcVt_00a13220[8] = (void*)&lrcFn_00801504;
-    lrcVt_00a13220[9] = (void*)&lrcFn_0080150c;
+    lrcVt_00a13220[8] = (void*)&movingPointActorClass;
+    lrcVt_00a13220[9] = (void*)&nameOfCutSceneMovingPointActor;
     lrcVt_00a13220[10] = (void*)&lrcFn_008014cc;
     lrcVt_00a13220[11] = (void*)&lrcFn_00801514;
     lrcVt_00a13220[12] = (void*)&lrcFn_00801528;
@@ -229673,13 +216918,13 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13220[23] = (void*)&lrcFn_008008c8;
     lrcVt_00a13220[24] = (void*)&lrcFn_008015e4;
     lrcVt_00a13220[25] = (void*)&lrcFn_008015fc;
-    lrcVt_00a13220[26] = (void*)&lrcFn_0080161c;
+    lrcVt_00a13220[26] = (void*)&readActorTime;
     lrcVt_00a13220[27] = (void*)&lrcFn_00808e64;
     lrcVt_00a13220[28] = (void*)&lrcFn_00808e7c;
-    lrcVt_00a13220[29] = (void*)&lrcFn_004c50d0;
+    lrcVt_00a13220[29] = (void*)&setEffectParameter;
     lrcVt_00a132e8[0] = (void*)&lrcFn_00801404;
     lrcVt_00a132e8[1] = (void*)&lrcTarget_00401db0;
-    lrcVt_00a132e8[2] = (void*)&lrcFn_00801bd4;
+    lrcVt_00a132e8[2] = (void*)&matchesPointId;
     lrcVt_00a132e8[3] = (void*)&lrcFn_00801be8;
     lrcVt_00a132e8[4] = (void*)&lrcFn_00801c08;
     lrcVt_00a132e8[5] = (void*)&lrcFn_00801c30;
@@ -229691,7 +216936,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13c88[3] = (void*)&lrcFn_00803e0c;
     lrcVt_00a13c88[4] = (void*)&lrcFn_00803a9c;
     lrcVt_00a13c88[5] = (void*)&lrcTarget_00772858;
-    lrcVt_00a13c88[6] = (void*)&lrcFn_005447e4;
+    lrcVt_00a13c88[6] = (void*)&setClientParameter;
     lrcVt_00a13c88[7] = (void*)&_purecall;
     lrcVt_00a13c88[8] = (void*)&_purecall;
     lrcVt_00a13c88[9] = (void*)&lrcTarget_0048fda8;
@@ -229704,7 +216949,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13c88[16] = (void*)&lrcFn_0080076c;
     lrcVt_00a13c98[0] = (void*)&lrcFn_00803a9c;
     lrcVt_00a13c98[1] = (void*)&lrcTarget_00772858;
-    lrcVt_00a13c98[2] = (void*)&lrcFn_005447e4;
+    lrcVt_00a13c98[2] = (void*)&setClientParameter;
     lrcVt_00a13c98[3] = (void*)&_purecall;
     lrcVt_00a13c98[4] = (void*)&_purecall;
     lrcVt_00a13c98[5] = (void*)&lrcTarget_0048fda8;
@@ -229720,9 +216965,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a13ce0[3] = (void*)&lrcFn_00688280;
     lrcVt_00a13ce0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13ce0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13ce0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13ce0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13ce0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13ce0[7] = (void*)&readResourceHandle;
     lrcVt_00a13ce0[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13ce0[9] = (void*)&lrcTarget_00803f64;
     lrcVt_00a13ce0[10] = (void*)&lrcFn_00806d84;
@@ -229730,8 +216975,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a13ce0[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13ce0[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13ce0[15] = (void*)&lrcFn_00706770;
-    lrcVt_00a13ce0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13ce0[15] = (void*)&emptyTrackTime;
+    lrcVt_00a13ce0[16] = (void*)&emptyVector;
     lrcVt_00a13ce0[17] = (void*)&lrcFn_00706790;
     lrcVt_00a13ce0[18] = (void*)&lrcFn_00806dcc;
     lrcVt_00a13ce0[19] = (void*)&lrcTarget_0048fda8;
@@ -229755,17 +217000,17 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[37] = (void*)&lrcFn_00806fd4;
     lrcVt_00a13ce0[38] = (void*)&lrcFn_00807008;
     lrcVt_00a13ce0[39] = (void*)&lrcFn_0080703c;
-    lrcVt_00a13ce0[40] = (void*)&lrcFn_00803f6c;
+    lrcVt_00a13ce0[40] = (void*)&setSecondFlag;
     lrcVt_00a13ce0[41] = (void*)&lrcFn_00803f78;
     lrcVt_00a13ce0[42] = (void*)&lrcFn_00803f8c;
     lrcVt_00a13ce0[43] = (void*)&lrcFn_00803fa4;
     lrcVt_00a13ce0[44] = (void*)&lrcFn_00803fc4;
-    lrcVt_00a13ce0[45] = (void*)&lrcFn_00803fe4;
-    lrcVt_00a13ce0[46] = (void*)&lrcFn_00803fe8;
-    lrcVt_00a13ce0[47] = (void*)&lrcFn_00803fec;
-    lrcVt_00a13ce0[48] = (void*)&lrcFn_00803ff4;
-    lrcVt_00a13ce0[49] = (void*)&lrcFn_0080730c;
-    lrcVt_00a13ce0[50] = (void*)&lrcFn_00807314;
+    lrcVt_00a13ce0[45] = (void*)&readStartValue;
+    lrcVt_00a13ce0[46] = (void*)&readEndValue;
+    lrcVt_00a13ce0[47] = (void*)&readFirstFlag;
+    lrcVt_00a13ce0[48] = (void*)&readSecondFlag;
+    lrcVt_00a13ce0[49] = (void*)&cutScenePointClass;
+    lrcVt_00a13ce0[50] = (void*)&nameOfCutScenePoint;
     lrcVt_00a13ce0[51] = (void*)&lrcFn_0080731c;
     lrcVt_00a13ce0[52] = (void*)&lrcFn_00807354;
     lrcVt_00a13ce0[53] = (void*)&lrcFn_00807468;
@@ -229776,9 +217021,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[58] = (void*)&lrcFn_006881e0;
     lrcVt_00a13ce0[59] = (void*)&lrcFn_00688280;
     lrcVt_00a13ce0[60] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13ce0[61] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13ce0[61] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13ce0[62] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13ce0[63] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13ce0[63] = (void*)&readResourceHandle;
     lrcVt_00a13d60[0] = (void*)&lrcFn_0080397c;
     lrcVt_00a13d60[1] = (void*)&lrcFn_00806e68;
     lrcVt_00a13d60[2] = (void*)&lrcFn_00806f24;
@@ -229787,17 +217032,17 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13d60[5] = (void*)&lrcFn_00806fd4;
     lrcVt_00a13d60[6] = (void*)&lrcFn_00807008;
     lrcVt_00a13d60[7] = (void*)&lrcFn_0080703c;
-    lrcVt_00a13d60[8] = (void*)&lrcFn_00803f6c;
+    lrcVt_00a13d60[8] = (void*)&setSecondFlag;
     lrcVt_00a13d60[9] = (void*)&lrcFn_00803f78;
     lrcVt_00a13d60[10] = (void*)&lrcFn_00803f8c;
     lrcVt_00a13d60[11] = (void*)&lrcFn_00803fa4;
     lrcVt_00a13d60[12] = (void*)&lrcFn_00803fc4;
-    lrcVt_00a13d60[13] = (void*)&lrcFn_00803fe4;
-    lrcVt_00a13d60[14] = (void*)&lrcFn_00803fe8;
-    lrcVt_00a13d60[15] = (void*)&lrcFn_00803fec;
-    lrcVt_00a13d60[16] = (void*)&lrcFn_00803ff4;
-    lrcVt_00a13d60[17] = (void*)&lrcFn_0080730c;
-    lrcVt_00a13d60[18] = (void*)&lrcFn_00807314;
+    lrcVt_00a13d60[13] = (void*)&readStartValue;
+    lrcVt_00a13d60[14] = (void*)&readEndValue;
+    lrcVt_00a13d60[15] = (void*)&readFirstFlag;
+    lrcVt_00a13d60[16] = (void*)&readSecondFlag;
+    lrcVt_00a13d60[17] = (void*)&cutScenePointClass;
+    lrcVt_00a13d60[18] = (void*)&nameOfCutScenePoint;
     lrcVt_00a13d60[19] = (void*)&lrcFn_0080731c;
     lrcVt_00a13d60[20] = (void*)&lrcFn_00807354;
     lrcVt_00a13d60[21] = (void*)&lrcFn_00807468;
@@ -229808,9 +217053,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13d60[26] = (void*)&lrcFn_006881e0;
     lrcVt_00a13d60[27] = (void*)&lrcFn_00688280;
     lrcVt_00a13d60[28] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13d60[29] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13d60[29] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13d60[30] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13d60[31] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13d60[31] = (void*)&readResourceHandle;
     lrcVt_00a13d60[32] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13d60[33] = (void*)&lrcTarget_008076ec;
     lrcVt_00a13d60[34] = (void*)&lrcFn_008076f4;
@@ -229840,17 +217085,17 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13d60[58] = (void*)&lrcFn_006881e0;
     lrcVt_00a13d60[59] = (void*)&lrcFn_00688280;
     lrcVt_00a13d60[60] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13d60[61] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13d60[61] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13d60[62] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13d60[63] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13d60[63] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[0] = (void*)&lrcFn_00803b94;
     lrcVt_00a13dc0[1] = (void*)&lrcTarget_00453994;
     lrcVt_00a13dc0[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a13dc0[3] = (void*)&lrcFn_00688280;
     lrcVt_00a13dc0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13dc0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13dc0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13dc0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13dc0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13dc0[7] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13dc0[9] = (void*)&lrcTarget_008076ec;
     lrcVt_00a13dc0[10] = (void*)&lrcFn_008076f4;
@@ -229880,18 +217125,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13dc0[34] = (void*)&lrcFn_006881e0;
     lrcVt_00a13dc0[35] = (void*)&lrcFn_00688280;
     lrcVt_00a13dc0[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13dc0[37] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13dc0[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13dc0[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13dc0[39] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13dc0[39] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[40] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13dc0[41] = (void*)&lrcFn_00806bbc;
+    lrcVt_00a13dc0[41] = (void*)&pointPropertyCount;
     lrcVt_00a13dc0[42] = (void*)&lrcFn_00808ecc;
     lrcVt_00a13dc0[43] = (void*)&lrcFn_00808f18;
     lrcVt_00a13dc0[44] = (void*)&lrcFn_007066f0;
     lrcVt_00a13dc0[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13dc0[46] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13dc0[47] = (void*)&lrcFn_00806bc4;
-    lrcVt_00a13dc0[48] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13dc0[48] = (void*)&emptyVector;
     lrcVt_00a13dc0[49] = (void*)&lrcFn_00706790;
     lrcVt_00a13dc0[50] = (void*)&lrcFn_00808fb4;
     lrcVt_00a13dc0[51] = (void*)&lrcTarget_0048fda8;
@@ -229912,18 +217157,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13e40[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a13e40[3] = (void*)&lrcFn_00688280;
     lrcVt_00a13e40[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13e40[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13e40[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13e40[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13e40[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13e40[7] = (void*)&readResourceHandle;
     lrcVt_00a13e40[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13e40[9] = (void*)&lrcFn_00806bbc;
+    lrcVt_00a13e40[9] = (void*)&pointPropertyCount;
     lrcVt_00a13e40[10] = (void*)&lrcFn_00808ecc;
     lrcVt_00a13e40[11] = (void*)&lrcFn_00808f18;
     lrcVt_00a13e40[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a13e40[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13e40[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13e40[15] = (void*)&lrcFn_00806bc4;
-    lrcVt_00a13e40[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13e40[16] = (void*)&emptyVector;
     lrcVt_00a13e40[17] = (void*)&lrcFn_00706790;
     lrcVt_00a13e40[18] = (void*)&lrcFn_00808fb4;
     lrcVt_00a13e40[19] = (void*)&lrcTarget_0048fda8;
@@ -229944,18 +217189,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13e40[34] = (void*)&lrcFn_006881e0;
     lrcVt_00a13e40[35] = (void*)&lrcFn_00688280;
     lrcVt_00a13e40[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13e40[37] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13e40[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13e40[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13e40[39] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13e40[39] = (void*)&readResourceHandle;
     lrcVt_00a13e40[40] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13e40[41] = (void*)&lrcFn_00808e9c;
+    lrcVt_00a13e40[41] = (void*)&keyPropertyCount;
     lrcVt_00a13e40[42] = (void*)&lrcFn_00808ea4;
     lrcVt_00a13e40[43] = (void*)&lrcFn_00808ef0;
     lrcVt_00a13e40[44] = (void*)&lrcFn_007066f0;
     lrcVt_00a13e40[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13e40[46] = (void*)&lrcFn_00808f48;
     lrcVt_00a13e40[47] = (void*)&lrcFn_00806bc4;
-    lrcVt_00a13e40[48] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13e40[48] = (void*)&emptyVector;
     lrcVt_00a13e40[49] = (void*)&lrcFn_00706790;
     lrcVt_00a13e40[50] = (void*)&lrcFn_00808f84;
     lrcVt_00a13e40[51] = (void*)&lrcTarget_0048fda8;
@@ -229976,18 +217221,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ec0[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a13ec0[3] = (void*)&lrcFn_00688280;
     lrcVt_00a13ec0[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13ec0[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13ec0[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13ec0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13ec0[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13ec0[7] = (void*)&readResourceHandle;
     lrcVt_00a13ec0[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13ec0[9] = (void*)&lrcFn_00808e9c;
+    lrcVt_00a13ec0[9] = (void*)&keyPropertyCount;
     lrcVt_00a13ec0[10] = (void*)&lrcFn_00808ea4;
     lrcVt_00a13ec0[11] = (void*)&lrcFn_00808ef0;
     lrcVt_00a13ec0[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a13ec0[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13ec0[14] = (void*)&lrcFn_00808f48;
     lrcVt_00a13ec0[15] = (void*)&lrcFn_00806bc4;
-    lrcVt_00a13ec0[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13ec0[16] = (void*)&emptyVector;
     lrcVt_00a13ec0[17] = (void*)&lrcFn_00706790;
     lrcVt_00a13ec0[18] = (void*)&lrcFn_00808f84;
     lrcVt_00a13ec0[19] = (void*)&lrcTarget_0048fda8;
@@ -230005,9 +217250,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ec0[31] = (void*)&lrcFn_005d36fc;
     lrcVt_00a13ec0[32] = (void*)&lrcFn_00803c78;
     lrcVt_00a13ec0[33] = (void*)&lrcTarget_00772858;
-    lrcVt_00a13ec0[34] = (void*)&lrcFn_005447e4;
-    lrcVt_00a13ec0[35] = (void*)&lrcFn_0080418c;
-    lrcVt_00a13ec0[36] = (void*)&lrcFn_00804194;
+    lrcVt_00a13ec0[34] = (void*)&setClientParameter;
+    lrcVt_00a13ec0[35] = (void*)&movingPointActionClass;
+    lrcVt_00a13ec0[36] = (void*)&nameOfCutSceneMovingPointAction;
     lrcVt_00a13ec0[37] = (void*)&lrcFn_00804154;
     lrcVt_00a13ec0[38] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13ec0[39] = (void*)&lrcTarget_00492ed0;
@@ -230018,9 +217263,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ec0[44] = (void*)&lrcFn_0080076c;
     lrcVt_00a13f40[0] = (void*)&lrcFn_00803c78;
     lrcVt_00a13f40[1] = (void*)&lrcTarget_00772858;
-    lrcVt_00a13f40[2] = (void*)&lrcFn_005447e4;
-    lrcVt_00a13f40[3] = (void*)&lrcFn_0080418c;
-    lrcVt_00a13f40[4] = (void*)&lrcFn_00804194;
+    lrcVt_00a13f40[2] = (void*)&setClientParameter;
+    lrcVt_00a13f40[3] = (void*)&movingPointActionClass;
+    lrcVt_00a13f40[4] = (void*)&nameOfCutSceneMovingPointAction;
     lrcVt_00a13f40[5] = (void*)&lrcFn_00804154;
     lrcVt_00a13f40[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13f40[7] = (void*)&lrcTarget_00492ed0;
@@ -230034,20 +217279,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13f80[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a13f80[3] = (void*)&lrcFn_00688280;
     lrcVt_00a13f80[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13f80[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13f80[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13f80[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13f80[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13f80[7] = (void*)&readResourceHandle;
     lrcVt_00a13f80[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13f80[9] = (void*)&lrcFn_00806bbc;
+    lrcVt_00a13f80[9] = (void*)&pointPropertyCount;
     lrcVt_00a13f80[10] = (void*)&lrcFn_00809248;
     lrcVt_00a13f80[11] = (void*)&lrcFn_00809278;
     lrcVt_00a13f80[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a13f80[13] = (void*)&lrcFn_008092c4;
     lrcVt_00a13f80[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13f80[15] = (void*)&lrcFn_008092a8;
-    lrcVt_00a13f80[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13f80[16] = (void*)&emptyVector;
     lrcVt_00a13f80[17] = (void*)&lrcFn_00706790;
-    lrcVt_00a13f80[18] = (void*)&lrcFn_007067a4;
+    lrcVt_00a13f80[18] = (void*)&nameOfempty;
     lrcVt_00a13f80[19] = (void*)&lrcFn_00809320;
     lrcVt_00a13f80[20] = (void*)&lrcFn_008092fc;
     lrcVt_00a13f80[21] = (void*)&lrcTarget_0049627c;
@@ -230066,20 +217311,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13f80[34] = (void*)&lrcFn_006881e0;
     lrcVt_00a13f80[35] = (void*)&lrcFn_00688280;
     lrcVt_00a13f80[36] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a13f80[37] = (void*)&lrcFn_005d3598;
+    lrcVt_00a13f80[37] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a13f80[38] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13f80[39] = (void*)&lrcFn_005022f4;
+    lrcVt_00a13f80[39] = (void*)&readResourceHandle;
     lrcVt_00a13f80[40] = (void*)&lrcTarget_00525288;
-    lrcVt_00a13f80[41] = (void*)&lrcFn_00806a7c;
-    lrcVt_00a13f80[42] = (void*)&lrcFn_00806a84;
+    lrcVt_00a13f80[41] = (void*)&pointChannelCount;
+    lrcVt_00a13f80[42] = (void*)&pointPropertyType;
     lrcVt_00a13f80[43] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13f80[44] = (void*)&lrcFn_007071cc;
     lrcVt_00a13f80[45] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a13f80[46] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13f80[47] = (void*)&lrcFn_00706770;
-    lrcVt_00a13f80[48] = (void*)&lrcFn_0070677c;
+    lrcVt_00a13f80[47] = (void*)&emptyTrackTime;
+    lrcVt_00a13f80[48] = (void*)&emptyVector;
     lrcVt_00a13f80[49] = (void*)&lrcFn_00706790;
-    lrcVt_00a13f80[50] = (void*)&lrcFn_007067a4;
+    lrcVt_00a13f80[50] = (void*)&nameOfempty;
     lrcVt_00a13f80[51] = (void*)&lrcFn_00806a8c;
     lrcVt_00a13f80[52] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13f80[53] = (void*)&lrcTarget_0049627c;
@@ -230098,20 +217343,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a14000[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a14000[3] = (void*)&lrcFn_00688280;
     lrcVt_00a14000[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a14000[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a14000[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a14000[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a14000[7] = (void*)&lrcFn_005022f4;
+    lrcVt_00a14000[7] = (void*)&readResourceHandle;
     lrcVt_00a14000[8] = (void*)&lrcTarget_00525288;
-    lrcVt_00a14000[9] = (void*)&lrcFn_00806a7c;
-    lrcVt_00a14000[10] = (void*)&lrcFn_00806a84;
+    lrcVt_00a14000[9] = (void*)&pointChannelCount;
+    lrcVt_00a14000[10] = (void*)&pointPropertyType;
     lrcVt_00a14000[11] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a14000[12] = (void*)&lrcFn_007071cc;
     lrcVt_00a14000[13] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a14000[14] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a14000[15] = (void*)&lrcFn_00706770;
-    lrcVt_00a14000[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a14000[15] = (void*)&emptyTrackTime;
+    lrcVt_00a14000[16] = (void*)&emptyVector;
     lrcVt_00a14000[17] = (void*)&lrcFn_00706790;
-    lrcVt_00a14000[18] = (void*)&lrcFn_007067a4;
+    lrcVt_00a14000[18] = (void*)&nameOfempty;
     lrcVt_00a14000[19] = (void*)&lrcFn_00806a8c;
     lrcVt_00a14000[20] = (void*)&lrcTarget_0049627c;
     lrcVt_00a14000[21] = (void*)&lrcTarget_0049627c;
@@ -230137,16 +217382,16 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a1f09c[9] = (void*)&lrcFn_00881a60;
     lrcVt_00a1f09c[10] = (void*)&lrcFn_0083d744;
     lrcVt_00a1f09c[11] = (void*)&lrcFn_0083d8a8;
-    lrcVt_00a1f09c[12] = (void*)&lrcFn_0083d8c8;
+    lrcVt_00a1f09c[12] = (void*)&nameOfGuiTilerVisual;
     lrcVt_00a1f09c[13] = (void*)&lrcFn_0083d8d0;
     lrcVt_00a1fc80[0] = (void*)&lrcFn_008819a0;
     lrcVt_00a1fc80[1] = (void*)&lrcTarget_00453994;
     lrcVt_00a1fc80[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a1fc80[3] = (void*)&lrcFn_00688280;
     lrcVt_00a1fc80[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a1fc80[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a1fc80[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a1fc80[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a1fc80[7] = (void*)&lrcFn_005e9354;
+    lrcVt_00a1fc80[7] = (void*)&readGuiState;
     lrcVt_00a1fc80[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a1fc80[9] = (void*)&lrcTarget_008076ec;
     lrcVt_00a1fc80[10] = (void*)&lrcFn_0088274c;
@@ -230154,8 +217399,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a1fc80[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a1fc80[13] = (void*)&lrcFn_005e0490;
     lrcVt_00a1fc80[14] = (void*)&lrcFn_00882814;
-    lrcVt_00a1fc80[15] = (void*)&lrcFn_00706770;
-    lrcVt_00a1fc80[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a1fc80[15] = (void*)&emptyTrackTime;
+    lrcVt_00a1fc80[16] = (void*)&emptyVector;
     lrcVt_00a1fc80[17] = (void*)&lrcFn_008827e8;
     lrcVt_00a1fc80[18] = (void*)&lrcFn_008827b4;
     lrcVt_00a1fc80[19] = (void*)&lrcFn_0088285c;
@@ -230181,7 +217426,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a202c0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a202c0[3] = (void*)&lrcFn_008836f0;
     lrcVt_00a202c0[4] = (void*)&lrcFn_00883a44;
-    lrcVt_00a202c0[5] = (void*)&lrcFn_00883a64;
+    lrcVt_00a202c0[5] = (void*)&nameOfGuiPropEdit;
     lrcVt_00a202c0[6] = (void*)&lrcFn_008835a0;
     lrcVt_00a202c0[7] = (void*)&lrcFn_0060cd88;
     lrcVt_00a202c0[8] = (void*)&lrcFn_0060d24c;
@@ -230213,7 +217458,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20d08[10] = (void*)&lrcFn_0088c28c;
     lrcVt_00a20d08[11] = (void*)&lrcFn_0088a0e8;
     lrcVt_00a20d08[12] = (void*)&lrcFn_0088a24c;
-    lrcVt_00a20d08[13] = (void*)&lrcFn_0088a26c;
+    lrcVt_00a20d08[13] = (void*)&nameOfGuiTextureTextVisual;
     lrcVt_00a20d08[14] = (void*)&lrcFn_0088a274;
     lrcVt_00a20d08[15] = (void*)&lrcFn_0088c08c;
     lrcVt_00a20d0c[0] = (void*)&lrcFn_008874f4;
@@ -230228,7 +217473,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20d0c[9] = (void*)&lrcFn_0088c28c;
     lrcVt_00a20d0c[10] = (void*)&lrcFn_0088a0e8;
     lrcVt_00a20d0c[11] = (void*)&lrcFn_0088a24c;
-    lrcVt_00a20d0c[12] = (void*)&lrcFn_0088a26c;
+    lrcVt_00a20d0c[12] = (void*)&nameOfGuiTextureTextVisual;
     lrcVt_00a20d0c[13] = (void*)&lrcFn_0088a274;
     lrcVt_00a20d0c[14] = (void*)&lrcFn_0088c08c;
     lrcVt_00a20d60[0] = (void*)&lrcFn_008875fc;
@@ -230236,18 +217481,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20d60[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a20d60[3] = (void*)&lrcFn_00688280;
     lrcVt_00a20d60[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a20d60[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a20d60[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a20d60[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a20d60[7] = (void*)&lrcFn_005e9354;
+    lrcVt_00a20d60[7] = (void*)&readGuiState;
     lrcVt_00a20d60[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a20d60[9] = (void*)&lrcFn_0088c984;
+    lrcVt_00a20d60[9] = (void*)&morphPropertyCount;
     lrcVt_00a20d60[10] = (void*)&lrcFn_0088c98c;
     lrcVt_00a20d60[11] = (void*)&lrcFn_0088c9d8;
     lrcVt_00a20d60[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a20d60[13] = (void*)&lrcFn_005e0490;
     lrcVt_00a20d60[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a20d60[15] = (void*)&lrcFn_0088ca34;
-    lrcVt_00a20d60[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a20d60[16] = (void*)&emptyVector;
     lrcVt_00a20d60[17] = (void*)&lrcFn_0088ca64;
     lrcVt_00a20d60[18] = (void*)&lrcFn_0088ca90;
     lrcVt_00a20d60[19] = (void*)&lrcFn_0088cb00;
@@ -230271,29 +217516,29 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21108[5] = (void*)&lrcFn_0088e2f0;
     lrcVt_00a21108[6] = (void*)&lrcFn_005e7600;
     lrcVt_00a21108[7] = (void*)&lrcFn_005e7698;
-    lrcVt_00a21108[8] = (void*)&lrcFn_0088dfb0;
+    lrcVt_00a21108[8] = (void*)&setVisualParameter;
     lrcVt_00a21108[9] = (void*)&lrcFn_0088e4d0;
     lrcVt_00a21108[10] = (void*)&lrcFn_0088dfc0;
     lrcVt_00a21108[11] = (void*)&lrcFn_0088e124;
-    lrcVt_00a21108[12] = (void*)&lrcFn_0088e144;
+    lrcVt_00a21108[12] = (void*)&nameOfGuiMorphingVisual;
     lrcVt_00a21108[13] = (void*)&lrcFn_0088e14c;
     lrcVt_00a21108[14] = (void*)&lrcFn_0088def0;
     lrcVt_00a21108[15] = (void*)&lrcTarget_00453994;
     lrcVt_00a21108[16] = (void*)&lrcFn_006881e0;
     lrcVt_00a21108[17] = (void*)&lrcFn_00688280;
     lrcVt_00a21108[18] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a21108[19] = (void*)&lrcFn_005d3598;
+    lrcVt_00a21108[19] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a21108[20] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a21108[21] = (void*)&lrcFn_005e9354;
+    lrcVt_00a21108[21] = (void*)&readGuiState;
     lrcVt_00a21108[22] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a21108[23] = (void*)&lrcFn_0080a8cc;
+    lrcVt_00a21108[23] = (void*)&curvePropertyCount;
     lrcVt_00a21108[24] = (void*)&lrcFn_0088f400;
     lrcVt_00a21108[25] = (void*)&lrcFn_0088f41c;
     lrcVt_00a21108[26] = (void*)&lrcFn_007066f0;
     lrcVt_00a21108[27] = (void*)&lrcFn_005e0490;
     lrcVt_00a21108[28] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a21108[29] = (void*)&lrcFn_0088f438;
-    lrcVt_00a21108[30] = (void*)&lrcFn_0070677c;
+    lrcVt_00a21108[30] = (void*)&emptyVector;
     lrcVt_00a21108[31] = (void*)&lrcFn_00706790;
     lrcVt_00a21108[32] = (void*)&lrcFn_005e04b0;
     lrcVt_00a21108[33] = (void*)&lrcFn_005e04d4;
@@ -230314,18 +217559,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21140[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a21140[3] = (void*)&lrcFn_00688280;
     lrcVt_00a21140[4] = (void*)&lrcTarget_006881fc;
-    lrcVt_00a21140[5] = (void*)&lrcFn_005d3598;
+    lrcVt_00a21140[5] = (void*)&nameOfPropertiesAccess;
     lrcVt_00a21140[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a21140[7] = (void*)&lrcFn_005e9354;
+    lrcVt_00a21140[7] = (void*)&readGuiState;
     lrcVt_00a21140[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a21140[9] = (void*)&lrcFn_0080a8cc;
+    lrcVt_00a21140[9] = (void*)&curvePropertyCount;
     lrcVt_00a21140[10] = (void*)&lrcFn_0088f400;
     lrcVt_00a21140[11] = (void*)&lrcFn_0088f41c;
     lrcVt_00a21140[12] = (void*)&lrcFn_007066f0;
     lrcVt_00a21140[13] = (void*)&lrcFn_005e0490;
     lrcVt_00a21140[14] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a21140[15] = (void*)&lrcFn_0088f438;
-    lrcVt_00a21140[16] = (void*)&lrcFn_0070677c;
+    lrcVt_00a21140[16] = (void*)&emptyVector;
     lrcVt_00a21140[17] = (void*)&lrcFn_00706790;
     lrcVt_00a21140[18] = (void*)&lrcFn_005e04b0;
     lrcVt_00a21140[19] = (void*)&lrcFn_005e04d4;
@@ -230346,7 +217591,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a213c0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a213c0[3] = (void*)&lrcFn_005ec2c8;
     lrcVt_00a213c0[4] = (void*)&lrcFn_005ec578;
-    lrcVt_00a213c0[5] = (void*)&lrcFn_005ec598;
+    lrcVt_00a213c0[5] = (void*)&nameOfGuiVisualList;
     lrcVt_00a213c0[6] = (void*)&lrcFn_0088f754;
     lrcVt_00a213c0[7] = (void*)&lrcFn_005e111c;
     lrcVt_00a213c0[8] = (void*)&lrcFn_00890014;
@@ -230388,8 +217633,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a213c0[44] = (void*)&lrcFn_005eedf8;
     lrcVt_00a213c0[45] = (void*)&lrcFn_005eee98;
     lrcVt_00a213c0[46] = (void*)&lrcFn_005eeec8;
-    lrcVt_00a213c0[47] = (void*)&lrcFn_0088f8b8;
-    lrcVt_00a213c0[48] = (void*)&lrcFn_005eef14;
+    lrcVt_00a213c0[47] = (void*)&clearSelectionFlag;
+    lrcVt_00a213c0[48] = (void*)&setSelectionFlag;
     lrcVt_00a213c0[49] = (void*)&lrcTarget_00453994;
     lrcVt_00a213c0[50] = (void*)&lrcFn_005efcb4;
     lrcVt_00a213c0[51] = (void*)&lrcFn_0088fbc0;
@@ -230398,7 +217643,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a214a0[2] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a214a0[3] = (void*)&lrcFn_005ec2c8;
     lrcVt_00a214a0[4] = (void*)&lrcFn_005ec578;
-    lrcVt_00a214a0[5] = (void*)&lrcFn_005ec598;
+    lrcVt_00a214a0[5] = (void*)&nameOfGuiVisualList;
     lrcVt_00a214a0[6] = (void*)&lrcFn_0088f8c4;
     lrcVt_00a214a0[7] = (void*)&lrcFn_005e111c;
     lrcVt_00a214a0[8] = (void*)&lrcFn_00890014;
@@ -230440,8 +217685,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a214a0[44] = (void*)&lrcFn_005eedf8;
     lrcVt_00a214a0[45] = (void*)&lrcFn_005eee98;
     lrcVt_00a214a0[46] = (void*)&lrcFn_005eeec8;
-    lrcVt_00a214a0[47] = (void*)&lrcFn_0088f8b8;
-    lrcVt_00a214a0[48] = (void*)&lrcFn_005eef14;
+    lrcVt_00a214a0[47] = (void*)&clearSelectionFlag;
+    lrcVt_00a214a0[48] = (void*)&setSelectionFlag;
     lrcVt_00a214a0[49] = (void*)&lrcTarget_00453994;
     lrcVt_00a214a0[50] = (void*)&lrcFn_005efcb4;
     lrcVt_00a214a0[51] = (void*)&lrcFn_0088fbc0;
@@ -230490,7 +217735,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21e60[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a21e60[3] = (void*)&lrcFn_00688280;
     lrcVt_00a21e60[4] = (void*)&raceMethod_008930c4;
-    lrcVt_00a21e60[5] = (void*)&raceMethod_008930bc;
+    lrcVt_00a21e60[5] = (void*)&nameOfShaderMeshResource;
     lrcVt_00a21e60[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a21e60[7] = (void*)&lrcTarget_0070310c;
     lrcVt_00a21e60[8] = (void*)&raceMethod_00893c00;
@@ -230501,7 +217746,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21e8c[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a21e8c[3] = (void*)&lrcFn_00688280;
     lrcVt_00a21e8c[4] = (void*)&raceMethod_00893100;
-    lrcVt_00a21e8c[5] = (void*)&raceMethod_008930f8;
+    lrcVt_00a21e8c[5] = (void*)&nameOfShaderSkinnedMeshResource;
     lrcVt_00a21e8c[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a21e8c[7] = (void*)&lrcTarget_0070310c;
     lrcVt_00a21e8c[8] = (void*)&raceMethod_00894574;
@@ -230512,7 +217757,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21eb8[2] = (void*)&lrcFn_006881e0;
     lrcVt_00a21eb8[3] = (void*)&lrcFn_00688280;
     lrcVt_00a21eb8[4] = (void*)&raceMethod_0089313c;
-    lrcVt_00a21eb8[5] = (void*)&raceMethod_00893134;
+    lrcVt_00a21eb8[5] = (void*)&nameOfShaderMorphMeshResource;
     lrcVt_00a21eb8[6] = (void*)&lrcTarget_0048fda8;
     lrcVt_00a21eb8[7] = (void*)&lrcTarget_0070310c;
     lrcVt_00a21eb8[8] = (void*)&raceMethod_00894938;
@@ -230559,23 +217804,23 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a22bb8[3] = (void*)&raceMethod_0089c9d0;
     lrcVt_00a22bb8[4] = (void*)&raceMethod_0089ca90;
     lrcVt_00a22bb8[5] = (void*)&lrcExp_006934bc;
-    lrcVt_00a22bb8[6] = (void*)&raceMethod_00899a28;
+    lrcVt_00a22bb8[6] = (void*)&resourcePayload;
     lrcVt_00a22bb8[7] = (void*)&lrcExp_0054474c;
     lrcVt_00a22bb8[8] = (void*)&lrcExp_006a8f60;
     lrcVt_00a22bb8[9] = (void*)&lrcExp_006a8f60;
     lrcVt_00a22bb8[10] = (void*)&raceMethod_00899a30;
-    lrcVt_00a22bb8[11] = (void*)&raceMethod_00899a3c;
-    lrcVt_00a22bb8[12] = (void*)&raceMethod_00899a50;
+    lrcVt_00a22bb8[11] = (void*)&setPrimaryMesh;
+    lrcVt_00a22bb8[12] = (void*)&setSecondaryMesh;
     lrcVt_00a22bb8[13] = (void*)&raceMethod_00899a64;
     lrcVt_00a23318[0] = (void*)&lrcFn_008013ec;
     lrcVt_00a23318[1] = (void*)&lrcFn_0089dfd4;
     lrcVt_00a23318[2] = (void*)&lrcFn_0089dfe4;
     lrcVt_00a23318[3] = (void*)&lrcFn_0089e000;
     lrcVt_00a23318[4] = (void*)&lrcFn_0089e044;
-    lrcVt_00a23318[5] = (void*)&lrcFn_0089e054;
+    lrcVt_00a23318[5] = (void*)&readResourceProperty;
     lrcVt_00a23318[6] = (void*)&lrcFn_0089e05c;
     lrcVt_00a23318[7] = (void*)&lrcFn_0089e074;
-    lrcVt_00a23318[8] = (void*)&lrcFn_0089dfc0;
+    lrcVt_00a23318[8] = (void*)&setResourceIndex;
     lrcVt_00a23318[9] = (void*)&lrcFn_0089cea4;
  } } vtInit_race;
 }

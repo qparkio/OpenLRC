@@ -1,13 +1,10 @@
+#include "GameRoadSpline.h"
 #include "ScoreRoadGeometry.h"
 #include <cstring>
 
 // Literal words are decoded from the original PE, never decimal approximations.
 // Kernels retain native x87 operand direction, scratch stores and live returns.
 namespace {
-const std::uint32_t roadLiteral_008f9ca8 = 0x00000000u;
-const std::uint32_t roadLiteral_008fa330 = 0x3f800000u;
-const std::uint32_t roadLiteral_008fa334 = 0x40400000u;
-const std::uint32_t roadLiteral_008fa338 = 0x40000000u;
 const std::uint32_t roadLiteral_008fbbc8 = 0x00000000u;
 const std::uint32_t roadLiteral_008fbbcc = 0xb8d1b717u;
 const std::uint32_t roadLiteral_008fbbd0 = 0x3f800000u;
@@ -50,304 +47,39 @@ float NativeScoreRoadRegistry::TrackLength(std::int32_t roadId) const {
     return fallback;
 }
 
-// 0043d314, thiscall(path, hint, distance), RET8, result remains live in ST0.
-__declspec(naked) float __thiscall NativeScorePath::curvature(std::int32_t, float) {
-    __asm {
-        push edi
-        push esi
-        push ebp
-        push ebx
-        push esi
-        mov esi, ecx
-        mov ebx, dword ptr [esp + 0x18]
-        test ebx, ebx
-        jl road_0043d360
-        lea ebp, [esi + 0x10]
-        mov edx, dword ptr [ebp + 8]
-        lea ecx, [ebx + ebx]
-        lea edi, [ecx + ecx]
-        add edi, edx
-        fld dword ptr [esp + 0x1c]
-        fcomp dword ptr [edi]
-        fnstsw ax
-        sahf
-        jb road_0043d366
-        mov eax, dword ptr [esi + 8]
-        mov ecx, dword ptr [eax + ecx*2]
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 4]
-        fld dword ptr [edi]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x1c]
-        fcompp
-        fnstsw ax
-        sahf
-        jbe road_0043d35b
-        mov edx, dword ptr [ebp + 8]
-        jmp road_0043d366
-    road_0043d35b:
-        mov edx, dword ptr [ebp + 8]
-        jmp road_0043d3d9
-    road_0043d360:
-        lea ebp, [esi + 0x10]
-        mov edx, dword ptr [ebp + 8]
-    road_0043d366:
-        fld dword ptr [esp + 0x1c]
-        fcomp dword ptr [roadLiteral_008f9ca8]
-        fnstsw ax
-        sahf
-        jb road_0043d3d7
-        fld dword ptr [esp + 0x1c]
-        fcomp dword ptr [esi + 0x20]
-        fnstsw ax
-        sahf
-        jae road_0043d3d1
-        xor ebx, ebx
-        mov ecx, dword ptr [esi + 4]
-        test ecx, ecx
-        jle road_0043d3cd
-        lea edi, [ebx + ebx]
-        add edi, edi
-        mov dword ptr [esp], ebp
-    road_0043d392:
-        lea ebp, [edx + edi]
-        fld dword ptr [esp + 0x1c]
-        fcomp dword ptr [edx + ebx*4]
-        fnstsw ax
-        sahf
-        jb road_0043d3c5
-        mov eax, dword ptr [esi + 8]
-        mov ecx, dword ptr [eax + edi]
-        mov edx, dword ptr [ecx]
-        call dword ptr [edx + 4]
-        fld dword ptr [ebp]
-        faddp st(1), st(0)
-        fld dword ptr [esp + 0x1c]
-        fcompp
-        fnstsw ax
-        sahf
-        jbe road_0043d3f7
-        mov ecx, dword ptr [esi + 4]
-        mov eax, dword ptr [esp]
-        mov edx, dword ptr [eax + 8]
-    road_0043d3c5:
-        add edi, 4
-        inc ebx
-        cmp ebx, ecx
-        jl road_0043d392
-    road_0043d3cd:
-        xor ebx, ebx
-        jmp road_0043d3d9
-    road_0043d3d1:
-        mov ebx, dword ptr [esi + 4]
-        dec ebx
-        jmp road_0043d3d9
-    road_0043d3d7:
-        xor ebx, ebx
-    road_0043d3d9:
-        mov eax, dword ptr [esi + 8]
-        mov ecx, dword ptr [eax + ebx*4]
-        mov ebp, dword ptr [ecx]
-        push edi
-        fld dword ptr [edx + ebx*4]
-        fsubr dword ptr [esp + 0x20]
-        fstp dword ptr [esp]
-        call dword ptr [ebp + 0x1c]
-        pop ecx
-        pop ebx
-        pop ebp
-        pop esi
-        pop edi
-        ret 8
-    road_0043d3f7:
-        mov ebp, dword ptr [esp]
-        mov edx, dword ptr [ebp + 8]
-        jmp road_0043d3d9
-        nop
+float __thiscall NativeScorePath::curvature(std::int32_t hint, float distance) { // 0043d314
+    const auto count = (std::min)(segments.count, distances.count);
+    if (count <= 0 || !segments.entries || !distances.entries) return 0;
+    const auto contains = [&](int i) {
+        if (i < 0 || i >= count) return false;
+        auto* segment = segments.entries[i];
+        const double start = distances.entries[i];
+        return segment && distance >= start && distance <= start + segment->methods->length(segment);
+    };
+    int index = hint;
+    if (!contains(hint)) {
+        if (distance < 0) index = 0;
+        else if (distance >= length) index = count - 1;
+        else {
+            for (index = 0; index < count && !contains(index); ++index) {}
+            if (index == count) index = 0;
+        }
     }
+    auto* segment = segments.entries[index];
+    if (!segment) return 0;
+    return segment->methods->curvature(segment, distance - distances.entries[index]);
 }
 
-// 0045672c, thiscall(registry, output, parameter, roadId), RET0c.
-__declspec(naked) void __thiscall NativeScoreRoadRegistry::WriteTangent(
-    NativeScoreVector*, float, std::int32_t) const {
-    __asm {
-        push edi
-        push ebp
-        sub esp, 8
-        push dword ptr [esp + 0x1c]
-        call NativeScoreRoadRegistry::findSpline
-        test eax, eax
-        je road_004568da
-        xor edi, edi
-        mov edx, dword ptr [eax + 8]
-        mov ebp, edx
-        dec ebp
-        jne road_00456751
-        mov ecx, dword ptr [eax + 0xc]
-        jmp road_00456760
-    road_00456751:
-        mov ecx, dword ptr [eax + 0xc]
-        fld dword ptr [esp + 0x18]
-        fcomp dword ptr [ecx + 4]
-        fnstsw ax
-        sahf
-        ja road_0045676d
-    road_00456760:
-        fld dword ptr [ecx]
-        xor ebp, ebp
-        fdivr dword ptr [esp + 0x18]
-        jmp road_00456826
-    road_0045676d:
-        lea eax, [edx + edx - 2]
-        add eax, eax
-        add eax, eax
-        sub eax, ebp
-        fld dword ptr [ecx + eax*8 - 0x34]
-        fcom dword ptr [esp + 0x18]
-        fnstsw ax
-        sahf
-        jbe road_00456815
-        fstp st(0)
-        test ebp, ebp
-        jl road_004567f8
-        mov dword ptr [esp], ebx
-        mov dword ptr [esp + 4], esi
-        fld dword ptr [esp + 0x18]
-    road_00456799:
-        lea ebx, [ebp + edi]
-        mov eax, ebx
-        shr eax, 0x1f
-        add ebx, eax
-        sar ebx, 1
-        lea edx, [ebx + ebx]
-        add edx, edx
-        add edx, edx
-        sub edx, ebx
-        add edx, edx
-        add edx, edx
-        add edx, edx
-        add edx, ecx
-        cmp ebx, edi
-        fld dword ptr [edx + 4]
-        je road_004568be
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jae road_004567cf
-        fstp st(0)
-        mov edi, ebx
-        jmp road_004567eb
-    road_004567cf:
-        lea esi, [ebx + ebx]
-        add esi, esi
-        add esi, esi
-        sub esi, ebx
-        fxch st(1)
-        fcom dword ptr [ecx + esi*8 - 0x34]
-        fnstsw ax
-        sahf
-        jae road_004568a2
-        fstp st(1)
-        mov ebp, ebx
-    road_004567eb:
-        cmp edi, ebp
-        jle road_00456799
-        fstp st(0)
-        mov ebx, dword ptr [esp]
-        mov esi, dword ptr [esp + 4]
-    road_004567f8:
-        lea eax, [ebp + ebp]
-        add eax, eax
-        add eax, eax
-        sub eax, ebp
-        fld dword ptr [ecx + eax*8 + 4]
-        fsubr dword ptr [esp + 0x18]
-        fdiv dword ptr [ecx + eax*8]
-        fadd dword ptr [roadLiteral_008fa330]
-        jmp road_00456826
-    road_00456815:
-        lea eax, [edx + edx - 2]
-        add eax, eax
-        add eax, eax
-        sub eax, ebp
-        fsubr dword ptr [esp + 0x18]
-        fdiv dword ptr [ecx + eax*8]
-    road_00456826:
-        lea edx, [ebp + ebp]
-        add edx, edx
-        add edx, edx
-        sub edx, ebp
-        mov eax, dword ptr [esp + 0x14]
-        fld dword ptr [roadLiteral_008fa334]
-        fld dword ptr [ecx + edx*8 + 0x2c]
-        fmul st(0), st(1)
-        fmul st(0), st(2)
-        fld dword ptr [ecx + edx*8 + 0x30]
-        fmul st(0), st(2)
-        fmul st(0), st(3)
-        fld dword ptr [ecx + edx*8 + 0x34]
-        fmulp st(3), st(0)
-        fxch st(2)
-        fmul st(0), st(3)
-        fld dword ptr [roadLiteral_008fa338]
-        fld dword ptr [ecx + edx*8 + 0x20]
-        fmul st(0), st(1)
-        faddp st(3), st(0)
-        fxch st(2)
-        fmul st(0), st(4)
-        fld dword ptr [ecx + edx*8 + 0x24]
-        fmul st(0), st(3)
-        faddp st(4), st(0)
-        fld dword ptr [ecx + edx*8 + 0x28]
-        fmulp st(3), st(0)
-        fxch st(2)
-        faddp st(1), st(0)
-        fxch st(2)
-        fmul st(0), st(3)
-        fxch st(3)
-        fmulp st(2), st(0)
-        fadd dword ptr [ecx + edx*8 + 0x14]
-        fxch st(2)
-        fadd dword ptr [ecx + edx*8 + 0x18]
-        fxch st(1)
-        fadd dword ptr [ecx + edx*8 + 0x1c]
-        fxch st(2)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax + 4]
-        fstp dword ptr [eax + 8]
-        add esp, 8
-        pop ebp
-        pop edi
-        ret 0xc
-    road_004568a2:
-        fstp st(0)
-        mov ebp, ebx
-        mov ebx, dword ptr [esp]
-        mov esi, dword ptr [esp + 4]
-        fsubr dword ptr [esp + 0x18]
-        fdiv dword ptr [edx]
-        fadd dword ptr [roadLiteral_008fa330]
-        jmp road_00456826
-    road_004568be:
-        fstp st(1)
-        mov ebx, dword ptr [esp]
-        mov esi, dword ptr [esp + 4]
-        fsubr dword ptr [esp + 0x18]
-        mov ebp, edi
-        fdiv dword ptr [edx]
-        fadd dword ptr [roadLiteral_008fa330]
-        jmp road_00456826
-    road_004568da:
-        mov eax, dword ptr [esp + 0x14]
-        xor edx, edx
-        mov dword ptr [eax], 0x3f800000
-        mov dword ptr [eax + 4], edx
-        mov dword ptr [eax + 8], edx
-        add esp, 8
-        pop ebp
-        pop edi
-        ret 0xc
+void __thiscall NativeScoreRoadRegistry::WriteTangent(NativeScoreVector* output,
+    float parameter, std::int32_t roadId) const { // 0045672c
+    if (const auto* spline = findSpline(roadId)) {
+        const auto point = lrc::game::LocateRoadSplinePoint(*spline, parameter);
+        if (point.segment) {
+            *output = point.tangent();
+            return;
+        }
     }
+    *output = {1, 0, 0};
 }
 
 namespace lrc::game {

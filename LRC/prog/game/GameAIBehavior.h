@@ -15,12 +15,14 @@ struct NativeAIPathTracking { //0044f170/0044f104,allocation0x34
 };
 struct NativeAIHandbrakeTurn { //0044f180,allocation0x9c
     NativeAIPlayer* owner;
-    std::uint32_t words04[4];
+    float elapsed, active, turnCurvature, turnAngle;
     std::uint32_t debugValues[9]; //+14..34, writtenffffffff when debug is enabled
     float* curvatureSamples; //+38,004502f0 owns10 entries
-    std::int32_t curvatureCapacity, curvatureCount, curvatureIndex;
-    float* requestSamples; //+48, owns5 entries
-    std::int32_t requestCapacity, requestCount, requestIndex;
+    std::int32_t curvatureCapacity, curvatureIndex;
+    float curvatureSum;
+    float* yawSamples; //+48, owns5 entries
+    std::int32_t yawCapacity, yawIndex;
+    float yawSum;
     float lookupStartFixed, lookupStartVelocity, lookupEndFixed, lookupEndVelocity;
     float wheelVelocityRatioOn, wheelVelocityRatioOff, useVelocity, releaseVelocity;
     float minimumOnCurvature, minimumOffCurvature, timeout, maximumWheelAngle;
@@ -28,7 +30,8 @@ struct NativeAIHandbrakeTurn { //0044f180,allocation0x9c
     std::uint8_t debug, preserved99[3];
 };
 struct NativeAIDriveBack {
-    std::uint32_t words00[3];
+    std::uint8_t reversing, padding[3];
+    float stoppedTime, reverseTime;
     float bumpedTimeout, minimumSpeed, driveBackTime;
     NativeAIPlayer* owner;
 };
@@ -41,7 +44,8 @@ struct NativeAISelectAttack {
     NativeAIPlayer* owner;
 };
 struct NativeAIWaitForHuman {
-    std::uint32_t words00[3];
+    std::uint8_t expired, waiting, padding[2];
+    float elapsed, speedLimit;
     std::uint8_t enabled, preserved0d[3];
     float worldDistance, maximumWaitTime, splineDistanceBegin, splineDistanceEnd;
     float splineDistanceMinimumSpeed, waitSpeedHigh, waitSpeedLow;
@@ -54,8 +58,8 @@ struct NativeAIAdjustToHuman {
     std::int32_t maximumTricksLastPlace, deathMatchLastPlace;
     float torqueDistance, torqueAddition;
     std::int32_t mode;
-    std::uint8_t flag20, preserved21[3];
-    std::uint32_t word24;
+    std::uint8_t boostActive, preserved21[3];
+    float savedDrag;
     NativeAIPlayer* owner;
 };
 #pragma pack(push, 1)
@@ -87,7 +91,7 @@ void __fastcall AdvanceAIAdjustToHuman(NativeAIAdjustToHuman*, void*, float); //
 static_assert(sizeof(NativeAIPathTracking) == 0x34);
 static_assert(sizeof(NativeAIHandbrakeTurn) == 0x9c);
 static_assert(offsetof(NativeAIHandbrakeTurn, curvatureSamples) == 0x38);
-static_assert(offsetof(NativeAIHandbrakeTurn, requestSamples) == 0x48);
+static_assert(offsetof(NativeAIHandbrakeTurn, yawSamples) == 0x48);
 static_assert(sizeof(NativeAIDriveBack) == 0x1c);
 static_assert(sizeof(NativeAISelectBlocking) == 0x14);
 static_assert(sizeof(NativeAISelectAttack) == 0x14);

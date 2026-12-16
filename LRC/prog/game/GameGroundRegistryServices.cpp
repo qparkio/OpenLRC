@@ -149,7 +149,7 @@ void GameGroundRegistryServices::Initialize() { //006d4e90
     registry_.revision = 0;
     initialized_ = true;
 }
-void GameGroundRegistryServices::DestroyEntry(NativeVehicleGroundMeshEntry& entry) { //00753ee0
+void GameGroundRegistryServices::ReleaseMesh(NativeVehicleGroundMeshEntry& entry, GameFoundationBridge& foundation) { //00753ee0
     if (entry.mesh) {
         auto* loaded = reinterpret_cast<NativeLoadedGroundMesh*>(entry.mesh);
         const auto* methods = reinterpret_cast<const NativeLoadedGroundMeshMethods*>(loaded->mesh.unknown00[0]);
@@ -157,39 +157,44 @@ void GameGroundRegistryServices::DestroyEntry(NativeVehicleGroundMeshEntry& entr
         entry.mesh = nullptr;
     }
     if (entry.triangleMaterials) {
-        auto* allocator = foundation_.ScoreAllocator(); //actual current009b6a30
+        auto* allocator = foundation.ScoreAllocator(); //actual current009b6a30
         allocator->methods->release(allocator, entry.triangleMaterials);
     }
     entry.triangleMaterials = nullptr;
     entry.unknown08 = 0;
 }
 void GameGroundRegistryServices::Clear() { //006d49dc
-    if (!initialized_) return;
-    incrementRevision(registry_.revision);
-    for (std::int32_t at = 0; at < registry_.meshes.count; ++at)
-        DestroyEntry(registry_.meshes.entries[at]);
-    registry_.meshes.count = registry_.resourceIds.count = 0;
+    if (initialized_) ClearMeshes(registry_, foundation_);
+}
+void GameGroundRegistryServices::ClearMeshes(NativeVehicleGroundRegistry& registry, GameFoundationBridge& foundation) {
+    incrementRevision(registry.revision);
+    for (std::int32_t at = 0; at < registry.meshes.count; ++at)
+        ReleaseMesh(registry.meshes.entries[at], foundation);
+    registry.meshes.count = registry.resourceIds.count = 0;
 }
 void GameGroundRegistryServices::Remove(std::int32_t resourceId) { //006d4a90
-    if (!initialized_) return;
-    auto& meshes = registry_.meshes;
-    auto& ids = registry_.resourceIds;
+    if (initialized_) RemoveMesh(registry_, foundation_, resourceId);
+}
+void GameGroundRegistryServices::RemoveMesh(NativeVehicleGroundRegistry& registry, GameFoundationBridge& foundation,
+    std::int32_t resourceId) {
+    auto& meshes = registry.meshes;
+    auto& ids = registry.resourceIds;
     for (std::int32_t at = 0; at < meshes.count; ++at) {
         if (!meshes.entries[at].mesh || ids.entries[at] != resourceId) continue;
-        incrementRevision(registry_.revision);
+        incrementRevision(registry.revision);
         ids.entries[at] = -1;
-        DestroyEntry(meshes.entries[at]);
+        ReleaseMesh(meshes.entries[at], foundation);
         while (meshes.count > 0 && !meshes.entries[meshes.count - 1].mesh) {
             const auto tail = meshes.count - 1;
-            DestroyEntry(meshes.entries[tail]);
+            ReleaseMesh(meshes.entries[tail], foundation);
             meshes.erase(tail);
             ids.erase(tail);
         }
         return;
     }
 }
-std::int32_t GameGroundRegistryServices::AcquireSlot() { //006d3b2c
-    auto& meshes = registry_.meshes;
+std::int32_t GameGroundRegistryServices::AcquireSlot(NativeVehicleGroundRegistry& registry) { //006d3b2c
+    auto& meshes = registry.meshes;
     for (std::int32_t at = 0; at < meshes.count; ++at)
         if (!meshes.entries[at].mesh) return at;
     auto at = meshes.count;
@@ -213,12 +218,12 @@ std::int32_t GameGroundRegistryServices::AcquireSlot() { //006d3b2c
         meshes.count = required;
     }
     meshes.entries[at] = {nullptr, nullptr, 0}; //007a8884, zero native3-word entry
-    if (registry_.resourceIds.appendUninitialized(1) < 0) throw std::bad_alloc();
+    if (registry.resourceIds.appendUninitialized(1) < 0) throw std::bad_alloc();
     return at;
 }
 void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
     foundation::FileInput& input) { //00753c7c
-    DestroyEntry(entry);
+    ReleaseMesh(entry, foundation_);
     auto* allocator = foundation_.ScoreAllocator();
     auto* storage = allocator->methods->allocate(allocator, 0xa0);
     if (!storage) throw std::bad_alloc();
@@ -265,7 +270,7 @@ void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
 std::int32_t GameGroundRegistryServices::Load(foundation::FileInput& input,
     std::int32_t resourceId) { //006d4c98
     if (!initialized_) throw std::logic_error("native ground registry must be initialized before load");
-    const auto at = AcquireSlot();
+    const auto at = AcquireSlot(registry_);
     ReadEntry(registry_.meshes.entries[at], input);
     if (!registry_.meshes.entries[at].mesh) return -1;
     incrementRevision(registry_.revision);

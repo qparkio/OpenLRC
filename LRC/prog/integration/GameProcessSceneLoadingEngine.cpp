@@ -1,3 +1,10 @@
+#include "GameStaticScene.h"
+#include "GameSceneFileServices.h"
+#include "GamePortalVisibility.h"
+#include "GameFoundationBridge.h"
+#include "recovery/foundation_file_streams.h"
+#include "recovery/foundation_ini.h"
+#include "GameSceneDiagnostics.h"
 #include "GameProcessSceneLoadingEngine.h"
 #include "GameProcessBinaryDumpResources.h"
 #include "GameProcessStreamingEnvironment.h"
@@ -16,14 +23,14 @@ namespace {
 
 GameProcessSceneLoadingEngine::GameProcessSceneLoadingEngine(GameProcessBinaryDumpResources& dumps,
     GameProcessStreamingEnvironmentData& data,GameProcessStreamingEnvironment& environment,
-    GameProcessPhysicalObjects& objects,float& farPlane,std::int32_t& lensFlareCount,
+    GameProcessPhysicalObjects& objects,GameSceneEffectResources& effects,float& farPlane,std::int32_t& lensFlareCount,
     void*& lensFlareRenderer) noexcept
-    :dumps_(dumps),environmentData_(data),environment_(environment),objects_(objects),
+    :dumps_(dumps),environmentData_(data),environment_(environment),objects_(objects),effects_(effects),
      farPlane_(farPlane),lensFlareCount_(lensFlareCount),lensFlareRenderer_(lensFlareRenderer) {}
 
-void* GameProcessSceneLoadingEngine::LoadBinaryDump(const char*,GameApplicationBinaryDumpListener&,
-    std::int32_t,NativeProcessSceneLoadingJob*) {
-    NotOnMoscowPath("LoadBinaryDump(single dump listener)","006bcebc via 0042f569");
+void* GameProcessSceneLoadingEngine::LoadBinaryDump(const char* name, GameApplicationBinaryDumpListener& listener,
+    std::int32_t resourceId, NativeProcessSceneLoadingJob* progress) {
+    return dumps_.LoadSingle(name, listener, resourceId, progress);
 }
 void* GameProcessSceneLoadingEngine::LoadBinaryDump(const char* name,NativeGameApplicationWorldIdentity& world,
     std::int32_t resourceId,NativeProcessSceneLoadingJob* progress) { //006bcebc, call site 00430131
@@ -46,7 +53,9 @@ void GameProcessSceneLoadingEngine::ConstructEnvironment(void* storage,void* con
 void GameProcessSceneLoadingEngine::ConstructDiagnosticEffects(void*,foundation::DataBlock&) {
     NotOnMoscowPath("ConstructDiagnosticEffects","006a8094");
 }
-void GameProcessSceneLoadingEngine::RegisterBuiltinEffects() {NotOnMoscowPath("RegisterBuiltinEffects","0068b948 at scene load");}
+void GameProcessSceneLoadingEngine::RegisterBuiltinEffects() {
+    effects_.RegisterBuiltinEffects();
+}
 void GameProcessSceneLoadingEngine::LoadEffectPlugins(resources::EffectPrototypeRegistry&,const char*) {
     NotOnMoscowPath("LoadEffectPlugins","00584094");
 }
@@ -68,15 +77,13 @@ void GameProcessSceneLoadingEngine::ConfigureSceneTransparency(streaming::Stream
 }
 void GameProcessSceneLoadingEngine::LoadVisibilityClipMeshes(foundation::IniReader& reader) { //006c4394
     reader.SelectSection("visclipmesh");
-    visibilityClipUse_=reader.GetBool("visclipmesh_use",true)?1:0; //0092d2b4
-    if(!visibilityClipUse_) return; //original returns 0 right here
-    visibilityClipEnable_=reader.GetBool("visclipmesh_enable",false)?1:0; //009a1864
-    visibilityClipZTest_=reader.GetBool("visclipmesh_ztest",true)?1:0; //0092d2a8
-    throw std::logic_error("visclipmesh_use=true is not restored: 006c44c4..006c453c creates the 0x60-byte "
-        "dynamic driver buffer and the 8-byte clip object (vtable 009fd458)");
+    const bool use = reader.GetBool("visclipmesh_use", true);
+    const bool enabled = use && reader.GetBool("visclipmesh_enable", false);
+    ConfigureGroundOverlay(enabled, reader.GetBool("visclipmesh_ztest", true),
+        reader.GetReal("visclipmesh_radius", 50.0f), reader.GetReal("visclipmesh_ground", 0.01f));
 }
-void GameProcessSceneLoadingEngine::ReleaseVisibilityClipMeshes() { //006c456c
-    if(!visibilityClipUse_) return; //the object cell 009a1870 is only set on the use path
+void GameProcessSceneLoadingEngine::ReleaseVisibilityClipMeshes() {
+    ConfigureGroundOverlay(false, true, 0, 0);
 }
 void GameProcessSceneLoadingEngine::SelectSunFlarePass(std::uint32_t value) {sunFlarePass_=value;} //006a7158
 void GameProcessSceneLoadingEngine::ReleaseResourceCache() {ClearGameSceneFlares();} //006a088c
@@ -86,91 +93,116 @@ void GameProcessSceneLoadingEngine::ShutdownSceneResources() { //006a69a0
     //Empty table, null storage and null renderer: the native body only writes
     //zeros into cells that are already zero.
 }
-void GameProcessSceneLoadingEngine::InitializeSectorTree(NativeGameSectorTree&) {NotOnMoscowPath("InitializeSectorTree","006d72d4");}
-std::int32_t GameProcessSceneLoadingEngine::LoadSectorTree(const char*,NativeGameSectorTree&,std::uint32_t,std::uint32_t) {
-    NotOnMoscowPath("LoadSectorTree","006d6634");
+namespace {
+void __fastcall deleteStaticTree(NativeGameSectorTree* tree, void*, std::uint32_t flags) {
+    ReleaseStaticScene(tree->root);
+    tree->root = nullptr;
+    if (flags & 1u) lrc_score_host::releaseAnyMemory(tree);
 }
-void GameProcessSceneLoadingEngine::UpdateSectorTree(NativeGameSectorNode*) {NotOnMoscowPath("UpdateSectorTree","006d6f88");}
-NativeGameSectorNode* GameProcessSceneLoadingEngine::FindSectorNode(NativeGameSectorNode*,const char*) {
-    NotOnMoscowPath("FindSectorNode","006d71e8");
+const NativeGameSectorTreeMethods staticTreeMethods{
+    reinterpret_cast<decltype(NativeGameSectorTreeMethods::deleteOwned)>(&deleteStaticTree),
+    reinterpret_cast<decltype(NativeGameSectorTreeMethods::sceneRowsForNode)>(&GameSectorNodeSceneRows)
+};
+
+void placeSceneNodes(GameProcessPhysicalObjects& objects, NativeGameSectorNode* node,
+                     bool saveNames, std::int32_t resourceId) {
+    if (!node) return;
+    if (node->script && *node->script) {
+        foundation::IniReader settings;
+        const auto text = std::string("[general]\r\n") + node->script;
+        if (settings.LoadTextAndSelect(text.c_str(), "general") && settings.SelectedSection() >= 0) {
+            objects.PlaceObject(settings.Sections()[settings.SelectedSection()], node->world,
+                saveNames ? node->name : nullptr, resourceId);
+        }
+    }
+    for (int i = 0; i < node->children.count; ++i)
+        placeSceneNodes(objects, node->children.entries[i], saveNames, resourceId);
 }
-void GameProcessSceneLoadingEngine::DestroySectorTree(NativeGameSectorTree&) {NotOnMoscowPath("DestroySectorTree","006d7308");}
-void* GameProcessSceneLoadingEngine::BuildSectors(NativeGameSectorGeometry&) {NotOnMoscowPath("BuildSectors","006ac0ac");}
-void GameProcessSceneLoadingEngine::DestroySectors(void*) {NotOnMoscowPath("DestroySectors","sector object virtual +00");}
-std::uint32_t GameProcessSceneLoadingEngine::LoadObjectPlacements(foundation::ByteInput&) {
-    NotOnMoscowPath("LoadObjectPlacements","0069a360");
+}
+
+void GameProcessSceneLoadingEngine::InitializeSectorTree(NativeGameSectorTree& tree) {
+    InitializeGameSectorTree(&tree);
+    tree.methods = &staticTreeMethods;
+}
+
+std::int32_t GameProcessSceneLoadingEngine::LoadSectorTree(const char* path, NativeGameSectorTree& tree,
+    std::uint32_t /*flags*/, std::uint32_t fatal) {
+    auto& files = GameFoundationBridge::Required().Files();
+    auto* file = path ? files.Open(path, 0x11) : nullptr;
+    if (!file) {
+        if (fatal) throw foundation::StreamError("Cannot open static scene");
+        return 0;
+    }
+    struct CloseFile {
+        foundation::FileSystemRegistry& files;
+        foundation::FileHandle* file;
+        ~CloseFile() { files.Close(file); }
+    } close{files, file};
+    try {
+        foundation::FileInput input(file);
+        auto* root = ReadStaticScene(input, files.GetSize(*file));
+        ReleaseStaticScene(tree.root);
+        tree.root = root;
+        return 1;
+    } catch (const foundation::StreamError&) {
+        if (fatal) throw;
+        return 0;
+    }
+}
+
+void GameProcessSceneLoadingEngine::UpdateSectorTree(NativeGameSectorNode* node) {
+    if (node) UpdateGameSectorTree(node);
+}
+NativeGameSectorNode* GameProcessSceneLoadingEngine::FindSectorNode(NativeGameSectorNode* root,
+    const char* name) {
+    return root && name ? FindGameSectorNode(root, nullptr, name) : nullptr;
+}
+void GameProcessSceneLoadingEngine::DestroySectorTree(NativeGameSectorTree& tree) {
+    deleteStaticTree(&tree, nullptr, 0);
+}
+void* GameProcessSceneLoadingEngine::BuildSectors(NativeGameSectorGeometry& geometry) {
+    return CreateGamePortalVisibilityComplex(&geometry);
+}
+void GameProcessSceneLoadingEngine::DestroySectors(void* value) {
+    auto* complex = static_cast<NativeGamePortalComplex*>(value);
+    if (complex) complex->methods->destroy(complex);
+}
+std::uint32_t GameProcessSceneLoadingEngine::LoadObjectPlacements(foundation::ByteInput& input) {
+    return objects_.LoadObjectPlacements(input);
 }
 void GameProcessSceneLoadingEngine::LoadFlareResources(foundation::ByteInput&,const NativeSceneFlareTextureMap&) {
     NotOnMoscowPath("LoadFlareResources","006a7160");
 }
-std::uint32_t GameProcessSceneLoadingEngine::LoadDefinitions(foundation::DataBlock&,foundation::ByteInput&,const char*) {
-    NotOnMoscowPath("LoadDefinitions","00682960 listener route");
+std::uint32_t GameProcessSceneLoadingEngine::LoadDefinitions(foundation::DataBlock& definitions,
+    foundation::ByteInput& input, const char*) {
+    try {
+        definitions.LoadBinary(input);
+        return 1;
+    } catch (const foundation::StreamError&) {
+        definitions.Reset();
+        return 0;
+    }
 }
-//Spectator placement factory 00930720, table 009bf9b4: release 00453994 (RET), query 004267dc,
-//applyNamed 0049627c, queueRegistered 004010c4 (RET 4). 004267dc compares the type with
-//"animChar" and returns 0 for every other type (004269ee: XOR EAX,EAX; RET 0C); building the
-//0x28-byte spectator class for "animChar" is not restored. The installed game has no
-//resources/Spectators directory, so no class ever reaches that branch.
-namespace {
-void __fastcall SpectatorFactoryRelease(NativePlacementObjectFactory*,void*) {}
-NativePlacementObjectClass* __fastcall SpectatorFactoryQuery(NativePlacementObjectFactory*,void*,
-    const char* type,const char*,const foundation::IniSection*) {
-    if(std::strcmp(type,"animChar")!=0) return nullptr;
-    throw std::logic_error("Spectator animChar class construction (004267dc) is not restored");
-}
-std::uint32_t __fastcall SpectatorFactoryApplyNamed(NativePlacementObjectFactory*,void*,const char*,std::uintptr_t) {
-    throw std::logic_error("Spectator factory applyNamed (0049627c) is not restored");
-}
-void __fastcall SpectatorFactoryQueue(NativePlacementObjectFactory*,void*,std::uint32_t) {}
-const NativePlacementObjectFactoryMethods spectatorFactoryMethods{
-    reinterpret_cast<decltype(NativePlacementObjectFactoryMethods::release)>(&SpectatorFactoryRelease),
-    reinterpret_cast<decltype(NativePlacementObjectFactoryMethods::query)>(&SpectatorFactoryQuery),
-    reinterpret_cast<decltype(NativePlacementObjectFactoryMethods::applyNamed)>(&SpectatorFactoryApplyNamed),
-    reinterpret_cast<decltype(NativePlacementObjectFactoryMethods::queueRegistered)>(&SpectatorFactoryQueue)};
-NativePlacementObjectFactory spectatorFactory{&spectatorFactoryMethods}; //00930720
-}
-void GameProcessSceneLoadingEngine::RegisterSpectatorObjectFactory() { //00699ba0 via 004273f0
-    objects_.RegisterFactory(&spectatorFactory);
+
+void GameProcessSceneLoadingEngine::RegisterSpectatorObjectFactory() {
+    objects_.RegisterSpectatorFactory();
 }
 void GameProcessSceneLoadingEngine::AddPlacementClass(foundation::IniReader& reader) {objects_.AddClasses(reader);} //00699c58
-void GameProcessSceneLoadingEngine::LoadPlacements(const char*,bool,std::int32_t) {NotOnMoscowPath("LoadPlacements","00699e58");}
-void GameProcessSceneLoadingEngine::LoadRawPlacement(const foundation::IniSection&,const NativeScoreVector&,
-    std::uint32_t,std::int32_t) {NotOnMoscowPath("LoadRawPlacement","0069a28c");}
+void GameProcessSceneLoadingEngine::LoadPlacements(const char* path, bool saveNames, std::int32_t id) {
+    NativeGameSectorTree tree;
+    InitializeSectorTree(tree);
+    struct Lifetime {
+        NativeGameSectorTree& tree;
+        ~Lifetime() { deleteStaticTree(&tree, nullptr, 0); }
+    } guard{tree};
+    if (!LoadSectorTree(path, tree, 2, 0)) return;
+    UpdateSectorTree(tree.root);
+    placeSceneNodes(objects_, tree.root, saveNames, id);
+}
+void GameProcessSceneLoadingEngine::LoadRawPlacement(const foundation::IniSection& section,
+    const NativeScoreVector& position, std::uint32_t name, std::int32_t id) {
+    const NativeScoreTransform transform{{1,0,0, 0,1,0, 0,0,1, position.x,position.y,position.z}};
+    objects_.PlaceObject(section, transform, reinterpret_cast<const char*>(name), id);
+}
 
-struct GameUnavailableEffectOwners::Impl {
-    class TextureHost final:public resources::ResourceTextureHost {
-        [[noreturn]] static void Fail() {
-            throw std::logic_error("Effect resource factories need the texture codec, which is not composed");
-        }
-    public:
-        resources::RawTexture DecodeTexture(resources::ResourcePackInput&,std::int32_t,std::int32_t,
-            std::uint32_t,std::int32_t,std::int32_t,std::int32_t) override {Fail();}
-        void DestroyTexture(resources::RawTexture) override {Fail();}
-        resources::ManagedTextureId RegisterTexture(const char*,resources::RawTexture) override {Fail();}
-        std::int32_t ReferenceCount(resources::ManagedTextureId) override {Fail();}
-        resources::RawTexture GetTexture(resources::ManagedTextureId,std::int32_t) override {Fail();}
-        void UnregisterTexture(resources::ManagedTextureId) override {Fail();}
-    };
-    class FxHost final:public physics::CollisionFxRenderHost {
-        [[noreturn]] static void Fail() {
-            throw std::logic_error("Collision FX interface needs the dynamic buffer host, which is not composed");
-        }
-    public:
-        physics::CollisionFxBuffer CreateBuffer(const physics::CollisionFxChannel*,int,int,int) override {Fail();}
-        void DestroyBuffer(physics::CollisionFxBuffer) override {Fail();}
-        int FindShaderVariable(const char*) override {Fail();}
-        void PrepareShader(int,const char*,const physics::CollisionFxChannel*,int,const char*) override {Fail();}
-        void ReleaseShader(int) override {Fail();}
-    };
-    explicit Impl(resources::GameResources& resources):factories(resources,textures),effects(fx) {}
-    TextureHost textures;
-    FxHost fx;
-    resources::DefaultResourceFactories factories;
-    physics::CollisionFxInterface effects;
-};
-GameUnavailableEffectOwners::GameUnavailableEffectOwners(resources::GameResources& resources)
-    :impl_(std::make_unique<Impl>(resources)) {}
-GameUnavailableEffectOwners::~GameUnavailableEffectOwners()=default;
-resources::DefaultResourceFactories& GameUnavailableEffectOwners::Factories() noexcept {return impl_->factories;}
-physics::CollisionFxInterface& GameUnavailableEffectOwners::CollisionEffects() noexcept {return impl_->effects;}
 }

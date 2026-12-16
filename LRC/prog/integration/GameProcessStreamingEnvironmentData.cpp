@@ -290,17 +290,23 @@ const char* GameProcessStreamingEnvironmentData::ConfigurationFilename()const{re
 NativeCityDbldBlock GameProcessStreamingEnvironmentData::EmbeddedConfigurationRange()const{return state_->RequireGraph().embedded;}
 NativeSceneFlareTextureMap GameProcessStreamingEnvironmentData::BorrowedPackContextData()const{return state_->RequireGraph().context;}
 bool GameProcessStreamingEnvironmentData::Value(const char* path)const {
-    const auto& exclusions=state_->RequireGraph().data->exclusions;
+    return IsStreamingPathExcluded(*state_->RequireGraph().data, path);
+}
+bool IsStreamingPathExcluded(const NativeStreamingEnvironmentData& data, const char* path) {
+    const auto& exclusions = data.exclusions;
     if(!exclusions.count)return false;
     if(!path)Fail("Z-clip path query requires a readable string");
+    std::string candidate(path);
+    _strlwr(candidate.data());
     for(std::int32_t at=0;at<exclusions.count;++at) {
-        std::string candidate(path);_strlwr(candidate.data()); //native CRT008A24BE
         if(std::strstr(candidate.c_str(),track_storage::Text(exclusions.entries[at])))return true;
     }
     return false;
 }
 float GameProcessStreamingEnvironmentData::Scalar(std::int32_t handle)const {
-    const auto& data=*state_->RequireGraph().data;
+    return NearestStreamingRegionSquared(*state_->RequireGraph().data, handle);
+}
+float NearestStreamingRegionSquared(const NativeStreamingEnvironmentData& data, std::int32_t handle) {
     double nearest=std::numeric_limits<float>::max(); //original00904518
     for(std::int32_t at=data.regions.count;at>0;--at) {
         const auto& region=data.regions.entries[at-1];if(region.resourceHandle!=handle)continue;

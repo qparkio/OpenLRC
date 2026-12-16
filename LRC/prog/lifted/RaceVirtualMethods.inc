@@ -1,34 +1,8 @@
 // Win32 virtual methods and their private callees. The hex suffixes keep
 // the native call sites traceable. MSVC resolves all code and data symbols.
-#include "RaceMethodData.h"
 extern "C" {
-void raceMethod_00406c40();
-void raceMethod_00406d20();
-void raceMethod_00406d2c();
-void raceMethod_00406d44();
-void raceMethod_00406d9c();
-void raceMethod_00406e7c();
-void raceMethod_00406edc();
-void raceMethod_00406eec();
-void raceMethod_00406f00();
-void raceMethod_00406f10();
-void raceMethod_00406f20();
-void raceMethod_00406f30();
-void raceMethod_00406f48();
-void raceMethod_00406f60();
-void raceMethod_00406f78();
-void raceMethod_00406f90();
-void raceMethod_00406fa8();
-void raceMethod_00406fc0();
-void raceMethod_00406fd4();
-void raceMethod_00406ff0();
-void raceMethod_00407004();
-void raceMethod_00407020();
-void raceMethod_0040703c();
-void raceMethod_00407058();
 void raceMethod_0041e82c();
 void raceMethod_0043d218();
-void raceMethod_0043d314();
 void raceMethod_0043d400();
 void raceMethod_004443b4();
 void raceMethod_004443cc();
@@ -43,16 +17,8 @@ void raceMethod_00444794();
 void raceMethod_004447b4();
 void raceMethod_004447d4();
 void raceMethod_004447f4();
-void raceMethod_00444814();
-void raceMethod_0044481c();
-void raceMethod_00444824();
-void raceMethod_0044482c();
-void raceMethod_00444834();
-void raceMethod_0044483c();
-void raceMethod_00444844();
 void raceMethod_0044484c();
 void raceMethod_00444928();
-void raceMethod_00444968();
 void raceMethod_00444970();
 void raceMethod_00444af8();
 void raceMethod_00444b14();
@@ -61,28 +27,22 @@ void raceMethod_00444f6c();
 void raceMethod_00445044();
 void raceMethod_004459f0();
 void raceMethod_00445a10();
-void raceMethod_00445af4();
 void raceMethod_00445afc();
 void raceMethod_00445b54();
 void raceMethod_00445bc8();
-void raceMethod_00445ca8();
 void raceMethod_00445cb0();
 void raceMethod_00445cd0();
 void raceMethod_00445e5c();
-void raceMethod_00445f40();
 void raceMethod_00445f48();
 void raceMethod_00445f88();
 void raceMethod_00446398();
-void raceMethod_00446908();
 void raceMethod_00446fe8();
 void raceMethod_0044766c();
 void raceMethod_0044768c();
-void raceMethod_00447770();
 void raceMethod_00447778();
 void raceMethod_004477d0();
 void raceMethod_00447858();
 void raceMethod_0044787c();
-void raceMethod_00447b70();
 void raceMethod_00447b80();
 void raceMethod_00447d58();
 void raceMethod_00447d78();
@@ -98,17 +58,8 @@ void raceMethod_00448370();
 void raceMethod_00448390();
 void raceMethod_00448474();
 void raceMethod_00448494();
-void raceMethod_00448578();
-void raceMethod_00448588();
-void raceMethod_00448590();
-void raceMethod_00448598();
-void raceMethod_004485a0();
-void raceMethod_004485a8();
-void raceMethod_004485b0();
 void raceMethod_004485b8();
-void raceMethod_004486cc();
 void raceMethod_00448e00();
-void raceMethod_00448ef0();
 void raceMethod_00448efc();
 void raceMethod_00448f18();
 void raceMethod_004491e0();
@@ -118,9 +69,6 @@ void raceMethod_004492a8();
 void raceMethod_00449840();
 void raceMethod_00449888();
 void raceMethod_004499bc();
-void raceMethod_00449a9c();
-void raceMethod_00449aa8();
-void raceMethod_00449ab0();
 void raceMethod_00449abc();
 void raceMethod_00449b88();
 void raceMethod_00449d98();
@@ -142,12 +90,10 @@ void raceMethod_0044e2e8();
 void raceMethod_0044e304();
 void raceMethod_0044e32c();
 void raceMethod_0044e364();
-void raceMethod_0044e684();
 void raceMethod_0044e68c();
 void raceMethod_0044e730();
 void raceMethod_0044e768();
 void raceMethod_0044e85c();
-void raceMethod_0044e894();
 void raceMethod_0044e89c();
 void raceMethod_0044eabc();
 void raceMethod_0044ebc0();
@@ -155,41 +101,19 @@ void raceMethod_0044eca8();
 void raceMethod_0044f034();
 void raceMethod_0044f068();
 void raceMethod_0044f098();
-void raceMethod_0044f104();
-void raceMethod_0044f170();
-void raceMethod_0044f180();
-void raceMethod_0044f20c();
-void raceMethod_0044f238();
-void raceMethod_0044fc48();
-void raceMethod_0044fd20();
-void raceMethod_0044fe38();
-void raceMethod_0044ff40();
-void raceMethod_004501b4();
-void raceMethod_004502f0();
-void raceMethod_00450380();
-void raceMethod_004505f8();
-void raceMethod_004508cc();
-void raceMethod_00450924();
-void raceMethod_0045097c();
-void raceMethod_004509d8();
 void raceMethod_00450bbc();
 void raceMethod_00450bdc();
-void raceMethod_00450bfc();
-void raceMethod_00450c1c();
 void raceMethod_00450d90();
 void raceMethod_00450da8();
 void raceMethod_00450e08();
-void raceMethod_00450e38();
 void raceMethod_00450e60();
 void raceMethod_00451168();
-void raceMethod_00451314();
 void raceMethod_004515ac();
 void raceMethod_00451688();
 void raceMethod_004517e4();
 void raceMethod_004518e4();
 void raceMethod_004521ac();
 void raceMethod_00452578();
-void raceMethod_004525f0();
 void raceMethod_00452650();
 void raceMethod_00452690();
 void raceMethod_004527e8();
@@ -197,13 +121,8 @@ void raceMethod_004528dc();
 void raceMethod_00452a68();
 void raceMethod_00452afc();
 void raceMethod_00453020();
-void raceMethod_00453160();
 void raceMethod_004538c0();
-void raceMethod_004538e0();
-void raceMethod_004538ec();
-void raceMethod_00453904();
 void raceMethod_00453944();
-void raceMethod_00453954();
 void raceMethod_00453998();
 void raceMethod_00453a58();
 void raceMethod_00453a7c();
@@ -219,16 +138,12 @@ void raceMethod_00455738();
 void raceMethod_00455870();
 void raceMethod_00455fec();
 void raceMethod_004561e8();
-void raceMethod_0045672c();
 void raceMethod_00456cbc();
-void raceMethod_004611f0();
 void raceMethod_00461204();
 void raceMethod_0046843c();
-void raceMethod_0046850c();
 void raceMethod_00487288();
 void raceMethod_0048e028();
 void raceMethod_0048e0ac();
-void raceMethod_0048fd94();
 void raceMethod_0048fdb0();
 void raceMethod_0049cf54();
 void raceMethod_004a9a70();
@@ -266,27 +181,19 @@ void raceMethod_004f792c();
 void raceMethod_004f794c();
 void raceMethod_004f7b80();
 void raceMethod_00504990();
-void raceMethod_00516b18();
 void raceMethod_00518f68();
 void raceMethod_00519038();
-void raceMethod_00519058();
 void raceMethod_00521b1c();
 void raceMethod_00521b94();
 void raceMethod_00521db4();
-void raceMethod_00521fd8();
 void raceMethod_00521fe0();
 void raceMethod_00542ca4();
 void raceMethod_00542d0c();
 void raceMethod_00543d00();
-void raceMethod_005445fc();
 void lrcExp_0054474c();
-void raceMethod_0059c86c();
-void raceMethod_0059c872();
-void raceMethod_0059c87e();
 void raceMethod_005b5c24();
 void raceMethod_005b5c44();
 void raceMethod_005b5fec();
-void raceMethod_005b61a0();
 void raceMethod_005b6274();
 void raceMethod_005b6550();
 void raceMethod_005b6644();
@@ -306,11 +213,9 @@ void raceMethod_005d3708();
 void raceMethod_005d3858();
 void raceMethod_005d39ac();
 void raceMethod_005d3bb4();
-void raceMethod_005d3bd4();
 void raceMethod_005d3bdc();
 void raceMethod_005d97d0();
 void raceMethod_005dacbc();
-void raceMethod_005df0ac();
 void raceMethod_005df0b4();
 void raceMethod_005df0d0();
 void raceMethod_005df134();
@@ -338,7 +243,6 @@ void raceMethod_005f0688();
 void raceMethod_005f1acc();
 void raceMethod_005f1e10();
 void raceMethod_005f21b0();
-void raceMethod_005fd3fc();
 void raceMethod_005fd404();
 void raceMethod_005fd444();
 void raceMethod_005fd500();
@@ -354,7 +258,6 @@ void raceMethod_005ffe8c();
 void raceMethod_00600004();
 void raceMethod_006001a0();
 void raceMethod_00600450();
-void raceMethod_00600470();
 void raceMethod_00600478();
 void raceMethod_00600858();
 void raceMethod_006008dc();
@@ -363,7 +266,6 @@ void raceMethod_00600c78();
 void raceMethod_00600ca4();
 void raceMethod_00600dc0();
 void raceMethod_00600ecc();
-void raceMethod_00602c48();
 void raceMethod_00602c50();
 void raceMethod_00602c7c();
 void raceMethod_00602cc0();
@@ -377,7 +279,6 @@ void raceMethod_0060a918();
 void raceMethod_0060aa20();
 void raceMethod_0060ab70();
 void raceMethod_0060ae20();
-void raceMethod_0060ae40();
 void raceMethod_0060c6d4();
 void raceMethod_0060c6f4();
 void raceMethod_0060c71c();
@@ -396,8 +297,6 @@ void raceMethod_0064ff38();
 void raceMethod_00653ba8();
 void raceMethod_006882a0();
 void raceMethod_00688300();
-void raceMethod_0068897c();
-void raceMethod_00688984();
 void raceMethod_0068898c();
 void raceMethod_00688b38();
 void raceMethod_006890d8();
@@ -419,8 +318,6 @@ void raceMethod_006fe0b8();
 void raceMethod_006fe53c();
 void raceMethod_007082b8();
 void raceMethod_007082e8();
-void raceMethod_00708300();
-void raceMethod_00708308();
 void raceMethod_00708310();
 void raceMethod_00708f88();
 void raceMethod_00709714();
@@ -430,7 +327,6 @@ void raceMethod_0070a86c();
 void raceMethod_0070a9a8();
 void raceMethod_0070aa2c();
 void raceMethod_0070b6f8();
-void raceMethod_00763854();
 void raceMethod_00763864();
 void raceMethod_00763c34();
 void raceMethod_00764888();
@@ -444,7 +340,6 @@ void raceMethod_00767a44();
 void raceMethod_00767e3c();
 void raceMethod_00767f3c();
 void raceMethod_00768264();
-void raceMethod_007682b8();
 void raceMethod_007682c4();
 void raceMethod_007683f4();
 void raceMethod_00769314();
@@ -472,7 +367,6 @@ void raceMethod_0076d368();
 void raceMethod_0076d3b0();
 void raceMethod_0076d434();
 void raceMethod_0076d440();
-void raceMethod_0076d678();
 void raceMethod_0076d688();
 void raceMethod_0079cf80();
 void raceMethod_007a1810();
@@ -506,7 +400,6 @@ void raceMethod_007a8710();
 void raceMethod_007a8734();
 void raceMethod_007a8768();
 void raceMethod_007a87ac();
-void raceMethod_007a8814();
 void raceMethod_007a882c();
 void raceMethod_007a8894();
 void raceMethod_00892de4();
@@ -519,13 +412,9 @@ void raceMethod_00892f50();
 void raceMethod_00892f70();
 void raceMethod_00893004();
 void raceMethod_00893024();
-void raceMethod_008930bc();
 void raceMethod_008930c4();
-void raceMethod_008930f8();
 void raceMethod_00893100();
-void raceMethod_00893134();
 void raceMethod_0089313c();
-void raceMethod_00893170();
 void raceMethod_00893178();
 void raceMethod_00893234();
 void raceMethod_008932f0();
@@ -564,10 +453,7 @@ void raceMethod_008993fc();
 void raceMethod_00899458();
 void raceMethod_008997ec();
 void raceMethod_0089980c();
-void raceMethod_00899a28();
 void raceMethod_00899a30();
-void raceMethod_00899a3c();
-void raceMethod_00899a50();
 void raceMethod_00899a64();
 void raceMethod_00899a80();
 void raceMethod_00899aac();
@@ -626,450 +512,11 @@ static auto const raceCallback_006008dc = &raceMethod_006008dc;
 static auto const raceCallback_00600c50 = &raceMethod_00600c50;
 static auto const raceCallback_00600c78 = &raceMethod_00600c78;
 static auto const raceCallback_00709714 = &raceMethod_00709714;
-static auto const raceCallback_00763854 = &raceMethod_00763854;
-static auto const raceCallback_00893170 = &raceMethod_00893170;
-static auto const raceCallback_00899a74 = &lrcFn_00899a74;
+static auto const raceCallback_00763854 = &initializeTriple;
+static auto const raceCallback_00893170 = &initializeShaderFactory;
+static auto const raceCallback_00899a74 = &initializeReference;
 static auto const raceCallback_00899a80 = &raceMethod_00899a80;
 static auto const raceCallback_00899aac = &raceMethod_00899aac;
-
-extern "C" __declspec(naked) void raceMethod_00406c40() {
-    __asm {
-        push ebp //00406c40
-        mov ebp, esp //00406c41
-        push -1 //00406c43
-        push 0 //00406c45
-        xor eax, eax //00406c4a
-        push eax //00406c50
-        sub esp, 0x18 //00406c58
-        mov dword ptr [ebp - 0x10], esp //00406c5b
-        mov dword ptr [ebp - 0x20], edi //00406c5e
-        mov dword ptr [ebp - 0x1c], esi //00406c61
-        mov dword ptr [ebp - 0x18], ebx //00406c64
-        mov dword ptr [ebp - 0x14], ecx //00406c67
-        mov dword ptr [ebp - 0x24], ecx //00406c6a
-        mov dword ptr [ecx], offset lrcVt_009bc780 //00406c6d
-        mov dword ptr [ebp - 4], 0 //00406c73
-        xor ebx, ebx //00406c7a
-        mov eax, ecx //00406c7c
-        mov esi, dword ptr [eax + 0x10] //00406c7e
-        test esi, esi //00406c81
-        jle L_00406ca4 //00406c83
-L_00406c85:
-        mov eax, dword ptr [ebp - 0x14] //00406c85
-        mov edx, dword ptr [eax + 0x14] //00406c88
-        mov ecx, dword ptr [edx + ebx*4] //00406c8b
-        test ecx, ecx //00406c8e
-        je L_00406c9f //00406c90
-        push 1 //00406c92
-        call raceMethod_00406c40 //00406c94
-        mov eax, dword ptr [ebp - 0x14] //00406c99
-        mov esi, dword ptr [eax + 0x10] //00406c9c
-L_00406c9f:
-        inc ebx //00406c9f
-        cmp ebx, esi //00406ca0
-        jl L_00406c85 //00406ca2
-L_00406ca4:
-        movzx edx, byte ptr [eax + 8] //00406ca4
-        test edx, edx //00406ca8
-        je L_00406cba //00406caa
-        mov ecx, dword ptr [eax + 4] //00406cac
-        test ecx, ecx //00406caf
-        je L_00406cba //00406cb1
-        push 1 //00406cb3
-        call lrcFn_00406d00 //00406cb5
-L_00406cba:
-        mov dword ptr [ebp - 4], 0xffffffff //00406cba
-        mov eax, dword ptr [ebp - 0x14] //00406cc1
-        mov edx, dword ptr [eax + 0x14] //00406cc4
-        test edx, edx //00406cc7
-        je L_00406cd4 //00406cc9
-        mov ecx, dword ptr [eax + 0x18] //00406ccb
-        mov ebx, dword ptr [ecx] //00406cce
-        push edx //00406cd0
-        call dword ptr [ebx + 0x24] //00406cd1
-L_00406cd4:
-        test byte ptr [ebp + 8], 1 //00406cd4
-        jne L_00406cf3 //00406cd8
-L_00406cda:
-        mov edi, dword ptr [ebp - 0x20] //00406cda
-        mov esi, dword ptr [ebp - 0x1c] //00406cdd
-        mov ebx, dword ptr [ebp - 0x18] //00406ce0
-        mov ecx, dword ptr [ebp - 0xc] //00406ce3
-        mov esp, ebp //00406ced
-        pop ebp //00406cef
-        ret 4 //00406cf0
-L_00406cf3:
-        mov ecx, dword ptr [ebp - 0x14] //00406cf3
-        call lrcTarget_007a792c //00406cf6
-        jmp L_00406cda //00406cfb
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406d20() {
-    __asm {
-        test ecx, ecx //00406d20
-        je L_00406d2b //00406d22
-        push 1 //00406d24
-        call raceMethod_00406c40 //00406d26
-L_00406d2b:
-        ret //00406d2b
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406d2c() {
-    __asm {
-        push dword ptr [esp + 4] //00406d2c
-        mov ecx, dword ptr [ecx + 4] //00406d30
-        call lrcTarget_00686d04 //00406d33
-        ret 4 //00406d38
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406d44() {
-    __asm {
-        push dword ptr [esp + 4] //00406d44
-        mov ecx, dword ptr [ecx + 4] //00406d48
-        call lrcTarget_00686f54 //00406d4b
-        ret 4 //00406d50
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406d9c() {
-    __asm {
-        push ebp //00406d9c
-        mov ebp, esp //00406d9d
-        push -1 //00406d9f
-        push 0 //00406da1
-        xor eax, eax //00406da6
-        push eax //00406dac
-        sub esp, 0x24 //00406db4
-        mov dword ptr [ebp - 0x10], esp //00406db7
-        mov dword ptr [ebp - 0x24], edi //00406dba
-        mov dword ptr [ebp - 0x20], esi //00406dbd
-        mov dword ptr [ebp - 0x1c], ebx //00406dc0
-        mov dword ptr [ebp - 0x14], ecx //00406dc3
-        mov eax, dword ptr [ebp + 8] //00406dc6
-        test eax, eax //00406dc9
-        jl L_00406dda //00406dcb
-        call raceChildCount
-        cmp dword ptr [ebp + 8], eax
-        jl L_00406dec
-L_00406dda:
-        xor eax, eax //00406dda
-        mov ecx, dword ptr [ebp - 0xc] //00406ddc
-        mov esp, ebp //00406de6
-        pop ebp //00406de8
-        ret 4 //00406de9
-L_00406dec:
-        mov dword ptr [ebp - 0x28], 0 //00406dec
-        mov ecx, dword ptr [raceEditor + 0x4438] //00406df3
-        mov eax, dword ptr [ecx] //00406df9
-        push 0x1c //00406dfb
-        call dword ptr [eax + 0x10] //00406dfd
-        mov dword ptr [ebp - 0x18], eax //00406e00
-        mov dword ptr [ebp - 0x30], eax //00406e03
-        mov dword ptr [ebp - 0x2c], 0 //00406e06
-        mov dword ptr [ebp - 4], 0 //00406e0d
-        test eax, eax //00406e14
-        je L_00406e5a //00406e16
-        mov eax, 1 //00406e18
-        mov edx, dword ptr [ebp + 8] //00406e1d
-        mov ebx, dword ptr [ebp - 0x14] //00406e20
-        mov dword ptr [ebp - 0x28], eax //00406e23
-        mov ecx, dword ptr [ebx + 4] //00406e26
-        mov dword ptr [ebp - 0x2c], eax //00406e29
-        push edx //00406e2c
-        call lrcTarget_00686c5c //00406e2d
-        mov edi, dword ptr [ebp - 0x18] //00406e32
-        xor edx, edx //00406e35
-        mov dword ptr [edi], offset lrcVt_009bc780 //00406e37
-        mov esi, dword ptr [raceEditor + 0x4430] //00406e3d
-        mov dword ptr [edi + 0x14], edx //00406e43
-        mov dword ptr [edi + 0x10], edx //00406e46
-        mov dword ptr [edi + 0xc], edx //00406e49
-        mov dword ptr [edi + 0x18], esi //00406e4c
-        mov dword ptr [edi + 4], eax //00406e4f
-        mov byte ptr [edi + 8], dl //00406e52
-        mov dword ptr [ebp - 0x28], edx //00406e55
-        jmp L_00406e5f //00406e58
-L_00406e5a:
-        xor eax, eax //00406e5a
-        mov dword ptr [ebp - 0x18], eax //00406e5c
-L_00406e5f:
-        mov eax, dword ptr [ebp - 0x18] //00406e5f
-        mov edi, dword ptr [ebp - 0x24] //00406e62
-        mov esi, dword ptr [ebp - 0x20] //00406e65
-        mov ebx, dword ptr [ebp - 0x1c] //00406e68
-        mov ecx, dword ptr [ebp - 0xc] //00406e6b
-        mov esp, ebp //00406e75
-        pop ebp //00406e77
-        ret 4 //00406e78
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406e7c() {
-    __asm {
-        push ebx //00406e7c
-        mov ebx, dword ptr [ecx + 4] //00406e7d
-        push dword ptr [esp + 8] //00406e80
-        mov ecx, ebx //00406e84
-        call lrcTarget_00686d04 //00406e86
-        push -1 //00406e8b
-        mov ecx, ebx //00406e8d
-        push eax //00406e8f
-        call lrcTarget_00686c78 //00406e90
-        mov ebx, eax //00406e95
-        test ebx, ebx //00406e97
-        je L_00406ed6 //00406e99
-        mov ecx, dword ptr [raceEditor + 0x4438] //00406e9b
-        mov edx, dword ptr [ecx] //00406ea1
-        push 0x1c //00406ea3
-        call dword ptr [edx + 0x10] //00406ea5
-        test eax, eax //00406ea8
-        je L_00406ed0 //00406eaa
-        mov dword ptr [eax], offset lrcVt_009bc780 //00406eac
-        mov edx, dword ptr [raceEditor + 0x4430] //00406eb2
-        xor ecx, ecx //00406eb8
-        mov dword ptr [eax + 0x14], ecx //00406eba
-        mov dword ptr [eax + 0x10], ecx //00406ebd
-        mov dword ptr [eax + 0xc], ecx //00406ec0
-        mov dword ptr [eax + 0x18], edx //00406ec3
-        mov dword ptr [eax + 4], ebx //00406ec6
-        mov byte ptr [eax + 8], cl //00406ec9
-        pop ebx //00406ecc
-        ret 4 //00406ecd
-L_00406ed0:
-        xor eax, eax //00406ed0
-        pop ebx //00406ed2
-        ret 4 //00406ed3
-L_00406ed6:
-        xor eax, eax //00406ed6
-        pop ebx //00406ed8
-        ret 4 //00406ed9
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406edc() {
-    __asm {
-        push dword ptr [esp + 4] //00406edc
-        mov ecx, dword ptr [ecx + 4] //00406ee0
-        call lrcTarget_00686fc4 //00406ee3
-        ret 4 //00406ee8
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406eec() {
-    __asm {
-        push dword ptr [esp + 8] //00406eec
-        push dword ptr [esp + 8] //00406ef0
-        mov ecx, dword ptr [ecx + 4] //00406ef4
-        call lrcTarget_006873e0 //00406ef7
-        ret 8 //00406efc
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f00() {
-    __asm {
-        push dword ptr [esp + 4] //00406f00
-        mov ecx, dword ptr [ecx + 4] //00406f04
-        call lrcTarget_00686ff4 //00406f07
-        ret 4 //00406f0c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f10() {
-    __asm {
-        push dword ptr [esp + 4] //00406f10
-        mov ecx, dword ptr [ecx + 4] //00406f14
-        call lrcTarget_00687028 //00406f17
-        ret 4 //00406f1c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f20() {
-    __asm {
-        push dword ptr [esp + 4] //00406f20
-        mov ecx, dword ptr [ecx + 4] //00406f24
-        call lrcTarget_00687058 //00406f27
-        ret 4 //00406f2c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f30() {
-    __asm {
-        push ebp //00406f30
-        mov ebp, dword ptr [esp + 8] //00406f31
-        push dword ptr [esp + 0xc] //00406f35
-        mov ecx, dword ptr [ecx + 4] //00406f39
-        push ebp //00406f3c
-        call lrcTarget_00687098 //00406f3d
-        mov eax, ebp //00406f42
-        pop ebp //00406f44
-        ret 8 //00406f45
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f48() {
-    __asm {
-        push ebp //00406f48
-        mov ebp, dword ptr [esp + 8] //00406f49
-        push dword ptr [esp + 0xc] //00406f4d
-        mov ecx, dword ptr [ecx + 4] //00406f51
-        push ebp //00406f54
-        call lrcTarget_006870f0 //00406f55
-        mov eax, ebp //00406f5a
-        pop ebp //00406f5c
-        ret 8 //00406f5d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f60() {
-    __asm {
-        push ebp //00406f60
-        mov ebp, dword ptr [esp + 8] //00406f61
-        push dword ptr [esp + 0xc] //00406f65
-        mov ecx, dword ptr [ecx + 4] //00406f69
-        push ebp //00406f6c
-        call lrcTarget_00687154 //00406f6d
-        mov eax, ebp //00406f72
-        pop ebp //00406f74
-        ret 8 //00406f75
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f78() {
-    __asm {
-        push ebp //00406f78
-        mov ebp, dword ptr [esp + 8] //00406f79
-        push dword ptr [esp + 0xc] //00406f7d
-        mov ecx, dword ptr [ecx + 4] //00406f81
-        push ebp //00406f84
-        call lrcTarget_0068721c //00406f85
-        mov eax, ebp //00406f8a
-        pop ebp //00406f8c
-        ret 8 //00406f8d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406f90() {
-    __asm {
-        push ebp //00406f90
-        mov ebp, dword ptr [esp + 8] //00406f91
-        push dword ptr [esp + 0xc] //00406f95
-        mov ecx, dword ptr [ecx + 4] //00406f99
-        push ebp //00406f9c
-        call lrcTarget_00687278 //00406f9d
-        mov eax, ebp //00406fa2
-        pop ebp //00406fa4
-        ret 8 //00406fa5
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406fa8() {
-    __asm {
-        movzx eax, byte ptr [esp + 8] //00406fa8
-        mov ecx, dword ptr [ecx + 4] //00406fad
-        push eax //00406fb0
-        push dword ptr [esp + 8] //00406fb1
-        call lrcTarget_0068744c //00406fb5
-        ret 8 //00406fba
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406fc0() {
-    __asm {
-        push dword ptr [esp + 8] //00406fc0
-        push dword ptr [esp + 8] //00406fc4
-        mov ecx, dword ptr [ecx + 4] //00406fc8
-        call lrcTarget_006874b8 //00406fcb
-        ret 8 //00406fd0
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406fd4() {
-    __asm {
-        push ebp //00406fd4
-        mov ebp, dword ptr [esp + 8] //00406fd5
-        push dword ptr [esp + 0x10] //00406fd9
-        mov ecx, dword ptr [ecx + 4] //00406fdd
-        push dword ptr [esp + 0x10] //00406fe0
-        push ebp //00406fe4
-        call lrcTarget_0068788c //00406fe5
-        mov eax, ebp //00406fea
-        pop ebp //00406fec
-        ret 0xc //00406fed
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00406ff0() {
-    __asm {
-        push dword ptr [esp + 8] //00406ff0
-        push dword ptr [esp + 8] //00406ff4
-        mov ecx, dword ptr [ecx + 4] //00406ff8
-        call lrcTarget_00687524 //00406ffb
-        ret 8 //00407000
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00407004() {
-    __asm {
-        push ebp //00407004
-        mov ebp, dword ptr [esp + 8] //00407005
-        push dword ptr [esp + 0x10] //00407009
-        mov ecx, dword ptr [ecx + 4] //0040700d
-        push dword ptr [esp + 0x10] //00407010
-        push ebp //00407014
-        call lrcTarget_00687598 //00407015
-        mov eax, ebp //0040701a
-        pop ebp //0040701c
-        ret 0xc //0040701d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00407020() {
-    __asm {
-        push ebp //00407020
-        mov ebp, dword ptr [esp + 8] //00407021
-        push dword ptr [esp + 0x10] //00407025
-        mov ecx, dword ptr [ecx + 4] //00407029
-        push dword ptr [esp + 0x10] //0040702c
-        push ebp //00407030
-        call lrcTarget_0068763c //00407031
-        mov eax, ebp //00407036
-        pop ebp //00407038
-        ret 0xc //00407039
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0040703c() {
-    __asm {
-        push ebp //0040703c
-        mov ebp, dword ptr [esp + 8] //0040703d
-        push dword ptr [esp + 0x10] //00407041
-        mov ecx, dword ptr [ecx + 4] //00407045
-        push dword ptr [esp + 0x10] //00407048
-        push ebp //0040704c
-        call lrcTarget_006876fc //0040704d
-        mov eax, ebp //00407052
-        pop ebp //00407054
-        ret 0xc //00407055
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00407058() {
-    __asm {
-        push ebp //00407058
-        mov ebp, dword ptr [esp + 8] //00407059
-        push dword ptr [esp + 0x10] //0040705d
-        mov ecx, dword ptr [ecx + 4] //00407061
-        push dword ptr [esp + 0x10] //00407064
-        push ebp //00407068
-        call lrcTarget_00687918 //00407069
-        mov eax, ebp //0040706e
-        pop ebp //00407070
-        ret 0xc //00407071
-    }
-}
 
 extern "C" __declspec(naked) void raceMethod_0041e82c() {
     __asm {
@@ -1221,121 +668,6 @@ L_0043d309:
         mov ebp, dword ptr [esp] //0043d309
         mov edx, dword ptr [ebp + 8] //0043d30c
         jmp L_0043d2dd //0043d30f
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0043d314() {
-    __asm {
-        push edi //0043d314
-        push esi //0043d315
-        push ebp //0043d316
-        push ebx //0043d317
-        push esi //0043d318
-        mov esi, ecx //0043d319
-        mov ebx, dword ptr [esp + 0x18] //0043d31b
-        test ebx, ebx //0043d31f
-        jl L_0043d360 //0043d321
-        lea ebp, [esi + 0x10] //0043d323
-        mov edx, dword ptr [ebp + 8] //0043d326
-        lea ecx, [ebx + ebx] //0043d329
-        lea edi, [ecx + ecx] //0043d32c
-        add edi, edx //0043d32f
-        fld dword ptr [esp + 0x1c] //0043d331
-        fcomp dword ptr [edi] //0043d335
-        fnstsw ax //0043d337
-        sahf //0043d339
-        jb L_0043d366 //0043d33a
-        mov eax, dword ptr [esi + 8] //0043d33c
-        mov ecx, dword ptr [eax + ecx*2] //0043d33f
-        mov edx, dword ptr [ecx] //0043d342
-        call dword ptr [edx + 4] //0043d344
-        fld dword ptr [edi] //0043d347
-        faddp st(1), st //0043d349
-        fld dword ptr [esp + 0x1c] //0043d34b
-        fcompp //0043d34f
-        fnstsw ax //0043d351
-        sahf //0043d353
-        jbe L_0043d35b //0043d354
-        mov edx, dword ptr [ebp + 8] //0043d356
-        jmp L_0043d366 //0043d359
-L_0043d35b:
-        mov edx, dword ptr [ebp + 8] //0043d35b
-        jmp L_0043d3d9 //0043d35e
-L_0043d360:
-        lea ebp, [esi + 0x10] //0043d360
-        mov edx, dword ptr [ebp + 8] //0043d363
-L_0043d366:
-        fld dword ptr [esp + 0x1c] //0043d366
-        fcomp dword ptr [raceFactor_0_0f] //0043d36a
-        fnstsw ax //0043d370
-        sahf //0043d372
-        jb L_0043d3d7 //0043d373
-        fld dword ptr [esp + 0x1c] //0043d375
-        fcomp dword ptr [esi + 0x20] //0043d379
-        fnstsw ax //0043d37c
-        sahf //0043d37e
-        jae L_0043d3d1 //0043d37f
-        xor ebx, ebx //0043d381
-        mov ecx, dword ptr [esi + 4] //0043d383
-        test ecx, ecx //0043d386
-        jle L_0043d3cd //0043d388
-        lea edi, [ebx + ebx] //0043d38a
-        add edi, edi //0043d38d
-        mov dword ptr [esp], ebp //0043d38f
-L_0043d392:
-        lea ebp, [edx + edi] //0043d392
-        fld dword ptr [esp + 0x1c] //0043d395
-        fcomp dword ptr [edx + ebx*4] //0043d399
-        fnstsw ax //0043d39c
-        sahf //0043d39e
-        jb L_0043d3c5 //0043d39f
-        mov eax, dword ptr [esi + 8] //0043d3a1
-        mov ecx, dword ptr [eax + edi] //0043d3a4
-        mov edx, dword ptr [ecx] //0043d3a7
-        call dword ptr [edx + 4] //0043d3a9
-        fld dword ptr [ebp] //0043d3ac
-        faddp st(1), st //0043d3af
-        fld dword ptr [esp + 0x1c] //0043d3b1
-        fcompp //0043d3b5
-        fnstsw ax //0043d3b7
-        sahf //0043d3b9
-        jbe L_0043d3f7 //0043d3ba
-        mov ecx, dword ptr [esi + 4] //0043d3bc
-        mov eax, dword ptr [esp] //0043d3bf
-        mov edx, dword ptr [eax + 8] //0043d3c2
-L_0043d3c5:
-        add edi, 4 //0043d3c5
-        inc ebx //0043d3c8
-        cmp ebx, ecx //0043d3c9
-        jl L_0043d392 //0043d3cb
-L_0043d3cd:
-        xor ebx, ebx //0043d3cd
-        jmp L_0043d3d9 //0043d3cf
-L_0043d3d1:
-        mov ebx, dword ptr [esi + 4] //0043d3d1
-        dec ebx //0043d3d4
-        jmp L_0043d3d9 //0043d3d5
-L_0043d3d7:
-        xor ebx, ebx //0043d3d7
-L_0043d3d9:
-        mov eax, dword ptr [esi + 8] //0043d3d9
-        mov ecx, dword ptr [eax + ebx*4] //0043d3dc
-        mov ebp, dword ptr [ecx] //0043d3df
-        push edi //0043d3e1
-        fld dword ptr [edx + ebx*4] //0043d3e2
-        fsubr dword ptr [esp + 0x20] //0043d3e5
-        fstp dword ptr [esp] //0043d3e9
-        call dword ptr [ebp + 0x1c] //0043d3ec
-        pop ecx //0043d3ef
-        pop ebx //0043d3f0
-        pop ebp //0043d3f1
-        pop esi //0043d3f2
-        pop edi //0043d3f3
-        ret 8 //0043d3f4
-L_0043d3f7:
-        mov ebp, dword ptr [esp] //0043d3f7
-        mov edx, dword ptr [ebp + 8] //0043d3fa
-        jmp L_0043d3d9 //0043d3fd
     }
 }
 
@@ -1916,55 +1248,6 @@ L_00444809:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00444814() {
-    __asm {
-        mov eax, offset raceText_StandardRaceRoot //00444814
-        ret //00444819
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044481c() {
-    __asm {
-        mov eax, offset raceText_Blocking //0044481c
-        ret //00444821
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00444824() {
-    __asm {
-        mov eax, offset raceText_RaceAttack //00444824
-        ret //00444829
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044482c() {
-    __asm {
-        mov eax, offset raceText_NormalDrive //0044482c
-        ret //00444831
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00444834() {
-    __asm {
-        mov eax, offset raceText_AirAutoAdjust //00444834
-        ret //00444839
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044483c() {
-    __asm {
-        mov eax, offset raceText_SpringboardJump //0044483c
-        ret //00444841
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00444844() {
-    __asm {
-        mov eax, offset raceText_TurboSkidAlign //00444844
-        ret //00444849
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_0044484c() {
     __asm {
         push ebp //0044484c
@@ -2077,13 +1360,6 @@ L_0044494b:
 L_00444964:
         pop ebp //00444964
         ret 4 //00444965
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00444968() {
-    __asm {
-        fld dword ptr [raceFactor_1_0f] //00444968
-        ret //0044496e
     }
 }
 
@@ -3541,13 +2817,6 @@ L_00445aee:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00445af4() {
-    __asm {
-        mov eax, offset raceText_DriftDrive //00445af4
-        ret //00445af9
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00445afc() {
     __asm {
         push edi //00445afc
@@ -3668,13 +2937,6 @@ L_00445ca0:
         xor eax, eax //00445ca0
         mov dword ptr [ebp - 0x14], eax //00445ca2
         jmp L_00445c93 //00445ca5
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00445ca8() {
-    __asm {
-        fld dword ptr [raceFactor_1_0f] //00445ca8
-        ret //00445cae
     }
 }
 
@@ -3927,13 +3189,6 @@ L_00445f23:
 L_00445f3a:
         mov eax, dword ptr [ebx + 8] //00445f3a
         jmp L_00445ef2 //00445f3d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00445f40() {
-    __asm {
-        mov eax, offset raceText_DriftRaceRoot //00445f40
-        ret //00445f45
     }
 }
 
@@ -4549,13 +3804,6 @@ L_004468f6:
         fstp st //004468fc
         fstp st //004468fe
         jmp L_004466c3 //00446900
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00446908() {
-    __asm {
-        fld dword ptr [raceFactor_1_0f] //00446908
-        ret //0044690e
     }
 }
 
@@ -5247,13 +4495,6 @@ L_0044776a:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00447770() {
-    __asm {
-        mov eax, offset raceText_TwoWheelTrick //00447770
-        ret //00447775
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00447778() {
     __asm {
         push edi //00447778
@@ -5347,7 +4588,7 @@ extern "C" __declspec(naked) void raceMethod_00447858() {
         mov eax, dword ptr [ebx + 4] //00447863
         mov ecx, dword ptr [eax + 0x138] //00447866
         push dword ptr [ebx + 0x20] //0044786c
-        call raceMethod_004538e0 //0044786f
+        call clearIndexedFlag //0044786f
         mov byte ptr [ebx + 0x24], 0 //00447874
 L_00447878:
         pop ebx //00447878
@@ -5387,14 +4628,14 @@ extern "C" __declspec(naked) void raceMethod_0044787c() {
         jne L_00447909 //004478c6
         push 1 //004478c8
         mov ecx, dword ptr [ecx + 0x138] //004478ca
-        call raceMethod_004538ec //004478d0
+        call isFlagClear //004478d0
         movzx eax, al //004478d5
         test eax, eax //004478d8
         jne L_00447906 //004478da
         mov eax, dword ptr [ebp + 4] //004478dc
         mov ecx, dword ptr [eax + 0x138] //004478df
         push 2 //004478e5
-        call raceMethod_004538ec //004478e7
+        call isFlagClear //004478e7
         movzx eax, al //004478ec
         test eax, eax //004478ef
         jne L_00447901 //004478f1
@@ -5485,7 +4726,7 @@ L_0044799c:
         fld dword ptr [esp + 0x24] //004479c3
         fstp dword ptr [esp + 4] //004479c7
         mov dword ptr [esp + 8], eax //004479cb
-        call raceMethod_0045672c //004479cf
+        call writeRoadTangent //004479cf
         fld dword ptr [esp + 4] //004479d4
         fst dword ptr [esp + 0x1c] //004479d8
         fld dword ptr [esp + 8] //004479dc
@@ -5606,16 +4847,6 @@ L_00447b05:
 L_00447b13:
         fstp st //00447b13
         jmp L_0044796a //00447b15
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00447b70() {
-    __asm {
-        add ecx, 0x20 //00447b70
-        xor eax, eax //00447b73
-        mov dword ptr [ecx], eax //00447b75
-        mov dword ptr [ecx + 4], eax //00447b77
-        ret 4 //00447b7a
     }
 }
 
@@ -6511,55 +5742,6 @@ L_00448572:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00448578() {
-    __asm {
-        mov eax, offset raceText_DMRoot //00448578
-        ret //0044857d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00448588() {
-    __asm {
-        mov eax, offset raceText_DMEvade //00448588
-        ret //0044858d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00448590() {
-    __asm {
-        mov eax, offset raceText_DMGatherSpeed //00448590
-        ret //00448595
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00448598() {
-    __asm {
-        mov eax, offset raceText_DMAttackRoot //00448598
-        ret //0044859d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004485a0() {
-    __asm {
-        mov eax, offset raceText_DMPush //004485a0
-        ret //004485a5
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004485a8() {
-    __asm {
-        mov eax, offset raceText_DMAdrAttack //004485a8
-        ret //004485ad
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004485b0() {
-    __asm {
-        mov eax, offset raceText_DMAdrShockWave //004485b0
-        ret //004485b5
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_004485b8() {
     __asm {
         push esi //004485b8
@@ -6623,7 +5805,7 @@ L_00448647:
         fstp st //00448675
         push 0xa //00448677
         mov ecx, dword ptr [edx + 0x138] //00448679
-        call raceMethod_004538e0 //0044867f
+        call clearIndexedFlag //0044867f
         mov edx, dword ptr [esi + 4] //00448684
         fld dword ptr [raceFactor_0_0f] //00448687
         jmp L_00448691 //0044868d
@@ -6652,13 +5834,6 @@ L_004486ac:
 L_004486c5:
         pop esi //004486c5
         ret 4 //004486c6
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004486cc() {
-    __asm {
-        fld dword ptr [raceFactor_1_0f] //004486cc
-        ret //004486d2
     }
 }
 
@@ -6740,15 +5915,6 @@ L_00448ee6:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00448ef0() {
-    __asm {
-        mov eax, dword ptr [ecx + 0x20] //00448ef0
-        mov dword ptr [ecx + 0x24], eax //00448ef3
-        mov byte ptr [ecx + 0x28], 0 //00448ef6
-        ret //00448efa
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00448efc() {
     __asm {
         movzx eax, byte ptr [ecx + 0x28] //00448efc
@@ -6757,7 +5923,7 @@ extern "C" __declspec(naked) void raceMethod_00448efc() {
         mov eax, dword ptr [ecx + 4] //00448f04
         mov ecx, dword ptr [eax + 0x138] //00448f07
         push 3 //00448f0d
-        call raceMethod_004538e0 //00448f0f
+        call clearIndexedFlag //00448f0f
 L_00448f14:
         ret //00448f14
     }
@@ -6804,7 +5970,7 @@ L_00448f70:
         fstp st //00448f70
         push 3 //00448f72
         mov ecx, dword ptr [ebx + 0x138] //00448f74
-        call raceMethod_004538ec //00448f7a
+        call isFlagClear //00448f7a
         movzx eax, al //00448f7f
         test eax, eax //00448f82
         jne L_00448f92 //00448f84
@@ -7814,33 +6980,10 @@ L_00449a85:
         xor eax, eax //00449a85
         mov dword ptr [ebp + 0x30], eax //00449a87
         mov ecx, dword ptr [edx + 0x134] //00449a8a
-        call raceMethod_0044f104 //00449a90
+        call ResetAIPathTracking //00449a90
         add esp, 0xc //00449a95
         pop ebp //00449a98
         ret 4 //00449a99
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00449a9c() {
-    __asm {
-        xor eax, eax //00449a9c
-        mov dword ptr [ecx + 0x2c], eax //00449a9e
-        mov dword ptr [ecx + 0x30], eax //00449aa1
-        ret //00449aa4
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00449aa8() {
-    __asm {
-        fld dword ptr [raceFactor_0_1f] //00449aa8
-        ret //00449aae
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00449ab0() {
-    __asm {
-        mov dword ptr [ecx + 0x2c], 0x3f800000 //00449ab0
-        ret 0xc //00449ab7
     }
 }
 
@@ -7902,7 +7045,7 @@ L_00449b5c:
         ret 4 //00449b6d
 L_00449b70:
         mov ecx, dword ptr [eax + 0x134] //00449b70
-        call raceMethod_0044f104 //00449b76
+        call ResetAIPathTracking //00449b76
         add esp, 0xc //00449b7b
         pop ebp //00449b7e
         pop edi //00449b7f
@@ -8186,7 +7329,7 @@ L_00449e55:
         fstp st //00449e55
         push 0xa //00449e57
         mov ecx, dword ptr [edx + 0x138] //00449e59
-        call raceMethod_004538ec //00449e5f
+        call isFlagClear //00449e5f
         movzx eax, al //00449e64
         test eax, eax //00449e67
         jne L_00449e7b //00449e69
@@ -9880,7 +9023,7 @@ L_0044b424:
         mov dword ptr [ecx], edx //0044b46e
         mov dword ptr [ecx + 4], edx //0044b470
         mov esi, dword ptr [ebp - 0x24] //0044b473
-        mov dword ptr [eax + 8], offset raceMethod_00449ab0 //0044b476
+        mov dword ptr [eax + 8], offset selectFullWeight //0044b476
         mov ebx, dword ptr [ebp - 0x20] //0044b47d
         mov ecx, dword ptr [ebp - 0xc] //0044b480
         mov esp, ebp //0044b48a
@@ -11768,7 +10911,7 @@ L_0044de90:
         mov eax, dword ptr [ebx + 4] //0044de90
         mov ecx, dword ptr [eax + 0x13c] //0044de93
         push dword ptr [esp + 0x48] //0044de99
-        call raceMethod_0044f238 //0044de9d
+        call AdvanceAIHandbrakeTurn //0044de9d
         mov edx, dword ptr [ebx + 4] //0044dea2
         mov ecx, dword ptr [edx + 0x13c] //0044dea5
         xor esi, esi //0044deab
@@ -12156,7 +11299,7 @@ extern "C" __declspec(naked) void raceMethod_0044e2e8() {
         mov ebx, ecx //0044e2e9
         mov eax, dword ptr [ebx + 4] //0044e2eb
         mov ecx, dword ptr [eax + 0x13c] //0044e2ee
-        call raceMethod_004502f0 //0044e2f4
+        call ResetAIHandbrakeSamples //0044e2f4
         xor eax, eax //0044e2f9
         mov byte ptr [ebx + 0x20], al //0044e2fb
         mov dword ptr [ebx + 0x24], eax //0044e2fe
@@ -12502,13 +11645,6 @@ L_0044e67c:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_0044e684() {
-    __asm {
-        mov dword ptr [ecx + 0x20], 0 //0044e684
-        ret //0044e68b
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_0044e68c() {
     __asm {
         push ebx //0044e68c
@@ -12720,13 +11856,6 @@ extern "C" __declspec(naked) void raceMethod_0044e85c() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_0044e894() {
-    __asm {
-        mov byte ptr [ecx + 0x20], 1 //0044e894
-        ret //0044e898
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_0044e89c() {
     __asm {
         push edi //0044e89c
@@ -12875,7 +12004,7 @@ L_0044ea03:
         fadd dword ptr [esp + 0x28] //0044ea2d
         fstp dword ptr [esp + 4] //0044ea31
         mov dword ptr [esp + 8], eax //0044ea35
-        call raceMethod_0045672c //0044ea39
+        call writeRoadTangent //0044ea39
         fld dword ptr [esp + 4] //0044ea3e
         fstp dword ptr [esp + 0x1c] //0044ea42
         fld dword ptr [esp + 8] //0044ea46
@@ -13381,2283 +12510,6 @@ extern "C" __declspec(naked) void raceMethod_0044f098() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_0044f104() {
-    __asm {
-        xor eax, eax //0044f104
-        mov dword ptr [ecx], eax //0044f106
-        mov dword ptr [ecx + 4], 0x3f800000 //0044f108
-        mov byte ptr [ecx + 8], al //0044f10f
-        mov byte ptr [ecx + 9], al //0044f112
-        mov byte ptr [ecx + 0x10], al //0044f115
-        mov dword ptr [ecx + 0x2c], eax //0044f118
-        mov eax, dword ptr [ecx + 0x30] //0044f11b
-        test eax, eax //0044f11e
-        je L_0044f16d //0044f120
-        mov eax, dword ptr [eax + 8] //0044f122
-        test eax, eax //0044f125
-        je L_0044f16d //0044f127
-        fld dword ptr [eax + 0x78] //0044f129
-        fld dword ptr [eax + 0x7c] //0044f12c
-        fld dword ptr [eax + 0x80] //0044f12f
-        fld dword ptr [raceFactor_1e01f] //0044f135
-        fmul st(3), st //0044f13b
-        fmul st(2), st //0044f13d
-        fmulp st(1), st //0044f13f
-        fxch st(2) //0044f141
-        fadd dword ptr [eax + 0x84] //0044f143
-        fxch st(1) //0044f149
-        fadd dword ptr [eax + 0x88] //0044f14b
-        fxch st(2) //0044f151
-        fadd dword ptr [eax + 0x8c] //0044f153
-        fxch st(1) //0044f159
-        fstp dword ptr [ecx + 0x18] //0044f15b
-        fxch st(1) //0044f15e
-        fstp dword ptr [ecx + 0x1c] //0044f160
-        fstp dword ptr [ecx + 0x20] //0044f163
-        mov dword ptr [ecx + 0x14], 0 //0044f166
-L_0044f16d:
-        ret //0044f16d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044f170() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //0044f170
-        mov dword ptr [ecx + 0x30], eax //0044f174
-        call raceMethod_0044f104 //0044f177
-        ret 4 //0044f17c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044f180() {
-    __asm {
-        mov eax, ecx //0044f180
-        xor edx, edx //0044f182
-        lea ecx, [eax + 4] //0044f184
-        mov dword ptr [eax + 0x38], edx //0044f187
-        mov dword ptr [eax + 0x48], edx //0044f18a
-        mov dword ptr [eax], edx //0044f18d
-        mov dword ptr [ecx], edx //0044f18f
-        mov dword ptr [ecx + 4], edx //0044f191
-        mov dword ptr [ecx + 8], edx //0044f194
-        mov dword ptr [ecx + 0xc], edx //0044f197
-        lea ecx, [eax + 0x58] //0044f19a
-        xor edx, edx //0044f19d
-        mov dword ptr [ecx], edx //0044f19f
-        mov dword ptr [ecx + 4], edx //0044f1a1
-        mov dword ptr [ecx + 8], edx //0044f1a4
-        mov dword ptr [ecx + 0xc], edx //0044f1a7
-        mov dword ptr [ecx + 0x10], edx //0044f1aa
-        mov dword ptr [ecx + 0x14], edx //0044f1ad
-        mov dword ptr [ecx + 0x18], edx //0044f1b0
-        mov dword ptr [ecx + 0x1c], edx //0044f1b3
-        mov dword ptr [ecx + 0x20], edx //0044f1b6
-        mov dword ptr [ecx + 0x24], edx //0044f1b9
-        mov dword ptr [ecx + 0x28], edx //0044f1bc
-        mov dword ptr [ecx + 0x2c], edx //0044f1bf
-        mov dword ptr [ecx + 0x30], edx //0044f1c2
-        mov dword ptr [ecx + 0x34], edx //0044f1c5
-        mov dword ptr [ecx + 0x38], edx //0044f1c8
-        mov dword ptr [ecx + 0x3c], edx //0044f1cb
-        mov dword ptr [ecx + 0x40], edx //0044f1ce
-        mov edx, 0xffffffff //0044f1d1
-        mov dword ptr [eax + 0x14], edx //0044f1d6
-        mov dword ptr [eax + 0x18], edx //0044f1d9
-        mov dword ptr [eax + 0x1c], edx //0044f1dc
-        mov dword ptr [eax + 0x20], edx //0044f1df
-        mov dword ptr [eax + 0x24], edx //0044f1e2
-        mov dword ptr [eax + 0x28], edx //0044f1e5
-        mov dword ptr [eax + 0x2c], edx //0044f1e8
-        mov dword ptr [eax + 0x30], edx //0044f1eb
-        mov dword ptr [eax + 0x34], edx //0044f1ee
-        ret //0044f1f1
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044f20c() {
-    __asm {
-        push ebx //0044f20c
-        mov ebx, ecx //0044f20d
-        mov ecx, dword ptr [ebx + 0x48] //0044f20f
-        test ecx, ecx //0044f212
-        je L_0044f21b //0044f214
-        call lrcTarget_007a792c //0044f216
-L_0044f21b:
-        mov dword ptr [ebx + 0x48], 0 //0044f21b
-        mov ecx, dword ptr [ebx + 0x38] //0044f222
-        test ecx, ecx //0044f225
-        je L_0044f22e //0044f227
-        call lrcTarget_007a792c //0044f229
-L_0044f22e:
-        mov dword ptr [ebx + 0x38], 0 //0044f22e
-        pop ebx //0044f235
-        ret //0044f236
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044f238() {
-    __asm {
-        push edi //0044f238
-        push esi //0044f239
-        push ebp //0044f23a
-        push ebx //0044f23b
-        sub esp, 0xac //0044f23c
-        mov esi, ecx //0044f242
-        mov eax, dword ptr [esi] //0044f244
-        mov ecx, dword ptr [eax + 8] //0044f246
-        mov edx, dword ptr [ecx] //0044f249
-        push 0x10000001 //0044f24b
-        call dword ptr [edx + 0x78] //0044f250
-        mov ecx, dword ptr [esi] //0044f253
-        mov ebp, dword ptr [ecx + 8] //0044f255
-        xor edx, edx //0044f258
-        mov dword ptr [esi + 0xc], edx //0044f25a
-        fld dword ptr [ebp + 0x168] //0044f25d
-        fld dword ptr [ebp + 0x16c] //0044f263
-        fxch st(1) //0044f269
-        fmul st, st //0044f26b
-        fxch st(1) //0044f26d
-        fmul st, st //0044f26f
-        fld dword ptr [ebp + 0x170] //0044f271
-        fxch st(1) //0044f277
-        faddp st(2), st //0044f279
-        fmul st, st //0044f27b
-        faddp st(1), st //0044f27d
-        fsqrt //0044f27f
-        fst dword ptr [esp + 0x18] //0044f281
-        fcomp dword ptr [esi + 0x78] //0044f285
-        fnstsw ax //0044f288
-        sahf //0044f28a
-        jb L_0044f299 //0044f28b
-        fld dword ptr [esp + 0x18] //0044f28d
-        fcomp dword ptr [esi + 0x7c] //0044f291
-        fnstsw ax //0044f294
-        sahf //0044f296
-        jae L_0044f2a9 //0044f297
-L_0044f299:
-        mov dword ptr [esi + 8], edx //0044f299
-        add esp, 0xac //0044f29c
-        pop ebx //0044f2a2
-        pop ebp //0044f2a3
-        pop esi //0044f2a4
-        pop edi //0044f2a5
-        ret 4 //0044f2a6
-L_0044f2a9:
-        fld dword ptr [esi + 0x5c] //0044f2a9
-        mov eax, dword ptr [ecx] //0044f2ac
-        fld dword ptr [esp + 0x18] //0044f2ae
-        fmul st(1), st //0044f2b2
-        fxch st(1) //0044f2b4
-        fadd dword ptr [esi + 0x58] //0044f2b6
-        fstp dword ptr [esp + 0x44] //0044f2b9
-        fld dword ptr [esi + 0x64] //0044f2bd
-        fmulp st(1), st //0044f2c0
-        fadd dword ptr [esi + 0x60] //0044f2c2
-        fstp dword ptr [esp + 0x48] //0044f2c5
-        call dword ptr [eax + 0x34] //0044f2c9
-        fstp dword ptr [esp + 0x4c] //0044f2cc
-        fld dword ptr [esp + 0x4c] //0044f2d0
-        mov ecx, dword ptr [esi] //0044f2d4
-        mov eax, dword ptr [ecx] //0044f2d6
-        fadd dword ptr [esp + 0x44] //0044f2d8
-        fstp dword ptr [esp + 0x4c] //0044f2dc
-        call dword ptr [eax + 0x34] //0044f2e0
-        fld dword ptr [esp + 0x48] //0044f2e3
-        faddp st(1), st //0044f2e7
-        fstp dword ptr [esp + 0x48] //0044f2e9
-        fld dword ptr [raceFactor_0_5f] //0044f2ed
-        fstp dword ptr [esp + 0x44] //0044f2f3
-        call lrcTarget_004566a0 //0044f2f7
-        mov edi, eax //0044f2fc
-        mov ecx, dword ptr [esi] //0044f2fe
-        mov edx, dword ptr [ecx] //0044f300
-        call dword ptr [edx + 0x30] //0044f302
-        push eax //0044f305
-        mov ecx, edi //0044f306
-        call lrcFn_00458324 //0044f308
-        mov ebx, eax //0044f30d
-        mov ecx, dword ptr [esi] //0044f30f
-        mov edx, dword ptr [ecx + 0x24] //0044f311
-        test edx, edx //0044f314
-        jne L_0044f344 //0044f316
-        fld dword ptr [ebx] //0044f318
-        fld dword ptr [esp + 0x4c] //0044f31a
-        fcom st(1) //0044f31e
-        fnstsw ax //0044f320
-        sahf //0044f322
-        fxch st(1) //0044f323
-        jbe L_0044f329 //0044f325
-        fst st(1) //0044f327
-L_0044f329:
-        fxch st(1) //0044f329
-        fstp dword ptr [esp + 0x4c] //0044f32b
-        fld dword ptr [esp + 0x48] //0044f32f
-        fcom st(1) //0044f333
-        fnstsw ax //0044f335
-        sahf //0044f337
-        fxch st(1) //0044f338
-        jbe L_0044f33e //0044f33a
-        fst st(1) //0044f33c
-L_0044f33e:
-        fstp st //0044f33e
-        fstp dword ptr [esp + 0x48] //0044f340
-L_0044f344:
-        fld dword ptr [esp + 0x48] //0044f344
-        fsub dword ptr [esp + 0x4c] //0044f348
-        fcom dword ptr [raceFactor_5_0f] //0044f34c
-        fnstsw ax //0044f352
-        sahf //0044f354
-        jbe L_0044f363 //0044f355
-        fld dword ptr [raceFactor_0_1f] //0044f357
-        fmul st, st(1) //0044f35d
-        fstp dword ptr [esp + 0x44] //0044f35f
-L_0044f363:
-        fstp st //0044f363
-        fld dword ptr [raceFactor_2_0f] //0044f365
-        test edx, edx //0044f36b
-        fstp dword ptr [esp + 0x40] //0044f36d
-        fld dword ptr [raceFactor_0_0f] //0044f371
-        fstp dword ptr [esp + 0x24] //0044f377
-        je L_0044fbfb //0044f37b
-        lea eax, [esp + 0x5c] //0044f381
-        push dword ptr [ecx + 0x2c] //0044f385
-        push dword ptr [ecx + 0x28] //0044f388
-        mov ecx, edx //0044f38b
-        push eax //0044f38d
-        call lrcTarget_0043d11c //0044f38e
-        fld dword ptr [esp + 0x5c] //0044f393
-        fld dword ptr [esp + 0x64] //0044f397
-L_0044f39b:
-        fld st(1) //0044f39b
-        fmul st, st //0044f39d
-        fld st(1) //0044f39f
-        fmul st, st //0044f3a1
-        faddp st(1), st //0044f3a3
-        fsqrt //0044f3a5
-        fld dword ptr [raceFactor_0_0f] //0044f3a7
-        fcom st(1) //0044f3ad
-        fnstsw ax //0044f3af
-        sahf //0044f3b1
-        je L_0044fbe2 //0044f3b2
-        fxch st(1) //0044f3b8
-        fdiv st(3), st //0044f3ba
-        fdivp st(2), st //0044f3bc
-L_0044f3be:
-        fld dword ptr [raceFactor_0_0f] //0044f3be
-        fld dword ptr [esp + 0x4c] //0044f3c4
-        fcomp dword ptr [esp + 0x48] //0044f3c8
-        fnstsw ax //0044f3cc
-        sahf //0044f3ce
-        jae L_0044fc35 //0044f3cf
-        fld st(3) //0044f3d5
-        fchs //0044f3d7
-        mov dword ptr [esp + 0x20], edi //0044f3d9
-        fxch st(2) //0044f3dd
-        fstp dword ptr [esp + 0x38] //0044f3df
-        fxch st(1) //0044f3e3
-        fstp dword ptr [esp + 0x1c] //0044f3e5
-        fstp dword ptr [esp + 0x28] //0044f3e9
-        fstp dword ptr [esp + 0x30] //0044f3ed
-        fstp dword ptr [esp + 0x2c] //0044f3f1
-L_0044f3f5:
-        mov edx, dword ptr [esi] //0044f3f5
-        mov ecx, dword ptr [edx + 0x24] //0044f3f7
-        test ecx, ecx //0044f3fa
-        je L_0044f899 //0044f3fc
-        push dword ptr [edx + 0x2c] //0044f402
-        push dword ptr [edx + 0x28] //0044f405
-        call raceMethod_0043d314 //0044f408
-        fstp dword ptr [esp + 0x3c] //0044f40d
-        mov ecx, dword ptr [esi] //0044f411
-        add esp, -0xc //0044f413
-        lea edx, [esp + 0x90] //0044f416
-        mov dword ptr [esp], edx //0044f41d
-        mov edi, dword ptr [ecx + 0x28] //0044f420
-        mov ecx, dword ptr [ecx + 0x24] //0044f423
-        mov dword ptr [esp + 4], edi //0044f426
-        fld dword ptr [esp + 0x58] //0044f42a
-        fstp dword ptr [esp + 8] //0044f42e
-        call lrcTarget_0043d020 //0044f432
-        fld dword ptr [esp + 0x84] //0044f437
-        mov edx, dword ptr [esp + 0x84] //0044f43e
-        mov ecx, dword ptr [esp + 0x88] //0044f445
-        mov dword ptr [esp + 0x9c], edx //0044f44c
-        mov edi, dword ptr [esp + 0x8c] //0044f453
-        mov dword ptr [esp + 0xa0], ecx //0044f45a
-        fld dword ptr [esp + 0x8c] //0044f461
-        mov dword ptr [esp + 0xa4], edi //0044f468
-L_0044f46f:
-        fxch st(1) //0044f46f
-        fsub dword ptr [ebp + 0x180] //0044f471
-        fld st //0044f477
-        fmul st, st //0044f479
-        fxch st(2) //0044f47b
-        fsub dword ptr [ebp + 0x188] //0044f47d
-        fld st //0044f483
-        fmul st, st //0044f485
-        faddp st(3), st //0044f487
-        fxch st(2) //0044f489
-        fsqrt //0044f48b
-        fld dword ptr [raceFactor_0_0f] //0044f48d
-        fcom st(1) //0044f493
-        fnstsw ax //0044f495
-        sahf //0044f497
-        fstp dword ptr [esp + 0x38] //0044f498
-        je L_0044f882 //0044f49c
-        fdiv st(1), st //0044f4a2
-        fdivp st(2), st //0044f4a4
-L_0044f4a6:
-        fld st //0044f4a6
-        fld st(2) //0044f4a8
-        fxch st(1) //0044f4aa
-        fmul dword ptr [esp + 0x2c] //0044f4ac
-        fxch st(1) //0044f4b0
-        fmul dword ptr [esp + 0x30] //0044f4b2
-        faddp st(1), st //0044f4b6
-        fcom dword ptr [esp + 0x40] //0044f4b8
-        fnstsw ax //0044f4bc
-        sahf //0044f4be
-        jb L_0044f4c9 //0044f4bf
-        fstp st(1) //0044f4c1
-        fstp st //0044f4c3
-        fstp st //0044f4c5
-        jmp L_0044f4e9 //0044f4c7
-L_0044f4c9:
-        fst dword ptr [esp + 0x40] //0044f4c9
-        fxch st(1) //0044f4cd
-        fmul dword ptr [esp + 0x30] //0044f4cf
-        fxch st(2) //0044f4d3
-        fmul dword ptr [esp + 0x1c] //0044f4d5
-        faddp st(2), st //0044f4d9
-        fpatan //0044f4db
-        fstp dword ptr [esp + 0x24] //0044f4dd
-        fld dword ptr [esp + 0x3c] //0044f4e1
-        fstp dword ptr [esp + 0x28] //0044f4e5
-L_0044f4e9:
-        fld dword ptr [esp + 0x4c] //0044f4e9
-        fadd dword ptr [esp + 0x44] //0044f4ed
-        fst dword ptr [esp + 0x4c] //0044f4f1
-        fcomp dword ptr [esp + 0x48] //0044f4f5
-        fnstsw ax //0044f4f9
-        sahf //0044f4fb
-        jb L_0044f3f5 //0044f4fc
-        fld dword ptr [esp + 0x38] //0044f502
-        fld dword ptr [esp + 0x28] //0044f506
-        fld dword ptr [esp + 0x24] //0044f50a
-        fcomp st(2) //0044f50e
-        fnstsw ax //0044f510
-        sahf //0044f512
-        fxch st(1) //0044f513
-        jae L_0044f51d //0044f515
-        fxch st(1) //0044f517
-        fchs //0044f519
-        fxch st(1) //0044f51b
-L_0044f51d:
-        mov edx, dword ptr [esi + 0x40] //0044f51d
-        mov eax, dword ptr [esi + 0x38] //0044f520
-        mov edi, dword ptr [esi + 0x40] //0044f523
-        fld dword ptr [esi + 0x44] //0044f526
-        mov ebx, dword ptr [esi + 0x38] //0044f529
-        fsub dword ptr [eax + edx*4] //0044f52c
-        fadd st, st(2) //0044f52f
-        fstp dword ptr [esi + 0x44] //0044f531
-        fxch st(1) //0044f534
-        fstp dword ptr [ebx + edi*4] //0044f536
-        mov eax, dword ptr [esi + 0x40] //0044f539
-        inc eax //0044f53c
-        mov edx, dword ptr [esi + 0x3c] //0044f53d
-        mov dword ptr [esi + 0x40], eax //0044f540
-        cmp eax, edx //0044f543
-        jl L_0044f551 //0044f545
-        mov dword ptr [esi + 0x40], 0 //0044f547
-        mov edx, dword ptr [esi + 0x3c] //0044f54e
-L_0044f551:
-        mov dword ptr [esp], edx //0044f551
-        mov ebx, dword ptr [ebp + 0x178] //0044f554
-        mov edx, dword ptr [esi + 0x50] //0044f55a
-        fild dword ptr [esp] //0044f55d
-        mov eax, dword ptr [esi + 0x48] //0044f560
-        mov edi, dword ptr [esi + 0x48] //0044f563
-        fdivr dword ptr [esi + 0x44] //0044f566
-        fst dword ptr [esp + 0x44] //0044f569
-        fld dword ptr [esp + 0x18] //0044f56d
-        fmulp st(1), st //0044f571
-        fstp dword ptr [esp + 0x18] //0044f573
-        fld dword ptr [esi + 0x54] //0044f577
-        fsub dword ptr [eax + edx*4] //0044f57a
-        mov eax, dword ptr [esi + 0x50] //0044f57d
-        fadd dword ptr [ebp + 0x178] //0044f580
-        fstp dword ptr [esi + 0x54] //0044f586
-        mov dword ptr [edi + eax*4], ebx //0044f589
-        mov eax, dword ptr [esi + 0x50] //0044f58c
-        inc eax //0044f58f
-        mov dword ptr [esi + 0x50], eax //0044f590
-        mov edx, dword ptr [esi + 0x4c] //0044f593
-        cmp eax, edx //0044f596
-        jl L_0044f5a4 //0044f598
-        mov dword ptr [esi + 0x50], 0 //0044f59a
-        mov edx, dword ptr [esi + 0x4c] //0044f5a1
-L_0044f5a4:
-        mov dword ptr [esp + 8], edx //0044f5a4
-        xor edx, edx //0044f5a8
-        fild dword ptr [esp + 8] //0044f5aa
-        fdivr dword ptr [esi + 0x54] //0044f5ae
-        fld dword ptr [esp + 0x18] //0044f5b1
-        fabs //0044f5b5
-        fcomp dword ptr [raceFactor_0_001f] //0044f5b7
-        fnstsw ax //0044f5bd
-        sahf //0044f5bf
-        jb L_0044f5f0 //0044f5c0
-        fdiv dword ptr [esp + 0x18] //0044f5c2
-        fld dword ptr [esi + 8] //0044f5c6
-        fcom st(2) //0044f5c9
-        fnstsw ax //0044f5cb
-        sahf //0044f5cd
-        je L_0044f80c //0044f5ce
-        fld dword ptr [esi + 0x6c] //0044f5d4
-L_0044f5d7:
-        xor ebx, ebx //0044f5d7
-        fcomp st(2) //0044f5d9
-        fxch st(1) //0044f5db
-        fstp st //0044f5dd
-        fnstsw ax //0044f5df
-        sahf //0044f5e1
-        mov edx, 1 //0044f5e2
-        ja L_0044f5eb //0044f5e7
-        mov edx, ebx //0044f5e9
-L_0044f5eb:
-        movzx edx, dl //0044f5eb
-        jmp L_0044f5f5 //0044f5ee
-L_0044f5f0:
-        fstp st //0044f5f0
-        fld dword ptr [esi + 8] //0044f5f2
-L_0044f5f5:
-        fcom st(1) //0044f5f5
-        fnstsw ax //0044f5f7
-        sahf //0044f5f9
-        je L_0044f87a //0044f5fa
-        fld dword ptr [esi + 0x7c] //0044f600
-L_0044f603:
-        xor edi, edi //0044f603
-        mov ebx, 1 //0044f605
-        fld dword ptr [esp + 0x44] //0044f60a
-        fcompp //0044f60e
-        fnstsw ax //0044f610
-        sahf //0044f612
-        ja L_0044f617 //0044f613
-        mov ebx, edi //0044f615
-L_0044f617:
-        movzx ebx, bl //0044f617
-        fcom st(1) //0044f61a
-        fnstsw ax //0044f61c
-        fld dword ptr [ebp + 0x168] //0044f61e
-        fmul st, st //0044f624
-        sahf //0044f626
-        fld dword ptr [ebp + 0x16c] //0044f627
-        fmul st, st //0044f62d
-        faddp st(1), st //0044f62f
-        fld dword ptr [ebp + 0x170] //0044f631
-        fmul st, st //0044f637
-        faddp st(1), st //0044f639
-        fsqrt //0044f63b
-        je L_0044f872 //0044f63d
-        fld dword ptr [esi + 0x74] //0044f643
-L_0044f646:
-        xor ecx, ecx //0044f646
-        fcompp //0044f648
-        fnstsw ax //0044f64a
-        sahf //0044f64c
-        mov edi, 1 //0044f64d
-        mov ebp, 1 //0044f652
-        jb L_0044f65b //0044f657
-        mov edi, ecx //0044f659
-L_0044f65b:
-        and edi, 0xff //0044f65b
-        fld dword ptr [esi + 4] //0044f661
-        fcom dword ptr [esi + 0x80] //0044f664
-        fnstsw ax //0044f66a
-        sahf //0044f66c
-        jb L_0044f671 //0044f66d
-        mov ebp, ecx //0044f66f
-L_0044f671:
-        and ebp, 0xff //0044f671
-        test edx, edx //0044f677
-        je L_0044f757 //0044f679
-        test ebp, ebp //0044f67f
-        je L_0044f757 //0044f681
-        test edi, edi //0044f687
-        je L_0044f6c4 //0044f689
-        test ebx, ebx //0044f68b
-        je L_0044f6c4 //0044f68d
-        movzx eax, byte ptr [esi + 0x98] //0044f68f
-        test eax, eax //0044f696
-        je L_0044f6a9 //0044f698
-        fxch st(1) //0044f69a
-        fcomp st(2) //0044f69c
-        fnstsw ax //0044f69e
-        sahf //0044f6a0
-        je L_0044f814 //0044f6a1
-        jmp L_0044f6ab //0044f6a7
-L_0044f6a9:
-        fstp st(1) //0044f6a9
-L_0044f6ab:
-        fld dword ptr [raceFactor_1_0f] //0044f6ab
-        mov dword ptr [esi + 8], 0x3f800000 //0044f6b1
-        fld dword ptr [esp + 0x24] //0044f6b8
-        fstp dword ptr [esi + 0x10] //0044f6bc
-        jmp L_0044f7e5 //0044f6bf
-L_0044f6c4:
-        movzx eax, byte ptr [esi + 0x98] //0044f6c4
-        test eax, eax //0044f6cb
-        je L_0044f747 //0044f6cd
-        fxch st(1) //0044f6cf
-        fcomp st(2) //0044f6d1
-        fnstsw ax //0044f6d3
-        sahf //0044f6d5
-        je L_0044f749 //0044f6d6
-        fstp st(1) //0044f6d8
-        fstp st //0044f6da
-        mov eax, 0xff //0044f6dc
-        xor edx, edx //0044f6e1
-        test edi, edi //0044f6e3
-        mov byte ptr [esp + 0xab], al //0044f6e5
-        mov byte ptr [esp + 0xaa], al //0044f6ec
-        mov byte ptr [esp + 0xa9], dl //0044f6f3
-        mov byte ptr [esp + 0xa8], dl //0044f6fa
-        jne L_0044f718 //0044f701
-        push dword ptr [esp + 0xa8] //0044f703
-        mov ecx, offset raceText_cvel_hbr_off //0044f70a
-        xor edx, edx //0044f70f
-        push 0 //0044f711
-        call lrcFn_005c06ac //0044f713
-L_0044f718:
-        test ebx, ebx //0044f718
-        je L_0044f727 //0044f71a
-        fld dword ptr [raceFactor_0_0f] //0044f71c
-        fld dword ptr [esi + 4] //0044f722
-        jmp L_0044f749 //0044f725
-L_0044f727:
-        push dword ptr [esp + 0xa8] //0044f727
-        mov ecx, offset raceText_curv_hbr_off //0044f72e
-        xor edx, edx //0044f733
-        push 0 //0044f735
-        call lrcFn_005c06ac //0044f737
-        fld dword ptr [raceFactor_0_0f] //0044f73c
-        fld dword ptr [esi + 4] //0044f742
-        jmp L_0044f749 //0044f745
-L_0044f747:
-        fstp st(1) //0044f747
-L_0044f749:
-        fld st(1) //0044f749
-        fxch st(2) //0044f74b
-        fst dword ptr [esi + 8] //0044f74d
-        fxch st(2) //0044f750
-        jmp L_0044f7e5 //0044f752
-L_0044f757:
-        movzx eax, byte ptr [esi + 0x98] //0044f757
-        test eax, eax //0044f75e
-        je L_0044f7da //0044f760
-        fxch st(1) //0044f762
-        fcomp st(2) //0044f764
-        fnstsw ax //0044f766
-        sahf //0044f768
-        je L_0044f7dc //0044f769
-        fstp st(1) //0044f76b
-        fstp st //0044f76d
-        mov eax, 0xff //0044f76f
-        xor ebx, ebx //0044f774
-        test edx, edx //0044f776
-        mov byte ptr [esp + 0xab], al //0044f778
-        mov byte ptr [esp + 0xaa], al //0044f77f
-        mov byte ptr [esp + 0xa9], bl //0044f786
-        mov byte ptr [esp + 0xa8], bl //0044f78d
-        jne L_0044f7ab //0044f794
-        push dword ptr [esp + 0xa8] //0044f796
-        mov ecx, offset raceText_wvel_hb_off //0044f79d
-        xor edx, edx //0044f7a2
-        push 0 //0044f7a4
-        call lrcFn_005c06ac //0044f7a6
-L_0044f7ab:
-        test ebp, ebp //0044f7ab
-        je L_0044f7ba //0044f7ad
-        fld dword ptr [raceFactor_0_0f] //0044f7af
-        fld dword ptr [esi + 4] //0044f7b5
-        jmp L_0044f7dc //0044f7b8
-L_0044f7ba:
-        push dword ptr [esp + 0xa8] //0044f7ba
-        mov ecx, offset raceText_time_hb_off //0044f7c1
-        xor edx, edx //0044f7c6
-        push 0 //0044f7c8
-        call lrcFn_005c06ac //0044f7ca
-        fld dword ptr [raceFactor_0_0f] //0044f7cf
-        fld dword ptr [esi + 4] //0044f7d5
-        jmp L_0044f7dc //0044f7d8
-L_0044f7da:
-        fstp st(1) //0044f7da
-L_0044f7dc:
-        fld st(1) //0044f7dc
-        fxch st(2) //0044f7de
-        fst dword ptr [esi + 8] //0044f7e0
-        fxch st(2) //0044f7e3
-L_0044f7e5:
-        fcomp st(2) //0044f7e5
-        fnstsw ax //0044f7e7
-        sahf //0044f7e9
-        je L_0044f85d //0044f7ea
-        fstp st(1) //0044f7ec
-        fadd dword ptr [esp + 0xc0] //0044f7ee
-        fstp dword ptr [esi + 4] //0044f7f5
-        fld dword ptr [esp + 0x44] //0044f7f8
-        fstp dword ptr [esi + 0xc] //0044f7fc
-        add esp, 0xac //0044f7ff
-        pop ebx //0044f805
-        pop ebp //0044f806
-        pop esi //0044f807
-        pop edi //0044f808
-        ret 4 //0044f809
-L_0044f80c:
-        fld dword ptr [esi + 0x68] //0044f80c
-        jmp L_0044f5d7 //0044f80f
-L_0044f814:
-        fstp st(1) //0044f814
-        fstp st //0044f816
-        mov eax, 0xff //0044f818
-        xor ebx, ebx //0044f81d
-        mov ecx, offset raceText_HANDBRAKE //0044f81f
-        mov byte ptr [esp + 0xab], al //0044f824
-        xor edx, edx //0044f82b
-        mov byte ptr [esp + 0xaa], al //0044f82d
-        mov byte ptr [esp + 0xa9], bl //0044f834
-        mov byte ptr [esp + 0xa8], bl //0044f83b
-        push dword ptr [esp + 0xa8] //0044f842
-        push ebx //0044f849
-        call lrcFn_005c06ac //0044f84a
-        fld dword ptr [raceFactor_0_0f] //0044f84f
-        fld dword ptr [esi + 4] //0044f855
-        jmp L_0044f6ab //0044f858
-L_0044f85d:
-        fstp st //0044f85d
-        fst dword ptr [esi + 4] //0044f85f
-        fstp dword ptr [esi + 0xc] //0044f862
-        add esp, 0xac //0044f865
-        pop ebx //0044f86b
-        pop ebp //0044f86c
-        pop esi //0044f86d
-        pop edi //0044f86e
-        ret 4 //0044f86f
-L_0044f872:
-        fld dword ptr [esi + 0x70] //0044f872
-        jmp L_0044f646 //0044f875
-L_0044f87a:
-        fld dword ptr [esi + 0x78] //0044f87a
-        jmp L_0044f603 //0044f87d
-L_0044f882:
-        fstp st(1) //0044f882
-        fstp st //0044f884
-        fstp st //0044f886
-        fld dword ptr [raceFactor_0_0f] //0044f888
-        fld dword ptr [raceFactor_0_0f] //0044f88e
-        jmp L_0044f4a6 //0044f894
-L_0044f899:
-        fld dword ptr [esp + 0x4c] //0044f899
-        movzx edx, byte ptr [ebx + 0x14] //0044f89d
-        test edx, edx //0044f8a1
-        je L_0044f8e1 //0044f8a3
-        fld dword ptr [ebx] //0044f8a5
-        fld dword ptr [esp + 0x4c] //0044f8a7
-        fcomp st(1) //0044f8ab
-        fnstsw ax //0044f8ad
-        sahf //0044f8af
-        jbe L_0044f8bb //0044f8b0
-L_0044f8b2:
-        fsub st(1), st //0044f8b2
-        fcom st(1) //0044f8b4
-        fnstsw ax //0044f8b6
-        sahf //0044f8b8
-        jb L_0044f8b2 //0044f8b9
-L_0044f8bb:
-        fxch st(1) //0044f8bb
-        fcom dword ptr [esp + 0x38] //0044f8bd
-        fnstsw ax //0044f8c1
-        sahf //0044f8c3
-        jae L_0044fc3e //0044f8c4
-        fld dword ptr [esp + 0x38] //0044f8ca
-L_0044f8ce:
-        fxch st(1) //0044f8ce
-        fadd st, st(2) //0044f8d0
-        fcom st(1) //0044f8d2
-        fnstsw ax //0044f8d4
-        sahf //0044f8d6
-        fxch st(1) //0044f8d7
-        jb L_0044f8ce //0044f8d9
-        fstp st(2) //0044f8db
-        fstp st(1) //0044f8dd
-        jmp L_0044f90f //0044f8df
-L_0044f8e1:
-        fstp st //0044f8e1
-        fld dword ptr [ebx] //0044f8e3
-        fld dword ptr [esp + 0x4c] //0044f8e5
-        fcomp st(1) //0044f8e9
-        fnstsw ax //0044f8eb
-        sahf //0044f8ed
-        jbe L_0044f8fa //0044f8ee
-        fld dword ptr [raceFactor_neg0_0001f] //0044f8f0
-        faddp st(1), st //0044f8f6
-        jmp L_0044f90f //0044f8f8
-L_0044f8fa:
-        fstp st //0044f8fa
-        fld dword ptr [esp + 0x38] //0044f8fc
-        fld dword ptr [esp + 0x4c] //0044f900
-        fcom st(1) //0044f904
-        fnstsw ax //0044f906
-        sahf //0044f908
-        jb L_0044f90d //0044f909
-        fst st(1) //0044f90b
-L_0044f90d:
-        fstp st //0044f90d
-L_0044f90f:
-        xor edx, edx //0044f90f
-        mov dword ptr [esp + 0x34], edx //0044f911
-        mov edx, dword ptr [ebx + 8] //0044f915
-        mov edi, edx //0044f918
-        dec edi //0044f91a
-        jne L_0044f922 //0044f91b
-        mov ecx, dword ptr [ebx + 0xc] //0044f91d
-        jmp L_0044f92d //0044f920
-L_0044f922:
-        mov ecx, dword ptr [ebx + 0xc] //0044f922
-        fcom dword ptr [ecx + 4] //0044f925
-        fnstsw ax //0044f928
-        sahf //0044f92a
-        ja L_0044f93d //0044f92b
-L_0044f92d:
-        fdiv dword ptr [ecx] //0044f92d
-        xor edi, edi //0044f92f
-        fstp dword ptr [esp + 0x80] //0044f931
-        jmp L_0044f9fc //0044f938
-L_0044f93d:
-        lea eax, [edx + edx - 2] //0044f93d
-        add eax, eax //0044f941
-        add eax, eax //0044f943
-        sub eax, edi //0044f945
-        fld dword ptr [ecx + eax*8 - 0x34] //0044f947
-        fcom st(1) //0044f94b
-        fnstsw ax //0044f94d
-        sahf //0044f94f
-        jbe L_0044f9e6 //0044f950
-        fstp st //0044f956
-        test edi, edi //0044f958
-        jl L_0044f9c7 //0044f95a
-        mov dword ptr [esp + 0x10], ebp //0044f95c
-        mov dword ptr [esp + 0x14], esi //0044f960
-        mov esi, dword ptr [esp + 0x34] //0044f964
-L_0044f968:
-        lea ebp, [edi + esi] //0044f968
-        mov edx, ebp //0044f96b
-        shr edx, 0x1f //0044f96d
-        add ebp, edx //0044f970
-        sar ebp, 1 //0044f972
-        lea edx, [ebp + ebp] //0044f974
-        add edx, edx //0044f978
-        add edx, edx //0044f97a
-        sub edx, ebp //0044f97c
-        add edx, edx //0044f97e
-        add edx, edx //0044f980
-        add edx, edx //0044f982
-        add edx, ecx //0044f984
-        cmp ebp, esi //0044f986
-        fld dword ptr [edx + 4] //0044f988
-        je L_0044fbbc //0044f98b
-        fcom st(1) //0044f991
-        fnstsw ax //0044f993
-        sahf //0044f995
-        jae L_0044f99e //0044f996
-        fstp st //0044f998
-        mov esi, ebp //0044f99a
-        jmp L_0044f9bb //0044f99c
-L_0044f99e:
-        lea edi, [ebp + ebp] //0044f99e
-        add edi, edi //0044f9a2
-        add edi, edi //0044f9a4
-        sub edi, ebp //0044f9a6
-        fxch st(1) //0044f9a8
-        fcom dword ptr [ecx + edi*8 - 0x34] //0044f9aa
-        fnstsw ax //0044f9ae
-        sahf //0044f9b0
-        jae L_0044fb9c //0044f9b1
-        fstp st(1) //0044f9b7
-        mov edi, ebp //0044f9b9
-L_0044f9bb:
-        cmp esi, edi //0044f9bb
-        jle L_0044f968 //0044f9bd
-        mov ebp, dword ptr [esp + 0x10] //0044f9bf
-        mov esi, dword ptr [esp + 0x14] //0044f9c3
-L_0044f9c7:
-        lea edx, [edi + edi] //0044f9c7
-        add edx, edx //0044f9ca
-        add edx, edx //0044f9cc
-        sub edx, edi //0044f9ce
-        fsub dword ptr [ecx + edx*8 + 4] //0044f9d0
-        fdiv dword ptr [ecx + edx*8] //0044f9d4
-        fadd dword ptr [raceFactor_1_0f] //0044f9d7
-        fstp dword ptr [esp + 0x80] //0044f9dd
-        jmp L_0044f9fc //0044f9e4
-L_0044f9e6:
-        lea edx, [edx + edx - 2] //0044f9e6
-        add edx, edx //0044f9ea
-        add edx, edx //0044f9ec
-        sub edx, edi //0044f9ee
-        fsubp st(1), st //0044f9f0
-        fdiv dword ptr [ecx + edx*8] //0044f9f2
-        fstp dword ptr [esp + 0x80] //0044f9f5
-L_0044f9fc:
-        lea edx, [edi + edi] //0044f9fc
-        add edx, edx //0044f9ff
-        add edx, edx //0044fa01
-        sub edx, edi //0044fa03
-        mov edi, dword ptr [ebx + 0xc] //0044fa05
-        fld dword ptr [edi + edx*8 + 0x2c] //0044fa08
-        fmul dword ptr [raceFactor_6_0f] //0044fa0c
-        fld dword ptr [edi + edx*8 + 0x30] //0044fa12
-        fmul dword ptr [raceFactor_6_0f] //0044fa16
-        fld dword ptr [edi + edx*8 + 0x34] //0044fa1c
-        fmul dword ptr [raceFactor_6_0f] //0044fa20
-        fxch st(2) //0044fa26
-        fmul dword ptr [esp + 0x80] //0044fa28
-        fxch st(1) //0044fa2f
-        fmul dword ptr [esp + 0x80] //0044fa31
-        fxch st(2) //0044fa38
-        fmul dword ptr [esp + 0x80] //0044fa3a
-        fld dword ptr [edi + edx*8 + 0x20] //0044fa41
-        fmul dword ptr [raceFactor_2_0f] //0044fa45
-        faddp st(2), st //0044fa4b
-        fld dword ptr [edi + edx*8 + 0x24] //0044fa4d
-        fmul dword ptr [raceFactor_2_0f] //0044fa51
-        fld dword ptr [edi + edx*8 + 0x28] //0044fa57
-        fxch st(1) //0044fa5b
-        faddp st(4), st //0044fa5d
-        fmul dword ptr [raceFactor_2_0f] //0044fa5f
-        faddp st(1), st //0044fa65
-        fxch st(1) //0044fa67
-        fstp dword ptr [esp + 0x74] //0044fa69
-        fxch st(1) //0044fa6d
-        fstp dword ptr [esp + 0x78] //0044fa6f
-        fstp dword ptr [esp + 0x7c] //0044fa73
-        fld dword ptr [edi + edx*8 + 0x2c] //0044fa77
-        fmul dword ptr [raceFactor_3_0f] //0044fa7b
-        fld dword ptr [edi + edx*8 + 0x34] //0044fa81
-        fmul dword ptr [raceFactor_3_0f] //0044fa85
-        fxch st(1) //0044fa8b
-        fmul dword ptr [esp + 0x80] //0044fa8d
-        fxch st(1) //0044fa94
-        fmul dword ptr [esp + 0x80] //0044fa96
-        fld dword ptr [edi + edx*8 + 0x20] //0044fa9d
-        fmul dword ptr [raceFactor_2_0f] //0044faa1
-        faddp st(2), st //0044faa7
-        fld dword ptr [edi + edx*8 + 0x28] //0044faa9
-        fmul dword ptr [raceFactor_2_0f] //0044faad
-        faddp st(1), st //0044fab3
-        fxch st(1) //0044fab5
-        fmul dword ptr [esp + 0x80] //0044fab7
-        fxch st(1) //0044fabe
-        fmul dword ptr [esp + 0x80] //0044fac0
-        fxch st(1) //0044fac7
-        fadd dword ptr [edi + edx*8 + 0x14] //0044fac9
-        fxch st(1) //0044facd
-        fadd dword ptr [edi + edx*8 + 0x1c] //0044facf
-        fxch st(1) //0044fad3
-        fstp dword ptr [esp + 0x90] //0044fad5
-        fstp dword ptr [esp + 0x98] //0044fadc
-        fld dword ptr [esp + 0x38] //0044fae3
-        fst dword ptr [esp + 0x94] //0044fae7
-        fld st //0044faee
-        fmul st, st //0044faf0
-        fxch st(1) //0044faf2
-        fst dword ptr [esp + 0x78] //0044faf4
-        fld st //0044faf8
-        mov ecx, dword ptr [esi] //0044fafa
-        fld dword ptr [esp + 0x90] //0044fafc
-        fld st //0044fb03
-        fmul st, st //0044fb05
-        fld dword ptr [esp + 0x98] //0044fb07
-        fxch st(5) //0044fb0e
-        faddp st(1), st //0044fb10
-        fld st(4) //0044fb12
-        fmul st, st //0044fb14
-        faddp st(1), st //0044fb16
-        fld st(3) //0044fb18
-        fld dword ptr [esp + 0x7c] //0044fb1a
-        fmul st(1), st //0044fb1e
-        fxch st(4) //0044fb20
-        fmul st, st(6) //0044fb22
-        fsubp st(1), st //0044fb24
-        fxch st(2) //0044fb26
-        fmul st(3), st //0044fb28
-        fmul st, st(4) //0044fb2a
-        fld dword ptr [esp + 0x74] //0044fb2c
-        fmul st(6), st //0044fb30
-        fxch st(4) //0044fb32
-        fsubp st(6), st //0044fb34
-        fxch st(3) //0044fb36
-        fmulp st(4), st //0044fb38
-        fxch st(3) //0044fb3a
-        fsubp st(2), st //0044fb3c
-        fmul st, st //0044fb3e
-        fxch st(3) //0044fb40
-        fmul st, st //0044fb42
-        faddp st(3), st //0044fb44
-        fmul st, st //0044fb46
-        faddp st(2), st //0044fb48
-        fxch st(1) //0044fb4a
-        fsqrt //0044fb4c
-        fld st(1) //0044fb4e
-        fsqrt //0044fb50
-        fmulp st(2), st //0044fb52
-        fdivrp st(1), st //0044fb54
-        fstp dword ptr [esp + 0x3c] //0044fb56
-        mov edx, dword ptr [ecx] //0044fb5a
-        call dword ptr [edx + 0x30] //0044fb5c
-        add esp, -0x10 //0044fb5f
-        lea edx, [esp + 0xac] //0044fb62
-        lea edi, [esp + 0x78] //0044fb69
-        fld dword ptr [esp + 0x5c] //0044fb6d
-        mov ecx, dword ptr [esp + 0x30] //0044fb71
-        fstp dword ptr [esp] //0044fb75
-        mov dword ptr [esp + 4], edx //0044fb78
-        mov dword ptr [esp + 8], edi //0044fb7c
-        mov dword ptr [esp + 0xc], eax //0044fb80
-        call lrcTarget_004568f4 //0044fb84
-        fld dword ptr [esp + 0x9c] //0044fb89
-        fld dword ptr [esp + 0xa4] //0044fb90
-        jmp L_0044f46f //0044fb97
-L_0044fb9c:
-        mov edi, ebp //0044fb9c
-        mov ebp, dword ptr [esp + 0x10] //0044fb9e
-        mov esi, dword ptr [esp + 0x14] //0044fba2
-        fsubrp st(1), st //0044fba6
-        fdiv dword ptr [edx] //0044fba8
-        fadd dword ptr [raceFactor_1_0f] //0044fbaa
-        fstp dword ptr [esp + 0x80] //0044fbb0
-        jmp L_0044f9fc //0044fbb7
-L_0044fbbc:
-        mov dword ptr [esp + 0x34], esi //0044fbbc
-        mov ebp, dword ptr [esp + 0x10] //0044fbc0
-        mov esi, dword ptr [esp + 0x14] //0044fbc4
-        fsubp st(1), st //0044fbc8
-        mov edi, dword ptr [esp + 0x34] //0044fbca
-        fdiv dword ptr [edx] //0044fbce
-        fadd dword ptr [raceFactor_1_0f] //0044fbd0
-        fstp dword ptr [esp + 0x80] //0044fbd6
-        jmp L_0044f9fc //0044fbdd
-L_0044fbe2:
-        fstp st(1) //0044fbe2
-        fstp st(2) //0044fbe4
-        fstp st //0044fbe6
-        fld dword ptr [raceFactor_0_0f] //0044fbe8
-        fld dword ptr [raceFactor_0_0f] //0044fbee
-        fxch st(2) //0044fbf4
-        jmp L_0044f3be //0044fbf6
-L_0044fbfb:
-        mov edx, dword ptr [ecx] //0044fbfb
-        call dword ptr [edx + 0x34] //0044fbfd
-        fstp dword ptr [esp + 0x3c] //0044fc00
-        mov ecx, dword ptr [esi] //0044fc04
-        mov edx, dword ptr [ecx] //0044fc06
-        call dword ptr [edx + 0x30] //0044fc08
-        add esp, -0xc //0044fc0b
-        lea edx, [esp + 0x5c] //0044fc0e
-        mov ecx, edi //0044fc12
-        mov dword ptr [esp], edx //0044fc14
-        fld dword ptr [esp + 0x48] //0044fc17
-        fstp dword ptr [esp + 4] //0044fc1b
-        mov dword ptr [esp + 8], eax //0044fc1f
-        call raceMethod_0045672c //0044fc23
-        fld dword ptr [esp + 0x50] //0044fc28
-        fld dword ptr [esp + 0x58] //0044fc2c
-        jmp L_0044f39b //0044fc30
-L_0044fc35:
-        fstp st(3) //0044fc35
-        fstp st(1) //0044fc37
-        jmp L_0044f51d //0044fc39
-L_0044fc3e:
-        fstp st(1) //0044fc3e
-        jmp L_0044f90f //0044fc40
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044fc48() {
-    __asm {
-        push ebp //0044fc48
-        sub esp, 0xc //0044fc49
-        mov ebp, ecx //0044fc4c
-        movzx eax, byte ptr [ebp] //0044fc4e
-        test eax, eax //0044fc52
-        je L_0044fc9b //0044fc54
-        mov eax, dword ptr [ebp + 0x18] //0044fc56
-        mov ecx, dword ptr [eax + 0xd0] //0044fc59
-        call lrcTarget_004a20ec //0044fc5f
-        movzx eax, al //0044fc64
-        test eax, eax //0044fc67
-        je L_0044fd18 //0044fc69
-        fld dword ptr [ebp + 8] //0044fc6f
-        fld dword ptr [esp + 0x14] //0044fc72
-        faddp st(1), st //0044fc76
-        fcom dword ptr [ebp + 0x14] //0044fc78
-        fnstsw ax //0044fc7b
-        sahf //0044fc7d
-        jbe L_0044fc91 //0044fc7e
-        fstp st //0044fc80
-        xor eax, eax //0044fc82
-        mov dword ptr [ebp + 8], eax //0044fc84
-        mov byte ptr [ebp], al //0044fc87
-        add esp, 0xc //0044fc8a
-        pop ebp //0044fc8d
-        ret 4 //0044fc8e
-L_0044fc91:
-        fstp dword ptr [ebp + 8] //0044fc91
-        add esp, 0xc //0044fc94
-        pop ebp //0044fc97
-        ret 4 //0044fc98
-L_0044fc9b:
-        mov eax, dword ptr [ebp + 0x18] //0044fc9b
-        mov ecx, dword ptr [eax + 0xd0] //0044fc9e
-        call lrcTarget_004a20ec //0044fca4
-        movzx eax, al //0044fca9
-        test eax, eax //0044fcac
-        jne L_0044fd18 //0044fcae
-        mov edx, dword ptr [ebp + 0x18] //0044fcb0
-        mov ecx, dword ptr [edx + 0xd0] //0044fcb3
-        mov eax, dword ptr [ecx] //0044fcb9
-        lea edx, [esp] //0044fcbb
-        push edx //0044fcbe
-        call dword ptr [eax + 4] //0044fcbf
-        fld dword ptr [esp] //0044fcc2
-        fmul st, st //0044fcc5
-        fld dword ptr [esp + 4] //0044fcc7
-        fmul st, st //0044fccb
-        faddp st(1), st //0044fccd
-        fld dword ptr [esp + 8] //0044fccf
-        fmul st, st //0044fcd3
-        faddp st(1), st //0044fcd5
-        fsqrt //0044fcd7
-        fcomp dword ptr [ebp + 0x10] //0044fcd9
-        fnstsw ax //0044fcdc
-        sahf //0044fcde
-        jb L_0044fcef //0044fcdf
-        mov dword ptr [ebp + 4], 0 //0044fce1
-        add esp, 0xc //0044fce8
-        pop ebp //0044fceb
-        ret 4 //0044fcec
-L_0044fcef:
-        fld dword ptr [ebp + 4] //0044fcef
-        fld dword ptr [esp + 0x14] //0044fcf2
-        faddp st(1), st //0044fcf6
-        fcom dword ptr [ebp + 0xc] //0044fcf8
-        fnstsw ax //0044fcfb
-        sahf //0044fcfd
-        jbe L_0044fd15 //0044fcfe
-        fstp st //0044fd00
-        xor eax, eax //0044fd02
-        mov dword ptr [ebp + 4], eax //0044fd04
-        mov byte ptr [ebp], 1 //0044fd07
-        mov dword ptr [ebp + 8], eax //0044fd0b
-        add esp, 0xc //0044fd0e
-        pop ebp //0044fd11
-        ret 4 //0044fd12
-L_0044fd15:
-        fstp dword ptr [ebp + 4] //0044fd15
-L_0044fd18:
-        add esp, 0xc //0044fd18
-        pop ebp //0044fd1b
-        ret 4 //0044fd1c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044fd20() {
-    __asm {
-        push esi //0044fd20
-        push ebx //0044fd21
-        sub esp, 0x1c //0044fd22
-        mov esi, ecx //0044fd25
-        fld dword ptr [esi] //0044fd27
-        fsub dword ptr [esp + 0x28] //0044fd29
-        fcom dword ptr [raceFactor_0_0f] //0044fd2d
-        fnstsw ax //0044fd33
-        sahf //0044fd35
-        jbe L_0044fd3f //0044fd36
-        fstp dword ptr [esi] //0044fd38
-        jmp L_0044fe23 //0044fd3a
-L_0044fd3f:
-        fstp st //0044fd3f
-        mov edx, dword ptr [esi + 4] //0044fd41
-        mov ebx, dword ptr [esi + 0x10] //0044fd44
-        mov dword ptr [esi], edx //0044fd47
-        imul eax, dword ptr [raceAnimationRandom], 0x41c64e6d //0044fd49
-        add eax, 0x3039 //0044fd53
-        mov dword ptr [ebx + 0x164], 0 //0044fd58
-        mov dword ptr [raceAnimationRandom], eax //0044fd62
-        shr eax, 0x10 //0044fd67
-        and eax, 0x7fff //0044fd6a
-        mov dword ptr [esp], eax //0044fd6f
-        fild dword ptr [esp] //0044fd72
-        fmul dword ptr [raceFactor_3_0517578eneg05f] //0044fd75
-        fcomp dword ptr [esi + 0xc] //0044fd7b
-        fnstsw ax //0044fd7e
-        sahf //0044fd80
-        jae L_0044fe23 //0044fd81
-        fld dword ptr [raceFactor_neg2e01f] //0044fd87
-        xor ebx, ebx //0044fd8d
-        fsub dword ptr [esi + 8] //0044fd8f
-        fstp dword ptr [esp + 0x10] //0044fd92
-        call lrcTarget_004deab4 //0044fd96
-        test eax, eax //0044fd9b
-        jle L_0044fe23 //0044fd9d
-        mov dword ptr [esp + 0xc], edi //0044fda3
-        mov dword ptr [esp + 8], ebp //0044fda7
-L_0044fdab:
-        mov ecx, ebx //0044fdab
-        call lrcTarget_004deaa0 //0044fdad
-        mov ebp, eax //0044fdb2
-        test ebp, ebp //0044fdb4
-        je L_0044fe11 //0044fdb6
-        mov eax, dword ptr [ebp + 0x94] //0044fdb8
-        test eax, eax //0044fdbe
-        je L_0044fe11 //0044fdc0
-        mov ecx, dword ptr [esi + 0x10] //0044fdc2
-        cmp eax, ecx //0044fdc5
-        je L_0044fe11 //0044fdc7
-        lea edi, [esp + 0x18] //0044fdc9
-        lea edx, [esp + 0x14] //0044fdcd
-        push edx //0044fdd1
-        push edi //0044fdd2
-        push eax //0044fdd3
-        call raceMethod_004528dc //0044fdd4
-        movzx eax, al //0044fdd9
-        test eax, eax //0044fddc
-        je L_0044fe11 //0044fdde
-        fld dword ptr [esp + 0x18] //0044fde0
-        fcom dword ptr [raceFactor_neg1_0f] //0044fde4
-        fnstsw ax //0044fdea
-        sahf //0044fdec
-        jae L_0044fe2b //0044fded
-        fld dword ptr [esi + 8] //0044fdef
-        fchs //0044fdf2
-        fcomp st(1) //0044fdf4
-        fnstsw ax //0044fdf6
-        sahf //0044fdf8
-        jae L_0044fe2f //0044fdf9
-        fcom dword ptr [esp + 0x10] //0044fdfb
-        fnstsw ax //0044fdff
-        sahf //0044fe01
-        jbe L_0044fe33 //0044fe02
-        fstp dword ptr [esp + 0x10] //0044fe04
-        mov edx, dword ptr [esi + 0x10] //0044fe08
-        mov dword ptr [edx + 0x164], ebp //0044fe0b
-L_0044fe11:
-        inc ebx //0044fe11
-        call lrcTarget_004deab4 //0044fe12
-        cmp ebx, eax //0044fe17
-        jl L_0044fdab //0044fe19
-        mov edi, dword ptr [esp + 0xc] //0044fe1b
-        mov ebp, dword ptr [esp + 8] //0044fe1f
-L_0044fe23:
-        add esp, 0x1c //0044fe23
-        pop ebx //0044fe26
-        pop esi //0044fe27
-        ret 4 //0044fe28
-L_0044fe2b:
-        fstp st //0044fe2b
-        jmp L_0044fe11 //0044fe2d
-L_0044fe2f:
-        fstp st //0044fe2f
-        jmp L_0044fe11 //0044fe31
-L_0044fe33:
-        fstp st //0044fe33
-        jmp L_0044fe11 //0044fe35
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044fe38() {
-    __asm {
-        push esi //0044fe38
-        push ebx //0044fe39
-        sub esp, 0x14 //0044fe3a
-        mov esi, ecx //0044fe3d
-        fld dword ptr [esi] //0044fe3f
-        fsub dword ptr [esp + 0x20] //0044fe41
-        fcom dword ptr [raceFactor_0_0f] //0044fe45
-        fnstsw ax //0044fe4b
-        sahf //0044fe4d
-        jbe L_0044fe57 //0044fe4e
-        fstp dword ptr [esi] //0044fe50
-        jmp L_0044ff2b //0044fe52
-L_0044fe57:
-        fstp st //0044fe57
-        mov edx, dword ptr [esi + 4] //0044fe59
-        mov ebx, dword ptr [esi + 0x10] //0044fe5c
-        mov dword ptr [esi], edx //0044fe5f
-        imul eax, dword ptr [raceAnimationRandom], 0x41c64e6d //0044fe61
-        add eax, 0x3039 //0044fe6b
-        mov dword ptr [ebx + 0x168], 0 //0044fe70
-        mov dword ptr [raceAnimationRandom], eax //0044fe7a
-        shr eax, 0x10 //0044fe7f
-        and eax, 0x7fff //0044fe82
-        mov dword ptr [esp + 4], eax //0044fe87
-        fild dword ptr [esp + 4] //0044fe8b
-        fmul dword ptr [raceFactor_3_0517578eneg05f] //0044fe8f
-        fcomp dword ptr [esi + 0xc] //0044fe95
-        fnstsw ax //0044fe98
-        sahf //0044fe9a
-        jae L_0044ff2b //0044fe9b
-        fld dword ptr [raceFactor_2e01f] //0044fea1
-        xor ebx, ebx //0044fea7
-        fadd dword ptr [esi + 8] //0044fea9
-        fstp dword ptr [esp + 0x10] //0044feac
-        call lrcTarget_004deab4 //0044feb0
-        test eax, eax //0044feb5
-        jle L_0044ff2b //0044feb7
-        mov dword ptr [esp + 0xc], edi //0044feb9
-L_0044febd:
-        mov ecx, ebx //0044febd
-        call lrcTarget_004deaa0 //0044febf
-        mov edi, eax //0044fec4
-        test edi, edi //0044fec6
-        je L_0044ff1d //0044fec8
-        mov eax, dword ptr [edi + 0x94] //0044feca
-        test eax, eax //0044fed0
-        je L_0044ff1d //0044fed2
-        mov ecx, dword ptr [esi + 0x10] //0044fed4
-        cmp eax, ecx //0044fed7
-        je L_0044ff1d //0044fed9
-        lea edx, [esp] //0044fedb
-        push edx //0044fede
-        push 0x42c80000 //0044fedf
-        push eax //0044fee4
-        call raceMethod_00452690 //0044fee5
-        movzx eax, al //0044feea
-        test eax, eax //0044feed
-        je L_0044ff1d //0044feef
-        fld dword ptr [esp] //0044fef1
-        fcom dword ptr [raceFactor_2_0f] //0044fef4
-        fnstsw ax //0044fefa
-        sahf //0044fefc
-        jbe L_0044ff33 //0044fefd
-        fcom dword ptr [esi + 8] //0044feff
-        fnstsw ax //0044ff02
-        sahf //0044ff04
-        jae L_0044ff37 //0044ff05
-        fcom dword ptr [esp + 0x10] //0044ff07
-        fnstsw ax //0044ff0b
-        sahf //0044ff0d
-        jae L_0044ff3b //0044ff0e
-        fstp dword ptr [esp + 0x10] //0044ff10
-        mov edx, dword ptr [esi + 0x10] //0044ff14
-        mov dword ptr [edx + 0x168], edi //0044ff17
-L_0044ff1d:
-        inc ebx //0044ff1d
-        call lrcTarget_004deab4 //0044ff1e
-        cmp ebx, eax //0044ff23
-        jl L_0044febd //0044ff25
-        mov edi, dword ptr [esp + 0xc] //0044ff27
-L_0044ff2b:
-        add esp, 0x14 //0044ff2b
-        pop ebx //0044ff2e
-        pop esi //0044ff2f
-        ret 4 //0044ff30
-L_0044ff33:
-        fstp st //0044ff33
-        jmp L_0044ff1d //0044ff35
-L_0044ff37:
-        fstp st //0044ff37
-        jmp L_0044ff1d //0044ff39
-L_0044ff3b:
-        fstp st //0044ff3b
-        jmp L_0044ff1d //0044ff3d
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0044ff40() {
-    __asm {
-        push esi //0044ff40
-        push ebx //0044ff41
-        sub esp, 0x1c //0044ff42
-        mov esi, ecx //0044ff45
-        movzx eax, byte ptr [esi + 0xc] //0044ff47
-        test eax, eax //0044ff4b
-        je L_004501aa //0044ff4d
-        movzx eax, byte ptr [esi] //0044ff53
-        test eax, eax //0044ff56
-        jne L_0044ffbb //0044ff58
-        movzx eax, byte ptr [esi + 1] //0044ff5a
-        test eax, eax //0044ff5e
-        je L_0044ffbb //0044ff60
-        fld dword ptr [esi + 4] //0044ff62
-        fld dword ptr [esp + 0x28] //0044ff65
-        faddp st(1), st //0044ff69
-        fst dword ptr [esi + 4] //0044ff6b
-        fcomp dword ptr [esi + 0x14] //0044ff6e
-        fnstsw ax //0044ff71
-        sahf //0044ff73
-        jbe L_0044ffbb //0044ff74
-        mov byte ptr [esi], 1 //0044ff76
-        mov eax, dword ptr [esi + 0x34] //0044ff79
-        movzx edx, byte ptr [eax + 0xe4] //0044ff7c
-        test edx, edx //0044ff83
-        je L_0044ffaf //0044ff85
-        xor ebx, ebx //0044ff87
-        mov eax, 0xff //0044ff89
-        mov ecx, offset raceText_WAIT_EXPIRED //0044ff8e
-        mov byte ptr [esp + 8], bl //0044ff93
-        xor edx, edx //0044ff97
-        mov byte ptr [esp + 9], bl //0044ff99
-        mov byte ptr [esp + 0xa], al //0044ff9d
-        mov byte ptr [esp + 0xb], al //0044ffa1
-        push dword ptr [esp + 8] //0044ffa5
-        push ebx //0044ffa9
-        call lrcFn_005c06ac //0044ffaa
-L_0044ffaf:
-        mov byte ptr [esi + 1], 0 //0044ffaf
-        add esp, 0x1c //0044ffb3
-        pop ebx //0044ffb6
-        pop esi //0044ffb7
-        ret 4 //0044ffb8
-L_0044ffbb:
-        xor ebx, ebx //0044ffbb
-        call lrcTarget_004deab4 //0044ffbd
-        mov ecx, dword ptr [esi + 0x34] //0044ffc2
-        mov edx, dword ptr [ecx + 0x80] //0044ffc5
-        sub eax, dword ptr [edx + 8] //0044ffcb
-        dec eax //0044ffce
-        mov dword ptr [esp + 0xc], eax //0044ffcf
-        fild dword ptr [esp + 0xc] //0044ffd3
-        fmul dword ptr [raceFactor_2e01f] //0044ffd7
-        fstp dword ptr [esp + 0x14] //0044ffdd
-        fld dword ptr [ecx + 0xc4] //0044ffe1
-        fstp dword ptr [esp + 0x18] //0044ffe7
-        call lrcTarget_004dad78 //0044ffeb
-        mov eax, dword ptr [eax + 0x94] //0044fff0
-        movzx edx, byte ptr [esi + 1] //0044fff6
-        test edx, edx //0044fffa
-        fld dword ptr [esp + 0x18] //0044fffc
-        fsub dword ptr [eax + 0xc4] //00450000
-        fstp dword ptr [esp + 0x18] //00450006
-        je L_00450011 //0045000a
-        fld dword ptr [esi + 0x1c] //0045000c
-        jmp L_00450014 //0045000f
-L_00450011:
-        fld dword ptr [esi + 0x18] //00450011
-L_00450014:
-        fld dword ptr [esp + 0x14] //00450014
-        faddp st(1), st //00450018
-        fld dword ptr [esp + 0x18] //0045001a
-        fcompp //0045001e
-        fnstsw ax //00450020
-        sahf //00450022
-        jbe L_00450084 //00450023
-        call lrcTarget_004dad78 //00450025
-        mov ecx, eax //0045002a
-        call lrcTarget_004f5584 //0045002c
-        mov edx, dword ptr [esi + 0x34] //00450031
-        mov ebx, dword ptr [edx + 0xd0] //00450034
-        xor edx, edx //0045003a
-        fld dword ptr [ebx + 0x180] //0045003c
-        fsub dword ptr [eax + 0x180] //00450042
-        fld dword ptr [ebx + 0x184] //00450048
-        fxch st(1) //0045004e
-        fmul st, st //00450050
-        fxch st(1) //00450052
-        fsub dword ptr [eax + 0x184] //00450054
-        fmul st, st //0045005a
-        faddp st(1), st //0045005c
-        fld dword ptr [ebx + 0x188] //0045005e
-        mov ebx, 1 //00450064
-        fsub dword ptr [eax + 0x188] //00450069
-        fmul st, st //0045006f
-        faddp st(1), st //00450071
-        fld dword ptr [esi + 0x10] //00450073
-        fmul st, st //00450076
-        fcompp //00450078
-        fnstsw ax //0045007a
-        sahf //0045007c
-        jb L_00450081 //0045007d
-        mov ebx, edx //0045007f
-L_00450081:
-        movzx ebx, bl //00450081
-L_00450084:
-        movzx eax, byte ptr [esi] //00450084
-        test eax, eax //00450087
-        jne L_0045016c //00450089
-        movzx eax, byte ptr [esi + 1] //0045008f
-        cmp ebx, eax //00450093
-        je L_004500de //00450095
-        mov dword ptr [esi + 4], 0 //00450097
-        mov eax, dword ptr [esi + 0x34] //0045009e
-        mov byte ptr [esi + 1], bl //004500a1
-        movzx edx, byte ptr [eax + 0xe4] //004500a4
-        test edx, edx //004500ab
-        je L_004500de //004500ad
-        xor eax, eax //004500af
-        test ebx, ebx //004500b1
-        mov byte ptr [esp], al //004500b3
-        mov byte ptr [esp + 1], 0xc8 //004500b6
-        mov byte ptr [esp + 2], al //004500bb
-        mov byte ptr [esp + 3], 0xff //004500bf
-        je L_004500cd //004500c4
-        mov ecx, offset raceText_Wait_started //004500c6
-        jmp L_004500d2 //004500cb
-L_004500cd:
-        mov ecx, offset raceText_Wait_ended //004500cd
-L_004500d2:
-        push dword ptr [esp] //004500d2
-        xor edx, edx //004500d5
-        push 0 //004500d7
-        call lrcFn_005c06ac //004500d9
-L_004500de:
-        test ebx, ebx //004500de
-        je L_0045010e //004500e0
-        fld dword ptr [esi + 0x20] //004500e2
-        fsub dword ptr [esi + 0x1c] //004500e5
-        fdivr dword ptr [esp + 0x18] //004500e8
-        fld dword ptr [raceFactor_1_0f] //004500ec
-        fcom st(1) //004500f2
-        fnstsw ax //004500f4
-        sahf //004500f6
-        jae L_004500fb //004500f7
-        fst st(1) //004500f9
-L_004500fb:
-        fstp st //004500fb
-        fchs //004500fd
-        fld dword ptr [esi + 0x24] //004500ff
-        fld dword ptr [esi + 0x28] //00450102
-        fsubr st, st(1) //00450105
-        fmulp st(2), st //00450107
-        faddp st(1), st //00450109
-        fstp dword ptr [esi + 8] //0045010b
-L_0045010e:
-        fld dword ptr [esp + 0x18] //0045010e
-        fcomp dword ptr [esi + 0x2c] //00450112
-        fnstsw ax //00450115
-        sahf //00450117
-        jbe L_004501aa //00450118
-        mov edx, dword ptr [esi + 0x34] //0045011e
-        mov ebx, dword ptr [edx + 0xd0] //00450121
-        fld dword ptr [esp + 0x28] //00450127
-        fchs //0045012b
-        fmul dword ptr [esi + 0x30] //0045012d
-        fadd dword ptr [ebx + 0x610] //00450130
-        fstp dword ptr [ebx + 0x610] //00450136
-        mov ecx, dword ptr [esi + 0x34] //0045013c
-        mov esi, dword ptr [ecx + 0xd0] //0045013f
-        fld dword ptr [raceFactor_0_0f] //00450145
-        fld dword ptr [esi + 0x610] //0045014b
-        fcom st(1) //00450151
-        fnstsw ax //00450153
-        sahf //00450155
-        fxch st(1) //00450156
-        jae L_0045015c //00450158
-        fst st(1) //0045015a
-L_0045015c:
-        fstp st //0045015c
-        fstp dword ptr [esi + 0x610] //0045015e
-        add esp, 0x1c //00450164
-        pop ebx //00450167
-        pop esi //00450168
-        ret 4 //00450169
-L_0045016c:
-        test ebx, ebx //0045016c
-        jne L_004501aa //0045016e
-        xor eax, eax //00450170
-        mov edx, dword ptr [esi + 0x34] //00450172
-        mov byte ptr [esi], al //00450175
-        mov byte ptr [esi + 1], al //00450177
-        movzx ecx, byte ptr [edx + 0xe4] //0045017a
-        test ecx, ecx //00450181
-        je L_004501aa //00450183
-        xor eax, eax //00450185
-        mov ecx, offset raceText_AI_Wait_Human_successfully_came_close //00450187
-        xor edx, edx //0045018c
-        mov byte ptr [esp + 4], al //0045018e
-        mov byte ptr [esp + 5], 0xc8 //00450192
-        mov byte ptr [esp + 6], al //00450197
-        mov byte ptr [esp + 7], 0xff //0045019b
-        push dword ptr [esp + 4] //004501a0
-        push eax //004501a4
-        call lrcFn_005c06ac //004501a5
-L_004501aa:
-        add esp, 0x1c //004501aa
-        pop ebx //004501ad
-        pop esi //004501ae
-        ret 4 //004501af
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004501b4() {
-    __asm {
-        push edi //004501b4
-        push ebx //004501b5
-        mov edi, ecx //004501b6
-        movzx eax, byte ptr [edi] //004501b8
-        test eax, eax //004501bb
-        jne L_004501c4 //004501bd
-        pop ebx //004501bf
-        pop edi //004501c0
-        ret 4 //004501c1
-L_004501c4:
-        call lrcTarget_004dad78 //004501c4
-        test eax, eax //004501c9
-        je L_00450294 //004501cb
-        mov ebx, dword ptr [eax + 0x94] //004501d1
-        test ebx, ebx //004501d7
-        je L_00450294 //004501d9
-        mov edx, dword ptr [edi + 0x28] //004501df
-        cmp dword ptr [edx + 0x80], 0 //004501e2
-        je L_00450294 //004501e9
-        mov eax, dword ptr [edi + 0x1c] //004501ef
-        cmp eax, 7 //004501f2
-        je L_00450219 //004501f5
-        fld dword ptr [ebx + 0x94] //004501f7
-        xor ecx, ecx //004501fd
-        mov ebx, 1 //004501ff
-        fsub dword ptr [edx + 0x94] //00450204
-        fcomp dword ptr [edi + 0x14] //0045020a
-        fnstsw ax //0045020d
-        sahf //0045020f
-        ja L_00450214 //00450210
-        mov ebx, ecx //00450212
-L_00450214:
-        movzx ebx, bl //00450214
-        jmp L_0045022a //00450217
-L_00450219:
-        mov eax, dword ptr [ebx + 0x68] //00450219
-        mov ebx, 0 //0045021c
-        sub eax, dword ptr [edx + 0x68] //00450221
-        cmp eax, 2 //00450224
-        setg bl //00450227
-L_0045022a:
-        movzx eax, byte ptr [edi + 0x20] //0045022a
-        cmp ebx, eax //0045022e
-        je L_00450294 //00450230
-        test ebx, ebx //00450232
-        je L_0045023b //00450234
-        mov eax, dword ptr [edi + 0x18] //00450236
-        jmp L_0045023d //00450239
-L_0045023b:
-        xor eax, eax //0045023b
-L_0045023d:
-        mov edx, dword ptr [edx + 0xd0] //0045023d
-        mov dword ptr [edx + 0x54c], eax //00450243
-        mov eax, dword ptr [edi + 0x28] //00450249
-        mov ecx, dword ptr [eax + 0xd0] //0045024c
-        call raceMethod_004a9a70 //00450252
-        test ebx, ebx //00450257
-        je L_0045027f //00450259
-        mov ecx, dword ptr [edi + 0x28] //0045025b
-        mov eax, dword ptr [ecx + 0xd0] //0045025e
-        mov edx, dword ptr [eax + 0x278] //00450264
-        mov dword ptr [edi + 0x24], edx //0045026a
-        mov eax, dword ptr [ecx + 0xd0] //0045026d
-        mov dword ptr [eax + 0x278], 0 //00450273
-        jmp L_00450291 //0045027d
-L_0045027f:
-        mov eax, dword ptr [edi + 0x28] //0045027f
-        mov eax, dword ptr [eax + 0xd0] //00450282
-        mov edx, dword ptr [edi + 0x24] //00450288
-        mov dword ptr [eax + 0x278], edx //0045028b
-L_00450291:
-        mov byte ptr [edi + 0x20], bl //00450291
-L_00450294:
-        pop ebx //00450294
-        pop edi //00450295
-        ret 4 //00450296
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004502f0() {
-    __asm {
-        push edi //004502f0
-        mov edi, ecx //004502f1
-        mov ecx, dword ptr [edi + 0x38] //004502f3
-        test ecx, ecx //004502f6
-        je L_004502ff //004502f8
-        call lrcTarget_007a792c //004502fa
-L_004502ff:
-        call lrcTarget_007a7e44 //004502ff
-        mov edx, dword ptr [eax] //00450304
-        mov ecx, eax //00450306
-        push 0x28 //00450308
-        call dword ptr [edx + 0x10] //0045030a
-        mov dword ptr [edi + 0x38], eax //0045030d
-        xor edx, edx //00450310
-        mov dword ptr [eax], edx //00450312
-        mov dword ptr [eax + 4], edx //00450314
-        mov dword ptr [eax + 8], edx //00450317
-        mov dword ptr [eax + 0xc], edx //0045031a
-        mov dword ptr [eax + 0x10], edx //0045031d
-        mov dword ptr [eax + 0x14], edx //00450320
-        mov dword ptr [eax + 0x18], edx //00450323
-        mov dword ptr [eax + 0x1c], edx //00450326
-        mov dword ptr [eax + 0x20], edx //00450329
-        mov dword ptr [eax + 0x24], edx //0045032c
-        mov dword ptr [edi + 0x3c], 0xa //0045032f
-        xor eax, eax //00450336
-        lea edx, [edi + 0x44] //00450338
-        mov dword ptr [edi + 0x40], eax //0045033b
-        mov dword ptr [edx], eax //0045033e
-        mov ecx, dword ptr [edi + 0x48] //00450340
-        test ecx, ecx //00450343
-        je L_0045034c //00450345
-        call lrcTarget_007a792c //00450347
-L_0045034c:
-        call lrcTarget_007a7e44 //0045034c
-        mov edx, dword ptr [eax] //00450351
-        mov ecx, eax //00450353
-        push 0x14 //00450355
-        call dword ptr [edx + 0x10] //00450357
-        mov dword ptr [edi + 0x48], eax //0045035a
-        xor edx, edx //0045035d
-        mov dword ptr [eax], edx //0045035f
-        mov dword ptr [eax + 4], edx //00450361
-        mov dword ptr [eax + 8], edx //00450364
-        mov dword ptr [eax + 0xc], edx //00450367
-        mov dword ptr [eax + 0x10], edx //0045036a
-        mov dword ptr [edi + 0x4c], 5 //0045036d
-        xor eax, eax //00450374
-        mov dword ptr [edi + 0x50], eax //00450376
-        add edi, 0x54 //00450379
-        mov dword ptr [edi], eax //0045037c
-        pop edi //0045037e
-        ret //0045037f
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00450380() {
-    __asm {
-        push ebp //00450380
-        mov ebp, esp //00450381
-        push -1 //00450383
-        push 0 //00450385
-        xor eax, eax //0045038a
-        push eax //00450390
-        sub esp, 0x4c //00450398
-        mov dword ptr [ebp - 0x10], esp //0045039b
-        mov dword ptr [ebp - 0x28], edi //0045039e
-        mov dword ptr [ebp - 0x24], esi //004503a1
-        mov dword ptr [ebp - 0x20], ebx //004503a4
-        mov eax, dword ptr [ebp + 8] //004503a7
-        mov dword ptr [ebp - 0x14], ecx //004503aa
-        mov edx, dword ptr [ebp + 0x10] //004503ad
-        mov dword ptr [ecx + 0x28], eax //004503b0
-        mov dword ptr [ecx + 0x1c], edx //004503b3
-        call lrcTarget_00410824 //004503b6
-        lea edx, [ebp - 0x50] //004503bb
-        mov esi, dword ptr [raceEditor + 0x4434] //004503be
-        xor ecx, ecx //004503c4
-        mov dword ptr [ebp - 0x40], edx //004503c6
-        mov dword ptr [ebp - 0x3c], 0x10 //004503c9
-        mov dword ptr [ebp - 0x38], offset raceText_skill_d //004503d0
-        mov eax, dword ptr [eax + 8] //004503d7
-        mov dword ptr [ebp - 0x34], eax //004503da
-        mov dword ptr [ebp - 0x48], ecx //004503dd
-        mov dword ptr [ebp - 0x4c], ecx //004503e0
-        mov dword ptr [ebp - 0x50], ecx //004503e3
-        mov dword ptr [ebp - 0x44], esi //004503e6
-        mov dword ptr [ebp - 0x2c], 1 //004503e9
-        mov dword ptr [ebp - 4], 0 //004503f0
-        mov edi, dword ptr [ebp - 0x40] //004503f7
-        cmp dword ptr [edi], 0 //004503fa
-        jle L_00450408 //004503fd
-        mov dword ptr [edi + 4], 1 //004503ff
-        jmp L_00450438 //00450406
-L_00450408:
-        mov esi, dword ptr [edi + 0xc] //00450408
-        mov eax, dword ptr [esi] //0045040b
-        mov ecx, esi //0045040d
-        push 1 //0045040f
-        push dword ptr [edi + 8] //00450411
-        call dword ptr [eax + 0x20] //00450414
-        mov ebx, eax //00450417
-        mov edx, dword ptr [esi] //00450419
-        mov ecx, esi //0045041b
-        push ebx //0045041d
-        call dword ptr [edx + 8] //0045041e
-        test ebx, ebx //00450421
-        je L_004505ec //00450423
-        mov dword ptr [edi + 4], 1 //00450429
-        shr eax, 0 //00450430
-        mov dword ptr [edi], eax //00450433
-        mov dword ptr [edi + 8], ebx //00450435
-L_00450438:
-        mov eax, dword ptr [ebp - 0x40] //00450438
-        mov edx, dword ptr [eax + 8] //0045043b
-        lea ebx, [ebp - 0x34] //0045043e
-        mov byte ptr [edx], 0 //00450441
-        mov ecx, dword ptr [ebp - 0x40] //00450444
-        push ebx //00450447
-        push dword ptr [ebp - 0x38] //00450448
-        push dword ptr [ebp - 0x3c] //0045044b
-        call lrcTarget_00795b54 //0045044e
-L_00450453:
-        mov dword ptr [ebp - 4], 1 //00450453
-        mov eax, dword ptr [ebp - 0x48] //0045045a
-        test eax, eax //0045045d
-        mov dword ptr [ebp - 0x18], eax //0045045f
-        je L_004505df //00450462
-        cmp dword ptr [ebp - 0x4c], 0 //00450468
-        jle L_004505df //0045046c
-L_00450472:
-        mov eax, dword ptr [raceScene + 0x8] //00450472
-        test eax, eax //00450477
-        mov dword ptr [ebp - 0x1c], eax //00450479
-        je L_0045059c //0045047c
-L_00450482:
-        mov ecx, eax //00450482
-        call lrcTarget_00684e80 //00450484
-        mov ebx, dword ptr [raceScene + 0x8] //00450489
-        mov eax, dword ptr [ebp - 0x18] //0045048f
-        mov ecx, dword ptr [ebp + 0xc] //00450492
-        push eax //00450495
-        call lrcTarget_00686d04 //00450496
-        push -1 //0045049b
-        mov ecx, dword ptr [ebp + 0xc] //0045049d
-        push eax //004504a0
-        call lrcTarget_00686c78 //004504a1
-        mov dword ptr [ebp - 0x18], eax //004504a6
-        test eax, eax //004504a9
-        je L_00450594 //004504ab
-L_004504b1:
-        lea eax, [ebp - 0x50] //004504b1
-        mov dword ptr [ebp - 0x30], eax //004504b4
-        mov dword ptr [ebp - 4], 3 //004504b7
-        mov dword ptr [ebp - 4], 0xffffffff //004504be
-        mov eax, dword ptr [ebp - 0x48] //004504c5
-        test eax, eax //004504c8
-        je L_004504d5 //004504ca
-        mov ecx, dword ptr [ebp - 0x44] //004504cc
-        mov edx, dword ptr [ecx] //004504cf
-        push eax //004504d1
-        call dword ptr [edx + 0x24] //004504d2
-L_004504d5:
-        push 1 //004504d5
-        mov ecx, dword ptr [ebp - 0x18] //004504d7
-        push offset raceText_enabled //004504da
-        call lrcTarget_0068744c //004504df
-        mov edx, dword ptr [ebp - 0x14] //004504e4
-        mov ecx, dword ptr [ebp - 0x18] //004504e7
-        mov byte ptr [edx], al //004504ea
-        push 0x3f800000 //004504ec
-        push offset raceText_adrGrowRate //004504f1
-        call lrcTarget_00687524 //004504f6
-        mov eax, dword ptr [ebp - 0x14] //004504fb
-        mov ecx, dword ptr [ebp - 0x18] //004504fe
-        fstp dword ptr [eax + 4] //00450501
-        push 0x43960000 //00450504
-        push offset raceText_adrGainDistance //00450509
-        call lrcTarget_00687524 //0045050e
-        mov eax, dword ptr [ebp - 0x14] //00450513
-        mov ecx, dword ptr [ebp - 0x18] //00450516
-        fstp dword ptr [eax + 8] //00450519
-        push 0 //0045051c
-        push offset raceText_maxTricksLastPlace //0045051e
-        call lrcTarget_006874b8 //00450523
-        mov edx, dword ptr [ebp - 0x14] //00450528
-        mov ecx, dword ptr [ebp - 0x18] //0045052b
-        mov dword ptr [edx + 0xc], eax //0045052e
-        push 0 //00450531
-        push offset raceText_deathMatchLastPlace //00450533
-        call lrcTarget_006874b8 //00450538
-        mov edx, dword ptr [ebp - 0x14] //0045053d
-        mov ecx, dword ptr [ebp - 0x18] //00450540
-        mov dword ptr [edx + 0x10], eax //00450543
-        push 0x447a0000 //00450546
-        push offset raceText_torqueDist //0045054b
-        call lrcTarget_00687524 //00450550
-        mov eax, dword ptr [ebp - 0x14] //00450555
-        mov ecx, dword ptr [ebp - 0x18] //00450558
-        fstp dword ptr [eax + 0x14] //0045055b
-        push 0x41a00000 //0045055e
-        push offset raceText_torqueAdd //00450563
-        call lrcTarget_00687524 //00450568
-        mov edx, dword ptr [ebp - 0x14] //0045056d
-        xor eax, eax //00450570
-        mov edi, dword ptr [ebp - 0x28] //00450572
-        fstp dword ptr [edx + 0x18] //00450575
-        mov esi, dword ptr [ebp - 0x24] //00450578
-        mov ebx, dword ptr [ebp - 0x20] //0045057b
-        mov byte ptr [edx + 0x20], al //0045057e
-        mov dword ptr [edx + 0x24], eax //00450581
-        mov ecx, dword ptr [ebp - 0xc] //00450584
-        mov esp, ebp //0045058e
-        pop ebp //00450590
-        ret 0xc //00450591
-L_00450594:
-        mov dword ptr [ebp - 0x18], ebx //00450594
-        jmp L_004504b1 //00450597
-L_0045059c:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045059c
-        mov dword ptr [ebp - 0x54], ecx //004505a2
-        mov eax, dword ptr [ecx] //004505a5
-        push 0x30 //004505a7
-        call dword ptr [eax + 0x10] //004505a9
-        mov dword ptr [ebp - 0x1c], eax //004505ac
-        test eax, eax //004505af
-        mov dword ptr [ebp - 0x58], eax //004505b1
-        je L_004505d8 //004505b4
-        mov dword ptr [ebp - 4], 2 //004505b6
-        mov ecx, eax //004505bd
-        call lrcTarget_006806e4 //004505bf
-        mov dword ptr [ebp - 4], 1 //004505c4
-L_004505cb:
-        mov eax, dword ptr [ebp - 0x1c] //004505cb
-        mov dword ptr [raceScene + 0x8], eax //004505ce
-        jmp L_00450482 //004505d3
-L_004505d8:
-        xor eax, eax //004505d8
-        mov dword ptr [ebp - 0x1c], eax //004505da
-        jmp L_004505cb //004505dd
-L_004505df:
-        mov eax, offset raceText_empty //004505df
-        mov dword ptr [ebp - 0x18], eax //004505e4
-        jmp L_00450472 //004505e7
-L_004505ec:
-        mov dword ptr [ebp - 0x2c], 0 //004505ec
-        jmp L_00450453 //004505f3
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004505f8() {
-    __asm {
-        push ebp //004505f8
-        mov ebp, esp //004505f9
-        push -1 //004505fb
-        push 0 //004505fd
-        xor eax, eax //00450602
-        push eax //00450608
-        sub esp, 0x50 //00450610
-        mov dword ptr [ebp - 0x10], esp //00450613
-        mov dword ptr [ebp - 0x2c], edi //00450616
-        mov dword ptr [ebp - 0x28], esi //00450619
-        mov dword ptr [ebp - 0x24], ebx //0045061c
-        mov edx, dword ptr [ebp + 8] //0045061f
-        mov dword ptr [ebp - 0x14], ecx //00450622
-        mov eax, dword ptr [ebp + 0xc] //00450625
-        mov dword ptr [ebp - 0x1c], eax //00450628
-        xor eax, eax //0045062b
-        mov dword ptr [ecx + 0x34], edx //0045062d
-        mov dword ptr [ecx], eax //00450630
-        mov dword ptr [ecx + 4], eax //00450632
-        mov dword ptr [ecx + 8], eax //00450635
-        call lrcTarget_00410824 //00450638
-        lea edx, [ebp - 0x54] //0045063d
-        mov esi, dword ptr [raceEditor + 0x4434] //00450640
-        xor ecx, ecx //00450646
-        mov dword ptr [ebp - 0x44], edx //00450648
-        mov dword ptr [ebp - 0x40], 0x10 //0045064b
-        mov dword ptr [ebp - 0x3c], offset raceText_skill_d //00450652
-        mov eax, dword ptr [eax + 8] //00450659
-        mov dword ptr [ebp - 0x38], eax //0045065c
-        mov dword ptr [ebp - 0x4c], ecx //0045065f
-        mov dword ptr [ebp - 0x50], ecx //00450662
-        mov dword ptr [ebp - 0x54], ecx //00450665
-        mov dword ptr [ebp - 0x48], esi //00450668
-        mov dword ptr [ebp - 0x30], 1 //0045066b
-        mov dword ptr [ebp - 4], 0 //00450672
-        mov esi, dword ptr [ebp - 0x44] //00450679
-        cmp dword ptr [esi], 0 //0045067c
-        jle L_0045068a //0045067f
-        mov dword ptr [esi + 4], 1 //00450681
-        jmp L_004506bc //00450688
-L_0045068a:
-        mov ecx, dword ptr [esi + 0xc] //0045068a
-        mov eax, dword ptr [ecx] //0045068d
-        mov dword ptr [ebp - 0x20], ecx //0045068f
-        push 1 //00450692
-        push dword ptr [esi + 8] //00450694
-        call dword ptr [eax + 0x20] //00450697
-        mov ebx, eax //0045069a
-        mov ecx, dword ptr [ebp - 0x20] //0045069c
-        mov edx, dword ptr [ecx] //0045069f
-        push ebx //004506a1
-        call dword ptr [edx + 8] //004506a2
-        test ebx, ebx //004506a5
-        je L_004508bd //004506a7
-        mov dword ptr [esi + 4], 1 //004506ad
-        shr eax, 0 //004506b4
-        mov dword ptr [esi], eax //004506b7
-        mov dword ptr [esi + 8], ebx //004506b9
-L_004506bc:
-        mov eax, dword ptr [ebp - 0x44] //004506bc
-        mov edx, dword ptr [eax + 8] //004506bf
-        lea ebx, [ebp - 0x38] //004506c2
-        mov byte ptr [edx], 0 //004506c5
-        mov ecx, dword ptr [ebp - 0x44] //004506c8
-        push ebx //004506cb
-        push dword ptr [ebp - 0x3c] //004506cc
-        push dword ptr [ebp - 0x40] //004506cf
-        call lrcTarget_00795b54 //004506d2
-L_004506d7:
-        mov dword ptr [ebp - 4], 1 //004506d7
-        mov eax, dword ptr [ebp - 0x4c] //004506de
-        test eax, eax //004506e1
-        mov dword ptr [ebp - 0x18], eax //004506e3
-        je L_004508b0 //004506e6
-        cmp dword ptr [ebp - 0x50], 0 //004506ec
-        jle L_004508b0 //004506f0
-L_004506f6:
-        mov eax, dword ptr [raceScene + 0x8] //004506f6
-        test eax, eax //004506fb
-        mov dword ptr [ebp - 0x20], eax //004506fd
-        je L_0045086d //00450700
-L_00450706:
-        mov ecx, eax //00450706
-        call lrcTarget_00684e80 //00450708
-        mov ebx, dword ptr [raceScene + 0x8] //0045070d
-        mov eax, dword ptr [ebp - 0x18] //00450713
-        mov ecx, dword ptr [ebp - 0x1c] //00450716
-        push eax //00450719
-        call lrcTarget_00686d04 //0045071a
-        push -1 //0045071f
-        mov ecx, dword ptr [ebp - 0x1c] //00450721
-        push eax //00450724
-        call lrcTarget_00686c78 //00450725
-        mov dword ptr [ebp - 0x18], eax //0045072a
-        test eax, eax //0045072d
-        je L_00450865 //0045072f
-L_00450735:
-        lea eax, [ebp - 0x54] //00450735
-        mov dword ptr [ebp - 0x34], eax //00450738
-        mov dword ptr [ebp - 4], 3 //0045073b
-        mov dword ptr [ebp - 4], 0xffffffff //00450742
-        mov eax, dword ptr [ebp - 0x4c] //00450749
-        test eax, eax //0045074c
-        je L_00450759 //0045074e
-        mov ecx, dword ptr [ebp - 0x48] //00450750
-        mov edx, dword ptr [ecx] //00450753
-        push eax //00450755
-        call dword ptr [edx + 0x24] //00450756
-L_00450759:
-        push 0x41f00000 //00450759
-        mov ecx, dword ptr [ebp - 0x18] //0045075e
-        push offset raceText_maxWaitTime //00450761
-        call lrcTarget_00687524 //00450766
-        mov eax, dword ptr [ebp - 0x14] //0045076b
-        mov ecx, dword ptr [ebp - 0x18] //0045076e
-        fstp dword ptr [eax + 0x14] //00450771
-        push 1 //00450774
-        push offset raceText_enabled //00450776
-        call lrcTarget_0068744c //0045077b
-        mov edx, dword ptr [ebp - 0x14] //00450780
-        mov ecx, dword ptr [ebp - 0x18] //00450783
-        mov byte ptr [edx + 0xc], al //00450786
-        push 0x43480000 //00450789
-        push offset raceText_worldDist //0045078e
-        call lrcTarget_00687524 //00450793
-        mov eax, dword ptr [ebp - 0x14] //00450798
-        mov ecx, dword ptr [ebp - 0x18] //0045079b
-        fstp dword ptr [eax + 0x10] //0045079e
-        push 0x43960000 //004507a1
-        push offset raceText_splineDistBegin //004507a6
-        call lrcTarget_00687524 //004507ab
-        mov eax, dword ptr [ebp - 0x14] //004507b0
-        mov ecx, dword ptr [ebp - 0x18] //004507b3
-        fstp dword ptr [eax + 0x18] //004507b6
-        push 0x437a0000 //004507b9
-        push offset raceText_splineDistEnd //004507be
-        call lrcTarget_00687524 //004507c3
-        mov eax, dword ptr [ebp - 0x14] //004507c8
-        mov ecx, dword ptr [ebp - 0x18] //004507cb
-        fstp dword ptr [eax + 0x1c] //004507ce
-        push 0x43e10000 //004507d1
-        push offset raceText_splineDistMinSpeed //004507d6
-        call lrcTarget_00687524 //004507db
-        mov eax, dword ptr [ebp - 0x14] //004507e0
-        mov ecx, dword ptr [ebp - 0x18] //004507e3
-        fstp dword ptr [eax + 0x20] //004507e6
-        push 0x43160000 //004507e9
-        push offset raceText_waitSpeedHigh //004507ee
-        call lrcTarget_00687524 //004507f3
-        fdiv dword ptr [raceFactor_3_6f] //004507f8
-        mov eax, dword ptr [ebp - 0x14] //004507fe
-        mov ecx, dword ptr [ebp - 0x18] //00450801
-        fstp dword ptr [eax + 0x24] //00450804
-        push 0x42700000 //00450807
-        push offset raceText_waitSpeedLow //0045080c
-        call lrcTarget_00687524 //00450811
-        fdiv dword ptr [raceFactor_3_6f] //00450816
-        mov eax, dword ptr [ebp - 0x14] //0045081c
-        mov ecx, dword ptr [ebp - 0x18] //0045081f
-        fstp dword ptr [eax + 0x28] //00450822
-        push 0x461c4000 //00450825
-        push offset raceText_drainAdrenalinDist //0045082a
-        call lrcTarget_00687524 //0045082f
-        mov eax, dword ptr [ebp - 0x14] //00450834
-        mov ecx, dword ptr [ebp - 0x18] //00450837
-        fstp dword ptr [eax + 0x2c] //0045083a
-        push 0 //0045083d
-        push offset raceText_drainAdrenalinSpeed //0045083f
-        call lrcTarget_00687524 //00450844
-        mov eax, dword ptr [ebp - 0x14] //00450849
-        mov esi, dword ptr [ebp - 0x28] //0045084c
-        fstp dword ptr [eax + 0x30] //0045084f
-        mov ebx, dword ptr [ebp - 0x24] //00450852
-        mov ecx, dword ptr [ebp - 0xc] //00450855
-        mov esp, ebp //0045085f
-        pop ebp //00450861
-        ret 8 //00450862
-L_00450865:
-        mov dword ptr [ebp - 0x18], ebx //00450865
-        jmp L_00450735 //00450868
-L_0045086d:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045086d
-        mov dword ptr [ebp - 0x58], ecx //00450873
-        mov eax, dword ptr [ecx] //00450876
-        push 0x30 //00450878
-        call dword ptr [eax + 0x10] //0045087a
-        mov dword ptr [ebp - 0x20], eax //0045087d
-        test eax, eax //00450880
-        mov dword ptr [ebp - 0x5c], eax //00450882
-        je L_004508a9 //00450885
-        mov dword ptr [ebp - 4], 2 //00450887
-        mov ecx, eax //0045088e
-        call lrcTarget_006806e4 //00450890
-        mov dword ptr [ebp - 4], 1 //00450895
-L_0045089c:
-        mov eax, dword ptr [ebp - 0x20] //0045089c
-        mov dword ptr [raceScene + 0x8], eax //0045089f
-        jmp L_00450706 //004508a4
-L_004508a9:
-        xor eax, eax //004508a9
-        mov dword ptr [ebp - 0x20], eax //004508ab
-        jmp L_0045089c //004508ae
-L_004508b0:
-        mov eax, offset raceText_empty //004508b0
-        mov dword ptr [ebp - 0x18], eax //004508b5
-        jmp L_004506f6 //004508b8
-L_004508bd:
-        mov dword ptr [ebp - 0x30], 0 //004508bd
-        jmp L_004506d7 //004508c4
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004508cc() {
-    __asm {
-        push ebp //004508cc
-        push ebx //004508cd
-        mov ebx, ecx //004508ce
-        mov eax, dword ptr [esp + 0xc] //004508d0
-        mov ebp, dword ptr [esp + 0x10] //004508d4
-        mov dword ptr [ebx + 0x10], eax //004508d8
-        mov dword ptr [ebx], 0 //004508db
-        push 0x3fc00000 //004508e1
-        mov ecx, ebp //004508e6
-        push offset raceText_reselectTime //004508e8
-        call lrcTarget_00687524 //004508ed
-        fstp dword ptr [ebx + 4] //004508f2
-        mov ecx, ebp //004508f5
-        push 0x41a00000 //004508f7
-        push offset raceText_frontDistance //004508fc
-        call lrcTarget_00687524 //00450901
-        fstp dword ptr [ebx + 8] //00450906
-        mov ecx, ebp //00450909
-        push 0x3e99999a //0045090b
-        push offset raceText_probability //00450910
-        call lrcTarget_00687524 //00450915
-        fstp dword ptr [ebx + 0xc] //0045091a
-        pop ebx //0045091d
-        pop ebp //0045091e
-        ret 8 //0045091f
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00450924() {
-    __asm {
-        push ebp //00450924
-        push ebx //00450925
-        mov ebx, ecx //00450926
-        mov eax, dword ptr [esp + 0xc] //00450928
-        mov ebp, dword ptr [esp + 0x10] //0045092c
-        mov dword ptr [ebx + 0x10], eax //00450930
-        mov dword ptr [ebx], 0 //00450933
-        push 0x3fc00000 //00450939
-        mov ecx, ebp //0045093e
-        push offset raceText_reselectTime //00450940
-        call lrcTarget_00687524 //00450945
-        fstp dword ptr [ebx + 4] //0045094a
-        mov ecx, ebp //0045094d
-        push 0x42480000 //0045094f
-        push offset raceText_backDistance //00450954
-        call lrcTarget_00687524 //00450959
-        fstp dword ptr [ebx + 8] //0045095e
-        mov ecx, ebp //00450961
-        push 0x3e99999a //00450963
-        push offset raceText_probability //00450968
-        call lrcTarget_00687524 //0045096d
-        fstp dword ptr [ebx + 0xc] //00450972
-        pop ebx //00450975
-        pop ebp //00450976
-        ret 8 //00450977
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0045097c() {
-    __asm {
-        push ebp //0045097c
-        push ebx //0045097d
-        mov ebx, ecx //0045097e
-        mov eax, dword ptr [esp + 0xc] //00450980
-        mov ebp, dword ptr [esp + 0x10] //00450984
-        xor edx, edx //00450988
-        mov dword ptr [ebx + 0x18], eax //0045098a
-        mov dword ptr [ebx], edx //0045098d
-        mov dword ptr [ebx + 4], edx //0045098f
-        mov dword ptr [ebx + 8], edx //00450992
-        push 0x3fc00000 //00450995
-        mov ecx, ebp //0045099a
-        push offset raceText_bumpedTimeout //0045099c
-        call lrcTarget_00687524 //004509a1
-        fstp dword ptr [ebx + 0xc] //004509a6
-        mov ecx, ebp //004509a9
-        push 0x3fc00000 //004509ab
-        push offset raceText_driveBackTime //004509b0
-        call lrcTarget_00687524 //004509b5
-        fstp dword ptr [ebx + 0x14] //004509ba
-        mov ecx, ebp //004509bd
-        push 0x40400000 //004509bf
-        push offset raceText_minSpeed //004509c4
-        call lrcTarget_00687524 //004509c9
-        fstp dword ptr [ebx + 0x10] //004509ce
-        pop ebx //004509d1
-        pop ebp //004509d2
-        ret 8 //004509d3
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004509d8() {
-    __asm {
-        push edi //004509d8
-        push ebx //004509d9
-        mov ebx, ecx //004509da
-        mov eax, dword ptr [esp + 0xc] //004509dc
-        mov edi, dword ptr [esp + 0x10] //004509e0
-        mov ecx, edi //004509e4
-        mov dword ptr [ebx], eax //004509e6
-        push 0x40000000 //004509e8
-        push offset raceText_hbLookupStartFixed //004509ed
-        call lrcTarget_00687524 //004509f2
-        fstp dword ptr [ebx + 0x58] //004509f7
-        mov ecx, edi //004509fa
-        push 0x3f800000 //004509fc
-        push offset raceText_hbLookupStartVel //00450a01
-        call lrcTarget_00687524 //00450a06
-        fstp dword ptr [ebx + 0x5c] //00450a0b
-        mov ecx, edi //00450a0e
-        push 0x40000000 //00450a10
-        push offset raceText_hbLookupEndFixed //00450a15
-        call lrcTarget_00687524 //00450a1a
-        fstp dword ptr [ebx + 0x60] //00450a1f
-        mov ecx, edi //00450a22
-        push 0x41200000 //00450a24
-        push offset raceText_hbLookupEndVel //00450a29
-        call lrcTarget_00687524 //00450a2e
-        fstp dword ptr [ebx + 0x64] //00450a33
-        mov ecx, edi //00450a36
-        push 0x42a00000 //00450a38
-        push offset raceText_hbUseCvel //00450a3d
-        call lrcTarget_00687524 //00450a42
-        fld dword ptr [raceFactor_3_6f] //00450a47
-        fdivp st(1), st //00450a4d
-        mov ecx, edi //00450a4f
-        fstp dword ptr [ebx + 0x70] //00450a51
-        push 0x428c0000 //00450a54
-        push offset raceText_hbReleaseCvel //00450a59
-        call lrcTarget_00687524 //00450a5e
-        fld dword ptr [raceFactor_3_6f] //00450a63
-        fdivp st(1), st //00450a69
-        mov ecx, edi //00450a6b
-        fstp dword ptr [ebx + 0x74] //00450a6d
-        push 0x3f99999a //00450a70
-        push offset raceText_hbWvelRatioOn //00450a75
-        call lrcTarget_00687524 //00450a7a
-        fstp dword ptr [ebx + 0x68] //00450a7f
-        mov ecx, edi //00450a82
-        push 0x3f800000 //00450a84
-        push offset raceText_hbWvelRatioOff //00450a89
-        call lrcTarget_00687524 //00450a8e
-        fstp dword ptr [ebx + 0x6c] //00450a93
-        mov ecx, edi //00450a96
-        push 0x3cf5c28f //00450a98
-        push offset raceText_hbMinOnCurv //00450a9d
-        call lrcTarget_00687524 //00450aa2
-        fstp dword ptr [ebx + 0x78] //00450aa7
-        mov ecx, edi //00450aaa
-        push 0x3ca3d70a //00450aac
-        push offset raceText_hbMinOffCurv //00450ab1
-        call lrcTarget_00687524 //00450ab6
-        fstp dword ptr [ebx + 0x7c] //00450abb
-        mov ecx, edi //00450abe
-        push 0x3f000000 //00450ac0
-        push offset raceText_hbTimeOut //00450ac5
-        call lrcTarget_00687524 //00450aca
-        fstp dword ptr [ebx + 0x80] //00450acf
-        mov ecx, edi //00450ad5
-        push 0x40a00000 //00450ad7
-        push offset raceText_hbMaxWheelAng //00450adc
-        call lrcTarget_00687524 //00450ae1
-        fld dword ptr [raceFactor_0_017453292f] //00450ae6
-        fmulp st(1), st //00450aec
-        mov ecx, edi //00450aee
-        fstp dword ptr [ebx + 0x84] //00450af0
-        push 0x3f800000 //00450af6
-        push offset raceText_hbReqGrow //00450afb
-        call lrcTarget_00687524 //00450b00
-        fstp dword ptr [ebx + 0x88] //00450b05
-        mov ecx, edi //00450b0b
-        push 0x3f800000 //00450b0d
-        push offset raceText_hbReqFall //00450b12
-        call lrcTarget_00687524 //00450b17
-        fstp dword ptr [ebx + 0x8c] //00450b1c
-        mov ecx, edi //00450b22
-        push 0x40000000 //00450b24
-        push offset raceText_hbReqMax //00450b29
-        call lrcTarget_00687524 //00450b2e
-        fstp dword ptr [ebx + 0x90] //00450b33
-        mov ecx, edi //00450b39
-        push 0x3f800000 //00450b3b
-        push offset raceText_hbReqActivate //00450b40
-        call lrcTarget_00687524 //00450b45
-        fstp dword ptr [ebx + 0x94] //00450b4a
-        mov ecx, edi //00450b50
-        push 0 //00450b52
-        push offset raceText_debug //00450b54
-        call lrcTarget_0068744c //00450b59
-        mov byte ptr [ebx + 0x98], al //00450b5e
-        mov ecx, ebx //00450b64
-        call raceMethod_004502f0 //00450b66
-        movzx eax, byte ptr [ebx + 0x98] //00450b6b
-        test eax, eax //00450b72
-        je L_00450bb4 //00450b74
-        mov eax, 0xffffffff //00450b76
-        mov ecx, offset raceText_ds_cvok //00450b7b
-        mov dword ptr [ebx + 0x14], eax //00450b80
-        mov dword ptr [ebx + 0x18], eax //00450b83
-        mov dword ptr [ebx + 0x1c], eax //00450b86
-        mov dword ptr [ebx + 0x20], eax //00450b89
-        mov dword ptr [ebx + 0x24], eax //00450b8c
-        mov dword ptr [ebx + 0x28], eax //00450b8f
-        mov dword ptr [ebx + 0x2c], eax //00450b92
-        mov dword ptr [ebx + 0x30], eax //00450b95
-        mov dword ptr [ebx + 0x34], eax //00450b98
-        call lrcFn_0067d8c8 //00450b9b
-        mov ecx, offset raceText_ds_wvok //00450ba0
-        call lrcFn_0067d8c8 //00450ba5
-        mov ecx, offset raceText_ds_curvok //00450baa
-        call lrcFn_0067d8c8 //00450baf
-L_00450bb4:
-        pop ebx //00450bb4
-        pop edi //00450bb5
-        ret 8 //00450bb6
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00450bbc() {
     __asm {
         push ebx //00450bbc
@@ -15681,7 +12533,7 @@ extern "C" __declspec(naked) void raceMethod_00450bdc() {
         push ebx //00450bdc
         mov ebx, ecx //00450bdd
         mov ecx, ebx //00450bdf
-        call raceMethod_0044f20c //00450be1
+        call clearHandbrake //00450be1
         test byte ptr [esp + 8], 1 //00450be6
         jne L_00450bf1 //00450beb
         pop ebx //00450bed
@@ -15691,130 +12543,6 @@ L_00450bf1:
         call lrcTarget_007a792c //00450bf3
         pop ebx //00450bf8
         ret 4 //00450bf9
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00450bfc() {
-    __asm {
-        push ebx //00450bfc
-        mov ebx, ecx //00450bfd
-        mov ecx, ebx //00450bff
-        call raceMethod_00450c1c //00450c01
-        test byte ptr [esp + 8], 1 //00450c06
-        jne L_00450c11 //00450c0b
-        pop ebx //00450c0d
-        ret 4 //00450c0e
-L_00450c11:
-        mov ecx, ebx //00450c11
-        call lrcTarget_007a792c //00450c13
-        pop ebx //00450c18
-        ret 4 //00450c19
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00450c1c() {
-    __asm {
-        push ebp //00450c1c
-        mov ebp, esp //00450c1d
-        push -1 //00450c1f
-        push 0 //00450c21
-        xor eax, eax //00450c26
-        push eax //00450c2c
-        sub esp, 0x14 //00450c34
-        mov dword ptr [ebp - 0x10], esp //00450c37
-        mov dword ptr [ebp - 0x1c], edi //00450c3a
-        mov dword ptr [ebp - 0x18], esi //00450c3d
-        mov dword ptr [ebp - 0x14], ebx //00450c40
-        mov dword ptr [ebp - 0x20], ecx //00450c43
-        mov dword ptr [ecx], offset lrcVt_009c5b00 //00450c46
-        mov dword ptr [ebp - 4], 0 //00450c4c
-        mov dword ptr [ebp - 4], 1 //00450c53
-        mov ecx, dword ptr [ebp - 0x20] //00450c5a
-        mov eax, dword ptr [ecx + 0xd4] //00450c5d
-        test eax, eax //00450c63
-        je L_00450c7f //00450c65
-        je L_00450c75 //00450c67
-        push 1 //00450c69
-        mov ecx, eax //00450c6b
-        call raceMethod_00450bbc //00450c6d
-        mov ecx, dword ptr [ebp - 0x20] //00450c72
-L_00450c75:
-        mov dword ptr [ecx + 0xd4], 0 //00450c75
-L_00450c7f:
-        mov eax, dword ptr [ecx + 0x13c] //00450c7f
-        test eax, eax //00450c85
-        je L_00450ca1 //00450c87
-        je L_00450c97 //00450c89
-        push 1 //00450c8b
-        mov ecx, eax //00450c8d
-        call raceMethod_00450bdc //00450c8f
-        mov ecx, dword ptr [ebp - 0x20] //00450c94
-L_00450c97:
-        mov dword ptr [ecx + 0x13c], 0 //00450c97
-L_00450ca1:
-        mov eax, dword ptr [ecx + 0x134] //00450ca1
-        test eax, eax //00450ca7
-        je L_00450cbf //00450ca9
-        mov ecx, eax //00450cab
-        call lrcTarget_007a792c //00450cad
-        mov ecx, dword ptr [ebp - 0x20] //00450cb2
-        mov dword ptr [ecx + 0x134], 0 //00450cb5
-L_00450cbf:
-        mov eax, dword ptr [ecx + 0x140] //00450cbf
-        test eax, eax //00450cc5
-        je L_00450cdd //00450cc7
-        mov ecx, eax //00450cc9
-        call lrcTarget_007a792c //00450ccb
-        mov ecx, dword ptr [ebp - 0x20] //00450cd0
-        mov dword ptr [ecx + 0x140], 0 //00450cd3
-L_00450cdd:
-        mov eax, dword ptr [ecx + 0x144] //00450cdd
-        test eax, eax //00450ce3
-        je L_00450cfb //00450ce5
-        mov ecx, eax //00450ce7
-        call lrcTarget_007a792c //00450ce9
-        mov ecx, dword ptr [ebp - 0x20] //00450cee
-        mov dword ptr [ecx + 0x144], 0 //00450cf1
-L_00450cfb:
-        mov eax, dword ptr [ecx + 0x148] //00450cfb
-        test eax, eax //00450d01
-        je L_00450d19 //00450d03
-        mov ecx, eax //00450d05
-        call lrcTarget_007a792c //00450d07
-        mov ecx, dword ptr [ebp - 0x20] //00450d0c
-        mov dword ptr [ecx + 0x148], 0 //00450d0f
-L_00450d19:
-        mov eax, dword ptr [ecx + 0x14c] //00450d19
-        test eax, eax //00450d1f
-        je L_00450d37 //00450d21
-        mov ecx, eax //00450d23
-        call lrcTarget_007a792c //00450d25
-        mov ecx, dword ptr [ebp - 0x20] //00450d2a
-        mov dword ptr [ecx + 0x14c], 0 //00450d2d
-L_00450d37:
-        cmp dword ptr [ecx + 0x138], 0 //00450d37
-        je L_00450d52 //00450d3e
-        call raceMethod_00453954 //00450d40
-        mov ecx, dword ptr [ebp - 0x20] //00450d45
-        mov dword ptr [ecx + 0x138], 0 //00450d48
-L_00450d52:
-        mov dword ptr [ebp - 4], 0 //00450d52
-        lea eax, [ecx + 0x124] //00450d59
-        mov edx, dword ptr [ecx + 0x12c] //00450d5f
-        test edx, edx //00450d65
-        je L_00450d75 //00450d67
-        mov ecx, dword ptr [eax + 0xc] //00450d69
-        mov eax, dword ptr [ecx] //00450d6c
-        push edx //00450d6e
-        call dword ptr [eax + 0x24] //00450d6f
-        mov ecx, dword ptr [ebp - 0x20] //00450d72
-L_00450d75:
-        mov dword ptr [ebp - 4], 0xffffffff //00450d75
-        call lrcFn_00467cc0 //00450d7c
-        mov ecx, dword ptr [ebp - 0xc] //00450d81
-        mov esp, ebp //00450d8b
-        pop ebp //00450d8d
-        ret //00450d8e
     }
 }
 
@@ -15871,7 +12599,7 @@ extern "C" __declspec(naked) void raceMethod_00450e08() {
         ret 4 //00450e18
 L_00450e1b:
         push eax //00450e1b
-        call lrcFn_004682e4 //00450e1c
+        call isCarPlayerClass //00450e1c
         movzx eax, al //00450e21
         test eax, eax //00450e24
         je L_00450e30 //00450e26
@@ -15880,13 +12608,6 @@ L_00450e1b:
 L_00450e30:
         xor eax, eax //00450e30
         ret 4 //00450e32
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00450e38() {
-    __asm {
-        mov eax, offset raceText_MaxTricksRoot //00450e38
-        ret //00450e3d
     }
 }
 
@@ -16285,189 +13006,6 @@ L_00451308:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00451314() {
-    __asm {
-        push ebp //00451314
-        mov ebp, esp //00451315
-        push -1 //00451317
-        push 0 //00451319
-        xor eax, eax //0045131e
-        push eax //00451324
-        sub esp, 0x80 //0045132c
-        mov dword ptr [ebp - 0x10], esp //00451332
-        mov dword ptr [ebp - 0x20], edi //00451335
-        mov dword ptr [ebp - 0x1c], esi //00451338
-        mov dword ptr [ebp - 0x18], ebx //0045133b
-        mov eax, dword ptr [ebp + 0x10] //0045133e
-        mov dword ptr [ebp - 0x3c], ecx //00451341
-        mov dword ptr [ebp - 0x14], eax //00451344
-        push 1 //00451347
-        push dword ptr [ebp + 0xc] //00451349
-        push dword ptr [ebp + 8] //0045134c
-        call lrcFn_004680bc //0045134f
-        mov dword ptr [ebp - 4], 0 //00451354
-        mov ecx, dword ptr [ebp - 0x3c] //0045135b
-        xor eax, eax //0045135e
-        mov dword ptr [ecx], offset lrcVt_009c5b00 //00451360
-        mov edx, dword ptr [raceEditor + 0x4430] //00451366
-        mov dword ptr [ecx + 0xd4], eax //0045136c
-        mov dword ptr [ecx + 0x104], eax //00451372
-        mov dword ptr [ecx + 0x12c], eax //00451378
-        mov dword ptr [ecx + 0x128], eax //0045137e
-        mov dword ptr [ecx + 0x124], eax //00451384
-        mov dword ptr [ecx + 0x130], edx //0045138a
-        mov dword ptr [ebp - 4], 1 //00451390
-        mov edx, dword ptr [ebp - 0x3c] //00451397
-        xor eax, eax //0045139a
-        mov dword ptr [edx + 0x134], eax //0045139c
-        mov dword ptr [edx + 0x13c], eax //004513a2
-        mov dword ptr [edx + 0x140], eax //004513a8
-        mov dword ptr [edx + 0x144], eax //004513ae
-        mov dword ptr [edx + 0x148], eax //004513b4
-        mov dword ptr [edx + 0x14c], eax //004513ba
-        mov dword ptr [edx + 0x150], eax //004513c0
-        mov byte ptr [edx + 0x108], al //004513c6
-        add edx, 0xe8 //004513cc
-        mov dword ptr [edx], eax //004513d2
-        mov dword ptr [edx + 4], eax //004513d4
-        mov dword ptr [edx + 8], eax //004513d7
-        mov dword ptr [edx + 0xc], eax //004513da
-        mov edx, dword ptr [ebp - 0x3c] //004513dd
-        add edx, 0xf8 //004513e0
-        xor eax, eax //004513e6
-        mov dword ptr [edx], eax //004513e8
-        mov dword ptr [edx + 4], eax //004513ea
-        mov dword ptr [edx + 8], eax //004513ed
-        mov ecx, dword ptr [raceEditor + 0x4430] //004513f0
-        mov eax, dword ptr [ecx] //004513f6
-        push 8 //004513f8
-        call dword ptr [eax + 0x10] //004513fa
-        mov ebx, eax //004513fd
-        test ebx, ebx //004513ff
-        je L_0045140b //00451401
-        mov dword ptr [ebx], offset lrcVt_009c5b48 //00451403
-        jmp L_0045140d //00451409
-L_0045140b:
-        xor ebx, ebx //0045140b
-L_0045140d:
-        mov ecx, dword ptr [raceEditor + 0x4430] //0045140d
-        mov edx, dword ptr [ecx] //00451413
-        push 0xfd4 //00451415
-        call dword ptr [edx + 0x10] //0045141a
-        mov esi, eax //0045141d
-        test esi, esi //0045141f
-        je L_0045142f //00451421
-        push 1 //00451423
-        mov ecx, esi //00451425
-        push ebx //00451427
-        call raceMethod_00453998 //00451428
-        jmp L_00451431 //0045142d
-L_0045142f:
-        xor esi, esi //0045142f
-L_00451431:
-        mov edx, dword ptr [ebp - 0x3c] //00451431
-        mov dword ptr [edx + 0xd4], esi //00451434
-        mov dword ptr [edx + 0x10c], 0 //0045143a
-        call lrcTarget_00500504 //00451444
-        mov ecx, eax //00451449
-        call lrcTarget_00500b94 //0045144b
-        test eax, eax //00451450
-        je L_0045146e //00451452
-        mov eax, dword ptr [eax + 0xa4] //00451454
-        mov edx, dword ptr [ebp - 0x3c] //0045145a
-        cmp eax, -1 //0045145d
-        je L_0045159b //00451460
-        mov dword ptr [edx + 0x10c], eax //00451466
-        jmp L_00451471 //0045146c
-L_0045146e:
-        mov edx, dword ptr [ebp - 0x3c] //0045146e
-L_00451471:
-        mov eax, dword ptr [edx + 0x80] //00451471
-        mov ebx, dword ptr [eax + 0xd0] //00451477
-        xor esi, esi //0045147d
-L_0045147f:
-        mov ecx, ebx //0045147f
-        mov edx, esi //00451481
-        call raceMethod_004dd228 //00451483
-        mov eax, dword ptr [ebp - 0x3c] //00451488
-        fstp dword ptr [eax + esi*4 + 0xd8] //0045148b
-        inc esi //00451492
-        cmp esi, 3 //00451493
-        jl L_0045147f //00451496
-        mov ecx, dword ptr [eax + 8] //00451498
-        mov eax, dword ptr [ecx] //0045149b
-        push 0x10000001 //0045149d
-        call dword ptr [eax + 0x78] //004514a2
-        mov edx, dword ptr [ebp - 0x3c] //004514a5
-        movzx eax, al //004514a8
-        test eax, eax //004514ab
-        je L_004514b4 //004514ad
-        mov eax, dword ptr [edx + 8] //004514af
-        jmp L_004514b6 //004514b2
-L_004514b4:
-        xor eax, eax //004514b4
-L_004514b6:
-        mov dword ptr [edx + 0xd0], eax //004514b6
-        mov eax, dword ptr [ebp - 0x14] //004514bc
-        lea ecx, [ebp - 0x64] //004514bf
-        push offset raceText_ai //004514c2
-        push eax //004514c7
-        call lrcTarget_00797bd8 //004514c8
-        mov dword ptr [ebp - 4], 2 //004514cd
-        lea eax, [ebp - 0x64] //004514d4
-        mov ecx, dword ptr [ebp - 0x3c] //004514d7
-        push eax //004514da
-        call raceMethod_004515ac //004514db
-        mov ecx, dword ptr [ebp - 0x3c] //004514e0
-        call raceMethod_00453020 //004514e3
-        mov edx, dword ptr [ebp - 0x3c] //004514e8
-        mov ebx, dword ptr [edx + 0xd4] //004514eb
-        mov esi, dword ptr [ebp - 0x14] //004514f1
-        fld dword ptr [edx + 0x118] //004514f4
-        lea ecx, [ebp - 0x8c] //004514fa
-        fnstcw word ptr [ebp - 0x38] //00451500
-        movzx eax, word ptr [ebp - 0x38] //00451503
-        or eax, 0xc00 //00451507
-        mov dword ptr [ebp - 0x30], eax //0045150c
-        fldcw word ptr [ebp - 0x30] //0045150f
-        fistp dword ptr [ebp - 0x28] //00451512
-        fldcw word ptr [ebp - 0x38] //00451515
-        mov eax, dword ptr [ebp - 0x28] //00451518
-        mov dword ptr [ebx], eax //0045151b
-        push offset raceText_debug //0045151d
-        push esi //00451522
-        call lrcTarget_00797bd8 //00451523
-        mov dword ptr [ebp - 4], 3 //00451528
-        push 0 //0045152f
-        lea ecx, [ebp - 0x8c] //00451531
-        push offset raceText_debug //00451537
-        call lrcTarget_00799384 //0045153c
-        mov edx, dword ptr [ebp - 0x3c] //00451541
-        test eax, eax //00451544
-        mov eax, 0 //00451546
-        setne al //0045154b
-        mov byte ptr [edx + 0xe4], al //0045154e
-        mov dword ptr [edx + 0x138], 0 //00451554
-        mov dword ptr [ebp - 4], 2 //0045155e
-        lea ecx, [ebp - 0x8c] //00451565
-        call lrcTarget_00797dc0 //0045156b
-        mov dword ptr [ebp - 4], 1 //00451570
-        lea ecx, [ebp - 0x64] //00451577
-        call lrcTarget_00797dc0 //0045157a
-        mov eax, dword ptr [ebp - 0x3c] //0045157f
-        mov edi, dword ptr [ebp - 0x20] //00451582
-        mov esi, dword ptr [ebp - 0x1c] //00451585
-        mov ebx, dword ptr [ebp - 0x18] //00451588
-        mov ecx, dword ptr [ebp - 0xc] //0045158b
-        mov esp, ebp //00451595
-        pop ebp //00451597
-        ret 0xc //00451598
-L_0045159b:
-        mov dword ptr [edx + 0x10c], 0 //0045159b
-        jmp L_00451471 //004515a5
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_004515ac() {
     __asm {
         push ebp //004515ac
@@ -16552,7 +13090,7 @@ L_004516b0:
         test eax, eax //004516b4
         je L_004516d4 //004516b6
         mov ecx, dword ptr [edi + 0x134] //004516b8
-        call raceMethod_0044f104 //004516be
+        call ResetAIPathTracking //004516be
         mov eax, dword ptr [esp + 0xc] //004516c3
         mov ecx, edi //004516c7
         push eax //004516c9
@@ -16569,7 +13107,7 @@ L_004516d4:
         test eax, eax //004516e7
         jne L_00451707 //004516e9
         mov ecx, dword ptr [edi + 0x134] //004516eb
-        call raceMethod_0044f104 //004516f1
+        call ResetAIPathTracking //004516f1
         mov eax, dword ptr [esp + 0xc] //004516f6
         mov ecx, edi //004516fa
         push eax //004516fc
@@ -16626,7 +13164,7 @@ L_0045175d:
         mov ecx, edi //0045179c
         fld dword ptr [esp + 4] //0045179e
         fstp dword ptr [esp] //004517a2
-        call raceMethod_004525f0 //004517a5
+        call AdvanceAIBehaviorTimers //004517a5
         mov ecx, dword ptr [edi + 0x104] //004517aa
         test ecx, ecx //004517b0
         je L_004517c1 //004517b2
@@ -17181,48 +13719,6 @@ L_004525eb:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_004525f0() {
-    __asm {
-        push ebp //004525f0
-        push ebx //004525f1
-        mov ebp, ecx //004525f2
-        mov ebx, dword ptr [esp + 0xc] //004525f4
-        mov ecx, dword ptr [ebp + 0x140] //004525f8
-        test ecx, ecx //004525fe
-        je L_00452608 //00452600
-        push ebx //00452602
-        call raceMethod_0044fc48 //00452603
-L_00452608:
-        mov ecx, dword ptr [ebp + 0x144] //00452608
-        test ecx, ecx //0045260e
-        je L_00452618 //00452610
-        push ebx //00452612
-        call raceMethod_0044fd20 //00452613
-L_00452618:
-        mov ecx, dword ptr [ebp + 0x148] //00452618
-        test ecx, ecx //0045261e
-        je L_00452628 //00452620
-        push ebx //00452622
-        call raceMethod_0044fe38 //00452623
-L_00452628:
-        mov ecx, dword ptr [ebp + 0x14c] //00452628
-        test ecx, ecx //0045262e
-        je L_00452638 //00452630
-        push ebx //00452632
-        call raceMethod_0044ff40 //00452633
-L_00452638:
-        mov ecx, dword ptr [ebp + 0x150] //00452638
-        test ecx, ecx //0045263e
-        je L_00452648 //00452640
-        push ebx //00452642
-        call raceMethod_004501b4 //00452643
-L_00452648:
-        pop ebx //00452648
-        pop ebp //00452649
-        ret 4 //0045264a
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00452650() {
     __asm {
         push ebx //00452650
@@ -17592,7 +14088,7 @@ extern "C" __declspec(naked) void raceMethod_00452a68() {
         push esi //00452a68
         mov esi, ecx //00452a69
         mov ecx, esi //00452a6b
-        call lrcFn_00469d6c //00452a6d
+        call finishCarPlayer //00452a6d
         mov eax, dword ptr [esi + 0x80] //00452a72
         test eax, eax //00452a78
         je L_00452a80 //00452a7a
@@ -18090,546 +14586,6 @@ L_00453157:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00453160() {
-    __asm {
-        push ebp //00453160
-        mov ebp, esp //00453161
-        push -1 //00453163
-        push 0 //00453165
-        xor eax, eax //0045316a
-        push eax //00453170
-        sub esp, 0xa8 //00453178
-        mov dword ptr [ebp - 0x10], esp //0045317e
-        mov dword ptr [ebp - 0x24], edi //00453181
-        mov dword ptr [ebp - 0x20], esi //00453184
-        mov dword ptr [ebp - 0x1c], ebx //00453187
-        mov dword ptr [ebp - 0x14], ecx //0045318a
-        call lrcFn_0046a104 //0045318d
-        mov edi, 0xffffffff //00453192
-        call lrcTarget_004deab4 //00453197
-        mov esi, eax //0045319c
-        xor ebx, ebx //0045319e
-        test esi, esi //004531a0
-        jle L_00453876 //004531a2
-L_004531a8:
-        mov ecx, ebx //004531a8
-        call lrcTarget_004deaa0 //004531aa
-        test eax, eax //004531af
-        je L_004531c0 //004531b1
-        mov edx, dword ptr [ebp - 0x14] //004531b3
-        cmp edx, dword ptr [eax + 0x94] //004531b6
-        jne L_004531c0 //004531bc
-        mov edi, ebx //004531be
-L_004531c0:
-        inc ebx //004531c0
-        cmp ebx, esi //004531c1
-        jl L_004531a8 //004531c3
-        test edi, edi //004531c5
-        jl L_00453876 //004531c7
-        mov dword ptr [ebp - 0x34], edi //004531cd
-        mov edx, dword ptr [ebp - 0x14] //004531d0
-        fild dword ptr [ebp - 0x34] //004531d3
-        fmul dword ptr [edx + 0xf4] //004531d6
-        mov dword ptr [ebp - 0x2c], esi //004531dc
-        fild dword ptr [ebp - 0x2c] //004531df
-        fdivp st(1), st //004531e2
-        fstp dword ptr [edx + 0x120] //004531e4
-L_004531ea:
-        mov eax, dword ptr [edx + 0xf0] //004531ea
-        mov dword ptr [edx + 0xfc], eax //004531f0
-        mov byte ptr [edx + 0x100], 0 //004531f6
-        mov edx, dword ptr [edx + 0x12c] //004531fd
-        test edx, edx //00453203
-        je L_00453216 //00453205
-        mov eax, dword ptr [ebp - 0x14] //00453207
-        mov ecx, dword ptr [eax + 0x130] //0045320a
-        mov ebx, dword ptr [ecx] //00453210
-        push edx //00453212
-        call dword ptr [ebx + 0x24] //00453213
-L_00453216:
-        xor eax, eax //00453216
-        mov edx, dword ptr [ebp - 0x14] //00453218
-        mov dword ptr [edx + 0x12c], eax //0045321b
-        mov dword ptr [edx + 0x128], eax //00453221
-        mov dword ptr [edx + 0x124], eax //00453227
-        call lrcTarget_004566a0 //0045322d
-        mov ecx, eax //00453232
-        call lrcTarget_004566d0 //00453234
-        lea edx, [eax - 1] //00453239
-        test edx, edx //0045323c
-        jle L_00453297 //0045323e
-        mov ebx, dword ptr [ebp - 0x14] //00453240
-        mov edx, dword ptr [ebx + 0x128] //00453243
-        lea ecx, [edx + eax - 1] //00453249
-        cmp ecx, dword ptr [ebx + 0x124] //0045324d
-        jle L_00453297 //00453253
-        mov esi, ebx //00453255
-        mov ebx, dword ptr [esi + 0x130] //00453257
-        lea eax, [eax + eax - 2] //0045325d
-        add eax, eax //00453261
-        add edx, edx //00453263
-        add edx, edx //00453265
-        add eax, edx //00453267
-        mov edx, dword ptr [ebx] //00453269
-        mov ecx, ebx //0045326b
-        push eax //0045326d
-        push dword ptr [esi + 0x12c] //0045326e
-        call dword ptr [edx + 0x20] //00453274
-        mov esi, eax //00453277
-        mov edx, dword ptr [ebx] //00453279
-        mov ecx, ebx //0045327b
-        push esi //0045327d
-        call dword ptr [edx + 8] //0045327e
-        test esi, esi //00453281
-        je L_00453297 //00453283
-        shr eax, 2 //00453285
-        mov edx, dword ptr [ebp - 0x14] //00453288
-        mov dword ptr [edx + 0x124], eax //0045328b
-        mov dword ptr [edx + 0x12c], esi //00453291
-L_00453297:
-        mov eax, dword ptr [ebp - 0x14] //00453297
-        movzx edx, byte ptr [eax + 0xe4] //0045329a
-        test edx, edx //004532a1
-        je L_004532f0 //004532a3
-        mov eax, 0xff //004532a5
-        mov ebx, dword ptr [ebp - 0x14] //004532aa
-        mov ecx, offset raceText_debug_2 //004532ad
-        mov byte ptr [ebp - 0x48], al //004532b2
-        mov edx, offset raceMethod_00450e60 //004532b5
-        mov byte ptr [ebp - 0x47], al //004532ba
-        mov byte ptr [ebp - 0x46], al //004532bd
-        mov byte ptr [ebp - 0x45], al //004532c0
-        push dword ptr [ebp - 0x48] //004532c3
-        push ebx //004532c6
-        call lrcFn_005c06ac //004532c7
-        mov eax, 0xff //004532cc
-        mov ecx, offset raceText_debug_2 //004532d1
-        mov byte ptr [ebp - 0x4c], al //004532d6
-        mov edx, offset raceMethod_00451168 //004532d9
-        mov byte ptr [ebp - 0x4b], al //004532de
-        mov byte ptr [ebp - 0x4a], al //004532e1
-        mov byte ptr [ebp - 0x49], al //004532e4
-        push dword ptr [ebp - 0x4c] //004532e7
-        push ebx //004532ea
-        call lrcFn_005c06ac //004532eb
-L_004532f0:
-        push offset raceText_resources_game_ai_blk //004532f0
-        lea ecx, [ebp - 0x84] //004532f5
-        call lrcTarget_00682000 //004532fb
-        mov dword ptr [ebp - 4], 0 //00453300
-        mov dword ptr [ebp - 0x38], 0 //00453307
-        mov ecx, dword ptr [raceEditor + 0x4438] //0045330e
-        mov eax, dword ptr [ecx] //00453314
-        push 0x34 //00453316
-        call dword ptr [eax + 0x10] //00453318
-        mov dword ptr [ebp - 0x50], eax //0045331b
-        mov dword ptr [ebp - 0x40], 0 //0045331e
-        mov dword ptr [ebp - 4], 1 //00453325
-        test eax, eax //0045332c
-        je L_00453340 //0045332e
-        mov dword ptr [ebp - 0x40], 1 //00453330
-        mov dword ptr [ebp - 0x38], 0 //00453337
-        jmp L_00453342 //0045333e
-L_00453340:
-        xor eax, eax //00453340
-L_00453342:
-        mov edx, dword ptr [ebp - 0x14] //00453342
-        mov dword ptr [edx + 0x134], eax //00453345
-        mov dword ptr [ebp - 4], 0 //0045334b
-        mov ecx, eax //00453352
-        push edx //00453354
-        call raceMethod_0044f170 //00453355
-        mov dword ptr [ebp - 0x3c], 0 //0045335a
-        mov ecx, dword ptr [raceEditor + 0x4438] //00453361
-        mov eax, dword ptr [ecx] //00453367
-        push 0x9c //00453369
-        call dword ptr [eax + 0x10] //0045336e
-        mov dword ptr [ebp - 0x18], eax //00453371
-        mov dword ptr [ebp - 0x54], eax //00453374
-        mov dword ptr [ebp - 0x44], 0 //00453377
-        mov dword ptr [ebp - 4], 2 //0045337e
-        test eax, eax //00453385
-        je L_004533a5 //00453387
-        mov eax, 1 //00453389
-        mov ecx, dword ptr [ebp - 0x18] //0045338e
-        mov dword ptr [ebp - 0x3c], eax //00453391
-        mov dword ptr [ebp - 0x44], eax //00453394
-        call raceMethod_0044f180 //00453397
-        mov dword ptr [ebp - 0x3c], 0 //0045339c
-        jmp L_004533aa //004533a3
-L_004533a5:
-        xor eax, eax //004533a5
-        mov dword ptr [ebp - 0x18], eax //004533a7
-L_004533aa:
-        mov eax, dword ptr [ebp - 0x18] //004533aa
-        mov edx, dword ptr [ebp - 0x14] //004533ad
-        mov dword ptr [edx + 0x13c], eax //004533b0
-        mov dword ptr [ebp - 4], 0 //004533b6
-        mov eax, dword ptr [raceScene + 0x8] //004533bd
-        test eax, eax //004533c2
-        mov dword ptr [ebp - 0x18], eax //004533c4
-        je L_0045382d //004533c7
-L_004533cd:
-        mov ecx, eax //004533cd
-        call lrcTarget_00684e80 //004533cf
-        mov ebx, dword ptr [raceScene + 0x8] //004533d4
-        lea ecx, [ebp - 0x84] //004533da
-        push offset raceText_handbrakeTurn //004533e0
-        call lrcTarget_00686d04 //004533e5
-        push -1 //004533ea
-        lea ecx, [ebp - 0x84] //004533ec
-        push eax //004533f2
-        call lrcTarget_00686c78 //004533f3
-        test eax, eax //004533f8
-        je L_00453826 //004533fa
-L_00453400:
-        push eax //00453400
-        mov eax, dword ptr [ebp - 0x14] //00453401
-        mov ecx, dword ptr [eax + 0x13c] //00453404
-        push eax //0045340a
-        call raceMethod_004509d8 //0045340b
-        mov ecx, dword ptr [raceEditor + 0x4438] //00453410
-        mov eax, dword ptr [ecx] //00453416
-        push 0x1c //00453418
-        call dword ptr [eax + 0x10] //0045341a
-        mov edx, dword ptr [ebp - 0x14] //0045341d
-        mov dword ptr [edx + 0x140], eax //00453420
-        mov eax, dword ptr [raceScene + 0x8] //00453426
-        test eax, eax //0045342b
-        mov dword ptr [ebp - 0x18], eax //0045342d
-        je L_004537dd //00453430
-L_00453436:
-        mov ecx, eax //00453436
-        call lrcTarget_00684e80 //00453438
-        mov ebx, dword ptr [raceScene + 0x8] //0045343d
-        lea ecx, [ebp - 0x84] //00453443
-        push offset raceText_driveBack //00453449
-        call lrcTarget_00686d04 //0045344e
-        push -1 //00453453
-        lea ecx, [ebp - 0x84] //00453455
-        push eax //0045345b
-        call lrcTarget_00686c78 //0045345c
-        test eax, eax //00453461
-        je L_004537d6 //00453463
-L_00453469:
-        push eax //00453469
-        mov eax, dword ptr [ebp - 0x14] //0045346a
-        mov ecx, dword ptr [eax + 0x140] //0045346d
-        push eax //00453473
-        call raceMethod_0045097c //00453474
-        mov eax, dword ptr [ebp - 0x14] //00453479
-        mov eax, dword ptr [eax + 0x10c] //0045347c
-        test eax, eax //00453482
-        jne L_004535d3 //00453484
-L_0045348a:
-        mov ecx, dword ptr [raceEditor + 0x4438] //0045348a
-        mov eax, dword ptr [ecx] //00453490
-        push 0x14 //00453492
-        call dword ptr [eax + 0x10] //00453494
-        mov edx, dword ptr [ebp - 0x14] //00453497
-        mov dword ptr [edx + 0x144], eax //0045349a
-        mov eax, dword ptr [raceScene + 0x8] //004534a0
-        test eax, eax //004534a5
-        mov dword ptr [ebp - 0x18], eax //004534a7
-        je L_0045373d //004534aa
-L_004534b0:
-        mov ecx, eax //004534b0
-        call lrcTarget_00684e80 //004534b2
-        mov ebx, dword ptr [raceScene + 0x8] //004534b7
-        lea ecx, [ebp - 0x84] //004534bd
-        push offset raceText_selectBlocking //004534c3
-        call lrcTarget_00686d04 //004534c8
-        push -1 //004534cd
-        lea ecx, [ebp - 0x84] //004534cf
-        push eax //004534d5
-        call lrcTarget_00686c78 //004534d6
-        test eax, eax //004534db
-        je L_00453736 //004534dd
-L_004534e3:
-        push eax //004534e3
-        mov eax, dword ptr [ebp - 0x14] //004534e4
-        mov ecx, dword ptr [eax + 0x144] //004534e7
-        push eax //004534ed
-        call raceMethod_00450924 //004534ee
-        mov ecx, dword ptr [raceEditor + 0x4438] //004534f3
-        mov eax, dword ptr [ecx] //004534f9
-        push 0x14 //004534fb
-        call dword ptr [eax + 0x10] //004534fd
-        mov edx, dword ptr [ebp - 0x14] //00453500
-        mov dword ptr [edx + 0x148], eax //00453503
-        mov eax, dword ptr [raceScene + 0x8] //00453509
-        test eax, eax //0045350e
-        mov dword ptr [ebp - 0x18], eax //00453510
-        je L_004536ed //00453513
-L_00453519:
-        mov ecx, eax //00453519
-        call lrcTarget_00684e80 //0045351b
-        mov ebx, dword ptr [raceScene + 0x8] //00453520
-        lea ecx, [ebp - 0x84] //00453526
-        push offset raceText_selectAttack //0045352c
-        call lrcTarget_00686d04 //00453531
-        push -1 //00453536
-        lea ecx, [ebp - 0x84] //00453538
-        push eax //0045353e
-        call lrcTarget_00686c78 //0045353f
-        test eax, eax //00453544
-        je L_004536e6 //00453546
-L_0045354c:
-        push eax //0045354c
-        mov eax, dword ptr [ebp - 0x14] //0045354d
-        mov ecx, dword ptr [eax + 0x148] //00453550
-        push eax //00453556
-        call raceMethod_004508cc //00453557
-        mov eax, dword ptr [ebp - 0x14] //0045355c
-        cmp dword ptr [eax + 0x10c], 0 //0045355f
-        jne L_004535dc //00453566
-        mov ecx, dword ptr [raceEditor + 0x4438] //00453568
-        mov eax, dword ptr [ecx] //0045356e
-        push 0x38 //00453570
-        call dword ptr [eax + 0x10] //00453572
-        mov edx, dword ptr [ebp - 0x14] //00453575
-        mov dword ptr [edx + 0x14c], eax //00453578
-        mov eax, dword ptr [raceScene + 0x8] //0045357e
-        test eax, eax //00453583
-        mov dword ptr [ebp - 0x18], eax //00453585
-        je L_0045369d //00453588
-L_0045358e:
-        mov ecx, eax //0045358e
-        call lrcTarget_00684e80 //00453590
-        mov ebx, dword ptr [raceScene + 0x8] //00453595
-        lea ecx, [ebp - 0x84] //0045359b
-        push offset raceText_waitForHuman //004535a1
-        call lrcTarget_00686d04 //004535a6
-        push -1 //004535ab
-        lea ecx, [ebp - 0x84] //004535ad
-        push eax //004535b3
-        call lrcTarget_00686c78 //004535b4
-        test eax, eax //004535b9
-        je L_00453696 //004535bb
-L_004535c1:
-        push eax //004535c1
-        mov eax, dword ptr [ebp - 0x14] //004535c2
-        mov ecx, dword ptr [eax + 0x14c] //004535c5
-        push eax //004535cb
-        call raceMethod_004505f8 //004535cc
-        jmp L_004535dc //004535d1
-L_004535d3:
-        cmp eax, 5 //004535d3
-        je L_0045348a //004535d6
-L_004535dc:
-        mov ecx, dword ptr [raceEditor + 0x4438] //004535dc
-        mov eax, dword ptr [ecx] //004535e2
-        push 0x2c //004535e4
-        call dword ptr [eax + 0x10] //004535e6
-        mov edx, dword ptr [ebp - 0x14] //004535e9
-        mov dword ptr [edx + 0x150], eax //004535ec
-        mov eax, dword ptr [raceScene + 0x8] //004535f2
-        test eax, eax //004535f7
-        mov dword ptr [ebp - 0x18], eax //004535f9
-        je L_0045378d //004535fc
-L_00453602:
-        mov ecx, eax //00453602
-        call lrcTarget_00684e80 //00453604
-        mov ebx, dword ptr [raceScene + 0x8] //00453609
-        lea ecx, [ebp - 0x84] //0045360f
-        push offset raceText_adjustToHuman //00453615
-        call lrcTarget_00686d04 //0045361a
-        push -1 //0045361f
-        lea ecx, [ebp - 0x84] //00453621
-        push eax //00453627
-        call lrcTarget_00686c78 //00453628
-        test eax, eax //0045362d
-        je L_00453786 //0045362f
-L_00453635:
-        mov edx, dword ptr [ebp - 0x14] //00453635
-        mov ecx, dword ptr [edx + 0x150] //00453638
-        push dword ptr [edx + 0x10c] //0045363e
-        push eax //00453644
-        push edx //00453645
-        call raceMethod_00450380 //00453646
-        mov ecx, dword ptr [ebp - 0x14] //0045364b
-        call raceMethod_00452afc //0045364e
-        call raceMethod_00453904 //00453653
-        mov edx, dword ptr [ebp - 0x14] //00453658
-        mov dword ptr [edx + 0x138], eax //0045365b
-        mov byte ptr [edx + 0x108], 1 //00453661
-        mov dword ptr [ebp - 4], 0xffffffff //00453668
-        lea ecx, [ebp - 0x84] //0045366f
-        call lrcTarget_00680464 //00453675
-        mov eax, 1 //0045367a
-        mov edi, dword ptr [ebp - 0x24] //0045367f
-        mov esi, dword ptr [ebp - 0x20] //00453682
-        mov ebx, dword ptr [ebp - 0x1c] //00453685
-        mov ecx, dword ptr [ebp - 0xc] //00453688
-        mov esp, ebp //00453692
-        pop ebp //00453694
-        ret //00453695
-L_00453696:
-        mov eax, ebx //00453696
-        jmp L_004535c1 //00453698
-L_0045369d:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045369d
-        mov dword ptr [ebp - 0xb0], ecx //004536a3
-        mov eax, dword ptr [ecx] //004536a9
-        push 0x30 //004536ab
-        call dword ptr [eax + 0x10] //004536ad
-        mov dword ptr [ebp - 0x18], eax //004536b0
-        test eax, eax //004536b3
-        mov dword ptr [ebp - 0xb4], eax //004536b5
-        je L_004536df //004536bb
-        mov dword ptr [ebp - 4], 7 //004536bd
-        mov ecx, eax //004536c4
-        call lrcTarget_006806e4 //004536c6
-        mov dword ptr [ebp - 4], 0 //004536cb
-L_004536d2:
-        mov eax, dword ptr [ebp - 0x18] //004536d2
-        mov dword ptr [raceScene + 0x8], eax //004536d5
-        jmp L_0045358e //004536da
-L_004536df:
-        xor eax, eax //004536df
-        mov dword ptr [ebp - 0x18], eax //004536e1
-        jmp L_004536d2 //004536e4
-L_004536e6:
-        mov eax, ebx //004536e6
-        jmp L_0045354c //004536e8
-L_004536ed:
-        mov ecx, dword ptr [raceEditor + 0x442c] //004536ed
-        mov dword ptr [ebp - 0xa8], ecx //004536f3
-        mov eax, dword ptr [ecx] //004536f9
-        push 0x30 //004536fb
-        call dword ptr [eax + 0x10] //004536fd
-        mov dword ptr [ebp - 0x18], eax //00453700
-        test eax, eax //00453703
-        mov dword ptr [ebp - 0xac], eax //00453705
-        je L_0045372f //0045370b
-        mov dword ptr [ebp - 4], 6 //0045370d
-        mov ecx, eax //00453714
-        call lrcTarget_006806e4 //00453716
-        mov dword ptr [ebp - 4], 0 //0045371b
-L_00453722:
-        mov eax, dword ptr [ebp - 0x18] //00453722
-        mov dword ptr [raceScene + 0x8], eax //00453725
-        jmp L_00453519 //0045372a
-L_0045372f:
-        xor eax, eax //0045372f
-        mov dword ptr [ebp - 0x18], eax //00453731
-        jmp L_00453722 //00453734
-L_00453736:
-        mov eax, ebx //00453736
-        jmp L_004534e3 //00453738
-L_0045373d:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045373d
-        mov dword ptr [ebp - 0xa0], ecx //00453743
-        mov eax, dword ptr [ecx] //00453749
-        push 0x30 //0045374b
-        call dword ptr [eax + 0x10] //0045374d
-        mov dword ptr [ebp - 0x18], eax //00453750
-        test eax, eax //00453753
-        mov dword ptr [ebp - 0xa4], eax //00453755
-        je L_0045377f //0045375b
-        mov dword ptr [ebp - 4], 5 //0045375d
-        mov ecx, eax //00453764
-        call lrcTarget_006806e4 //00453766
-        mov dword ptr [ebp - 4], 0 //0045376b
-L_00453772:
-        mov eax, dword ptr [ebp - 0x18] //00453772
-        mov dword ptr [raceScene + 0x8], eax //00453775
-        jmp L_004534b0 //0045377a
-L_0045377f:
-        xor eax, eax //0045377f
-        mov dword ptr [ebp - 0x18], eax //00453781
-        jmp L_00453772 //00453784
-L_00453786:
-        mov eax, ebx //00453786
-        jmp L_00453635 //00453788
-L_0045378d:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045378d
-        mov dword ptr [ebp - 0x98], ecx //00453793
-        mov eax, dword ptr [ecx] //00453799
-        push 0x30 //0045379b
-        call dword ptr [eax + 0x10] //0045379d
-        mov dword ptr [ebp - 0x18], eax //004537a0
-        test eax, eax //004537a3
-        mov dword ptr [ebp - 0x9c], eax //004537a5
-        je L_004537cf //004537ab
-        mov dword ptr [ebp - 4], 8 //004537ad
-        mov ecx, eax //004537b4
-        call lrcTarget_006806e4 //004537b6
-        mov dword ptr [ebp - 4], 0 //004537bb
-L_004537c2:
-        mov eax, dword ptr [ebp - 0x18] //004537c2
-        mov dword ptr [raceScene + 0x8], eax //004537c5
-        jmp L_00453602 //004537ca
-L_004537cf:
-        xor eax, eax //004537cf
-        mov dword ptr [ebp - 0x18], eax //004537d1
-        jmp L_004537c2 //004537d4
-L_004537d6:
-        mov eax, ebx //004537d6
-        jmp L_00453469 //004537d8
-L_004537dd:
-        mov ecx, dword ptr [raceEditor + 0x442c] //004537dd
-        mov dword ptr [ebp - 0x90], ecx //004537e3
-        mov eax, dword ptr [ecx] //004537e9
-        push 0x30 //004537eb
-        call dword ptr [eax + 0x10] //004537ed
-        mov dword ptr [ebp - 0x18], eax //004537f0
-        test eax, eax //004537f3
-        mov dword ptr [ebp - 0x94], eax //004537f5
-        je L_0045381f //004537fb
-        mov dword ptr [ebp - 4], 4 //004537fd
-        mov ecx, eax //00453804
-        call lrcTarget_006806e4 //00453806
-        mov dword ptr [ebp - 4], 0 //0045380b
-L_00453812:
-        mov eax, dword ptr [ebp - 0x18] //00453812
-        mov dword ptr [raceScene + 0x8], eax //00453815
-        jmp L_00453436 //0045381a
-L_0045381f:
-        xor eax, eax //0045381f
-        mov dword ptr [ebp - 0x18], eax //00453821
-        jmp L_00453812 //00453824
-L_00453826:
-        mov eax, ebx //00453826
-        jmp L_00453400 //00453828
-L_0045382d:
-        mov ecx, dword ptr [raceEditor + 0x442c] //0045382d
-        mov dword ptr [ebp - 0x88], ecx //00453833
-        mov eax, dword ptr [ecx] //00453839
-        push 0x30 //0045383b
-        call dword ptr [eax + 0x10] //0045383d
-        mov dword ptr [ebp - 0x18], eax //00453840
-        test eax, eax //00453843
-        mov dword ptr [ebp - 0x8c], eax //00453845
-        je L_0045386f //0045384b
-        mov dword ptr [ebp - 4], 3 //0045384d
-        mov ecx, eax //00453854
-        call lrcTarget_006806e4 //00453856
-        mov dword ptr [ebp - 4], 0 //0045385b
-L_00453862:
-        mov eax, dword ptr [ebp - 0x18] //00453862
-        mov dword ptr [raceScene + 0x8], eax //00453865
-        jmp L_004533cd //0045386a
-L_0045386f:
-        xor eax, eax //0045386f
-        mov dword ptr [ebp - 0x18], eax //00453871
-        jmp L_00453862 //00453874
-L_00453876:
-        imul eax, dword ptr [raceAnimationRandom], 0x41c64e6d //00453876
-        add eax, 0x3039 //00453880
-        mov edx, dword ptr [ebp - 0x14] //00453885
-        mov dword ptr [raceAnimationRandom], eax //00453888
-        shr eax, 0x10 //0045388d
-        and eax, 0x7fff //00453890
-        mov dword ptr [ebp - 0x2c], eax //00453895
-        fild dword ptr [ebp - 0x2c] //00453898
-        fmul dword ptr [raceFactor_3_0517578eneg05f] //0045389b
-        fmul dword ptr [edx + 0xf4] //004538a1
-        fstp dword ptr [edx + 0x120] //004538a7
-        jmp L_004531ea //004538ad
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_004538c0() {
     __asm {
         mov edx, dword ptr [esp + 4] //004538c0
@@ -18645,55 +14601,6 @@ L_004538d1:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_004538e0() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //004538e0
-        mov byte ptr [eax + ecx], 0 //004538e4
-        ret 4 //004538e8
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004538ec() {
-    __asm {
-        mov edx, dword ptr [esp + 4] //004538ec
-        movzx eax, byte ptr [edx + ecx] //004538f0
-        test eax, eax //004538f4
-        mov eax, 0 //004538f6
-        sete al //004538fb
-        ret 4 //004538fe
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00453904() {
-    __asm {
-        push esi //00453904
-        mov eax, dword ptr [raceVinyls + 0x264] //00453905
-        test eax, eax //0045390a
-        jne L_00453937 //0045390c
-        mov ecx, dword ptr [raceEditor + 0x4438] //0045390e
-        mov eax, dword ptr [ecx] //00453914
-        push 0xd //00453916
-        call dword ptr [eax + 0x10] //00453918
-        mov esi, eax //0045391b
-        test esi, esi //0045391d
-        je L_0045392a //0045391f
-        mov ecx, esi //00453921
-        call raceMethod_00453944 //00453923
-        jmp L_0045392c //00453928
-L_0045392a:
-        xor esi, esi //0045392a
-L_0045392c:
-        mov dword ptr [raceVinyls + 0x268], esi //0045392c
-        mov eax, dword ptr [raceVinyls + 0x264] //00453932
-L_00453937:
-        inc eax //00453937
-        mov dword ptr [raceVinyls + 0x264], eax //00453938
-        mov eax, dword ptr [raceVinyls + 0x268] //0045393d
-        pop esi //00453942
-        ret //00453943
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00453944() {
     __asm {
         xor eax, eax //00453944
@@ -18703,22 +14610,6 @@ extern "C" __declspec(naked) void raceMethod_00453944() {
         mov byte ptr [ecx + 0xc], al //0045394e
         mov eax, ecx //00453951
         ret //00453953
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00453954() {
-    __asm {
-        mov eax, dword ptr [raceVinyls + 0x264] //00453954
-        dec eax //00453959
-        mov dword ptr [raceVinyls + 0x264], eax //0045395a
-        jne L_0045397a //0045395f
-        mov ecx, dword ptr [raceVinyls + 0x268] //00453961
-        test ecx, ecx //00453967
-        je L_0045397a //00453969
-        call lrcTarget_007a792c //0045396b
-        mov dword ptr [raceVinyls + 0x268], 0 //00453970
-L_0045397a:
-        ret //0045397a
     }
 }
 
@@ -19218,7 +15109,7 @@ L_00453f31:
         fld dword ptr [ebp - 0x30] //00453f57
         fstp dword ptr [esp + 4] //00453f5a
         mov dword ptr [esp + 8], eax //00453f5e
-        call raceMethod_0045672c //00453f62
+        call writeRoadTangent //00453f62
         fld dword ptr [ebp - 0x148] //00453f67
         fld st //00453f6d
         fmul st, st //00453f6f
@@ -19712,7 +15603,7 @@ L_0045452e:
         fld dword ptr [ebp - 0x30] //00454556
         fstp dword ptr [esp + 4] //00454559
         mov dword ptr [esp + 8], eax //0045455d
-        call raceMethod_0045672c //00454561
+        call writeRoadTangent //00454561
         fld dword ptr [raceFactor_0_0f] //00454566
         fld dword ptr [ebp - 0xf0] //0045456c
         fmul st, st(1) //00454572
@@ -19743,7 +15634,7 @@ L_004545ae:
         push dword ptr [edx + 0xfc8] //004545be
         push dword ptr [edx + 0xfc4] //004545c4
         push ebx //004545ca
-        call raceMethod_0045672c //004545cb
+        call writeRoadTangent //004545cb
         fld dword ptr [ebp - 0xe8] //004545d0
         fld st //004545d6
         fmul st, st //004545d8
@@ -20111,7 +16002,7 @@ L_00453f31:
         fld dword ptr [ebp - 0x30] //00453f57
         fstp dword ptr [esp + 4] //00453f5a
         mov dword ptr [esp + 8], eax //00453f5e
-        call raceMethod_0045672c //00453f62
+        call writeRoadTangent //00453f62
         fld dword ptr [ebp - 0x148] //00453f67
         fld st //00453f6d
         fmul st, st //00453f6f
@@ -20605,7 +16496,7 @@ L_0045452e:
         fld dword ptr [ebp - 0x30] //00454556
         fstp dword ptr [esp + 4] //00454559
         mov dword ptr [esp + 8], eax //0045455d
-        call raceMethod_0045672c //00454561
+        call writeRoadTangent //00454561
         fld dword ptr [raceFactor_0_0f] //00454566
         fld dword ptr [ebp - 0xf0] //0045456c
         fmul st, st(1) //00454572
@@ -22265,187 +18156,6 @@ L_004562bf:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_0045672c() {
-    __asm {
-        push edi //0045672c
-        push ebp //0045672d
-        sub esp, 8 //0045672e
-        push dword ptr [esp + 0x1c] //00456731
-        call lrcFn_00458324 //00456735
-        test eax, eax //0045673a
-        je L_004568da //0045673c
-        xor edi, edi //00456742
-        mov edx, dword ptr [eax + 8] //00456744
-        mov ebp, edx //00456747
-        dec ebp //00456749
-        jne L_00456751 //0045674a
-        mov ecx, dword ptr [eax + 0xc] //0045674c
-        jmp L_00456760 //0045674f
-L_00456751:
-        mov ecx, dword ptr [eax + 0xc] //00456751
-        fld dword ptr [esp + 0x18] //00456754
-        fcomp dword ptr [ecx + 4] //00456758
-        fnstsw ax //0045675b
-        sahf //0045675d
-        ja L_0045676d //0045675e
-L_00456760:
-        fld dword ptr [ecx] //00456760
-        xor ebp, ebp //00456762
-        fdivr dword ptr [esp + 0x18] //00456764
-        jmp L_00456826 //00456768
-L_0045676d:
-        lea eax, [edx + edx - 2] //0045676d
-        add eax, eax //00456771
-        add eax, eax //00456773
-        sub eax, ebp //00456775
-        fld dword ptr [ecx + eax*8 - 0x34] //00456777
-        fcom dword ptr [esp + 0x18] //0045677b
-        fnstsw ax //0045677f
-        sahf //00456781
-        jbe L_00456815 //00456782
-        fstp st //00456788
-        test ebp, ebp //0045678a
-        jl L_004567f8 //0045678c
-        mov dword ptr [esp], ebx //0045678e
-        mov dword ptr [esp + 4], esi //00456791
-        fld dword ptr [esp + 0x18] //00456795
-L_00456799:
-        lea ebx, [ebp + edi] //00456799
-        mov eax, ebx //0045679d
-        shr eax, 0x1f //0045679f
-        add ebx, eax //004567a2
-        sar ebx, 1 //004567a4
-        lea edx, [ebx + ebx] //004567a6
-        add edx, edx //004567a9
-        add edx, edx //004567ab
-        sub edx, ebx //004567ad
-        add edx, edx //004567af
-        add edx, edx //004567b1
-        add edx, edx //004567b3
-        add edx, ecx //004567b5
-        cmp ebx, edi //004567b7
-        fld dword ptr [edx + 4] //004567b9
-        je L_004568be //004567bc
-        fcom st(1) //004567c2
-        fnstsw ax //004567c4
-        sahf //004567c6
-        jae L_004567cf //004567c7
-        fstp st //004567c9
-        mov edi, ebx //004567cb
-        jmp L_004567eb //004567cd
-L_004567cf:
-        lea esi, [ebx + ebx] //004567cf
-        add esi, esi //004567d2
-        add esi, esi //004567d4
-        sub esi, ebx //004567d6
-        fxch st(1) //004567d8
-        fcom dword ptr [ecx + esi*8 - 0x34] //004567da
-        fnstsw ax //004567de
-        sahf //004567e0
-        jae L_004568a2 //004567e1
-        fstp st(1) //004567e7
-        mov ebp, ebx //004567e9
-L_004567eb:
-        cmp edi, ebp //004567eb
-        jle L_00456799 //004567ed
-        fstp st //004567ef
-        mov ebx, dword ptr [esp] //004567f1
-        mov esi, dword ptr [esp + 4] //004567f4
-L_004567f8:
-        lea eax, [ebp + ebp] //004567f8
-        add eax, eax //004567fc
-        add eax, eax //004567fe
-        sub eax, ebp //00456800
-        fld dword ptr [ecx + eax*8 + 4] //00456802
-        fsubr dword ptr [esp + 0x18] //00456806
-        fdiv dword ptr [ecx + eax*8] //0045680a
-        fadd dword ptr [raceFactor_1_0f] //0045680d
-        jmp L_00456826 //00456813
-L_00456815:
-        lea eax, [edx + edx - 2] //00456815
-        add eax, eax //00456819
-        add eax, eax //0045681b
-        sub eax, ebp //0045681d
-        fsubr dword ptr [esp + 0x18] //0045681f
-        fdiv dword ptr [ecx + eax*8] //00456823
-L_00456826:
-        lea edx, [ebp + ebp] //00456826
-        add edx, edx //0045682a
-        add edx, edx //0045682c
-        sub edx, ebp //0045682e
-        mov eax, dword ptr [esp + 0x14] //00456830
-        fld dword ptr [raceFactor_3_0f] //00456834
-        fld dword ptr [ecx + edx*8 + 0x2c] //0045683a
-        fmul st, st(1) //0045683e
-        fmul st, st(2) //00456840
-        fld dword ptr [ecx + edx*8 + 0x30] //00456842
-        fmul st, st(2) //00456846
-        fmul st, st(3) //00456848
-        fld dword ptr [ecx + edx*8 + 0x34] //0045684a
-        fmulp st(3), st //0045684e
-        fxch st(2) //00456850
-        fmul st, st(3) //00456852
-        fld dword ptr [raceFactor_2_0f] //00456854
-        fld dword ptr [ecx + edx*8 + 0x20] //0045685a
-        fmul st, st(1) //0045685e
-        faddp st(3), st //00456860
-        fxch st(2) //00456862
-        fmul st, st(4) //00456864
-        fld dword ptr [ecx + edx*8 + 0x24] //00456866
-        fmul st, st(3) //0045686a
-        faddp st(4), st //0045686c
-        fld dword ptr [ecx + edx*8 + 0x28] //0045686e
-        fmulp st(3), st //00456872
-        fxch st(2) //00456874
-        faddp st(1), st //00456876
-        fxch st(2) //00456878
-        fmul st, st(3) //0045687a
-        fxch st(3) //0045687c
-        fmulp st(2), st //0045687e
-        fadd dword ptr [ecx + edx*8 + 0x14] //00456880
-        fxch st(2) //00456884
-        fadd dword ptr [ecx + edx*8 + 0x18] //00456886
-        fxch st(1) //0045688a
-        fadd dword ptr [ecx + edx*8 + 0x1c] //0045688c
-        fxch st(2) //00456890
-        fstp dword ptr [eax] //00456892
-        fstp dword ptr [eax + 4] //00456894
-        fstp dword ptr [eax + 8] //00456897
-        add esp, 8 //0045689a
-        pop ebp //0045689d
-        pop edi //0045689e
-        ret 0xc //0045689f
-L_004568a2:
-        fstp st //004568a2
-        mov ebp, ebx //004568a4
-        mov ebx, dword ptr [esp] //004568a6
-        mov esi, dword ptr [esp + 4] //004568a9
-        fsubr dword ptr [esp + 0x18] //004568ad
-        fdiv dword ptr [edx] //004568b1
-        fadd dword ptr [raceFactor_1_0f] //004568b3
-        jmp L_00456826 //004568b9
-L_004568be:
-        fstp st(1) //004568be
-        mov ebx, dword ptr [esp] //004568c0
-        mov esi, dword ptr [esp + 4] //004568c3
-        fsubr dword ptr [esp + 0x18] //004568c7
-        mov ebp, edi //004568cb
-        fdiv dword ptr [edx] //004568cd
-        fadd dword ptr [raceFactor_1_0f] //004568cf
-        jmp L_00456826 //004568d5
-L_004568da:
-        mov eax, dword ptr [esp + 0x14] //004568da
-        xor edx, edx //004568de
-        mov dword ptr [eax], 0x3f800000 //004568e0
-        mov dword ptr [eax + 4], edx //004568e6
-        mov dword ptr [eax + 8], edx //004568e9
-        add esp, 8 //004568ec
-        pop ebp //004568ef
-        pop edi //004568f0
-        ret 0xc //004568f1
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00456cbc() {
     __asm {
         sub esp, 0x30 //00456cbc
@@ -22522,15 +18232,6 @@ L_00456d6f:
         mov eax, edx //00456d7f
         add esp, 0x30 //00456d81
         ret 4 //00456d84
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_004611f0() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //004611f0
-        mov dword ptr [eax], 0 //004611f4
-        mov dword ptr [eax + 4], 1 //004611fa
-        ret 4 //00461201
     }
 }
 
@@ -22642,61 +18343,6 @@ L_004684fe:
 L_00468505:
         fstp st //00468505
         jmp L_004684ca //00468507
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0046850c() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //0046850c
-        mov edx, dword ptr [eax + 0x84] //00468510
-        mov dword ptr [ecx + 0x84], edx //00468516
-        mov edx, dword ptr [eax + 0x88] //0046851c
-        mov dword ptr [ecx + 0x88], edx //00468522
-        mov edx, dword ptr [eax + 0x8c] //00468528
-        mov dword ptr [ecx + 0x8c], edx //0046852e
-        mov edx, dword ptr [eax + 0x38] //00468534
-        mov dword ptr [ecx + 0x38], edx //00468537
-        mov edx, dword ptr [eax + 0x90] //0046853a
-        mov dword ptr [ecx + 0x90], edx //00468540
-        mov edx, dword ptr [eax + 0x94] //00468546
-        mov dword ptr [ecx + 0x94], edx //0046854c
-        mov edx, dword ptr [eax + 0x98] //00468552
-        mov dword ptr [ecx + 0x98], edx //00468558
-        mov edx, dword ptr [eax + 0x9c] //0046855e
-        mov dword ptr [ecx + 0x9c], edx //00468564
-        mov edx, dword ptr [eax + 0xa0] //0046856a
-        mov dword ptr [ecx + 0xa0], edx //00468570
-        mov edx, dword ptr [eax + 0xa4] //00468576
-        mov dword ptr [ecx + 0xa4], edx //0046857c
-        mov edx, dword ptr [eax + 0x18] //00468582
-        mov dword ptr [ecx + 0x18], edx //00468585
-        mov edx, dword ptr [eax + 0x20] //00468588
-        mov dword ptr [ecx + 0x20], edx //0046858b
-        mov edx, dword ptr [eax + 0x1c] //0046858e
-        mov dword ptr [ecx + 0x1c], edx //00468591
-        mov edx, dword ptr [eax + 0xac] //00468594
-        mov dword ptr [ecx + 0xac], edx //0046859a
-        mov edx, dword ptr [eax + 0xb0] //004685a0
-        mov dword ptr [ecx + 0xb0], edx //004685a6
-        mov edx, dword ptr [eax + 0xb4] //004685ac
-        mov dword ptr [ecx + 0xb4], edx //004685b2
-        mov edx, dword ptr [eax + 0xb8] //004685b8
-        mov dword ptr [ecx + 0xb8], edx //004685be
-        mov edx, dword ptr [eax + 0xbc] //004685c4
-        mov dword ptr [ecx + 0xbc], edx //004685ca
-        mov edx, dword ptr [eax + 0xc0] //004685d0
-        mov dword ptr [ecx + 0xc0], edx //004685d6
-        mov edx, dword ptr [eax + 0x3c] //004685dc
-        mov dword ptr [ecx + 0x3c], edx //004685df
-        mov edx, dword ptr [eax + 0xc4] //004685e2
-        mov dword ptr [ecx + 0xc4], edx //004685e8
-        movzx edx, byte ptr [eax + 0xc8] //004685ee
-        mov byte ptr [ecx + 0xc8], dl //004685f5
-        mov edx, dword ptr [eax + 0x74] //004685fb
-        mov dword ptr [ecx + 0x74], edx //004685fe
-        mov eax, dword ptr [eax + 0x78] //00468601
-        mov dword ptr [ecx + 0x78], eax //00468604
-        ret 4 //00468607
     }
 }
 
@@ -22870,14 +18516,6 @@ extern "C" __declspec(naked) void raceMethod_0048e0ac() {
 L_0048e0bc:
         call lrcTarget_007a792c //0048e0bc
         ret 4 //0048e0c1
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0048fd94() {
-    __asm {
-        movzx ecx, byte ptr [ecx + 4] //0048fd94
-        call raceMethod_00516b18 //0048fd98
-        ret //0048fd9d
     }
 }
 
@@ -33213,7 +28851,7 @@ extern "C" __declspec(naked) void raceMethod_004f4904() {
 L_004f496a:
         mov eax, dword ptr [ebx + 8] //004f496a
         mov ecx, dword ptr [eax + esi*4] //004f496d
-        call lrcFn_004fba9c //004f4970
+        call releaseGarageCar //004f4970
         inc esi //004f4975
         mov ebx, dword ptr [ebp - 0x20] //004f4976
         add ebx, 0x9c //004f4979
@@ -33235,7 +28873,7 @@ L_004f4993:
         test ecx, ecx //004f49a1
         je L_004f49b2 //004f49a3
         push 1 //004f49a5
-        call lrcFn_004f48c4 //004f49a7
+        call deleteGarageCar //004f49a7
         mov edx, dword ptr [ebx + 4] //004f49ac
         mov eax, dword ptr [ebx + 8] //004f49af
 L_004f49b2:
@@ -33260,7 +28898,7 @@ L_004f49c4:
         je L_004f49f1 //004f49d9
         je L_004f49e7 //004f49db
         push 1 //004f49dd
-        call lrcFn_00406d00 //004f49df
+        call destroyScriptData //004f49df
         mov eax, dword ptr [ebp - 0x20] //004f49e4
 L_004f49e7:
         mov dword ptr [eax + 0xb0], 0 //004f49e7
@@ -33270,7 +28908,7 @@ L_004f49f1:
         je L_004f4a11 //004f49f9
         je L_004f4a07 //004f49fb
         push 1 //004f49fd
-        call lrcFn_00406d00 //004f49ff
+        call destroyScriptData //004f49ff
         mov eax, dword ptr [ebp - 0x20] //004f4a04
 L_004f4a07:
         mov dword ptr [eax + 0xac], 0 //004f4a07
@@ -33280,7 +28918,7 @@ L_004f4a11:
         je L_004f4a31 //004f4a19
         je L_004f4a27 //004f4a1b
         push 1 //004f4a1d
-        call lrcFn_00406d00 //004f4a1f
+        call destroyScriptData //004f4a1f
         mov eax, dword ptr [ebp - 0x20] //004f4a24
 L_004f4a27:
         mov dword ptr [eax + 0xb4], 0 //004f4a27
@@ -33290,7 +28928,7 @@ L_004f4a31:
         je L_004f4a51 //004f4a39
         je L_004f4a47 //004f4a3b
         push 1 //004f4a3d
-        call lrcFn_00406d00 //004f4a3f
+        call destroyScriptData //004f4a3f
         mov eax, dword ptr [ebp - 0x20] //004f4a44
 L_004f4a47:
         mov dword ptr [eax + 0xb8], 0 //004f4a47
@@ -33652,138 +29290,6 @@ L_00504a10:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00516b18() {
-    __asm {
-        push edi //00516b18
-        push esi //00516b19
-        push ebp //00516b1a
-        push ebx //00516b1b
-        mov ebx, ecx //00516b1c
-        mov dword ptr [raceInput + 0xc], 0 //00516b1e
-        movzx esi, bl //00516b28
-        movzx eax, byte ptr [raceInput + 0x8] //00516b2b
-        cmp eax, esi //00516b32
-        jne L_00516b3b //00516b34
-        pop ebx //00516b36
-        pop ebp //00516b37
-        pop esi //00516b38
-        pop edi //00516b39
-        ret //00516b3a
-L_00516b3b:
-        call lrcTarget_004dad78 //00516b3b
-        mov ebp, eax //00516b40
-        test esi, esi //00516b42
-        je L_00516c10 //00516b44
-        mov ecx, dword ptr [racePlayers + 0x1c0] //00516b4a
-        mov edx, dword ptr [ecx] //00516b50
-        call dword ptr [edx + 4] //00516b52
-        cmp eax, 1 //00516b55
-        jne L_00516cb8 //00516b58
-        test ebp, ebp //00516b5e
-        je L_00516bf7 //00516b60
-        mov ecx, ebp //00516b66
-        call lrcTarget_004f5584 //00516b68
-        mov edi, eax //00516b6d
-        mov edx, dword ptr [ebp + 0x94] //00516b6f
-        mov ecx, dword ptr [raceEditor + 0x4430] //00516b75
-        mov dword ptr [raceInput + 0x10], edx //00516b7b
-        mov dword ptr [edx + 0x80], 0 //00516b81
-        mov esi, dword ptr [ecx] //00516b8b
-        push 0x18c //00516b8d
-        call dword ptr [esi + 0x10] //00516b92
-        mov esi, eax //00516b95
-        test esi, esi //00516b97
-        je L_00516bab //00516b99
-        push offset raceText_resources_game_ai_player_cfg //00516b9b
-        mov ecx, esi //00516ba0
-        push ebp //00516ba2
-        push edi //00516ba3
-        call raceMethod_00451314 //00516ba4
-        jmp L_00516bad //00516ba9
-L_00516bab:
-        xor esi, esi //00516bab
-L_00516bad:
-        push esi //00516bad
-        mov ecx, ebp //00516bae
-        call lrcTarget_004f5504 //00516bb0
-        mov edx, dword ptr [esi] //00516bb5
-        mov ecx, esi //00516bb7
-        call dword ptr [edx + 0x18] //00516bb9
-        mov edx, dword ptr [esi] //00516bbc
-        mov ecx, esi //00516bbe
-        call dword ptr [edx + 0x20] //00516bc0
-        mov byte ptr [esi + 0x10], 0 //00516bc3
-        mov ecx, esi //00516bc7
-        push dword ptr [raceInput + 0x10] //00516bc9
-        call raceMethod_0046850c //00516bcf
-        mov dword ptr [edi + 0x11c], esi //00516bd4
-        mov ecx, edi //00516bda
-        mov dword ptr [edi + 0x78c], esi //00516bdc
-        call lrcTarget_004a20ec //00516be2
-        movzx eax, al //00516be7
-        test eax, eax //00516bea
-        je L_00516c01 //00516bec
-        mov ecx, edi //00516bee
-        call lrcTarget_00492c00 //00516bf0
-        jmp L_00516c01 //00516bf5
-L_00516bf7:
-        mov dword ptr [raceInput + 0x10], 0 //00516bf7
-L_00516c01:
-        mov ecx, offset raceScoreHud + 0x8 //00516c01
-        call raceMethod_004d04b4 //00516c06
-        jmp L_00516cb8 //00516c0b
-L_00516c10:
-        mov ecx, dword ptr [racePlayers + 0x1c0] //00516c10
-        mov edx, dword ptr [ecx] //00516c16
-        call dword ptr [edx + 4] //00516c18
-        cmp eax, 1 //00516c1b
-        jne L_00516cb8 //00516c1e
-        cmp dword ptr [raceInput + 0x10], 0 //00516c24
-        je L_00516cb8 //00516c2b
-        test ebp, ebp //00516c31
-        je L_00516cae //00516c33
-        mov esi, dword ptr [ebp + 0x94] //00516c35
-        mov ecx, ebp //00516c3b
-        call lrcTarget_004f5584 //00516c3d
-        mov edi, eax //00516c42
-        test esi, esi //00516c44
-        je L_00516c71 //00516c46
-        push esi //00516c48
-        mov ecx, dword ptr [raceInput + 0x10] //00516c49
-        call raceMethod_0046850c //00516c4f
-        mov dword ptr [esi + 0x80], 0 //00516c54
-        mov edx, dword ptr [esi] //00516c5e
-        mov ecx, esi //00516c60
-        push 0x24f815d4 //00516c62
-        call dword ptr [edx + 0xc] //00516c67
-        mov edx, dword ptr [esi] //00516c6a
-        mov ecx, esi //00516c6c
-        call dword ptr [edx + 4] //00516c6e
-L_00516c71:
-        push dword ptr [raceInput + 0x10] //00516c71
-        mov ecx, ebp //00516c77
-        call lrcTarget_004f5504 //00516c79
-        mov edx, dword ptr [raceInput + 0x10] //00516c7e
-        mov dword ptr [edx + 8], edi //00516c84
-        call lrcTarget_004de924 //00516c87
-        mov edx, dword ptr [raceInput + 0x10] //00516c8c
-        mov ecx, offset raceScoreHud + 0x8 //00516c92
-        mov dword ptr [edx + 0x80], ebp //00516c97
-        mov dword ptr [edi + 0x11c], edx //00516c9d
-        mov dword ptr [edi + 0x78c], edx //00516ca3
-        call raceMethod_004d04b4 //00516ca9
-L_00516cae:
-        mov dword ptr [raceInput + 0x10], 0 //00516cae
-L_00516cb8:
-        mov byte ptr [raceInput + 0x8], bl //00516cb8
-        pop ebx //00516cbe
-        pop ebp //00516cbf
-        pop esi //00516cc0
-        pop edi //00516cc1
-        ret //00516cc2
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00518f68() {
     __asm {
         push ebp //00518f68
@@ -33851,13 +29357,6 @@ extern "C" __declspec(naked) void raceMethod_00519038() {
         mov eax, ebp //00519051
         pop ebp //00519053
         ret 4 //00519054
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00519058() {
-    __asm {
-        mov eax, offset raceText_GuiVisual //00519058
-        ret //0051905d
     }
 }
 
@@ -34020,13 +29519,6 @@ L_00521ef0:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00521fd8() {
-    __asm {
-        mov eax, offset raceText_EventHandlerNode //00521fd8
-        ret //00521fdd
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00521fe0() {
     __asm {
         push ebp //00521fe0
@@ -34159,7 +29651,7 @@ extern "C" __declspec(naked) void raceMethod_00542ca4() {
         mov dword ptr [ecx], offset lrcVt_009d85e0 //00542cd1
         mov dword ptr [ebp - 4], 0 //00542cd7
         mov dword ptr [ebp - 4], 0xffffffff //00542cde
-        call lrcFn_00467cc0 //00542ce5
+        call clearCarPlayer //00542ce5
         test byte ptr [ebp + 8], 1 //00542cea
         jne L_00542d00 //00542cee
 L_00542cf0:
@@ -34183,7 +29675,7 @@ extern "C" __declspec(naked) void raceMethod_00542d0c() {
         ret 4 //00542d1c
 L_00542d1f:
         push eax //00542d1f
-        call lrcFn_004682e4 //00542d20
+        call isCarPlayerClass //00542d20
         movzx eax, al //00542d25
         test eax, eax //00542d28
         je L_00542d34 //00542d2a
@@ -34200,31 +29692,6 @@ extern "C" __declspec(naked) void raceMethod_00543d00() {
         push dword ptr [esp + 4] //00543d00
         call lrcFn_00468874 //00543d04
         ret 4 //00543d09
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_005445fc() {
-    __asm {
-        call lrcFn_0046a104 //005445fc
-        ret //00544601
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0059c86c() {
-    __asm {
-        jmp dword ptr [raceFmodPlaySound] //0059c86c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0059c872() {
-    __asm {
-        jmp dword ptr [raceFmodSetPriority] //0059c872
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0059c87e() {
-    __asm {
-        jmp dword ptr [raceFmodSetChannelVolume] //0059c87e
     }
 }
 
@@ -34721,13 +30188,6 @@ L_005b617d:
         mov dword ptr [ebp + 8], eax //005b6198
         pop ebp //005b619b
         ret //005b619c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_005b61a0() {
-    __asm {
-        mov eax, offset raceText_AnimData //005b61a0
-        ret //005b61a5
     }
 }
 
@@ -38067,17 +33527,17 @@ L_005c78b1:
         push dword ptr [ecx + 8] //005c78bf
         push -1 //005c78c2
         push dword ptr [raceAudioSystem + 0xc] //005c78c4
-        call raceMethod_0059c86c //005c78ca
+        call audioPlay //005c78ca
         test eax, eax //005c78cf
         jne L_005c78f0 //005c78d1
         mov eax, dword ptr [raceDialogs + 0x314] //005c78d3
         mov edx, dword ptr [eax + esi*2] //005c78d8
         push dword ptr [edx + 4] //005c78db
         push dword ptr [ebp - 0x28] //005c78de
-        call raceMethod_0059c87e //005c78e1
+        call audioChannelVolume //005c78e1
         push 0 //005c78e6
         push dword ptr [ebp - 0x28] //005c78e8
-        call raceMethod_0059c872 //005c78eb
+        call audioPriority //005c78eb
 L_005c78f0:
         mov eax, 1 //005c78f0
         mov dword ptr [ebp - 0x14], eax //005c78f5
@@ -38915,13 +34375,6 @@ extern "C" __declspec(naked) void raceMethod_005d3bb4() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_005d3bd4() {
-    __asm {
-        mov eax, offset raceText_GuiNode //005d3bd4
-        ret //005d3bd9
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_005d3bdc() {
     __asm {
         push ebp //005d3bdc
@@ -39196,13 +34649,6 @@ L_005dadb4:
         mov esp, ebp //005dadc3
         pop ebp //005dadc5
         ret //005dadc6
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_005df0ac() {
-    __asm {
-        mov eax, 7 //005df0ac
-        ret //005df0b1
     }
 }
 
@@ -43522,13 +38968,6 @@ extern "C" __declspec(naked) void raceMethod_005f21b0() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_005fd3fc() {
-    __asm {
-        mov eax, 0x1b //005fd3fc
-        ret //005fd401
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_005fd404() {
     __asm {
         mov edx, dword ptr [esp + 4] //005fd404
@@ -43789,7 +39228,7 @@ L_005fd5ca:
         ret 4 //005fd5d8
 L_005fd5db:
         push eax //005fd5db
-        call lrcFn_00706770 //005fd5dc
+        call emptyTrackTime //005fd5dc
         ret 4 //005fd5e1
 L_005fd5e4:
         mov eax, dword ptr [ecx + 0x1c] //005fd5e4
@@ -44956,13 +40395,6 @@ extern "C" __declspec(naked) void raceMethod_00600450() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00600470() {
-    __asm {
-        mov eax, offset raceText_GuiButton //00600470
-        ret //00600475
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00600478() {
     __asm {
         push ebp //00600478
@@ -45650,13 +41082,6 @@ extern "C" __declspec(naked) void raceMethod_00600ecc() {
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00602c48() {
-    __asm {
-        mov eax, 0xc //00602c48
-        ret //00602c4d
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00602c50() {
     __asm {
         mov eax, dword ptr [esp + 4] //00602c50
@@ -46332,13 +41757,6 @@ extern "C" __declspec(naked) void raceMethod_0060ae20() {
         mov eax, ebp //0060ae39
         pop ebp //0060ae3b
         ret 4 //0060ae3c
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0060ae40() {
-    __asm {
-        mov eax, offset raceText_GuiNodeList //0060ae40
-        ret //0060ae45
     }
 }
 
@@ -47108,9 +42526,9 @@ L_0064ac6c:
         mov ecx, 0x18 //0064ac6c
         call raceMethod_007082e8 //0064ac71
         mov ecx, 0xa //0064ac76
-        call raceMethod_00708300 //0064ac7b
+        call setStripMinimum //0064ac7b
         mov ecx, 1 //0064ac80
-        call raceMethod_00708308 //0064ac85
+        call setStripStitching //0064ac85
         mov eax, dword ptr [ebp - 0x24] //0064ac8a
         mov ebx, dword ptr [ebp - 0x20] //0064ac8d
         lea ecx, [eax + ebx] //0064ac90
@@ -48456,7 +43874,7 @@ L_00653bde:
         test ebx, ebx //00653bde
         jl L_00653bf1 //00653be0
         mov ecx, ebx //00653be2
-        call lrcFn_006539c8 //00653be4
+        call renderRecordAt //00653be4
         mov edx, dword ptr [eax + 4] //00653be9
         cmp edx, 1 //00653bec
         je L_00653bf8 //00653bef
@@ -48728,20 +44146,6 @@ L_00688599:
         mov ecx, dword ptr [ebp - 0x1c] //00688599
         call lrcTarget_007a792c //0068859c
         jmp L_00688580 //006885a1
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_0068897c() {
-    __asm {
-        mov eax, offset raceText_NameMapCI //0068897c
-        ret //00688981
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00688984() {
-    __asm {
-        mov eax, offset raceText_DynamicRenderableSceneResource //00688984
-        ret //00688989
     }
 }
 
@@ -55364,20 +50768,6 @@ L_007082f7:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00708300() {
-    __asm {
-        mov dword ptr [raceStripMinSize], ecx //00708300
-        ret //00708306
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00708308() {
-    __asm {
-        mov byte ptr [raceStripStitch], cl //00708308
-        ret //0070830e
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00708310() {
     __asm {
         push ebp //00708310
@@ -59301,17 +54691,6 @@ L_0070b702:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00763854() {
-    __asm {
-        xor edx, edx //00763854
-        mov eax, ecx //00763856
-        mov dword ptr [ecx + 4], edx //00763858
-        mov dword ptr [ecx + 8], edx //0076385b
-        mov dword ptr [ecx + 0xc], edx //0076385e
-        ret //00763861
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00763864() {
     __asm {
         push ebp //00763864
@@ -62163,7 +57542,7 @@ L_007658db:
         lea eax, [ebp - 0x8c] //00765908
         lea ecx, [ebp - 0x9c] //0076590e
         push eax //00765914
-        call raceMethod_007682b8 //00765915
+        call copyResourceId //00765915
         mov eax, dword ptr [ebp - 0x88] //0076591a
         cmp eax, dword ptr [ebp - 0x8c] //00765920
         je L_00765f81 //00765926
@@ -62205,7 +57584,7 @@ L_00765954:
         mov ebx, dword ptr [edx + 0x20] //00765980
         mov dword ptr [ebp - 0x18], ebx //00765983
         push 0 //00765986
-        call raceMethod_0076d678 //00765988
+        call elementSlot //00765988
         mov eax, dword ptr [eax] //0076598d
         xor edx, edx //0076598f
         lea ecx, [ebp - 0x84] //00765991
@@ -62657,7 +58036,7 @@ L_00765e5f:
         mov eax, dword ptr [ebp - 0x1c] //00765e5f
         mov ecx, dword ptr [ebp - 0x30] //00765e62
         push eax //00765e65
-        call raceMethod_0076d678 //00765e66
+        call elementSlot //00765e66
         mov eax, dword ptr [eax] //00765e6b
         xor esi, esi //00765e6d
         mov dword ptr [ebp - 0x18], eax //00765e6f
@@ -62699,7 +58078,7 @@ L_00765eba:
         mov eax, dword ptr [ebp - 0x1c] //00765eba
         mov ecx, dword ptr [ebp - 0x30] //00765ebd
         push eax //00765ec0
-        call raceMethod_0076d678 //00765ec1
+        call elementSlot //00765ec1
         mov dword ptr [eax], 0 //00765ec6
         mov eax, dword ptr [ebp - 0x1c] //00765ecc
         inc eax //00765ecf
@@ -64014,7 +59393,7 @@ L_007658db:
         lea eax, [ebp - 0x8c] //00765908
         lea ecx, [ebp - 0x9c] //0076590e
         push eax //00765914
-        call raceMethod_007682b8 //00765915
+        call copyResourceId //00765915
         mov eax, dword ptr [ebp - 0x88] //0076591a
         cmp eax, dword ptr [ebp - 0x8c] //00765920
         je L_00765f81 //00765926
@@ -64056,7 +59435,7 @@ L_00765954:
         mov ebx, dword ptr [edx + 0x20] //00765980
         mov dword ptr [ebp - 0x18], ebx //00765983
         push 0 //00765986
-        call raceMethod_0076d678 //00765988
+        call elementSlot //00765988
         mov eax, dword ptr [eax] //0076598d
         xor edx, edx //0076598f
         lea ecx, [ebp - 0x84] //00765991
@@ -64508,7 +59887,7 @@ L_00765e5f:
         mov eax, dword ptr [ebp - 0x1c] //00765e5f
         mov ecx, dword ptr [ebp - 0x30] //00765e62
         push eax //00765e65
-        call raceMethod_0076d678 //00765e66
+        call elementSlot //00765e66
         mov eax, dword ptr [eax] //00765e6b
         xor esi, esi //00765e6d
         mov dword ptr [ebp - 0x18], eax //00765e6f
@@ -64550,7 +59929,7 @@ L_00765eba:
         mov eax, dword ptr [ebp - 0x1c] //00765eba
         mov ecx, dword ptr [ebp - 0x30] //00765ebd
         push eax //00765ec0
-        call raceMethod_0076d678 //00765ec1
+        call elementSlot //00765ec1
         mov dword ptr [eax], 0 //00765ec6
         mov eax, dword ptr [ebp - 0x1c] //00765ecc
         inc eax //00765ecf
@@ -67765,15 +63144,6 @@ L_007682b3:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_007682b8() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //007682b8
-        mov edx, dword ptr [ecx + 4] //007682bc
-        mov dword ptr [eax], edx //007682bf
-        ret 4 //007682c1
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_007682c4() {
     __asm {
         push edi //007682c4
@@ -69162,13 +64532,13 @@ extern "C" __declspec(naked) void raceMethod_00769404() {
         mov dword ptr [ebp - 0x44], ebx //0076942b
         mov dword ptr [ebp - 0x20], ecx //0076942e
         lea ecx, [ebp - 0x84] //00769431
-        call raceMethod_00763854 //00769437
+        call initializeTriple //00769437
         mov dword ptr [ebp - 4], 0 //0076943c
         lea ecx, [ebp - 0x64] //00769443
-        call raceMethod_00763854 //00769446
+        call initializeTriple //00769446
         mov dword ptr [ebp - 4], 1 //0076944b
         lea ecx, [ebp - 0xd4] //00769452
-        call raceMethod_00763854 //00769458
+        call initializeTriple //00769458
         mov dword ptr [ebp - 4], 2 //0076945d
         mov edx, dword ptr [ebp - 0x60] //00769464
         mov ebx, dword ptr [ebp - 0x5c] //00769467
@@ -69578,7 +64948,7 @@ L_007698b7:
         je L_0076962f //007698cc
 L_007698d2:
         lea ecx, [ebp - 0xc0] //007698d2
-        call raceMethod_00763854 //007698d8
+        call initializeTriple //007698d8
         mov dword ptr [ebp - 4], 4 //007698dd
         xor ebx, ebx //007698e4
         mov edx, dword ptr [ebp - 0x60] //007698e6
@@ -73565,7 +68935,7 @@ extern "C" __declspec(naked) void raceMethod_0076bf64() {
         mov dword ptr [ebp - 0x4c], ecx //0076bf91
         lea ecx, [ebp - 0xb4] //0076bf94
         mov dword ptr [ebp - 0x34], eax //0076bf9a
-        call raceMethod_00763854 //0076bf9d
+        call initializeTriple //0076bf9d
         mov dword ptr [ebp - 4], 0 //0076bfa2
         xor eax, eax //0076bfa9
         mov edx, dword ptr [ebp + 8] //0076bfab
@@ -73602,7 +68972,7 @@ L_0076c004:
         mov edx, dword ptr [ebp - 0x18] //0076c004
         mov ecx, dword ptr [ebp + 8] //0076c007
         push edx //0076c00a
-        call raceMethod_0076d678 //0076c00b
+        call elementSlot //0076c00b
         mov edx, dword ptr [eax] //0076c010
         mov edi, dword ptr [edx + 0x10] //0076c012
         mov ecx, dword ptr [edi + ebx*4] //0076c015
@@ -73616,7 +68986,7 @@ L_0076c025:
         mov edx, dword ptr [ebp - 0x18] //0076c026
         mov ecx, dword ptr [ebp + 8] //0076c029
         push edx //0076c02c
-        call raceMethod_0076d678 //0076c02d
+        call elementSlot //0076c02d
         mov edx, dword ptr [eax] //0076c032
         mov ecx, dword ptr [edx + 0x10] //0076c034
         test ecx, ecx //0076c037
@@ -73692,7 +69062,7 @@ L_0076c10f:
         mov eax, dword ptr [ebp - 0x18] //0076c10f
         mov ecx, dword ptr [ebp + 8] //0076c112
         push eax //0076c115
-        call raceMethod_0076d678 //0076c116
+        call elementSlot //0076c116
         mov esi, dword ptr [eax] //0076c11b
         mov edx, dword ptr [esi + 0x10] //0076c11d
         lea esi, [edi + edi] //0076c120
@@ -73728,7 +69098,7 @@ L_0076c16f:
         mov eax, dword ptr [ebp - 0x18] //0076c16f
         mov ecx, dword ptr [ebp + 8] //0076c172
         push eax //0076c175
-        call raceMethod_0076d678 //0076c176
+        call elementSlot //0076c176
         mov eax, dword ptr [eax] //0076c17b
         mov edx, dword ptr [eax + 0x10] //0076c17d
         mov ecx, dword ptr [edx + esi*2] //0076c180
@@ -73772,7 +69142,7 @@ L_0076c203:
         mov ecx, dword ptr [ebp + 8] //0076c215
         mov dword ptr [ebp - 0x44], eax //0076c218
         push edx //0076c21b
-        call raceMethod_0076d678 //0076c21c
+        call elementSlot //0076c21c
         mov eax, dword ptr [eax] //0076c221
         mov edx, dword ptr [eax + 0x10] //0076c223
         test edx, edx //0076c226
@@ -73787,7 +69157,7 @@ L_0076c23e:
         mov eax, dword ptr [ebp - 0x18] //0076c23e
         mov ecx, dword ptr [ebp + 8] //0076c241
         push eax //0076c244
-        call raceMethod_0076d678 //0076c245
+        call elementSlot //0076c245
         mov eax, dword ptr [eax] //0076c24a
         mov eax, dword ptr [eax + 0x10] //0076c24c
         mov esi, dword ptr [ebp - 0x44] //0076c24f
@@ -73890,7 +69260,7 @@ L_0076c359:
         mov eax, dword ptr [ebp - 0x18] //0076c35c
         mov ecx, dword ptr [ebp + 8] //0076c35f
         push eax //0076c362
-        call raceMethod_0076d678 //0076c363
+        call elementSlot //0076c363
         mov eax, dword ptr [eax] //0076c368
         mov edx, dword ptr [eax + 0x10] //0076c36a
         test edx, edx //0076c36d
@@ -73923,7 +69293,7 @@ L_0076c3b3:
         jb L_0076bfcf //0076c3b8
 L_0076c3be:
         lea ecx, [ebp - 0x8c] //0076c3be
-        call raceMethod_00763854 //0076c3c4
+        call initializeTriple //0076c3c4
         mov dword ptr [ebp - 4], 4 //0076c3c9
         lea edx, [ebp - 0xb4] //0076c3d0
         lea eax, [ebp - 0x8c] //0076c3d6
@@ -74026,7 +69396,7 @@ L_0076c52f:
         mov dword ptr [ebp - 0x20], edi //0076c53a
         xor edi, edi //0076c53d
         push eax //0076c53f
-        call raceMethod_0076d678 //0076c540
+        call elementSlot //0076c540
         mov eax, dword ptr [eax] //0076c545
         mov edx, dword ptr [eax + 0x10] //0076c547
         test edx, edx //0076c54a
@@ -74041,7 +69411,7 @@ L_0076c562:
         mov eax, dword ptr [ebp - 0x30] //0076c562
         lea ecx, [ebp - 0x8c] //0076c565
         push eax //0076c56b
-        call raceMethod_0076d678 //0076c56c
+        call elementSlot //0076c56c
         mov ebx, dword ptr [eax] //0076c571
         mov esi, dword ptr [ebx + 0x10] //0076c573
         mov esi, dword ptr [esi + edi*4] //0076c576
@@ -74078,7 +69448,7 @@ L_0076c5b9:
         mov eax, dword ptr [ebp - 0x30] //0076c5bd
         push eax //0076c5c0
         lea ecx, [ebp - 0x8c] //0076c5c1
-        call raceMethod_0076d678 //0076c5c7
+        call elementSlot //0076c5c7
         mov eax, dword ptr [eax] //0076c5cc
         mov edx, dword ptr [eax + 0x10] //0076c5ce
         test edx, edx //0076c5d1
@@ -74093,7 +69463,7 @@ L_0076c5e9:
         mov eax, dword ptr [ebp - 0x30] //0076c5e9
         lea ecx, [ebp - 0x8c] //0076c5ec
         push eax //0076c5f2
-        call raceMethod_0076d678 //0076c5f3
+        call elementSlot //0076c5f3
         mov eax, dword ptr [eax] //0076c5f8
         mov edx, dword ptr [eax + 0x10] //0076c5fa
         test edx, edx //0076c5fd
@@ -74134,7 +69504,7 @@ L_0076c662:
         mov eax, dword ptr [ebp - 0x3c] //0076c662
         lea ecx, [ebp - 0x8c] //0076c665
         push eax //0076c66b
-        call raceMethod_0076d678 //0076c66c
+        call elementSlot //0076c66c
         push dword ptr [eax] //0076c671
         mov eax, dword ptr [ebp - 0x14] //0076c673
         mov ecx, dword ptr [ebp - 0x4c] //0076c676
@@ -74143,20 +69513,20 @@ L_0076c662:
         mov eax, dword ptr [ebp - 0x3c] //0076c67f
         lea ecx, [ebp - 0x8c] //0076c682
         push eax //0076c688
-        call raceMethod_0076d678 //0076c689
+        call elementSlot //0076c689
         push eax //0076c68e
         mov ecx, dword ptr [ebp + 0xc] //0076c68f
         call raceMethod_0076b55c //0076c692
         mov eax, dword ptr [ebp - 0x3c] //0076c697
         lea ecx, [ebp - 0x8c] //0076c69a
         push eax //0076c6a0
-        call raceMethod_0076d678 //0076c6a1
+        call elementSlot //0076c6a1
         mov eax, dword ptr [eax] //0076c6a6
         mov edx, dword ptr [ebp - 0x3c] //0076c6a8
         lea ecx, [ebp - 0x8c] //0076c6ab
         mov byte ptr [eax + 0x24], 1 //0076c6b1
         push edx //0076c6b5
-        call raceMethod_0076d678 //0076c6b6
+        call elementSlot //0076c6b6
         mov eax, dword ptr [eax] //0076c6bb
         mov edx, dword ptr [eax + 0x10] //0076c6bd
         test edx, edx //0076c6c0
@@ -74186,7 +69556,7 @@ L_0076c703:
 L_0076c70b:
         push ebx //0076c70b
         lea ecx, [ebp - 0x8c] //0076c70c
-        call raceMethod_0076d678 //0076c712
+        call elementSlot //0076c712
         mov eax, dword ptr [eax] //0076c717
         movzx edx, byte ptr [eax + 0x24] //0076c719
         test edx, edx //0076c71d
@@ -74210,13 +69580,13 @@ L_0076c73f:
         mov eax, dword ptr [ebp - 0x30] //0076c755
         lea ecx, [ebp - 0x8c] //0076c758
         push eax //0076c75e
-        call raceMethod_0076d678 //0076c75f
+        call elementSlot //0076c75f
         mov eax, dword ptr [eax] //0076c764
         mov edx, dword ptr [ebp - 0x30] //0076c766
         lea ecx, [ebp - 0x8c] //0076c769
         mov byte ptr [eax + 0x24], 1 //0076c76f
         push edx //0076c773
-        call raceMethod_0076d678 //0076c774
+        call elementSlot //0076c774
         push dword ptr [eax] //0076c779
         mov eax, dword ptr [ebp - 0x14] //0076c77b
         mov ecx, dword ptr [ebp - 0x4c] //0076c77e
@@ -74225,14 +69595,14 @@ L_0076c73f:
         mov eax, dword ptr [ebp - 0x30] //0076c787
         lea ecx, [ebp - 0x8c] //0076c78a
         push eax //0076c790
-        call raceMethod_0076d678 //0076c791
+        call elementSlot //0076c791
         push eax //0076c796
         mov ecx, dword ptr [ebp + 0xc] //0076c797
         call raceMethod_0076b55c //0076c79a
         mov eax, dword ptr [ebp - 0x30] //0076c79f
         lea ecx, [ebp - 0x8c] //0076c7a2
         push eax //0076c7a8
-        call raceMethod_0076d678 //0076c7a9
+        call elementSlot //0076c7a9
         mov eax, dword ptr [eax] //0076c7ae
         mov edx, dword ptr [eax + 0x10] //0076c7b0
         test edx, edx //0076c7b3
@@ -74268,7 +69638,7 @@ L_0076c802:
 L_0076c809:
         push ebx //0076c809
         lea ecx, [ebp - 0x8c] //0076c80a
-        call raceMethod_0076d678 //0076c810
+        call elementSlot //0076c810
         mov esi, dword ptr [eax] //0076c815
         xor eax, eax //0076c817
         xor edx, edx //0076c819
@@ -74383,7 +69753,7 @@ L_0076c91c:
         jb L_0076c725 //0076c922
         push ebx //0076c928
         lea ecx, [ebp - 0x8c] //0076c929
-        call raceMethod_0076d678 //0076c92f
+        call elementSlot //0076c92f
         mov esi, dword ptr [eax] //0076c934
         mov edx, dword ptr [esi + 0x10] //0076c936
         test edx, edx //0076c939
@@ -74573,7 +69943,7 @@ L_0076cb7b:
         mov eax, dword ptr [ebp - 0x18] //0076cb7b
         mov ecx, dword ptr [ebp + 8] //0076cb7e
         push eax //0076cb81
-        call raceMethod_0076d678 //0076cb82
+        call elementSlot //0076cb82
         mov eax, dword ptr [eax] //0076cb87
         mov edx, dword ptr [ebp - 0x30] //0076cb89
         mov ecx, dword ptr [ebp - 0x74] //0076cb8c
@@ -74599,7 +69969,7 @@ L_0076cbc0:
         mov eax, dword ptr [ebp - 0x18] //0076cbc0
         mov ecx, dword ptr [ebp + 8] //0076cbc3
         push eax //0076cbc6
-        call raceMethod_0076d678 //0076cbc7
+        call elementSlot //0076cbc7
         mov ebx, dword ptr [eax] //0076cbcc
         mov eax, dword ptr [ebx + 0x10] //0076cbce
         lea ebx, [edi + edi] //0076cbd1
@@ -74617,7 +69987,7 @@ L_0076cbeb:
         mov eax, dword ptr [ebp - 0x18] //0076cbeb
         mov ecx, dword ptr [ebp + 8] //0076cbee
         push eax //0076cbf1
-        call raceMethod_0076d678 //0076cbf2
+        call elementSlot //0076cbf2
         mov eax, dword ptr [eax] //0076cbf7
         mov edx, dword ptr [eax + 0x10] //0076cbf9
         add ebx, edx //0076cbfc
@@ -74686,7 +70056,7 @@ L_0076ccd9:
         mov eax, dword ptr [ebp - 0x18] //0076ccd9
         mov ecx, dword ptr [ebp + 8] //0076ccdc
         push eax //0076ccdf
-        call raceMethod_0076d678 //0076cce0
+        call elementSlot //0076cce0
         mov ebx, dword ptr [eax] //0076cce5
         mov eax, dword ptr [ebx + 0x10] //0076cce7
         mov edx, dword ptr [ebp - 0x14] //0076ccea
@@ -74703,7 +70073,7 @@ L_0076ccd9:
         mov eax, dword ptr [ebp - 0x18] //0076cd0d
         mov ecx, dword ptr [ebp + 8] //0076cd10
         push eax //0076cd13
-        call raceMethod_0076d678 //0076cd14
+        call elementSlot //0076cd14
         mov eax, dword ptr [eax] //0076cd19
         mov edx, dword ptr [eax + 0x10] //0076cd1b
         mov ecx, dword ptr [edx + ebx*2] //0076cd1e
@@ -74717,7 +70087,7 @@ L_0076cd2e:
         mov eax, dword ptr [ebp - 0x18] //0076cd2e
         mov ecx, dword ptr [ebp + 8] //0076cd31
         push eax //0076cd34
-        call raceMethod_0076d678 //0076cd35
+        call elementSlot //0076cd35
         mov eax, dword ptr [eax] //0076cd3a
         mov edx, dword ptr [eax + 0x10] //0076cd3c
         mov ecx, dword ptr [edx + ebx*2] //0076cd3f
@@ -74725,7 +70095,7 @@ L_0076cd2e:
         mov eax, dword ptr [ebp - 0x18] //0076cd47
         mov ecx, dword ptr [ebp + 8] //0076cd4a
         push eax //0076cd4d
-        call raceMethod_0076d678 //0076cd4e
+        call elementSlot //0076cd4e
         mov eax, dword ptr [eax] //0076cd53
         mov edx, dword ptr [eax + 0x10] //0076cd55
         mov dword ptr [edx + ebx*2], 0 //0076cd58
@@ -74734,7 +70104,7 @@ L_0076cd61:
         mov eax, dword ptr [ebp - 0x18] //0076cd61
         mov ecx, dword ptr [ebp + 8] //0076cd64
         push eax //0076cd67
-        call raceMethod_0076d678 //0076cd68
+        call elementSlot //0076cd68
         mov eax, dword ptr [eax] //0076cd6d
         mov ecx, dword ptr [ebp - 0x74] //0076cd6f
         add ecx, 0xc //0076cd72
@@ -74750,7 +70120,7 @@ L_0076cd86:
         mov dword ptr [ebp - 0x30], eax //0076cd8e
         mov ecx, dword ptr [ebp + 8] //0076cd91
         push edx //0076cd94
-        call raceMethod_0076d678 //0076cd95
+        call elementSlot //0076cd95
         mov eax, dword ptr [eax] //0076cd9a
         mov ecx, dword ptr [ebp - 0x74] //0076cd9c
         add ecx, 0xc //0076cd9f
@@ -74776,7 +70146,7 @@ L_0076cdda:
         mov eax, dword ptr [ebp - 0x18] //0076cdda
         mov ecx, dword ptr [ebp + 8] //0076cddd
         push eax //0076cde0
-        call raceMethod_0076d678 //0076cde1
+        call elementSlot //0076cde1
         mov eax, dword ptr [eax] //0076cde6
         mov edx, dword ptr [eax + 0x10] //0076cde8
         mov ecx, dword ptr [edx + esi*2] //0076cdeb
@@ -74784,7 +70154,7 @@ L_0076cdda:
         mov eax, dword ptr [ebp - 0x18] //0076cdf3
         mov ecx, dword ptr [ebp + 8] //0076cdf6
         push eax //0076cdf9
-        call raceMethod_0076d678 //0076cdfa
+        call elementSlot //0076cdfa
         mov eax, dword ptr [eax] //0076cdff
         mov edx, dword ptr [eax + 0x10] //0076ce01
         mov dword ptr [edx + esi*2], 0 //0076ce04
@@ -74793,7 +70163,7 @@ L_0076ce10:
         mov eax, dword ptr [ebp - 0x18] //0076ce10
         mov ecx, dword ptr [ebp + 8] //0076ce13
         push eax //0076ce16
-        call raceMethod_0076d678 //0076ce17
+        call elementSlot //0076ce17
         mov edx, dword ptr [eax] //0076ce1c
         mov eax, dword ptr [edx + 0x10] //0076ce1e
         mov ebx, dword ptr [ebp - 0x74] //0076ce21
@@ -75673,16 +71043,6 @@ L_0076d66f:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_0076d678() {
-    __asm {
-        mov edx, dword ptr [esp + 4] //0076d678
-        lea eax, [edx + edx] //0076d67c
-        add eax, eax //0076d67f
-        add eax, dword ptr [ecx + 4] //0076d681
-        ret 4 //0076d684
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_0076d688() {
     __asm {
         push ebp //0076d688
@@ -75702,7 +71062,7 @@ extern "C" __declspec(naked) void raceMethod_0076d688() {
         mov ecx, dword ptr [ebp + 0xc] //0076d6ba
         call raceMethod_00709714 //0076d6bd
         lea ecx, [ebp - 0x54] //0076d6c2
-        call raceMethod_00763854 //0076d6c5
+        call initializeTriple //0076d6c5
         mov dword ptr [ebp - 4], 0 //0076d6ca
         xor eax, eax //0076d6d1
         mov edx, dword ptr [ebp + 8] //0076d6d3
@@ -75721,7 +71081,7 @@ L_0076d6f7:
         mov eax, dword ptr [ebp - 0x18] //0076d6f7
         mov ecx, dword ptr [ebp + 8] //0076d6fa
         push eax //0076d6fd
-        call raceMethod_0076d678 //0076d6fe
+        call elementSlot //0076d6fe
         mov eax, dword ptr [eax] //0076d703
         mov edx, dword ptr [eax + 0x10] //0076d705
         test edx, edx //0076d708
@@ -75737,7 +71097,7 @@ L_0076d718:
         mov eax, dword ptr [ebp - 0x18] //0076d726
         mov ecx, dword ptr [ebp + 8] //0076d729
         push eax //0076d72c
-        call raceMethod_0076d678 //0076d72d
+        call elementSlot //0076d72d
         mov eax, dword ptr [eax] //0076d732
         mov edx, dword ptr [eax + 0x10] //0076d734
         test edx, edx //0076d737
@@ -75752,7 +71112,7 @@ L_0076d74f:
         mov eax, dword ptr [ebp - 0x18] //0076d74f
         mov ecx, dword ptr [ebp + 8] //0076d752
         push eax //0076d755
-        call raceMethod_0076d678 //0076d756
+        call elementSlot //0076d756
         mov eax, dword ptr [eax] //0076d75b
         mov eax, dword ptr [eax + 0x10] //0076d75d
         lea edx, [esi + esi] //0076d760
@@ -75849,7 +71209,7 @@ L_0076d851:
         mov eax, dword ptr [ebp - 0x18] //0076d852
         mov ecx, dword ptr [ebp + 8] //0076d855
         push eax //0076d858
-        call raceMethod_0076d678 //0076d859
+        call elementSlot //0076d859
         mov eax, dword ptr [eax] //0076d85e
         mov edx, dword ptr [eax + 0x10] //0076d860
         test edx, edx //0076d863
@@ -75864,7 +71224,7 @@ L_0076d87b:
         mov eax, dword ptr [ebp - 0x18] //0076d87b
         mov ecx, dword ptr [ebp + 8] //0076d87e
         push eax //0076d881
-        call raceMethod_0076d678 //0076d882
+        call elementSlot //0076d882
         mov ecx, dword ptr [eax] //0076d887
         test ecx, ecx //0076d889
         je L_0076d894 //0076d88b
@@ -76742,7 +72102,7 @@ L_0076e134:
         mov eax, dword ptr [ebp - 0x18] //0076e134
         mov ecx, dword ptr [ebp + 8] //0076e137
         push eax //0076e13a
-        call raceMethod_0076d678 //0076e13b
+        call elementSlot //0076e13b
         mov ecx, dword ptr [ebp + 0xc] //0076e140
         mov edx, dword ptr [ecx + 4] //0076e143
         mov ebx, dword ptr [ecx + 8] //0076e146
@@ -77921,17 +73281,6 @@ L_007a87f5:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_007a8814() {
-    __asm {
-        mov ecx, dword ptr [esp + 4] //007a8814
-        call raceAllocationSize //007a8818
-        cmp eax, dword ptr [esp + 8] //007a881d
-        mov eax, 0 //007a8821
-        setae al //007a8826
-        ret 8 //007a8829
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_007a882c() {
     __asm {
         push ebp //007a882c
@@ -78268,13 +73617,6 @@ L_00893092:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_008930bc() {
-    __asm {
-        mov eax, offset raceText_ShaderMeshResource //008930bc
-        ret //008930c1
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_008930c4() {
     __asm {
         mov eax, dword ptr [esp + 4] //008930c4
@@ -78293,13 +73635,6 @@ L_008930d8:
 L_008930f0:
         xor eax, eax //008930f0
         ret 4 //008930f2
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_008930f8() {
-    __asm {
-        mov eax, offset raceText_ShaderSkinnedMeshResource //008930f8
-        ret //008930fd
     }
 }
 
@@ -78324,13 +73659,6 @@ L_0089312c:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00893134() {
-    __asm {
-        mov eax, offset raceText_ShaderMorphMeshResource //00893134
-        ret //00893139
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_0089313c() {
     __asm {
         mov eax, dword ptr [esp + 4] //0089313c
@@ -78349,13 +73677,6 @@ L_00893150:
 L_00893168:
         xor eax, eax //00893168
         ret 4 //0089316a
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00893170() {
-    __asm {
-        mov dword ptr [ecx], offset lrcVt_00a21ee4 //00893170
-        ret //00893176
     }
 }
 
@@ -83321,37 +78642,11 @@ L_00899929:
     }
 }
 
-extern "C" __declspec(naked) void raceMethod_00899a28() {
-    __asm {
-        add ecx, 0x34 //00899a28
-        mov eax, ecx //00899a2b
-        ret //00899a2d
-    }
-}
-
 extern "C" __declspec(naked) void raceMethod_00899a30() {
     __asm {
         add ecx, 4 //00899a30
         call raceMethod_0064a854 //00899a33
         ret //00899a38
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00899a3c() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //00899a3c
-        mov dword ptr [ecx + 0x44], eax //00899a40
-        mov dword ptr [ecx + 0x48], 0xffffffff //00899a43
-        ret 4 //00899a4a
-    }
-}
-
-extern "C" __declspec(naked) void raceMethod_00899a50() {
-    __asm {
-        mov eax, dword ptr [esp + 4] //00899a50
-        mov dword ptr [ecx + 0x44], 0xffffffff //00899a54
-        mov dword ptr [ecx + 0x48], eax //00899a5b
-        ret 4 //00899a5e
     }
 }
 

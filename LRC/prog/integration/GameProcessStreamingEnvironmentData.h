@@ -39,6 +39,9 @@ struct NativeStreamingEnvironmentData {
     ScoreNativeTable<NativeStreamingEnvironmentListenerData*> listeners; //+4C,capturedScore
 };
 
+bool IsStreamingPathExcluded(const NativeStreamingEnvironmentData&, const char*);
+float NearestStreamingRegionSquared(const NativeStreamingEnvironmentData&, std::int32_t);
+
 enum class StreamingStartupRequestKind : std::uint32_t {Synchronous,Asynchronous};
 struct StreamingStartupRequestData {
     std::int32_t nameIndex;

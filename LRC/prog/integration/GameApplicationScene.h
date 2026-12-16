@@ -53,9 +53,9 @@ struct NativeGameApplicationSceneState {
     std::uint8_t& drawBackground; //0092a644
     std::uint8_t& drawWorld; //0092a648
     std::uint8_t& drawVehicles; //0092a64c
-    std::uint8_t& drawExplosions; //0092a650
+    std::uint8_t& drawActors; //0092a650
     std::uint8_t& drawRoads; //0092a654
-    std::uint8_t& drawSunFlares; //00930a14
+    std::uint8_t& drawStreamingRegions; //00930a14
     float& worldVisibleScale; //0092a65c
     float& worldVisibleRange; //0092a660
     std::uint8_t& fogEnabled; //0092d17c

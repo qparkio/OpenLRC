@@ -21,7 +21,6 @@ set(LRC_SOURCES
     VinylList.cpp
 
     # AI
-    ai/AICarPlayer.cpp
     ai/NewRoad.cpp
     ai/Road.cpp
 
@@ -142,7 +141,6 @@ set(LRC_SOURCES
     game/GameCareerResults.cpp
 
     # User Interface
-    gui/Minimap.cpp
     gui/GameMinimapVisual.cpp
     gui/GameMenuController.cpp
     gui/GameMenuScene.cpp
@@ -161,9 +159,6 @@ set(LRC_SOURCES
     # Resource Factory
     resFactory/Car.cpp
     resFactory/SimplePhysObj.cpp
-
-    # City Traffic Integration
-    Traffic/TrafficImpl.cpp
 
     # LRC adapters and the narrow engine dependencies required by prog.
     integration/GameFoundationBridge.cpp
@@ -189,7 +184,8 @@ set(LRC_SOURCES
     integration/GameGuiShortcutDialog.cpp
     integration/GameActorCacheLifetime.cpp
     integration/GameApplicationScene.cpp
-    integration/GameApplicationSceneStubs.cpp
+    integration/GameApplicationSceneActors.cpp
+    integration/GameSceneDiagnostics.cpp
     integration/GameApplicationWorld.cpp
     integration/GameApplicationPalette.cpp
     integration/GameApplicationSceneLoading.cpp
@@ -198,6 +194,7 @@ set(LRC_SOURCES
     integration/GameSceneFileServices.cpp
     integration/GameSceneFileOwner.cpp
     integration/GameSceneFileNode.cpp
+    integration/GameStaticScene.cpp
     integration/GameSceneFileTables.cpp
     integration/GameTrackCamera.cpp
     integration/GameTrackCameraLoading.cpp
@@ -273,6 +270,7 @@ set(LRC_SOURCES
     integration/GameActorSceneResources.cpp
     integration/GameActorModuleHost.cpp
     integration/GameProcessPhysicalObjects.cpp
+    integration/GameSpectatorPlacement.cpp
     integration/GameProcessPhysicalControls.cpp
     integration/GameProcessEditorEnvironment.cpp
     integration/GameProcessPhysicalSceneCallbacks.cpp
@@ -283,6 +281,7 @@ set(LRC_SOURCES
     integration/GameEditorEnvironmentCameraBodies.cpp
     integration/GameEditorEnvironmentRuntime.cpp
     integration/GameProcessSceneLoadingEngine.cpp
+    integration/GameSceneEffectResources.cpp
     integration/GameProcessHostMath.cpp
     integration/GameState.cpp
     integration/GameLiftedHostLibrary.cpp
@@ -419,10 +418,12 @@ set(LRC_SOURCES
     integration/GameGaragePaletteLua.cpp
     integration/GameGuiLua.cpp
     integration/GameShopLua.cpp
-    integration/GameMenuAndShopStubs.cpp
+    integration/GameMenuAndShop.cpp
+    integration/GameMeshDagExport.cpp
     integration/GameShopNativeFatalLua.cpp
     integration/GameShopNumericLua.cpp
     integration/GameShopGearboxLua.cpp
+    integration/GameShopCarPreview.cpp
     integration/GameShopDynamicsLua.cpp
     integration/GameShopPaintLua.cpp
     integration/GameShopCarLua.cpp
