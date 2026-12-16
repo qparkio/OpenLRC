@@ -1,0 +1,8 @@
+hdrWaterGlobal0092b5ec=nullptr;
+hdrWaterGlobal0092b658=nullptr;
+hdrWaterGlobal0092b668=nullptr;
+hdrWaterGlobal00934788=nullptr;
+hdrWaterGlobal00934980=nullptr;
+hdrWaterGlobal00979a44=nullptr;
+hdrWaterGlobal009a1214=nullptr;
+hdrWaterGlobal009b560c=nullptr;

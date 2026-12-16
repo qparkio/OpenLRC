@@ -1,0 +1,10 @@
+const void* meshSourceMethods;
+void* meshGlobal00934560;
+void* meshGlobal00934564;
+void* meshGlobal00934568;
+void* meshGlobal0093456c;
+void* meshGlobal00934570;
+void* meshGlobal00934780;
+void* meshGlobal00934784;
+void* meshGlobal00934788;
+void* meshGlobal009a1530;

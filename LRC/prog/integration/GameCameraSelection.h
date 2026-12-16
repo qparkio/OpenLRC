@@ -1,0 +1,27 @@
+#pragma once
+#include "game/ScoreReplayServices.h"
+
+namespace lrc::game {
+//Returned query interface is inside the native controller object. Only the
+//flags word360 bytes before that interface is observed by multi_switchCam.
+struct NativeCameraControllerProbePrefix {
+    std::uint32_t flags;
+    std::uint8_t unobserved04[0x35c];
+};
+static_assert(sizeof(NativeCameraControllerProbePrefix) == 0x360);
+
+class GameCameraSelectionServices {
+public:
+    explicit GameCameraSelectionServices(NativeReplaySceneGate&) noexcept;
+    ~GameCameraSelectionServices();
+    void Activate();
+    void Deactivate() noexcept;
+    static GameCameraSelectionServices& Required();
+    NativeReplaySceneGate& gate; //borrowed canonical00931420, also AI/replay
+};
+NativeReplaySceneGate* NativeGameCameraGate(); //0049d194, required canonical cell
+NativeReplayCameraController* __fastcall QueryGameCameraController(NativeReplaySceneGroup*); //006dfd80
+NativeReplaySceneStage* __fastcall CurrentGameCameraStage(NativeReplaySceneGate*); //006e0bc4
+void __fastcall SelectGameCamera(NativeReplaySceneGate*, void* unusedEDX,
+    std::int32_t groupIndex, std::uint32_t stageMask); //006e053c,RET08
+}

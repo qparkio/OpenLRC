@@ -1,0 +1,10 @@
+meshSourceMethods=&NativeGameGlobalVertexDataSourceMethods();
+meshGlobal00934560=&packingValues.initialized;
+meshGlobal00934564=&packingValues.unit[0];
+meshGlobal00934568=&packingValues.unit[1];
+meshGlobal0093456c=&packingValues.unit[2];
+meshGlobal00934570=&packingValues.unit[3];
+meshGlobal00934780=&classWords[0];
+meshGlobal00934784=&classWords[1];
+meshGlobal00934788=&defaultColorTransform;
+meshGlobal009a1530=&sortFaces;

@@ -1,0 +1,16 @@
+void __cdecl generalSaveNative00401db0();
+void __cdecl generalSaveNative007a17f0();
+void __cdecl generalSaveNative007a1890();
+void __cdecl generalSaveNative007a199c();
+void __cdecl generalSaveNative007a19bc();
+void __cdecl generalSaveNative007a1b8c();
+void __cdecl generalSaveNative007a1c4c();
+void __cdecl generalSaveNative007a1d28();
+void __cdecl generalSaveNative007a2164();
+void __cdecl generalSaveNative007a2550();
+void __cdecl generalSaveNative007a25e0();
+void __cdecl generalSaveNative007a2674();
+void __cdecl generalSaveNative007a26d0();
+void __cdecl generalSaveNative007a26f4();
+void __cdecl generalSaveNative007a2720();
+void __cdecl generalSaveNative007a2754();

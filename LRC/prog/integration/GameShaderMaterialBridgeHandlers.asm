@@ -1,0 +1,91 @@
+; Compiled source trampolines; no pointer into the original executable.
+.386
+.model flat, C
+option casemap:none
+EXTERN __CxxFrameHandler3:PROC
+EXTERN lrcShaderMaterialBridgeInfo006501d8:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00650238:BYTE
+EXTERN lrcShaderMaterialBridgeInfo006503c0:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00650480:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00650674:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00650ef4:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00651c78:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00651d08:BYTE
+EXTERN lrcShaderMaterialBridgeInfo0065286c:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00665d84:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00665e04:BYTE
+EXTERN lrcShaderMaterialBridgeInfo006660a4:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00666110:BYTE
+EXTERN lrcShaderMaterialBridgeInfo00666198:BYTE
+.code
+lrcShaderMaterialBridgeHandler006501d8 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo006501d8
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler006501d8 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler006501d8
+lrcShaderMaterialBridgeHandler00650238 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00650238
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00650238 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00650238
+lrcShaderMaterialBridgeHandler006503c0 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo006503c0
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler006503c0 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler006503c0
+lrcShaderMaterialBridgeHandler00650480 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00650480
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00650480 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00650480
+lrcShaderMaterialBridgeHandler00650674 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00650674
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00650674 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00650674
+lrcShaderMaterialBridgeHandler00650ef4 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00650ef4
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00650ef4 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00650ef4
+lrcShaderMaterialBridgeHandler00651c78 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00651c78
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00651c78 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00651c78
+lrcShaderMaterialBridgeHandler00651d08 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00651d08
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00651d08 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00651d08
+lrcShaderMaterialBridgeHandler0065286c PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo0065286c
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler0065286c ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler0065286c
+lrcShaderMaterialBridgeHandler00665d84 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00665d84
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00665d84 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00665d84
+lrcShaderMaterialBridgeHandler00665e04 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00665e04
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00665e04 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00665e04
+lrcShaderMaterialBridgeHandler006660a4 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo006660a4
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler006660a4 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler006660a4
+lrcShaderMaterialBridgeHandler00666110 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00666110
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00666110 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00666110
+lrcShaderMaterialBridgeHandler00666198 PROC
+    MOV EAX, OFFSET lrcShaderMaterialBridgeInfo00666198
+    JMP __CxxFrameHandler3
+lrcShaderMaterialBridgeHandler00666198 ENDP
+.SAFESEH lrcShaderMaterialBridgeHandler00666198
+END

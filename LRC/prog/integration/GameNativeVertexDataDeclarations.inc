@@ -1,0 +1,11 @@
+void __cdecl vertexNative00647178();
+void __cdecl vertexNative00647230();
+void __cdecl vertexNative00647254();
+void __cdecl vertexNative006479b0();
+void __cdecl vertexNative00647a18();
+void __cdecl vertexNative00647b9c();
+void __cdecl vertexNative00647054();
+void __cdecl vertexNative00647074();
+void __cdecl vertexNative00647158();
+void __cdecl vertexNative00647220();
+void __cdecl vertexNative00647228();

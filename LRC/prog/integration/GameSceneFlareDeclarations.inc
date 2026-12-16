@@ -1,0 +1,11 @@
+void __cdecl flareNative0069fb1c();
+void __cdecl flareNative006a0564();
+void __cdecl flareNative006a062c();
+void __cdecl flareNative006a0688();
+void __cdecl flareNative006a088c();
+void __cdecl flareNative006a08c8();
+void __cdecl flareNative006a1544();
+void __cdecl flareNative006a1fd4();
+void __cdecl flareNative006a31f8();
+void __cdecl flareNative0069fcd0();
+void __cdecl flareNative0069fcc8();

@@ -1,0 +1,27 @@
+// Exact immutable helper strings and numeric words from original PE.
+static const char helperString009bdd44[] = "verify failed in %s:%i,%s() :\n\"%s\"\n";
+static const char helperString009bf250[] = "projector";
+static const char helperString009c3d50[] = "left";
+static const char helperString009c3d58[] = "right";
+static const char helperString009c3d64[] = "front";
+static const char helperString009c6c34[] = "../..\\LRC/prog/car\\carfx.cpp";
+static const char helperString009c6d40[] = "i >= 0";
+static const char helperString009c6d48[] = "BaseAttachedFX::add_shadow";
+static const char helperString009c6d64[] = "exhaust";
+static const char helperString009c70fc[] = "windows";
+static const char helperString009cbeb0[] = "frontBroken";
+static const char helperString009cbebc[] = "rear";
+static const char helperString009cbec4[] = "rearBroken";
+static const char helperString009cbed0[] = "rightBroken";
+static const char helperString009cbedc[] = "leftBroken";
+static const char helperString009cbee8[] = "Invalid window place name: '%s'";
+static const char helperString009cbf08[] = "Rear";
+static const char helperString009cbf10[] = "Front";
+static const char helperString009cbf18[] = "Right";
+static const char helperString009cbf20[] = "Left";
+static const char helperString009cbf28[] = "Window_pos";
+static const char helperString009dc8a0[] = "../..\\LRC/prog/resFactory\\Car.cpp";
+static const char helperString009dd624[] = "lim0";
+static const char helperString009dd62c[] = "lim1";
+static const char helperString009dd634[] = "shadowBox";
+static const std::uint32_t helperConstant008fca38 = 0x00000000u;

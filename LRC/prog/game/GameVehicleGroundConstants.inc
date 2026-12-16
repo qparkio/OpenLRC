@@ -1,0 +1,23 @@
+// Exact native float32/float64 storage, evaluated by the original x87 order.
+static const std::uint64_t groundFloat00904830 = 0x0000000000000000ull;
+static const std::uint64_t groundFloat00925d60 = 0x47efffffe0000000ull;
+static const std::uint64_t groundFloat00925d68 = 0x3ff0000000000000ull;
+static const std::uint64_t groundFloat00925d70 = 0x0000000000000000ull;
+static const std::uint32_t groundFloat00925d88 = 0x34000000u;
+static const std::uint32_t groundFloat00925d8c = 0x00000000u;
+static const std::uint32_t groundFloat00925dac = 0x00000000u;
+static const std::uint32_t groundFloat00925db0 = 0x3f7ff972u;
+static const std::uint32_t groundFloat00925db4 = 0x40800000u;
+static const std::uint32_t groundFloat00925db8 = 0x358637bdu;
+static const std::uint32_t groundFloat00925dbc = 0xb58637bdu;
+static const std::uint32_t groundFloat00925dc0 = 0x3f800000u;
+static const std::uint32_t groundFloat00925dc4 = 0x00000000u;
+static const std::uint32_t groundFloat00925dc8 = 0x00000000u;
+static const std::uint32_t groundFloat00925dcc = 0x358637bdu;
+static const std::uint32_t groundFloat00925dd0 = 0xb58637bdu;
+static const std::uint32_t groundFloat00925dd4 = 0x3f800000u;
+static const std::uint32_t groundFloat00925df0 = 0x3a83126fu;
+static const std::uint32_t groundFloat00925df4 = 0xba83126fu;
+static const std::uint32_t groundFloat00925df8 = 0x00000000u;
+static const std::uint32_t groundFloat00925dfc = 0x3f800000u;
+static const std::uint32_t groundFloat00925e00 = 0x3f000000u;

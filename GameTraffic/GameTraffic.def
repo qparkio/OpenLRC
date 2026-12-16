@@ -1,0 +1,9 @@
+LIBRARY "GameTraffic"
+EXPORTS
+    act_traffic                     @1
+    close_traffic                   @2
+    get_traffic_version             @3
+    init_traffic                    @4
+    render_traffic                  @5
+    traffic_on_game_event           @6
+    traffic_process_console_command @7

@@ -1,0 +1,27 @@
+// Exact native float32 storage bits; arithmetic reads these through x87.
+static const std::uint32_t lrcGarageFloat008fa5c4 = 0x00000000u;
+static const std::uint32_t lrcGarageFloat008fa5c8 = 0x3f800000u;
+static const std::uint32_t lrcGarageFloat008fa5cc = 0x3f333333u;
+static const std::uint32_t lrcGarageFloat008fa5d0 = 0x3f000000u;
+static const std::uint32_t lrcGarageFloat008fa5d4 = 0xbe4ccccdu;
+static const std::uint32_t lrcGarageFloat008fa5d8 = 0x3e4ccccdu;
+static const std::uint32_t lrcGarageFloat008fa5dc = 0x40000000u;
+static const std::uint32_t lrcGarageFloat008fa5e8 = 0x4035c28fu;
+static const std::uint32_t lrcGarageFloat008fa5f0 = 0x00000000u;
+static const std::uint64_t lrcGarageFloat00903e48 = 0xc01c000000000000ull;
+static const std::uint32_t lrcGarageFloat00904904 = 0x00000000u;
+static const std::uint32_t lrcGarageFloat0090490c = 0x40000000u;
+static const std::uint32_t lrcGarageFloat00904910 = 0x3f800000u;
+static const std::uint32_t lrcGarageFloat0090491c = 0x3727c5acu;
+static const std::uint32_t lrcGarageFloat00904920 = 0x2edbe6ffu;
+static const std::uint32_t lrcGarageFloat00904924 = 0xbf000000u;
+static const std::uint32_t lrcGarageFloat00904928 = 0x437f0000u;
+static const std::uint32_t lrcGarageFloat0090492c = 0x38800000u;
+static const std::uint32_t lrcGarageFloat00904930 = 0x39000000u;
+static const std::uint32_t lrcGarageFloat00904934 = 0x39800000u;
+static const std::uint32_t lrcGarageFloat00904938 = 0x3a000000u;
+static const std::uint32_t lrcGarageFloat0090493c = 0x3a800000u;
+static const std::uint32_t lrcGarageFloat00904940 = 0x00000000u;
+static const std::uint32_t lrcGarageFloat00904944 = 0x3727c5acu;
+static const std::uint32_t lrcGarageFloat00904948 = 0x3f800000u;
+static const std::uint32_t lrcGarageFloat0090494c = 0x40000000u;
