@@ -208,7 +208,7 @@ int getPlayerGUIColor(lua_State* state) { //00527cdc
     return 1;
 }
 int getVersion(lua_State* state) {
-    lua_pushstring(state, "OpenLRC v.2.1 [17.12.2026]");
+    lua_pushstring(state, "OpenLRC v2.2 [18.12.2026]");
     return 1;
 }
 int reloadCarPaints(lua_State*) { return 0; } //007ef7e8: XOR EAX,EAX; RET
