@@ -23,6 +23,15 @@ struct NativeVehicleSceneLightTreeNode {
         ScoreNativeTable<std::int32_t> triangleIndices;
     };
 };
+inline NativeVehicleSceneLightTreeNode* __fastcall sceneLightingLeaf(
+    NativeVehicleSceneLightTreeNode* node, void*, std::uint32_t x, std::uint32_t z, std::uint32_t size) {
+    // At the last subdivision each child holds a triangle list.
+    for (auto mask = size >> 1; node && mask; mask >>= 1) {
+        const unsigned quadrant = (x & mask ? 1u : 0u) | (z & mask ? 2u : 0u);
+        node = node->children[quadrant];
+    }
+    return node;
+}
 struct NativeVehicleSceneLightRoot {
     NativeVehicleSceneLightTreeNode node;
     std::int32_t x, z;

@@ -1,5 +1,6 @@
 #pragma once
 #include "game/ScoreNativeStorage.h"
+struct lua_State;
 namespace lrc::game {
 class GameFoundationBridge;
 struct NativeDeferredAction;
@@ -36,6 +37,19 @@ NativeDeferredAction* CreateModeDeferredAction(std::uint8_t resetUid = 1);
 NativeDeferredAction* CreateGameModeDeferredAction(std::int32_t mode, std::uint8_t resetUid);
 NativeDeferredAction* CreateSimpleDeferredAction(const NativeDeferredActionMethods&);
 const NativeDeferredActionMethods& GameDeferredActionBaseMethods() noexcept;
+template<void (*Run)()>
+void __fastcall RunLuaAction(NativeDeferredAction*, void*) {
+    Run();
+}
+template<void (*Run)()>
+int QueueLuaAction(lua_State*) {
+    static const NativeDeferredActionMethods methods{
+        GameDeferredActionBaseMethods().destroy,
+        reinterpret_cast<decltype(NativeDeferredActionMethods::execute)>(&RunLuaAction<Run>)};
+    GameDeferredActionServices::Required().Enqueue(CreateSimpleDeferredAction(methods));
+    return 0;
+}
+
 static_assert(sizeof(NativeDeferredActionMethods) == 8);
 static_assert(sizeof(NativeModeDeferredAction) == 0x0c);
 static_assert(sizeof(NativeRaceDeferredAction) == 8);

@@ -1,59 +1,131 @@
 #include "GameUserPreferencesLua.h"
+#include "game/GameCareer.h"
+#include "game/GameSavedProfiles.h"
+#include "game/GameTrackStorage.h"
+#include "game/ReplayExport.h"
+#include "recovery/resource_paths.h"
+#include "lifted/RaceResultEncoding.h"
+#include <cstdio>
 #include "GamePreferenceMethods.h"
 #include "GameLuaStrings.h"
 #include "GameState.h"
 #include "GameDeferredActions.h"
-#include "../lifted/Lifted_race.h"
 #include "game/GamePlayerActors.h"
 #include "ScriptSys/ScriptRuntime.h"
 extern "C" {
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
 }
 
+#include "GameRaceGuiDialog.h"
+#include "GameAudioScene.h"
+#include "game/GameModeRoutines.h"
+#include "game/GameCarPlayer.h"
+#include "game/LadaGameMode.h"
+#include "game/ScoreGameplayNative.h"
+#include "game/ScoreReplayServices.h"
+#include "game/PlayerTab.h"
+#include "game/scoremods.h"
+#include "GameFoundationBridge.h"
+
+namespace lrc::game {
+bool CanShowSmartReplay() {
+    const auto* recording = raceReplay.get<NativeReplayStorage*, 0x94>();
+    return recording && recording->frameCount > 100;
+}
+}
+
 namespace {
-//The tail of00513548 publishes endrace in addition to UserPreferences.
-//These game callbacks retain the original ECX Lua ABI behind cdecl facades.
-#define LRC_ENDRACE_ENTRY(address) \
-    __declspec(naked) int __cdecl EndRaceEntry##address(lua_State*) { \
-        __asm { mov ecx,dword ptr [esp+4] } __asm { jmp lrcFn_##address } }
-LRC_ENDRACE_ENTRY(00512600)
-LRC_ENDRACE_ENTRY(00512568)
-LRC_ENDRACE_ENTRY(005125e4)
-LRC_ENDRACE_ENTRY(0051258c)
-LRC_ENDRACE_ENTRY(00512680)
-LRC_ENDRACE_ENTRY(0051272c)
-LRC_ENDRACE_ENTRY(00512748)
-LRC_ENDRACE_ENTRY(00537d14)
-#undef LRC_ENDRACE_ENTRY
+// getEndRaceExportResults returns exactly two Lua strings.
+int exportResults(lua_State* state) {
+    using namespace lrc::game;
+    const auto* career = racePlayers.get<NativeGameCareer*, 0x1e4>();
+    const auto* race = career ? career->currentRace : nullptr;
+    const auto* profile = NativeSavedProfileOwner().selected;
+    const auto* player = lrc_score_players::getLocalPlayer();
+    const auto stem = lrc::foundation::paths::FileStem(race ? track_storage::Text(race->layout) : "");
+    char time[64];
+    std::snprintf(time, sizeof(time), "%.3f", player ? player->finishTime : 0.0f);
+    const auto text = "#" + stem + "#" + time + "###" +
+        (profile ? track_storage::Text(profile->name) : "Unnamed") + "#";
+    GameLuaString encoded;
+    encodeRaceResult(&encoded.value, text.c_str());
+    const auto path = SaveNextReplay();
+    lua_pushstring(state, encoded.CStr());
+    lua_pushstring(state, path.c_str());
+    return 2;
+}
 int endRaceNext(lua_State*) {raceReplay.get<std::uint8_t, 0x1bd>()=1;return 0;} //00512550
 int endRacePrevious(lua_State*) {raceReplay.get<std::uint8_t, 0x1be>()=1;return 0;} //0051255c
 int endRacePlaceBonus(lua_State*) {return 0;} //007ef7e8 is XOR EAX,EAX;RET in the original
-void __fastcall executeEndRace(lrc::game::NativeDeferredAction* action,void*) {
-    __asm mov ecx,action
-    __asm call lrcFn_005122d8
+int endRacePlayerMods(lua_State* vm) {
+    lrc_score_players::getLocalPlayer()->liveCar->modifiers->pushStatistics(vm);
+    return 1;
 }
-int endRaceDone(lua_State*) { //005134c0, four-byte deferred action009d3340
+int endRaceCancelled(lua_State* vm) {
+    lua_pushboolean(vm, lrc_score_players::getLocalPlayer()->cancelledRace);
+    return 1;
+}
+int endRaceRenderProgress(lua_State* vm) {
+    const int total = raceReplay.get<int, 0x1b4>();
+    const int rendered = raceReplay.get<int, 0x1b8>();
+    lua_pushnumber(vm, rendered < total ? rendered * 100.0 / total : -1.0);
+    return 1;
+}
+int endRaceSmartReplayAvailable(lua_State* vm) {
+    lua_pushboolean(vm, lrc::game::CanShowSmartReplay());
+    return 1;
+}
+void openResults() {
+    raceReplay.get<std::uint8_t, 0x1bf>() = 0;
+    raceReplay.get<int, 0x1c0>() = 1;
+    lrc::game::LoadGameMenu("resources/gui/scripts/race/RaceResults.gui");
+}
+template<bool Smart>
+void playRecordedRace() {
     using namespace lrc::game;
-    static const NativeDeferredActionMethods methods{
-        GameDeferredActionBaseMethods().destroy,
-        reinterpret_cast<decltype(NativeDeferredActionMethods::execute)>(&executeEndRace)};
-    GameDeferredActionServices::Required().Enqueue(CreateSimpleDeferredAction(methods));
-    return 0;
+    if (Smart && !CanShowSmartReplay()) return;
+    StopGameAudio(0);
+    if (!raceReplay.get<NativeReplayStorage*, 0x94>() ||
+        !PhysicalPlayerVehicle(lrc_score_players::getLocalPlayer())) return;
+    raceSmartMode = Smart;
+    SetGameSceneActivation(&raceReplay.get<NativeReplaySceneActivation, 0x20>());
+}
+int queueReplay(lua_State* vm) {
+    return lua_toboolean(vm, 1)
+        ? lrc::game::QueueLuaAction<playRecordedRace<true>>(vm)
+        : lrc::game::QueueLuaAction<playRecordedRace<false>>(vm);
+}
+void finishRace() {
+    using namespace lrc::game;
+    StopGameAudio(1);
+    ClearGameMenu();
+    auto*& mode = racePlayers.get<NativeLadaGameMode*, 0x1c0>();
+    const bool restart = mode->methods->startup(mode) == 1;
+    if (!lrc_score_players::getActivePlayerCount()) {
+        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+        diagnostics.SetContext("../..\\LRC/prog/game\\EndRace.cpp", 0x86);
+        diagnostics.FatalWithShutdown("No race players at end of race");
+    }
+    for (int i = 0; i < lrc_score_players::getActivePlayerCount(); ++i)
+        lrc_score_players::getActivePlayer(i)->liveCar->modifiers->clear();
+    SetGameSceneActivation(nullptr);
+    const int next = restart ? 1 : (raceShop.get<std::uint8_t, 0x13c>() ? 0 : 3);
+    mode->methods->transition(mode, next);
 }
 void registerEndRace(lua_State* state) {
     using namespace dagor::script;
     ensureGlobalTable(state,"endrace",false);
     const struct {const char* name;lua_CFunction callback;} entries[]{
-        {"switchToRaceStats",EndRaceEntry00512600},
+        {"switchToRaceStats",lrc::game::QueueLuaAction<openResults>},
         {"onNextScreen",endRaceNext},{"onPrevScreen",endRacePrevious},
-        {"getCurPlayerScoreMods",EndRaceEntry00512568},
+        {"getCurPlayerScoreMods",endRacePlayerMods},
         {"getBonusForTakenPlace",endRacePlaceBonus},
-        {"didPlayerCancelRace",EndRaceEntry005125e4},
-        {"getRenderProgress",EndRaceEntry0051258c},
-        {"showReplay",EndRaceEntry00512680},
-        {"canShowSmartReplay",EndRaceEntry0051272c},
-        {"getEndRaceExportResults",EndRaceEntry00512748},
-        {"replayRace",EndRaceEntry00537d14},{"endRace",endRaceDone}};
+        {"didPlayerCancelRace",endRaceCancelled},
+        {"getRenderProgress",endRaceRenderProgress},
+        {"showReplay",queueReplay},
+        {"canShowSmartReplay",endRaceSmartReplayAvailable},
+        {"getEndRaceExportResults",exportResults},
+        {"replayRace",lrc::game::RestartRaceFromLua},{"endRace",lrc::game::QueueLuaAction<finishRace>}};
     for(const auto& entry:entries)registerTableFunction(state,"endrace",entry.name,entry.callback);
 }
 void pushName(lua_State* state, const char* text) {
@@ -215,18 +287,16 @@ void RegisterUserPreferencesLuaClass(lua_State* state) {
     }
     lua_pop(state, 2);
 }
-void RegisterUserPreferencesLua(lua_State* state) {
+void RegisterUserPreferencesObject(lua_State* state, const char* globalName) {
     RegisterUserPreferencesLuaClass(state);
-    lua_pushliteral(state, "user_prefs");
+    lua_pushstring(state, globalName);
     auto* preferences = NativeUserOptions();
     preferences->methods->pushLua(preferences, state);
     lua_settable(state, LUA_GLOBALSINDEX);
+}
+void RegisterUserPreferencesLua(lua_State* state) {
+    RegisterUserPreferencesObject(state, "user_prefs");
     registerEndRace(state); //00513d3b..00513e59, original twelve-entry tail
 }
 }
 static_assert(sizeof(PreferenceLuaRecord) == 8);
-
-//Original00516088 receives Lua in ECX and returns its result count in EAX.
-extern "C" int __fastcall lrcHost_00516088(lua_State* state) {
-    return callPreferenceMethod(state);
-}

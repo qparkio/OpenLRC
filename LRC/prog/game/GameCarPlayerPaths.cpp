@@ -1,10 +1,9 @@
+#include <limits>
 #include "GameCarPlayerPaths.h"
+#include "ScoreRoadGeometry.h"
 #include "ScoreGameplayContext.h"
 
 namespace lrc::game {
-float __fastcall RoadClosestParameter(const NativeScoreVector*, const NativeScoreSpline*,
-    float, float, float, NativeScoreVector*); //canonical00458eb8,ScoreRoadPosition.cpp
-
 namespace {
 NativeScoreSpline* __fastcall pathFindSpline(NativeScoreRoadRegistry* registry, void*, std::int32_t id) {
     return registry->findSpline(id); //00458324
@@ -145,7 +144,7 @@ std::uint32_t __fastcall WriteGameRoadFrame(NativeScoreRoadRegistry*, void*, flo
 float __fastcall ScaleGameRoadParameter(NativeScoreRoad*, void*, float);
 void __fastcall WriteGameCarPathPosition(NativeScorePath*, void*, NativeScoreVector*, std::int32_t, float);
 void __fastcall WriteGameCarPathTangent(NativeScorePath*, void*, NativeScoreVector*, std::int32_t, float);
-void __fastcall WriteGameCarPathWidth(NativeScorePath*, void*, NativeCarPathWidth*, std::int32_t, float);
+NativeCarPathWidth* __fastcall WriteGameCarPathWidth(NativeScorePath*, void*, NativeCarPathWidth*, std::int32_t, float);
 std::int32_t __fastcall FindGameCarPathParameter(NativeScorePath*, void*, const NativeScoreVector*, NativeScoreVector*, float*);
 std::int32_t __fastcall FindGameCarPathParameterInRange(NativeScorePath*, void*, std::int32_t, float, float, const NativeScoreVector*, NativeScoreVector*, float*);
 std::int32_t __fastcall FindGameCarPathWaypoint(NativeCarPlayerPathRegistry*, void*, const NativeScoreVector*);
@@ -1680,369 +1679,51 @@ __declspec(naked) void __fastcall WriteGameCarPathTangent(NativeScorePath*, void
         JMP WriteGameCarPathTangent_0043d1e1
     }
 }
-__declspec(naked) void __fastcall WriteGameCarPathWidth(NativeScorePath*, void*, NativeCarPathWidth*, std::int32_t, float) { //0043d218
-    __asm {
-    WriteGameCarPathWidth_0043d218:
-        PUSH edi
-    WriteGameCarPathWidth_0043d219:
-        PUSH esi
-    WriteGameCarPathWidth_0043d21a:
-        PUSH ebp
-    WriteGameCarPathWidth_0043d21b:
-        PUSH ebx
-    WriteGameCarPathWidth_0043d21c:
-        PUSH esi
-    WriteGameCarPathWidth_0043d21d:
-        MOV esi, ecx
-    WriteGameCarPathWidth_0043d21f:
-        MOV ebx, dword ptr [esp + 0x1c]
-    WriteGameCarPathWidth_0043d223:
-        TEST ebx, ebx
-    WriteGameCarPathWidth_0043d225:
-        JL WriteGameCarPathWidth_0043d264
-    WriteGameCarPathWidth_0043d227:
-        LEA ebp, [esi + 0x10]
-    WriteGameCarPathWidth_0043d22a:
-        MOV edx, dword ptr [ebp + 8]
-    WriteGameCarPathWidth_0043d22d:
-        LEA ecx, [ebx + ebx]
-    WriteGameCarPathWidth_0043d230:
-        LEA edi, [ecx + ecx]
-    WriteGameCarPathWidth_0043d233:
-        ADD edi, edx
-    WriteGameCarPathWidth_0043d235:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d239:
-        FCOMP dword ptr [edi]
-    WriteGameCarPathWidth_0043d23b:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d23d:
-        SAHF
-    WriteGameCarPathWidth_0043d23e:
-        JB WriteGameCarPathWidth_0043d26a
-    WriteGameCarPathWidth_0043d240:
-        MOV eax, dword ptr [esi + 8]
-    WriteGameCarPathWidth_0043d243:
-        MOV ecx, dword ptr [eax + ecx*2]
-    WriteGameCarPathWidth_0043d246:
-        MOV edx, dword ptr [ecx]
-    WriteGameCarPathWidth_0043d248:
-        CALL dword ptr [edx + 4]
-    WriteGameCarPathWidth_0043d24b:
-        FLD dword ptr [edi]
-    WriteGameCarPathWidth_0043d24d:
-        FADDP st(1), st(0)
-    WriteGameCarPathWidth_0043d24f:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d253:
-        FCOMPP
-    WriteGameCarPathWidth_0043d255:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d257:
-        SAHF
-    WriteGameCarPathWidth_0043d258:
-        JBE WriteGameCarPathWidth_0043d25f
-    WriteGameCarPathWidth_0043d25a:
-        MOV edx, dword ptr [ebp + 8]
-    WriteGameCarPathWidth_0043d25d:
-        JMP WriteGameCarPathWidth_0043d26a
-    WriteGameCarPathWidth_0043d25f:
-        MOV edx, dword ptr [ebp + 8]
-    WriteGameCarPathWidth_0043d262:
-        JMP WriteGameCarPathWidth_0043d2dd
-    WriteGameCarPathWidth_0043d264:
-        LEA ebp, [esi + 0x10]
-    WriteGameCarPathWidth_0043d267:
-        MOV edx, dword ptr [ebp + 8]
-    WriteGameCarPathWidth_0043d26a:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d26e:
-        FCOMP dword ptr [carpathsLiteral_008f9ca4]
-    WriteGameCarPathWidth_0043d274:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d276:
-        SAHF
-    WriteGameCarPathWidth_0043d277:
-        JB WriteGameCarPathWidth_0043d2db
-    WriteGameCarPathWidth_0043d279:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d27d:
-        FCOMP dword ptr [esi + 0x20]
-    WriteGameCarPathWidth_0043d280:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d282:
-        SAHF
-    WriteGameCarPathWidth_0043d283:
-        JAE WriteGameCarPathWidth_0043d2d5
-    WriteGameCarPathWidth_0043d285:
-        XOR ebx, ebx
-    WriteGameCarPathWidth_0043d287:
-        MOV ecx, dword ptr [esi + 4]
-    WriteGameCarPathWidth_0043d28a:
-        TEST ecx, ecx
-    WriteGameCarPathWidth_0043d28c:
-        JLE WriteGameCarPathWidth_0043d2d1
-    WriteGameCarPathWidth_0043d28e:
-        LEA edi, [ebx + ebx]
-    WriteGameCarPathWidth_0043d291:
-        ADD edi, edi
-    WriteGameCarPathWidth_0043d293:
-        MOV dword ptr [esp], ebp
-    WriteGameCarPathWidth_0043d296:
-        LEA ebp, [edx + edi]
-    WriteGameCarPathWidth_0043d299:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d29d:
-        FCOMP dword ptr [edx + ebx*4]
-    WriteGameCarPathWidth_0043d2a0:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d2a2:
-        SAHF
-    WriteGameCarPathWidth_0043d2a3:
-        JB WriteGameCarPathWidth_0043d2c9
-    WriteGameCarPathWidth_0043d2a5:
-        MOV eax, dword ptr [esi + 8]
-    WriteGameCarPathWidth_0043d2a8:
-        MOV ecx, dword ptr [eax + edi]
-    WriteGameCarPathWidth_0043d2ab:
-        MOV edx, dword ptr [ecx]
-    WriteGameCarPathWidth_0043d2ad:
-        CALL dword ptr [edx + 4]
-    WriteGameCarPathWidth_0043d2b0:
-        FLD dword ptr [ebp]
-    WriteGameCarPathWidth_0043d2b3:
-        FADDP st(1), st(0)
-    WriteGameCarPathWidth_0043d2b5:
-        FLD dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d2b9:
-        FCOMPP
-    WriteGameCarPathWidth_0043d2bb:
-        FNSTSW ax
-    WriteGameCarPathWidth_0043d2bd:
-        SAHF
-    WriteGameCarPathWidth_0043d2be:
-        JBE WriteGameCarPathWidth_0043d309
-    WriteGameCarPathWidth_0043d2c0:
-        MOV ecx, dword ptr [esi + 4]
-    WriteGameCarPathWidth_0043d2c3:
-        MOV eax, dword ptr [esp]
-    WriteGameCarPathWidth_0043d2c6:
-        MOV edx, dword ptr [eax + 8]
-    WriteGameCarPathWidth_0043d2c9:
-        ADD edi, 4
-    WriteGameCarPathWidth_0043d2cc:
-        INC ebx
-    WriteGameCarPathWidth_0043d2cd:
-        CMP ebx, ecx
-    WriteGameCarPathWidth_0043d2cf:
-        JL WriteGameCarPathWidth_0043d296
-    WriteGameCarPathWidth_0043d2d1:
-        XOR ebx, ebx
-    WriteGameCarPathWidth_0043d2d3:
-        JMP WriteGameCarPathWidth_0043d2dd
-    WriteGameCarPathWidth_0043d2d5:
-        MOV ebx, dword ptr [esi + 4]
-    WriteGameCarPathWidth_0043d2d8:
-        DEC ebx
-    WriteGameCarPathWidth_0043d2d9:
-        JMP WriteGameCarPathWidth_0043d2dd
-    WriteGameCarPathWidth_0043d2db:
-        XOR ebx, ebx
-    WriteGameCarPathWidth_0043d2dd:
-        MOV eax, dword ptr [esi + 8]
-    WriteGameCarPathWidth_0043d2e0:
-        MOV ecx, dword ptr [eax + ebx*4]
-    WriteGameCarPathWidth_0043d2e3:
-        MOV esi, dword ptr [ecx]
-    WriteGameCarPathWidth_0043d2e5:
-        ADD esp, -8
-    WriteGameCarPathWidth_0043d2e8:
-        MOV ebp, dword ptr [esp + 0x20]
-    WriteGameCarPathWidth_0043d2ec:
-        MOV dword ptr [esp], ebp
-    WriteGameCarPathWidth_0043d2ef:
-        FLD dword ptr [edx + ebx*4]
-    WriteGameCarPathWidth_0043d2f2:
-        FSUBR dword ptr [esp + 0x28]
-    WriteGameCarPathWidth_0043d2f6:
-        FSTP dword ptr [esp + 4]
-    WriteGameCarPathWidth_0043d2fa:
-        CALL dword ptr [esi + 0x18]
-    WriteGameCarPathWidth_0043d2fd:
-        MOV eax, dword ptr [esp + 0x18]
-    WriteGameCarPathWidth_0043d301:
-        POP ecx
-    WriteGameCarPathWidth_0043d302:
-        POP ebx
-    WriteGameCarPathWidth_0043d303:
-        POP ebp
-    WriteGameCarPathWidth_0043d304:
-        POP esi
-    WriteGameCarPathWidth_0043d305:
-        POP edi
-    WriteGameCarPathWidth_0043d306:
-        RET 0xc
-    WriteGameCarPathWidth_0043d309:
-        MOV ebp, dword ptr [esp]
-    WriteGameCarPathWidth_0043d30c:
-        MOV edx, dword ptr [ebp + 8]
-    WriteGameCarPathWidth_0043d30f:
-        JMP WriteGameCarPathWidth_0043d2dd
+NativeCarPathWidth* __fastcall WriteGameCarPathWidth(NativeScorePath* path, void*,
+        NativeCarPathWidth* output, int hint, float distance) {
+    const auto& segments = path->segments;
+    const auto& offsets = path->distances;
+    auto contains = [&](int index) {
+        if (index < 0 || index >= segments.count || distance < offsets.entries[index]) return false;
+        auto* segment = segments.entries[index];
+        return distance <= double(offsets.entries[index]) + segment->methods->length(segment);
+    };
+    int index = hint;
+    if (!contains(index)) {
+        index = 0;
+        if (distance >= path->length) index = segments.count - 1;
+        else if (distance >= 0) {
+            for (int i = 0; i < segments.count; ++i) {
+                if (contains(i)) { index = i; break; }
+            }
+        }
     }
+    auto* segment = segments.entries[index];
+    const auto* methods = reinterpret_cast<const NativeCarPathSegmentMethods*>(segment->methods);
+    methods->width(segment, output, distance - offsets.entries[index]);
+    return output;
 }
-__declspec(naked) std::int32_t __fastcall FindGameCarPathParameter(NativeScorePath*, void*, const NativeScoreVector*, NativeScoreVector*, float*) { //0043d400
-    __asm {
-    FindGameCarPathParameter_0043d400:
-        SUB esp, 0x28
-    FindGameCarPathParameter_0043d403:
-        MOV edx, ecx
-    FindGameCarPathParameter_0043d405:
-        MOV ecx, 0xffffffff
-    FindGameCarPathParameter_0043d40a:
-        XOR eax, eax
-    FindGameCarPathParameter_0043d40c:
-        CMP dword ptr [edx + 4], 0
-    FindGameCarPathParameter_0043d410:
-        FLD dword ptr [carpathsLiteral_008f9cac]
-    FindGameCarPathParameter_0043d416:
-        JLE FindGameCarPathParameter_0043d4e8
-    FindGameCarPathParameter_0043d41c:
-        MOV dword ptr [esp + 0x1c], ecx
-    FindGameCarPathParameter_0043d420:
-        MOV dword ptr [esp + 0x18], ebx
-    FindGameCarPathParameter_0043d424:
-        MOV dword ptr [esp + 0x14], esi
-    FindGameCarPathParameter_0043d428:
-        MOV ebx, eax
-    FindGameCarPathParameter_0043d42a:
-        MOV esi, dword ptr [esp + 0x2c]
-    FindGameCarPathParameter_0043d42e:
-        MOV dword ptr [esp + 0x10], edi
-    FindGameCarPathParameter_0043d432:
-        MOV dword ptr [esp + 0xc], ebp
-    FindGameCarPathParameter_0043d436:
-        FSTP dword ptr [esp + 0x20]
-    FindGameCarPathParameter_0043d43a:
-        MOV ebp, edx
-    FindGameCarPathParameter_0043d43c:
-        MOV edi, dword ptr [ebp + 8]
-    FindGameCarPathParameter_0043d43f:
-        MOV ecx, dword ptr [edi + ebx*4]
-    FindGameCarPathParameter_0043d442:
-        MOV edi, dword ptr [ecx]
-    FindGameCarPathParameter_0043d444:
-        PUSH esi
-    FindGameCarPathParameter_0043d445:
-        CALL dword ptr [edi + 0x14]
-    FindGameCarPathParameter_0043d448:
-        FSTP dword ptr [esp + 0x24]
-    FindGameCarPathParameter_0043d44c:
-        MOV edi, dword ptr [ebp + 8]
-    FindGameCarPathParameter_0043d44f:
-        MOV ecx, dword ptr [edi + ebx*4]
-    FindGameCarPathParameter_0043d452:
-        MOV eax, dword ptr [ecx]
-    FindGameCarPathParameter_0043d454:
-        ADD esp, -8
-    FindGameCarPathParameter_0043d457:
-        LEA edi, [esp + 8]
-    FindGameCarPathParameter_0043d45b:
-        MOV dword ptr [esp], edi
-    FindGameCarPathParameter_0043d45e:
-        FLD dword ptr [esp + 0x2c]
-    FindGameCarPathParameter_0043d462:
-        FSTP dword ptr [esp + 4]
-    FindGameCarPathParameter_0043d466:
-        CALL dword ptr [eax + 8]
-    FindGameCarPathParameter_0043d469:
-        FLD dword ptr [esp]
-    FindGameCarPathParameter_0043d46c:
-        MOV edx, dword ptr [esp]
-    FindGameCarPathParameter_0043d46f:
-        MOV ecx, dword ptr [esp + 4]
-    FindGameCarPathParameter_0043d473:
-        FSUB dword ptr [esi]
-    FindGameCarPathParameter_0043d475:
-        MOV edi, dword ptr [esp + 8]
-    FindGameCarPathParameter_0043d479:
-        FMUL st(0), st(0)
-    FindGameCarPathParameter_0043d47b:
-        FLD dword ptr [esp + 4]
-    FindGameCarPathParameter_0043d47f:
-        FSUB dword ptr [esi + 4]
-    FindGameCarPathParameter_0043d482:
-        FLD dword ptr [esp + 8]
-    FindGameCarPathParameter_0043d486:
-        FXCH st(1)
-    FindGameCarPathParameter_0043d488:
-        FMUL st(0), st(0)
-    FindGameCarPathParameter_0043d48a:
-        FADDP st(2), st(0)
-    FindGameCarPathParameter_0043d48c:
-        FSUB dword ptr [esi + 8]
-    FindGameCarPathParameter_0043d48f:
-        FMUL st(0), st(0)
-    FindGameCarPathParameter_0043d491:
-        FADDP st(1), st(0)
-    FindGameCarPathParameter_0043d493:
-        FCOM dword ptr [esp + 0x20]
-    FindGameCarPathParameter_0043d497:
-        FNSTSW ax
-    FindGameCarPathParameter_0043d499:
-        SAHF
-    FindGameCarPathParameter_0043d49a:
-        JAE FindGameCarPathParameter_0043d4c0
-    FindGameCarPathParameter_0043d49c:
-        MOV dword ptr [esp + 0x1c], ebx
-    FindGameCarPathParameter_0043d4a0:
-        MOV eax, dword ptr [esp + 0x30]
-    FindGameCarPathParameter_0043d4a4:
-        FST dword ptr [esp + 0x20]
-    FindGameCarPathParameter_0043d4a8:
-        MOV dword ptr [eax], edx
-    FindGameCarPathParameter_0043d4aa:
-        MOV dword ptr [eax + 4], ecx
-    FindGameCarPathParameter_0043d4ad:
-        MOV dword ptr [eax + 8], edi
-    FindGameCarPathParameter_0043d4b0:
-        MOV ecx, dword ptr [ebp + 0x18]
-    FindGameCarPathParameter_0043d4b3:
-        MOV edi, dword ptr [esp + 0x34]
-    FindGameCarPathParameter_0043d4b7:
-        FLD dword ptr [esp + 0x24]
-    FindGameCarPathParameter_0043d4bb:
-        FADD dword ptr [ecx + ebx*4]
-    FindGameCarPathParameter_0043d4be:
-        FSTP dword ptr [edi]
-    FindGameCarPathParameter_0043d4c0:
-        FSTP st(0)
-    FindGameCarPathParameter_0043d4c2:
-        INC ebx
-    FindGameCarPathParameter_0043d4c3:
-        CMP ebx, dword ptr [ebp + 4]
-    FindGameCarPathParameter_0043d4c6:
-        JL FindGameCarPathParameter_0043d43c
-    FindGameCarPathParameter_0043d4cc:
-        MOV ecx, dword ptr [esp + 0x1c]
-    FindGameCarPathParameter_0043d4d0:
-        MOV ebx, dword ptr [esp + 0x18]
-    FindGameCarPathParameter_0043d4d4:
-        MOV esi, dword ptr [esp + 0x14]
-    FindGameCarPathParameter_0043d4d8:
-        MOV edi, dword ptr [esp + 0x10]
-    FindGameCarPathParameter_0043d4dc:
-        MOV ebp, dword ptr [esp + 0xc]
-    FindGameCarPathParameter_0043d4e0:
-        MOV eax, ecx
-    FindGameCarPathParameter_0043d4e2:
-        ADD esp, 0x28
-    FindGameCarPathParameter_0043d4e5:
-        RET 0xc
-    FindGameCarPathParameter_0043d4e8:
-        FSTP st(0)
-    FindGameCarPathParameter_0043d4ea:
-        JMP FindGameCarPathParameter_0043d4e0
+std::int32_t __fastcall FindGameCarPathParameter(NativeScorePath* path, void*,
+    const NativeScoreVector* point, NativeScoreVector* closest, float* parameter) {
+    float best = (std::numeric_limits<float>::max)();
+    std::int32_t found = -1;
+    for (int i = 0; i < path->segments.count; ++i) {
+        auto* segment = path->segments.entries[i];
+        const auto* methods = reinterpret_cast<const NativeCarPathSegmentMethods*>(segment->methods);
+        const float local = methods->closestParameter(segment, point);
+        NativeScoreVector candidate;
+        methods->position(segment, &candidate, local);
+        const double x = double(candidate.x) - point->x, y = double(candidate.y) - point->y,
+                     z = double(candidate.z) - point->z;
+        const double distance = x*x + y*y + z*z;
+        if (distance < best) {
+            best = float(distance);
+            found = i;
+            *closest = candidate;
+            *parameter = local + path->distances.entries[i];
+        }
     }
+    return found;
 }
 __declspec(naked) std::int32_t __fastcall FindGameCarPathParameterInRange(NativeScorePath*, void*, std::int32_t, float, float, const NativeScoreVector*, NativeScoreVector*, float*) { //0043d4ec
     __asm {

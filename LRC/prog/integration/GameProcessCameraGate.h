@@ -37,6 +37,8 @@ struct NativeCameraGateBacking {
     NativeReplaySceneStage* current; //+3C
 };
 
+void __fastcall ClearCameraGroups(NativeCameraGateBacking*);
+
 //Canonical static00931420 lifetime, captured native Tabs, genuine owned stage
 //groups and the EXISTING CameraSelection services. No camera stage/controller
 //is synthesized. PhysicalScene and VehicleRuntime must borrow this same gate.

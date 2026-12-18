@@ -132,6 +132,9 @@ bool IsVisualDescendant(lua_State* s, const char* actual,
     foundation::StringBuffer current(*strings);
     current.Assign(actual);
     while (current.Length()) {
+        // GuiTilerVisual retains the legacy pointer-sized userdata. Its
+        // __parent describes Lua inheritance, not VisualUserdata storage.
+        if (std::strcmp(current.CStr(), "GuiTilerVisual") == 0) return false;
         if (std::strcmp(current.CStr(), "GuiVisual") == 0) return true;
         for (const auto& name : visited)
             if (name == current.CStr()) return false; // malformed cyclic metadata

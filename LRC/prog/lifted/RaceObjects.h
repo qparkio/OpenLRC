@@ -44,7 +44,7 @@ template<auto& Storage, std::size_t Offset>
 unsigned __fastcall isRaceClass(void* self, void*, unsigned id) {
     return id == Storage.template get<unsigned, Offset>() || isRaceObject(self, nullptr, id);
 }
-unsigned __fastcall isDerivedAudioClass(void* self, void*, unsigned id) {
+unsigned __fastcall isPaintModelClass(void* self, void*, unsigned id) {
     return id == raceGameAudio.get<unsigned, 0x2f0>() ||
         isRaceClass<raceGameAudio, 0x2ec>(self, nullptr, id);
 }

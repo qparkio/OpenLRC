@@ -1,5 +1,6 @@
 #include "GameNetworkGameThread.h"
 #include "GameNetworkDiscovery.h"
+#include "integration/GameRaceModuleState.h"
 #include "game/PlayerTab.h"
 #include "game/TrackInfo.h"
 #include "game/LadaGameMode.h"
@@ -17,10 +18,8 @@
 #include <cstring>
 #include <stdexcept>
 
-extern "C" void lrcFn_00544244();
-
 namespace lrc::game {
-void InitializeGameNetworkFrameModules() { lrcFn_00544244(); }
+void InitializeGameNetworkFrameModules() { race_modules::initNetwork(); }
 namespace {
 GameNetworkGameThreadServices* activeGameThread = nullptr;
 class GameMessageLock {

@@ -95,9 +95,11 @@ struct NativeReplaySegment {
     float inverseWeight;             // +e0, 00487ac4
     std::int32_t wheelIndex;          // +e4, 0050b07c
     NativeScoreVector minimum, maximum; //+e8/+f4,FLT_MAX/-FLT_MAX
-    std::uint8_t unknown100[0x60];
-    std::uint32_t field160; //00563fb8 clears after part creation
-    std::uint8_t unknown164[0x1c];
+    std::uint8_t unknown100[0x24];
+    NativeScoreVector capsuleStart, capsuleEnd, capsuleDelta;
+    NativeScoreVector capsuleAxis, capsuleProjection;
+    float capsuleRadius, capsuleRadiusSquared, capsuleLength, capsuleLengthSquared;
+    std::uint8_t unknown170[0x10];
     NativeScoreVector minimum180, maximum18c;
     std::uint32_t* link198; //00563fb1 stores the physical owner+108 address
     float coefficient19c; //ctor1;00560175 copies the physical owner+110 word
@@ -362,6 +364,10 @@ static_assert(offsetof(NativeReplaySegment, bodyIndexCount) == 0x7c);
 static_assert(offsetof(NativeReplaySegment, elementCount) == 0x8c);
 static_assert(offsetof(NativeReplaySegment, captureTransform) == 0xa8);
 static_assert(offsetof(NativeReplaySegment, minimum) == 0xe8);
+static_assert(offsetof(NativeReplaySegment, capsuleStart) == 0x124);
+static_assert(offsetof(NativeReplaySegment, capsuleAxis) == 0x148);
+static_assert(offsetof(NativeReplaySegment, capsuleRadius) == 0x160);
+static_assert(offsetof(NativeReplaySegment, capsuleLength) == 0x168);
 static_assert(offsetof(NativeReplaySegment, minimum180) == 0x180);
 static_assert(offsetof(NativeReplaySegment, coefficient19c) == 0x19c);
 static_assert(offsetof(NativeReplaySegment, captureTransform) == 0xa8);

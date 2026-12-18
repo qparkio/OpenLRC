@@ -17,6 +17,11 @@ void drawPass(NativeGameRenderModules& modules,bool before) {
             owner.driver,command,nullptr,nullptr,nullptr);
     };
     instrument(7);
+    VisitGameRenderModules(modules, before);
+    instrument(8);
+}
+}
+void VisitGameRenderModules(NativeGameRenderModules& modules, bool before) {
     auto limit=modules.entries.count;
     for(std::int32_t i=0;i<limit;++i) {
         auto* module=modules.entries.entries[i];
@@ -26,8 +31,6 @@ void drawPass(NativeGameRenderModules& modules,bool before) {
             limit=modules.entries.count;
         }
     }
-    instrument(8);
-}
 }
 void BeginGameRenderModuleTick(NativeGameRenderModules& modules) { //00696d9c
     auto limit=modules.entries.count;

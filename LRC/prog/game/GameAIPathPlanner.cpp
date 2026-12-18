@@ -2,6 +2,7 @@
 #include "GameAISourceBindings.h"
 #include "GameCarPlayerPaths.h"
 #include "GameAIDebug.h"
+#include <cmath>
 #include <cstring>
 
 namespace lrc::game {
@@ -18,11 +19,14 @@ const NativeAIPathCallbackMethods callbackMethods = { //009c5b48
 }
 const NativeAIPathCallbackMethods& AIPathCallbackMethods() { return callbackMethods; }
 NativeAIPathPlanner* ConstructAIPathPlanner(NativeAIPathPlanner* value, NativeAIPathCallback* callback, std::uint32_t flags) { //00453998
-    value->wordsfa8[9] = flags;
+    value->directions = flags;
     value->callback = callback;
     callback->planner = value; //original unchecked callback pointer
-    std::memset(value->wordsfa8, 0, 8 * 4); //fa8..fc4
-    value->wordsfa8[8] = 0xffffffffu; //fc8
+    value->velocity = {};
+    value->halfWidth = value->range = value->parameter = 0;
+    value->ownerWord = 0;
+    value->owner = nullptr;
+    value->roadId = -1;
     value->positiveLimit = 200;
     value->negativeLimit = 100;
     for (std::int32_t i = 0; i < 100; ++i) {
@@ -75,17 +79,111 @@ void __fastcall DrawAIPathPlanner(NativeAIPathPlanner* value, void*) { //00454e0
     drawAIPathPlannerBody(value, &lifetime.value);
 }
 
+namespace {
+float vehiclePathWidth(const NativeScoreVehicle& vehicle) {
+    float halfWidth;
+    static_assert(offsetof(NativeScoreVehicle, unknown2e1) + 3 == 0x2e4);
+    std::memcpy(&halfWidth, vehicle.unknown2e1 + 3, sizeof(halfWidth));
+    return halfWidth;
+}
+}
+
+void __fastcall SetAIPathPlannerOwner(NativeAIPathPlanner* planner, void*, NativeAIPlayer* player) {
+    float offset;
+    std::memcpy(&offset, &player->wordf8, sizeof(offset));
+    const float range = float((1.0 - offset) * vehiclePathWidth(*player->base.vehicle));
+    SetAIPathPlannerOwnerAndRange(planner, nullptr, &player->base, range);
+}
+
+void __fastcall SetAIPathPlannerOwnerAndRange(NativeAIPathPlanner* planner, void*,
+        NativeGameCarPlayer* owner, float range) {
+    auto* modifier = reinterpret_cast<NativeScoreModifierOwner*>(owner);
+    const float parameter = owner->methods->roadParameter(modifier);
+    SetAIPathPlannerVehicleState(planner, nullptr, owner, parameter, range);
+}
+
+void __fastcall SetAIPathPlannerVehicleState(NativeAIPathPlanner* planner, void*,
+        NativeGameCarPlayer* owner, float parameter, float range) {
+    planner->owner = owner;
+    planner->halfWidth = vehiclePathWidth(*owner->vehicle);
+    owner->vehicle->methods->writeVelocity(owner->vehicle, &planner->velocity);
+    planner->ownerWord = owner->word0c;
+    planner->range = range;
+    if (owner->path) {
+        planner->parameter = owner->pathParameter;
+        planner->roadId = -1;
+    } else {
+        planner->parameter = parameter;
+        planner->roadId = owner->methods->roadId(reinterpret_cast<NativeScoreModifierOwner*>(owner));
+    }
+}
+
+NativeAIPathInterval* __stdcall WriteAIPathInterval(NativeAIPathInterval* interval, float center, float radius) {
+    // Keep a fully off-road interval empty. Clamping both ends would select an edge probe.
+    constexpr double step = 0.3f, halfStep = 0.15f;
+    interval->first = int(std::floor((center - halfStep - radius) / step) + 50);
+    interval->last = int(std::ceil((center + halfStep + radius) / step) + 50);
+    if (interval->first < 0) interval->first = 0;
+    if (interval->last > 99) interval->last = 99;
+    return interval;
+}
+
+void __fastcall ApplyAIPathPenalty(NativeAIPathPlanner* planner, void*, NativeAIPathInterval* interval,
+        float distance, std::uint32_t object, float coefficient, float trackLength) {
+    if (interval->first > interval->last) return;
+    const double ahead = distance < 0 ? double(trackLength) + distance : distance;
+    const double behind = distance > 0 ? double(distance) - trackLength : distance;
+    const bool forward = ahead >= 0 && (planner->directions & 1);
+    if (!forward && !(planner->directions & 2)) return;
+    auto* probes = forward ? planner->forward : planner->reverse;
+    const double cost = forward ? ahead : behind;
+    for (int i = interval->first; i <= interval->last; ++i) {
+        auto& probe = probes[i];
+        if (forward ? cost >= probe.cost : cost <= probe.cost) {
+            probe.active = 0;
+            continue;
+        }
+        probe.cost = float(cost);
+        probe.coefficient = coefficient;
+        probe.linkedIndex = (interval->first + interval->last) / 2;
+        probe.interval = (interval->last - interval->first) / 2;
+        probe.active = object ? object : 0xffffffffu;
+    }
+}
+
+std::uint32_t __fastcall ChooseAIPathPlannerTarget(NativeAIPathPlanner* planner, void*, float* x, float* y) {
+    auto* callback = planner->callback;
+    return callback->methods->choose(callback, x, y);
+}
+
+std::uint32_t __fastcall AIPathCallbackMinimum(NativeAIPathCallback* callback, void*, float center, float* output) {
+    const auto& planner = *callback->planner;
+    NativeAIPathInterval bounds;
+    WriteAIPathInterval(&bounds, center, planner.halfWidth);
+    double minimum = bounds.last < 0 || bounds.first >= 100 ? 0.0 : double(planner.positiveLimit);
+    for (int i = bounds.first; i <= bounds.last; ++i) {
+        const auto& probe = planner.forward[i];
+        int index = i;
+        if (probe.active) {
+            const double span = double(probe.interval) - planner.range;
+            if (i >= probe.linkedIndex - span || i <= probe.linkedIndex + span)
+                index = probe.linkedIndex;
+        }
+        double cost = 0;
+        if (index >= 0 && index < 100) {
+            const auto& candidate = planner.forward[index];
+            cost = candidate.cost + 0.8 * candidate.coefficient;
+        }
+        if (cost < minimum) minimum = cost;
+    }
+    *output = float(minimum);
+    return minimum == planner.positiveLimit;
+}
+
 // BEGIN AI PLANNER SOURCE KERNELS
-const std::uint32_t aiplannerLiteral_008fa294 = 0x3f800000u;
 const std::uint32_t aiplannerLiteral_008fa2ac = 0x00000000u;
 const std::uint32_t aiplannerLiteral_008fa2b0 = 0x3f000000u;
 const std::uint32_t aiplannerLiteral_008fa300 = 0x3e99999au;
-const std::uint32_t aiplannerLiteral_008fa2b4 = 0xbe19999au;
-const std::uint32_t aiplannerLiteral_008fa2b8 = 0x3e19999au;
-const std::uint32_t aiplannerLiteral_008fa2bc = 0x42480000u;
-const std::uint32_t aiplannerLiteral_008fa2c0 = 0x00000000u;
-const std::uint32_t aiplannerLiteral_008fa2d8 = 0x00000000u;
-const std::uint64_t aiplannerLiteral_008fa268 = 0x3fe999999999999aull;
 const std::uint32_t aiplannerLiteral_008fa2dc = 0x00000000u;
 const std::uint64_t aiplannerLiteral_008fa270 = 0x3fe999999999999aull;
 const std::uint32_t aiplannerLiteral_008fa2f4 = 0x3e99999au;
@@ -101,150 +199,9 @@ const std::uint32_t aiplannerLiteral_008fa2c4 = 0x3dcccccdu;
 const std::uint32_t aiplannerLiteral_008fa2c8 = 0x00000000u;
 const std::uint32_t aiplannerLiteral_008fa2cc = 0x3e99999au;
 
-void __fastcall SetAIPathPlannerOwner(NativeAIPathPlanner*, void*, NativeAIPlayer*);
-void __fastcall SetAIPathPlannerOwnerAndRange(NativeAIPathPlanner*, void*, NativeGameCarPlayer*, float);
-void __fastcall SetAIPathPlannerVehicleState(NativeAIPathPlanner*, void*, NativeGameCarPlayer*, float, float);
 std::uint32_t __fastcall WriteAIPathIntersection(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float, const float*, const NativeScoreTransform*, const float*);
-NativeAIPathInterval* __stdcall WriteAIPathInterval(NativeAIPathInterval*, float, float);
-void __fastcall ApplyAIPathPenalty(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float, float, float, float);
-std::uint32_t __fastcall ChooseAIPathPlannerTarget(NativeAIPathPlanner*, void*, float*, float*);
-std::int32_t __fastcall FindAIPathObstruction(NativeAIPathPlanner*, void*, std::int32_t, float, std::int32_t, float, std::int32_t);
-std::uint32_t __fastcall AIPathCallbackMinimum(NativeAIPathCallback*, void*, float, float*);
+std::int32_t __fastcall FindAIPathObstruction(NativeAIPathPlanner*, void*, int, int, int, int, int);
 std::uint32_t __fastcall AIPathCallbackChoose(NativeAIPathCallback*, void*, float*, float*);
-__declspec(naked) void __fastcall SetAIPathPlannerOwner(NativeAIPathPlanner*, void*, NativeAIPlayer*) { //00453a7c
-    __asm {
-    SetAIPathPlannerOwner_00453a7c:
-        MOV eax, dword ptr [esp + 4]
-    SetAIPathPlannerOwner_00453a80:
-        MOV edx, dword ptr [eax + 8]
-    SetAIPathPlannerOwner_00453a83:
-        ADD esp, -8
-    SetAIPathPlannerOwner_00453a86:
-        MOV dword ptr [esp], eax
-    SetAIPathPlannerOwner_00453a89:
-        FLD dword ptr [aiplannerLiteral_008fa294]
-    SetAIPathPlannerOwner_00453a8f:
-        FSUB dword ptr [eax + 0xf8]
-    SetAIPathPlannerOwner_00453a95:
-        FMUL dword ptr [edx + 0x2e4]
-    SetAIPathPlannerOwner_00453a9b:
-        FSTP dword ptr [esp + 4]
-    SetAIPathPlannerOwner_00453a9f:
-        CALL SetAIPathPlannerOwnerAndRange
-    SetAIPathPlannerOwner_00453aa4:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall SetAIPathPlannerOwnerAndRange(NativeAIPathPlanner*, void*, NativeGameCarPlayer*, float) { //00453aa8
-    __asm {
-    SetAIPathPlannerOwnerAndRange_00453aa8:
-        PUSH edi
-    SetAIPathPlannerOwnerAndRange_00453aa9:
-        PUSH esi
-    SetAIPathPlannerOwnerAndRange_00453aaa:
-        MOV edi, ecx
-    SetAIPathPlannerOwnerAndRange_00453aac:
-        MOV esi, dword ptr [esp + 0xc]
-    SetAIPathPlannerOwnerAndRange_00453ab0:
-        MOV eax, dword ptr [esi]
-    SetAIPathPlannerOwnerAndRange_00453ab2:
-        MOV ecx, esi
-    SetAIPathPlannerOwnerAndRange_00453ab4:
-        CALL dword ptr [eax + 0x34]
-    SetAIPathPlannerOwnerAndRange_00453ab7:
-        ADD esp, -0xc
-    SetAIPathPlannerOwnerAndRange_00453aba:
-        MOV eax, dword ptr [esp + 0x1c]
-    SetAIPathPlannerOwnerAndRange_00453abe:
-        MOV ecx, edi
-    SetAIPathPlannerOwnerAndRange_00453ac0:
-        MOV dword ptr [esp], esi
-    SetAIPathPlannerOwnerAndRange_00453ac3:
-        FSTP dword ptr [esp + 4]
-    SetAIPathPlannerOwnerAndRange_00453ac7:
-        MOV dword ptr [esp + 8], eax
-    SetAIPathPlannerOwnerAndRange_00453acb:
-        CALL SetAIPathPlannerVehicleState
-    SetAIPathPlannerOwnerAndRange_00453ad0:
-        POP esi
-    SetAIPathPlannerOwnerAndRange_00453ad1:
-        POP edi
-    SetAIPathPlannerOwnerAndRange_00453ad2:
-        RET 8
-    }
-}
-__declspec(naked) void __fastcall SetAIPathPlannerVehicleState(NativeAIPathPlanner*, void*, NativeGameCarPlayer*, float, float) { //00453ad8
-    __asm {
-    SetAIPathPlannerVehicleState_00453ad8:
-        PUSH esi
-    SetAIPathPlannerVehicleState_00453ad9:
-        PUSH ebp
-    SetAIPathPlannerVehicleState_00453ada:
-        MOV esi, ecx
-    SetAIPathPlannerVehicleState_00453adc:
-        MOV ebp, dword ptr [esp + 0xc]
-    SetAIPathPlannerVehicleState_00453ae0:
-        MOV dword ptr [esi + 0xfbc], ebp
-    SetAIPathPlannerVehicleState_00453ae6:
-        MOV edx, dword ptr [ebp + 8]
-    SetAIPathPlannerVehicleState_00453ae9:
-        MOV eax, dword ptr [edx + 0x2e4]
-    SetAIPathPlannerVehicleState_00453aef:
-        LEA edx, [esi + 0xfa8]
-    SetAIPathPlannerVehicleState_00453af5:
-        MOV dword ptr [esi + 0xfb4], eax
-    SetAIPathPlannerVehicleState_00453afb:
-        MOV ecx, dword ptr [ebp + 8]
-    SetAIPathPlannerVehicleState_00453afe:
-        MOV eax, dword ptr [ecx]
-    SetAIPathPlannerVehicleState_00453b00:
-        PUSH edx
-    SetAIPathPlannerVehicleState_00453b01:
-        CALL dword ptr [eax + 4]
-    SetAIPathPlannerVehicleState_00453b04:
-        MOV eax, dword ptr [ebp + 0xc]
-    SetAIPathPlannerVehicleState_00453b07:
-        MOV edx, dword ptr [esp + 0x14]
-    SetAIPathPlannerVehicleState_00453b0b:
-        MOV dword ptr [esi + 0xfb8], eax
-    SetAIPathPlannerVehicleState_00453b11:
-        MOV dword ptr [esi + 0xfc0], edx
-    SetAIPathPlannerVehicleState_00453b17:
-        CMP dword ptr [ebp + 0x24], 0
-    SetAIPathPlannerVehicleState_00453b1b:
-        JE SetAIPathPlannerVehicleState_00453b35
-    SetAIPathPlannerVehicleState_00453b1d:
-        MOV eax, dword ptr [ebp + 0x2c]
-    SetAIPathPlannerVehicleState_00453b20:
-        MOV dword ptr [esi + 0xfc4], eax
-    SetAIPathPlannerVehicleState_00453b26:
-        MOV dword ptr [esi + 0xfc8], 0xffffffff
-    SetAIPathPlannerVehicleState_00453b30:
-        POP ebp
-    SetAIPathPlannerVehicleState_00453b31:
-        POP esi
-    SetAIPathPlannerVehicleState_00453b32:
-        RET 0xc
-    SetAIPathPlannerVehicleState_00453b35:
-        MOV eax, dword ptr [esp + 0x10]
-    SetAIPathPlannerVehicleState_00453b39:
-        MOV ecx, ebp
-    SetAIPathPlannerVehicleState_00453b3b:
-        MOV dword ptr [esi + 0xfc4], eax
-    SetAIPathPlannerVehicleState_00453b41:
-        MOV edx, dword ptr [ebp]
-    SetAIPathPlannerVehicleState_00453b44:
-        CALL dword ptr [edx + 0x30]
-    SetAIPathPlannerVehicleState_00453b47:
-        MOV dword ptr [esi + 0xfc8], eax
-    SetAIPathPlannerVehicleState_00453b4d:
-        POP ebp
-    SetAIPathPlannerVehicleState_00453b4e:
-        POP esi
-    SetAIPathPlannerVehicleState_00453b4f:
-        RET 0xc
-    }
-}
 __declspec(naked) std::uint32_t __fastcall WriteAIPathIntersection(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float, const float*, const NativeScoreTransform*, const float*) { //00454728
     __asm {
     WriteAIPathIntersection_00454728:
@@ -939,977 +896,27 @@ __declspec(naked) std::uint32_t __fastcall WriteAIPathIntersection(NativeAIPathP
         JMP WriteAIPathIntersection_004549f8
     }
 }
-__declspec(naked) NativeAIPathInterval* __stdcall WriteAIPathInterval(NativeAIPathInterval*, float, float) { //00454b48
-    __asm {
-    WriteAIPathInterval_00454b48:
-        SUB esp, 0x18
-    WriteAIPathInterval_00454b4b:
-        MOV ecx, dword ptr [esp + 0x1c]
-    WriteAIPathInterval_00454b4f:
-        FLD dword ptr [esp + 0x20]
-    WriteAIPathInterval_00454b53:
-        FLD dword ptr [esp + 0x24]
-    WriteAIPathInterval_00454b57:
-        FLD dword ptr [aiplannerLiteral_008fa300]
-    WriteAIPathInterval_00454b5d:
-        FLD dword ptr [aiplannerLiteral_008fa2b4]
-    WriteAIPathInterval_00454b63:
-        FADD st(0), st(3)
-    WriteAIPathInterval_00454b65:
-        FSUB st(0), st(2)
-    WriteAIPathInterval_00454b67:
-        FDIV st(0), st(1)
-    WriteAIPathInterval_00454b69:
-        FNSTCW word ptr [esp]
-    WriteAIPathInterval_00454b6c:
-        MOVZX eax, word ptr [esp]
-    WriteAIPathInterval_00454b70:
-        AND eax, 0xfffff3ff
-    WriteAIPathInterval_00454b75:
-        OR eax, 0x400
-    WriteAIPathInterval_00454b7a:
-        MOV dword ptr [esp + 8], eax
-    WriteAIPathInterval_00454b7e:
-        FLDCW word ptr [esp + 8]
-    WriteAIPathInterval_00454b82:
-        FRNDINT
-    WriteAIPathInterval_00454b84:
-        FLDCW word ptr [esp]
-    WriteAIPathInterval_00454b87:
-        FLD dword ptr [aiplannerLiteral_008fa2b8]
-    WriteAIPathInterval_00454b8d:
-        FADDP st(4), st(0)
-    WriteAIPathInterval_00454b8f:
-        FXCH st(2)
-    WriteAIPathInterval_00454b91:
-        FADDP st(3), st(0)
-    WriteAIPathInterval_00454b93:
-        FDIVP st(2), st(0)
-    WriteAIPathInterval_00454b95:
-        FXCH st(1)
-    WriteAIPathInterval_00454b97:
-        FCHS
-    WriteAIPathInterval_00454b99:
-        FNSTCW word ptr [esp]
-    WriteAIPathInterval_00454b9c:
-        MOVZX eax, word ptr [esp]
-    WriteAIPathInterval_00454ba0:
-        AND eax, 0xfffff3ff
-    WriteAIPathInterval_00454ba5:
-        OR eax, 0x400
-    WriteAIPathInterval_00454baa:
-        MOV dword ptr [esp + 8], eax
-    WriteAIPathInterval_00454bae:
-        FLDCW word ptr [esp + 8]
-    WriteAIPathInterval_00454bb2:
-        FRNDINT
-    WriteAIPathInterval_00454bb4:
-        FLDCW word ptr [esp]
-    WriteAIPathInterval_00454bb7:
-        FCHS
-    WriteAIPathInterval_00454bb9:
-        FLD dword ptr [aiplannerLiteral_008fa2bc]
-    WriteAIPathInterval_00454bbf:
-        FADD st(2), st(0)
-    WriteAIPathInterval_00454bc1:
-        FADDP st(1), st(0)
-    WriteAIPathInterval_00454bc3:
-        FXCH st(1)
-    WriteAIPathInterval_00454bc5:
-        FNSTCW word ptr [esp]
-    WriteAIPathInterval_00454bc8:
-        MOVZX eax, word ptr [esp]
-    WriteAIPathInterval_00454bcc:
-        OR eax, 0xc00
-    WriteAIPathInterval_00454bd1:
-        MOV dword ptr [esp + 8], eax
-    WriteAIPathInterval_00454bd5:
-        FLDCW word ptr [esp + 8]
-    WriteAIPathInterval_00454bd9:
-        FISTP dword ptr [esp + 0x10]
-    WriteAIPathInterval_00454bdd:
-        FLDCW word ptr [esp]
-    WriteAIPathInterval_00454be0:
-        MOV edx, dword ptr [esp + 0x10]
-    WriteAIPathInterval_00454be4:
-        FNSTCW word ptr [esp]
-    WriteAIPathInterval_00454be7:
-        MOVZX eax, word ptr [esp]
-    WriteAIPathInterval_00454beb:
-        OR eax, 0xc00
-    WriteAIPathInterval_00454bf0:
-        MOV dword ptr [esp + 8], eax
-    WriteAIPathInterval_00454bf4:
-        FLDCW word ptr [esp + 8]
-    WriteAIPathInterval_00454bf8:
-        FISTP dword ptr [esp + 0x10]
-    WriteAIPathInterval_00454bfc:
-        FLDCW word ptr [esp]
-    WriteAIPathInterval_00454bff:
-        MOV eax, dword ptr [esp + 0x10]
-    WriteAIPathInterval_00454c03:
-        TEST edx, edx
-    WriteAIPathInterval_00454c05:
-        MOV dword ptr [ecx], edx
-    WriteAIPathInterval_00454c07:
-        MOV dword ptr [ecx + 4], eax
-    WriteAIPathInterval_00454c0a:
-        JL WriteAIPathInterval_00454c23
-    WriteAIPathInterval_00454c0c:
-        MOV eax, dword ptr [ecx + 4]
-    WriteAIPathInterval_00454c0f:
-        CMP eax, 0x64
-    WriteAIPathInterval_00454c12:
-        JL WriteAIPathInterval_00454c1b
-    WriteAIPathInterval_00454c14:
-        MOV dword ptr [ecx + 4], 0x63
-    WriteAIPathInterval_00454c1b:
-        MOV eax, ecx
-    WriteAIPathInterval_00454c1d:
-        ADD esp, 0x18
-    WriteAIPathInterval_00454c20:
-        RET 0xc
-    WriteAIPathInterval_00454c23:
-        MOV dword ptr [ecx], 0
-    WriteAIPathInterval_00454c29:
-        JMP WriteAIPathInterval_00454c0c
+std::int32_t __fastcall FindAIPathObstruction(NativeAIPathPlanner* planner, void*, int index,
+        int position, int step, int road, int limit) {
+    const float lateral = float((index - 50) * 0.3f);
+    const int stride = step < 0 ? -step : step;
+    if (!stride) return limit;
+    const auto* owner = planner->owner;
+    const int length = int(owner->path ? owner->path->length : aiTrackLength(aiRoadRegistry(), nullptr, road));
+    for (int travelled = 0; travelled <= limit / stride; travelled += stride) {
+        position += step;
+        if (position >= length) position = length - 1;
+        else if (position < 0) position = 0;
+        if (owner->path) {
+            NativeCarPathWidth width;
+            WriteGameCarPathWidth(owner->path, nullptr, &width, owner->roadSegment, owner->pathParameter);
+            if (lateral < width.first || lateral > width.second) return travelled;
+        } else {
+            const auto* width = aiRoadCurve(aiRoadRegistry(), nullptr, float(position), road);
+            if (lateral < width->first || lateral > width->second) return travelled;
+        }
     }
-}
-__declspec(naked) void __fastcall ApplyAIPathPenalty(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float, float, float, float) { //00454c2c
-    __asm {
-    ApplyAIPathPenalty_00454c2c:
-        PUSH ebx
-    ApplyAIPathPenalty_00454c2d:
-        SUB esp, 0x10
-    ApplyAIPathPenalty_00454c30:
-        MOV edx, ecx
-    ApplyAIPathPenalty_00454c32:
-        MOV eax, dword ptr [esp + 0x18]
-    ApplyAIPathPenalty_00454c36:
-        FLD dword ptr [esp + 0x1c]
-    ApplyAIPathPenalty_00454c3a:
-        MOV ebx, dword ptr [eax + 4]
-    ApplyAIPathPenalty_00454c3d:
-        MOV ecx, dword ptr [eax]
-    ApplyAIPathPenalty_00454c3f:
-        CMP ecx, ebx
-    ApplyAIPathPenalty_00454c41:
-        JG ApplyAIPathPenalty_00454dd3
-    ApplyAIPathPenalty_00454c47:
-        FLD st(0)
-    ApplyAIPathPenalty_00454c49:
-        FLD dword ptr [aiplannerLiteral_008fa2c0]
-    ApplyAIPathPenalty_00454c4f:
-        FCOM st(2)
-    ApplyAIPathPenalty_00454c51:
-        FNSTSW ax
-    ApplyAIPathPenalty_00454c53:
-        SAHF
-    ApplyAIPathPenalty_00454c54:
-        JBE ApplyAIPathPenalty_00454c60
-    ApplyAIPathPenalty_00454c56:
-        FSTP st(1)
-    ApplyAIPathPenalty_00454c58:
-        FLD dword ptr [esp + 0x28]
-    ApplyAIPathPenalty_00454c5c:
-        FADD st(0), st(2)
-    ApplyAIPathPenalty_00454c5e:
-        FXCH st(1)
-    ApplyAIPathPenalty_00454c60:
-        FCOM st(2)
-    ApplyAIPathPenalty_00454c62:
-        FNSTSW ax
-    ApplyAIPathPenalty_00454c64:
-        SAHF
-    ApplyAIPathPenalty_00454c65:
-        JAE ApplyAIPathPenalty_00454c6d
-    ApplyAIPathPenalty_00454c67:
-        FLD dword ptr [esp + 0x28]
-    ApplyAIPathPenalty_00454c6b:
-        FSUBP st(3), st(0)
-    ApplyAIPathPenalty_00454c6d:
-        MOV dword ptr [esp + 0xc], ecx
-    ApplyAIPathPenalty_00454c71:
-        FCOMP st(1)
-    ApplyAIPathPenalty_00454c73:
-        FNSTSW ax
-    ApplyAIPathPenalty_00454c75:
-        SAHF
-    ApplyAIPathPenalty_00454c76:
-        MOV ecx, 1
-    ApplyAIPathPenalty_00454c7b:
-        MOV eax, 0
-    ApplyAIPathPenalty_00454c80:
-        JBE ApplyAIPathPenalty_00454c84
-    ApplyAIPathPenalty_00454c82:
-        MOV ecx, eax
-    ApplyAIPathPenalty_00454c84:
-        MOVZX ecx, cl
-    ApplyAIPathPenalty_00454c87:
-        TEST ecx, ecx
-    ApplyAIPathPenalty_00454c89:
-        MOV ecx, dword ptr [esp + 0xc]
-    ApplyAIPathPenalty_00454c8d:
-        JE ApplyAIPathPenalty_00454c9d
-    ApplyAIPathPenalty_00454c8f:
-        MOV eax, dword ptr [edx + 0xfcc]
-    ApplyAIPathPenalty_00454c95:
-        TEST al, 1
-    ApplyAIPathPenalty_00454c97:
-        JNE ApplyAIPathPenalty_00454cb6
-    ApplyAIPathPenalty_00454c99:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454c9b:
-        JMP ApplyAIPathPenalty_00454ca5
-    ApplyAIPathPenalty_00454c9d:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454c9f:
-        MOV eax, dword ptr [edx + 0xfcc]
-    ApplyAIPathPenalty_00454ca5:
-        TEST al, 2
-    ApplyAIPathPenalty_00454ca7:
-        JNE ApplyAIPathPenalty_00454d44
-    ApplyAIPathPenalty_00454cad:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454caf:
-        ADD esp, 0x10
-    ApplyAIPathPenalty_00454cb2:
-        POP ebx
-    ApplyAIPathPenalty_00454cb3:
-        RET 0x14
-    ApplyAIPathPenalty_00454cb6:
-        FSTP st(1)
-    ApplyAIPathPenalty_00454cb8:
-        CMP ecx, ebx
-    ApplyAIPathPenalty_00454cba:
-        JG ApplyAIPathPenalty_00454dda
-    ApplyAIPathPenalty_00454cc0:
-        LEA eax, [ecx + ecx*4]
-    ApplyAIPathPenalty_00454cc3:
-        ADD eax, eax
-    ApplyAIPathPenalty_00454cc5:
-        ADD eax, eax
-    ApplyAIPathPenalty_00454cc7:
-        LEA edx, [edx + eax + 8]
-    ApplyAIPathPenalty_00454ccb:
-        MOV ebx, dword ptr [esp + 0x24]
-    ApplyAIPathPenalty_00454ccf:
-        MOV dword ptr [esp + 8], esi
-    ApplyAIPathPenalty_00454cd3:
-        MOV esi, dword ptr [esp + 0x18]
-    ApplyAIPathPenalty_00454cd7:
-        MOV dword ptr [esp + 4], edi
-    ApplyAIPathPenalty_00454cdb:
-        MOV dword ptr [esp], ebp
-    ApplyAIPathPenalty_00454cde:
-        MOV ebp, dword ptr [esp + 0x20]
-    ApplyAIPathPenalty_00454ce2:
-        FCOM dword ptr [edx]
-    ApplyAIPathPenalty_00454ce4:
-        FNSTSW ax
-    ApplyAIPathPenalty_00454ce6:
-        SAHF
-    ApplyAIPathPenalty_00454ce7:
-        JB ApplyAIPathPenalty_00454cf2
-    ApplyAIPathPenalty_00454ce9:
-        MOV dword ptr [edx + 0x10], 0
-    ApplyAIPathPenalty_00454cf0:
-        JMP ApplyAIPathPenalty_00454d22
-    ApplyAIPathPenalty_00454cf2:
-        FST dword ptr [edx]
-    ApplyAIPathPenalty_00454cf4:
-        MOV dword ptr [edx + 4], ebx
-    ApplyAIPathPenalty_00454cf7:
-        MOV edi, dword ptr [esi]
-    ApplyAIPathPenalty_00454cf9:
-        ADD edi, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454cfc:
-        MOV eax, edi
-    ApplyAIPathPenalty_00454cfe:
-        SHR eax, 0x1f
-    ApplyAIPathPenalty_00454d01:
-        ADD edi, eax
-    ApplyAIPathPenalty_00454d03:
-        SAR edi, 1
-    ApplyAIPathPenalty_00454d05:
-        MOV dword ptr [edx + 8], edi
-    ApplyAIPathPenalty_00454d08:
-        MOV edi, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454d0b:
-        SUB edi, dword ptr [esi]
-    ApplyAIPathPenalty_00454d0d:
-        MOV eax, edi
-    ApplyAIPathPenalty_00454d0f:
-        SHR eax, 0x1f
-    ApplyAIPathPenalty_00454d12:
-        ADD edi, eax
-    ApplyAIPathPenalty_00454d14:
-        SAR edi, 1
-    ApplyAIPathPenalty_00454d16:
-        TEST ebp, ebp
-    ApplyAIPathPenalty_00454d18:
-        MOV dword ptr [edx + 0xc], edi
-    ApplyAIPathPenalty_00454d1b:
-        JE ApplyAIPathPenalty_00454d3d
-    ApplyAIPathPenalty_00454d1d:
-        MOV eax, ebp
-    ApplyAIPathPenalty_00454d1f:
-        MOV dword ptr [edx + 0x10], eax
-    ApplyAIPathPenalty_00454d22:
-        ADD edx, 0x14
-    ApplyAIPathPenalty_00454d25:
-        INC ecx
-    ApplyAIPathPenalty_00454d26:
-        CMP ecx, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454d29:
-        JLE ApplyAIPathPenalty_00454ce2
-    ApplyAIPathPenalty_00454d2b:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454d2d:
-        MOV esi, dword ptr [esp + 8]
-    ApplyAIPathPenalty_00454d31:
-        MOV edi, dword ptr [esp + 4]
-    ApplyAIPathPenalty_00454d35:
-        MOV ebp, dword ptr [esp]
-    ApplyAIPathPenalty_00454d38:
-        JMP ApplyAIPathPenalty_00454caf
-    ApplyAIPathPenalty_00454d3d:
-        MOV eax, 0xffffffff
-    ApplyAIPathPenalty_00454d42:
-        JMP ApplyAIPathPenalty_00454d1f
-    ApplyAIPathPenalty_00454d44:
-        CMP ecx, ebx
-    ApplyAIPathPenalty_00454d46:
-        JG ApplyAIPathPenalty_00454de1
-    ApplyAIPathPenalty_00454d4c:
-        LEA eax, [ecx + ecx*4]
-    ApplyAIPathPenalty_00454d4f:
-        ADD eax, eax
-    ApplyAIPathPenalty_00454d51:
-        ADD eax, eax
-    ApplyAIPathPenalty_00454d53:
-        LEA edx, [edx + eax + 0x7d8]
-    ApplyAIPathPenalty_00454d5a:
-        MOV ebx, dword ptr [esp + 0x24]
-    ApplyAIPathPenalty_00454d5e:
-        MOV dword ptr [esp + 8], esi
-    ApplyAIPathPenalty_00454d62:
-        MOV esi, dword ptr [esp + 0x18]
-    ApplyAIPathPenalty_00454d66:
-        MOV dword ptr [esp + 4], edi
-    ApplyAIPathPenalty_00454d6a:
-        MOV dword ptr [esp], ebp
-    ApplyAIPathPenalty_00454d6d:
-        MOV ebp, dword ptr [esp + 0x20]
-    ApplyAIPathPenalty_00454d71:
-        FCOM dword ptr [edx]
-    ApplyAIPathPenalty_00454d73:
-        FNSTSW ax
-    ApplyAIPathPenalty_00454d75:
-        SAHF
-    ApplyAIPathPenalty_00454d76:
-        JA ApplyAIPathPenalty_00454d81
-    ApplyAIPathPenalty_00454d78:
-        MOV dword ptr [edx + 0x10], 0
-    ApplyAIPathPenalty_00454d7f:
-        JMP ApplyAIPathPenalty_00454db1
-    ApplyAIPathPenalty_00454d81:
-        FST dword ptr [edx]
-    ApplyAIPathPenalty_00454d83:
-        MOV dword ptr [edx + 4], ebx
-    ApplyAIPathPenalty_00454d86:
-        MOV edi, dword ptr [esi]
-    ApplyAIPathPenalty_00454d88:
-        ADD edi, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454d8b:
-        MOV eax, edi
-    ApplyAIPathPenalty_00454d8d:
-        SHR eax, 0x1f
-    ApplyAIPathPenalty_00454d90:
-        ADD edi, eax
-    ApplyAIPathPenalty_00454d92:
-        SAR edi, 1
-    ApplyAIPathPenalty_00454d94:
-        MOV dword ptr [edx + 8], edi
-    ApplyAIPathPenalty_00454d97:
-        MOV edi, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454d9a:
-        SUB edi, dword ptr [esi]
-    ApplyAIPathPenalty_00454d9c:
-        MOV eax, edi
-    ApplyAIPathPenalty_00454d9e:
-        SHR eax, 0x1f
-    ApplyAIPathPenalty_00454da1:
-        ADD edi, eax
-    ApplyAIPathPenalty_00454da3:
-        SAR edi, 1
-    ApplyAIPathPenalty_00454da5:
-        TEST ebp, ebp
-    ApplyAIPathPenalty_00454da7:
-        MOV dword ptr [edx + 0xc], edi
-    ApplyAIPathPenalty_00454daa:
-        JE ApplyAIPathPenalty_00454dcc
-    ApplyAIPathPenalty_00454dac:
-        MOV eax, ebp
-    ApplyAIPathPenalty_00454dae:
-        MOV dword ptr [edx + 0x10], eax
-    ApplyAIPathPenalty_00454db1:
-        ADD edx, 0x14
-    ApplyAIPathPenalty_00454db4:
-        INC ecx
-    ApplyAIPathPenalty_00454db5:
-        CMP ecx, dword ptr [esi + 4]
-    ApplyAIPathPenalty_00454db8:
-        JLE ApplyAIPathPenalty_00454d71
-    ApplyAIPathPenalty_00454dba:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454dbc:
-        MOV esi, dword ptr [esp + 8]
-    ApplyAIPathPenalty_00454dc0:
-        MOV edi, dword ptr [esp + 4]
-    ApplyAIPathPenalty_00454dc4:
-        MOV ebp, dword ptr [esp]
-    ApplyAIPathPenalty_00454dc7:
-        JMP ApplyAIPathPenalty_00454caf
-    ApplyAIPathPenalty_00454dcc:
-        MOV eax, 0xffffffff
-    ApplyAIPathPenalty_00454dd1:
-        JMP ApplyAIPathPenalty_00454dae
-    ApplyAIPathPenalty_00454dd3:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454dd5:
-        JMP ApplyAIPathPenalty_00454caf
-    ApplyAIPathPenalty_00454dda:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454ddc:
-        JMP ApplyAIPathPenalty_00454caf
-    ApplyAIPathPenalty_00454de1:
-        FSTP st(0)
-    ApplyAIPathPenalty_00454de3:
-        JMP ApplyAIPathPenalty_00454caf
-    }
-}
-__declspec(naked) std::uint32_t __fastcall ChooseAIPathPlannerTarget(NativeAIPathPlanner*, void*, float*, float*) { //00454de8
-    __asm {
-    ChooseAIPathPlannerTarget_00454de8:
-        MOV ecx, dword ptr [ecx + 0xfd0]
-    ChooseAIPathPlannerTarget_00454dee:
-        MOV eax, dword ptr [ecx]
-    ChooseAIPathPlannerTarget_00454df0:
-        PUSH dword ptr [esp + 8]
-    ChooseAIPathPlannerTarget_00454df4:
-        PUSH dword ptr [esp + 8]
-    ChooseAIPathPlannerTarget_00454df8:
-        CALL dword ptr [eax + 4]
-    ChooseAIPathPlannerTarget_00454dfb:
-        RET 8
-    }
-}
-__declspec(naked) std::int32_t __fastcall FindAIPathObstruction(NativeAIPathPlanner*, void*, std::int32_t, float, std::int32_t, float, std::int32_t) { //00455fec
-    __asm {
-    FindAIPathObstruction_00455fec:
-        PUSH edi
-    FindAIPathObstruction_00455fed:
-        PUSH esi
-    FindAIPathObstruction_00455fee:
-        PUSH ebp
-    FindAIPathObstruction_00455fef:
-        PUSH ebx
-    FindAIPathObstruction_00455ff0:
-        SUB esp, 0x3c
-    FindAIPathObstruction_00455ff3:
-        MOV edi, ecx
-    FindAIPathObstruction_00455ff5:
-        MOV eax, dword ptr [esp + 0x50]
-    FindAIPathObstruction_00455ff9:
-        MOV ebx, dword ptr [esp + 0x54]
-    FindAIPathObstruction_00455ffd:
-        MOV esi, dword ptr [esp + 0x58]
-    FindAIPathObstruction_00456001:
-        MOV ebp, dword ptr [esp + 0x5c]
-    FindAIPathObstruction_00456005:
-        LEA eax, [eax - 0x32]
-    FindAIPathObstruction_00456008:
-        MOV dword ptr [esp + 8], eax
-    FindAIPathObstruction_0045600c:
-        FILD dword ptr [esp + 8]
-    FindAIPathObstruction_00456010:
-        FMUL dword ptr [aiplannerLiteral_008fa300]
-    FindAIPathObstruction_00456016:
-        FSTP dword ptr [esp + 0x30]
-    FindAIPathObstruction_0045601a:
-        FILD dword ptr [esp + 0x58]
-    FindAIPathObstruction_0045601e:
-        FABS
-    FindAIPathObstruction_00456020:
-        FNSTCW word ptr [esp + 0x10]
-    FindAIPathObstruction_00456024:
-        MOVZX eax, word ptr [esp + 0x10]
-    FindAIPathObstruction_00456029:
-        OR eax, 0xc00
-    FindAIPathObstruction_0045602e:
-        MOV dword ptr [esp + 0x18], eax
-    FindAIPathObstruction_00456032:
-        FLDCW word ptr [esp + 0x18]
-    FindAIPathObstruction_00456036:
-        FISTP dword ptr [esp + 0x20]
-    FindAIPathObstruction_0045603a:
-        FLDCW word ptr [esp + 0x10]
-    FindAIPathObstruction_0045603e:
-        MOV ecx, dword ptr [esp + 0x20]
-    FindAIPathObstruction_00456042:
-        MOV eax, dword ptr [esp + 0x60]
-    FindAIPathObstruction_00456046:
-        MOV dword ptr [esp + 0x34], ecx
-    FindAIPathObstruction_0045604a:
-        CDQ
-    FindAIPathObstruction_0045604b:
-        IDIV ecx
-    FindAIPathObstruction_0045604d:
-        MOV dword ptr [esp + 0x38], eax
-    FindAIPathObstruction_00456051:
-        MOV eax, dword ptr [edi + 0xfbc]
-    FindAIPathObstruction_00456057:
-        MOV eax, dword ptr [eax + 0x24]
-    FindAIPathObstruction_0045605a:
-        TEST eax, eax
-    FindAIPathObstruction_0045605c:
-        JE FindAIPathObstruction_00456164
-    FindAIPathObstruction_00456062:
-        FLD dword ptr [eax + 0x20]
-    FindAIPathObstruction_00456065:
-        MOV ecx, dword ptr [esp + 0x38]
-    FindAIPathObstruction_00456069:
-        FNSTCW word ptr [esp + 0x10]
-    FindAIPathObstruction_0045606d:
-        MOVZX eax, word ptr [esp + 0x10]
-    FindAIPathObstruction_00456072:
-        OR eax, 0xc00
-    FindAIPathObstruction_00456077:
-        MOV dword ptr [esp + 0x18], eax
-    FindAIPathObstruction_0045607b:
-        FLDCW word ptr [esp + 0x18]
-    FindAIPathObstruction_0045607f:
-        FISTP dword ptr [esp + 0x20]
-    FindAIPathObstruction_00456083:
-        FLDCW word ptr [esp + 0x10]
-    FindAIPathObstruction_00456087:
-        MOV edx, dword ptr [esp + 0x20]
-    FindAIPathObstruction_0045608b:
-        XOR eax, eax
-    FindAIPathObstruction_0045608d:
-        TEST ecx, ecx
-    FindAIPathObstruction_0045608f:
-        JL FindAIPathObstruction_004560eb
-    FindAIPathObstruction_00456091:
-        MOV ebp, eax
-    FindAIPathObstruction_00456093:
-        MOV esi, edx
-    FindAIPathObstruction_00456095:
-        ADD ebx, dword ptr [esp + 0x58]
-    FindAIPathObstruction_00456099:
-        CMP ebx, esi
-    FindAIPathObstruction_0045609b:
-        JL FindAIPathObstruction_004560a2
-    FindAIPathObstruction_0045609d:
-        LEA ebx, [esi - 1]
-    FindAIPathObstruction_004560a0:
-        JMP FindAIPathObstruction_004560aa
-    FindAIPathObstruction_004560a2:
-        XOR eax, eax
-    FindAIPathObstruction_004560a4:
-        TEST ebx, ebx
-    FindAIPathObstruction_004560a6:
-        JGE FindAIPathObstruction_004560aa
-    FindAIPathObstruction_004560a8:
-        MOV ebx, eax
-    FindAIPathObstruction_004560aa:
-        MOV eax, dword ptr [edi + 0xfbc]
-    FindAIPathObstruction_004560b0:
-        MOV ecx, dword ptr [eax + 0x24]
-    FindAIPathObstruction_004560b3:
-        TEST ecx, ecx
-    FindAIPathObstruction_004560b5:
-        JE FindAIPathObstruction_00456111
-    FindAIPathObstruction_004560b7:
-        LEA edx, [esp]
-    FindAIPathObstruction_004560ba:
-        PUSH dword ptr [eax + 0x2c]
-    FindAIPathObstruction_004560bd:
-        PUSH dword ptr [eax + 0x28]
-    FindAIPathObstruction_004560c0:
-        PUSH edx
-    FindAIPathObstruction_004560c1:
-        CALL WriteGameCarPathWidth
-    FindAIPathObstruction_004560c6:
-        FLD dword ptr [esp + 0x30]
-    FindAIPathObstruction_004560ca:
-        FCOMP dword ptr [esp]
-    FindAIPathObstruction_004560cd:
-        FNSTSW ax
-    FindAIPathObstruction_004560cf:
-        SAHF
-    FindAIPathObstruction_004560d0:
-        JB FindAIPathObstruction_00456105
-    FindAIPathObstruction_004560d2:
-        FLD dword ptr [esp + 0x30]
-    FindAIPathObstruction_004560d6:
-        FCOMP dword ptr [esp + 4]
-    FindAIPathObstruction_004560da:
-        FNSTSW ax
-    FindAIPathObstruction_004560dc:
-        SAHF
-    FindAIPathObstruction_004560dd:
-        JA FindAIPathObstruction_004560f9
-    FindAIPathObstruction_004560df:
-        ADD ebp, dword ptr [esp + 0x34]
-    FindAIPathObstruction_004560e3:
-        MOV eax, dword ptr [esp + 0x38]
-    FindAIPathObstruction_004560e7:
-        CMP ebp, eax
-    FindAIPathObstruction_004560e9:
-        JLE FindAIPathObstruction_00456095
-    FindAIPathObstruction_004560eb:
-        MOV eax, dword ptr [esp + 0x60]
-    FindAIPathObstruction_004560ef:
-        ADD esp, 0x3c
-    FindAIPathObstruction_004560f2:
-        POP ebx
-    FindAIPathObstruction_004560f3:
-        POP ebp
-    FindAIPathObstruction_004560f4:
-        POP esi
-    FindAIPathObstruction_004560f5:
-        POP edi
-    FindAIPathObstruction_004560f6:
-        RET 0x14
-    FindAIPathObstruction_004560f9:
-        MOV eax, ebp
-    FindAIPathObstruction_004560fb:
-        ADD esp, 0x3c
-    FindAIPathObstruction_004560fe:
-        POP ebx
-    FindAIPathObstruction_004560ff:
-        POP ebp
-    FindAIPathObstruction_00456100:
-        POP esi
-    FindAIPathObstruction_00456101:
-        POP edi
-    FindAIPathObstruction_00456102:
-        RET 0x14
-    FindAIPathObstruction_00456105:
-        MOV eax, ebp
-    FindAIPathObstruction_00456107:
-        ADD esp, 0x3c
-    FindAIPathObstruction_0045610a:
-        POP ebx
-    FindAIPathObstruction_0045610b:
-        POP ebp
-    FindAIPathObstruction_0045610c:
-        POP esi
-    FindAIPathObstruction_0045610d:
-        POP edi
-    FindAIPathObstruction_0045610e:
-        RET 0x14
-    FindAIPathObstruction_00456111:
-        CALL aiRoadRegistry
-    FindAIPathObstruction_00456116:
-        MOV ecx, eax
-    FindAIPathObstruction_00456118:
-        ADD esp, -8
-    FindAIPathObstruction_0045611b:
-        MOV eax, dword ptr [esp + 0x64]
-    FindAIPathObstruction_0045611f:
-        MOV dword ptr [esp + 0x30], ebx
-    FindAIPathObstruction_00456123:
-        FILD dword ptr [esp + 0x30]
-    FindAIPathObstruction_00456127:
-        FSTP dword ptr [esp]
-    FindAIPathObstruction_0045612a:
-        MOV dword ptr [esp + 4], eax
-    FindAIPathObstruction_0045612e:
-        CALL aiRoadCurve
-    FindAIPathObstruction_00456133:
-        MOV edx, eax
-    FindAIPathObstruction_00456135:
-        FLD dword ptr [esp + 0x30]
-    FindAIPathObstruction_00456139:
-        FCOMP dword ptr [edx]
-    FindAIPathObstruction_0045613b:
-        FNSTSW ax
-    FindAIPathObstruction_0045613d:
-        SAHF
-    FindAIPathObstruction_0045613e:
-        JB FindAIPathObstruction_00456158
-    FindAIPathObstruction_00456140:
-        FLD dword ptr [esp + 0x30]
-    FindAIPathObstruction_00456144:
-        FCOMP dword ptr [edx + 4]
-    FindAIPathObstruction_00456147:
-        FNSTSW ax
-    FindAIPathObstruction_00456149:
-        SAHF
-    FindAIPathObstruction_0045614a:
-        JBE FindAIPathObstruction_004560df
-    FindAIPathObstruction_0045614c:
-        MOV eax, ebp
-    FindAIPathObstruction_0045614e:
-        ADD esp, 0x3c
-    FindAIPathObstruction_00456151:
-        POP ebx
-    FindAIPathObstruction_00456152:
-        POP ebp
-    FindAIPathObstruction_00456153:
-        POP esi
-    FindAIPathObstruction_00456154:
-        POP edi
-    FindAIPathObstruction_00456155:
-        RET 0x14
-    FindAIPathObstruction_00456158:
-        MOV eax, ebp
-    FindAIPathObstruction_0045615a:
-        ADD esp, 0x3c
-    FindAIPathObstruction_0045615d:
-        POP ebx
-    FindAIPathObstruction_0045615e:
-        POP ebp
-    FindAIPathObstruction_0045615f:
-        POP esi
-    FindAIPathObstruction_00456160:
-        POP edi
-    FindAIPathObstruction_00456161:
-        RET 0x14
-    FindAIPathObstruction_00456164:
-        CALL aiRoadRegistry
-    FindAIPathObstruction_00456169:
-        PUSH ebp
-    FindAIPathObstruction_0045616a:
-        MOV ecx, eax
-    FindAIPathObstruction_0045616c:
-        CALL aiTrackLength
-    FindAIPathObstruction_00456171:
-        JMP FindAIPathObstruction_00456065
-    }
-}
-__declspec(naked) std::uint32_t __fastcall AIPathCallbackMinimum(NativeAIPathCallback*, void*, float, float*) { //00455738
-    __asm {
-    AIPathCallbackMinimum_00455738:
-        PUSH ebp
-    AIPathCallbackMinimum_00455739:
-        SUB esp, 0x1c
-    AIPathCallbackMinimum_0045573c:
-        MOV ebp, ecx
-    AIPathCallbackMinimum_0045573e:
-        MOV ecx, dword ptr [ebp + 4]
-    AIPathCallbackMinimum_00455741:
-        LEA eax, [esp]
-    AIPathCallbackMinimum_00455744:
-        PUSH dword ptr [ecx + 0xfb4]
-    AIPathCallbackMinimum_0045574a:
-        PUSH dword ptr [esp + 0x28]
-    AIPathCallbackMinimum_0045574e:
-        PUSH eax
-    AIPathCallbackMinimum_0045574f:
-        CALL WriteAIPathInterval
-    AIPathCallbackMinimum_00455754:
-        MOV eax, dword ptr [ebp + 4]
-    AIPathCallbackMinimum_00455757:
-        MOV edx, dword ptr [esp + 4]
-    AIPathCallbackMinimum_0045575b:
-        TEST edx, edx
-    AIPathCallbackMinimum_0045575d:
-        JL AIPathCallbackMinimum_00455843
-    AIPathCallbackMinimum_00455763:
-        MOV ecx, dword ptr [esp]
-    AIPathCallbackMinimum_00455766:
-        CMP ecx, 0x64
-    AIPathCallbackMinimum_00455769:
-        JGE AIPathCallbackMinimum_00455843
-    AIPathCallbackMinimum_0045576f:
-        FILD dword ptr [eax]
-    AIPathCallbackMinimum_00455771:
-        CMP ecx, edx
-    AIPathCallbackMinimum_00455773:
-        JG AIPathCallbackMinimum_00455849
-    AIPathCallbackMinimum_00455779:
-        MOV dword ptr [esp + 0x10], ebx
-    AIPathCallbackMinimum_0045577d:
-        MOV ebx, eax
-    AIPathCallbackMinimum_0045577f:
-        MOV dword ptr [esp + 0x14], esi
-    AIPathCallbackMinimum_00455783:
-        MOV dword ptr [esp + 0x18], edi
-    AIPathCallbackMinimum_00455787:
-        TEST ecx, ecx
-    AIPathCallbackMinimum_00455789:
-        JL AIPathCallbackMinimum_00455790
-    AIPathCallbackMinimum_0045578b:
-        CMP ecx, 0x64
-    AIPathCallbackMinimum_0045578e:
-        JL AIPathCallbackMinimum_004557a2
-    AIPathCallbackMinimum_00455790:
-        FLD dword ptr [aiplannerLiteral_008fa2d8]
-    AIPathCallbackMinimum_00455796:
-        LEA esi, [ecx + ecx*4]
-    AIPathCallbackMinimum_00455799:
-        ADD esi, esi
-    AIPathCallbackMinimum_0045579b:
-        ADD esi, esi
-    AIPathCallbackMinimum_0045579d:
-        LEA edi, [ebx + esi]
-    AIPathCallbackMinimum_004557a0:
-        JMP AIPathCallbackMinimum_004557b8
-    AIPathCallbackMinimum_004557a2:
-        LEA esi, [ecx + ecx*4]
-    AIPathCallbackMinimum_004557a5:
-        ADD esi, esi
-    AIPathCallbackMinimum_004557a7:
-        ADD esi, esi
-    AIPathCallbackMinimum_004557a9:
-        LEA edi, [ebx + esi]
-    AIPathCallbackMinimum_004557ac:
-        FLD dword ptr [edi + 0xc]
-    AIPathCallbackMinimum_004557af:
-        FMUL qword ptr [aiplannerLiteral_008fa268]
-    AIPathCallbackMinimum_004557b5:
-        FADD dword ptr [edi + 8]
-    AIPathCallbackMinimum_004557b8:
-        CMP dword ptr [esi + ebx + 0x18], 0
-    AIPathCallbackMinimum_004557bd:
-        JE AIPathCallbackMinimum_00455821
-    AIPathCallbackMinimum_004557bf:
-        FILD dword ptr [esi + ebx + 0x14]
-    AIPathCallbackMinimum_004557c3:
-        MOV esi, dword ptr [edi + 0x10]
-    AIPathCallbackMinimum_004557c6:
-        FSUB dword ptr [ebx + 0xfc0]
-    AIPathCallbackMinimum_004557cc:
-        FLD st(0)
-    AIPathCallbackMinimum_004557ce:
-        FILD dword ptr [edi + 0x10]
-    AIPathCallbackMinimum_004557d1:
-        FSUBR st(1), st(0)
-    AIPathCallbackMinimum_004557d3:
-        MOV dword ptr [esp + 8], ecx
-    AIPathCallbackMinimum_004557d7:
-        FILD dword ptr [esp + 8]
-    AIPathCallbackMinimum_004557db:
-        FCOM st(2)
-    AIPathCallbackMinimum_004557dd:
-        FXCH st(2)
-    AIPathCallbackMinimum_004557df:
-        FSTP st(0)
-    AIPathCallbackMinimum_004557e1:
-        FNSTSW ax
-    AIPathCallbackMinimum_004557e3:
-        SAHF
-    AIPathCallbackMinimum_004557e4:
-        JAE AIPathCallbackMinimum_004557f7
-    AIPathCallbackMinimum_004557e6:
-        FADD st(0), st(2)
-    AIPathCallbackMinimum_004557e8:
-        FCOM st(1)
-    AIPathCallbackMinimum_004557ea:
-        FNSTSW ax
-    AIPathCallbackMinimum_004557ec:
-        SAHF
-    AIPathCallbackMinimum_004557ed:
-        JAE AIPathCallbackMinimum_004557f7
-    AIPathCallbackMinimum_004557ef:
-        FSTP st(2)
-    AIPathCallbackMinimum_004557f1:
-        FSTP st(0)
-    AIPathCallbackMinimum_004557f3:
-        FSTP st(0)
-    AIPathCallbackMinimum_004557f5:
-        JMP AIPathCallbackMinimum_00455821
-    AIPathCallbackMinimum_004557f7:
-        FSTP st(3)
-    AIPathCallbackMinimum_004557f9:
-        FSTP st(2)
-    AIPathCallbackMinimum_004557fb:
-        FSTP st(1)
-    AIPathCallbackMinimum_004557fd:
-        FSTP st(0)
-    AIPathCallbackMinimum_004557ff:
-        TEST esi, esi
-    AIPathCallbackMinimum_00455801:
-        JL AIPathCallbackMinimum_00455808
-    AIPathCallbackMinimum_00455803:
-        CMP esi, 0x64
-    AIPathCallbackMinimum_00455806:
-        JL AIPathCallbackMinimum_00455810
-    AIPathCallbackMinimum_00455808:
-        FLD dword ptr [aiplannerLiteral_008fa2d8]
-    AIPathCallbackMinimum_0045580e:
-        JMP AIPathCallbackMinimum_00455821
-    AIPathCallbackMinimum_00455810:
-        LEA esi, [esi + esi*4]
-    AIPathCallbackMinimum_00455813:
-        FLD dword ptr [ebx + esi*4 + 0xc]
-    AIPathCallbackMinimum_00455817:
-        FMUL qword ptr [aiplannerLiteral_008fa268]
-    AIPathCallbackMinimum_0045581d:
-        FADD dword ptr [ebx + esi*4 + 8]
-    AIPathCallbackMinimum_00455821:
-        FCOM st(1)
-    AIPathCallbackMinimum_00455823:
-        FNSTSW ax
-    AIPathCallbackMinimum_00455825:
-        SAHF
-    AIPathCallbackMinimum_00455826:
-        JAE AIPathCallbackMinimum_0045582a
-    AIPathCallbackMinimum_00455828:
-        FST st(1)
-    AIPathCallbackMinimum_0045582a:
-        FSTP st(0)
-    AIPathCallbackMinimum_0045582c:
-        INC ecx
-    AIPathCallbackMinimum_0045582d:
-        CMP ecx, edx
-    AIPathCallbackMinimum_0045582f:
-        JLE AIPathCallbackMinimum_00455787
-    AIPathCallbackMinimum_00455835:
-        MOV ebx, dword ptr [esp + 0x10]
-    AIPathCallbackMinimum_00455839:
-        MOV esi, dword ptr [esp + 0x14]
-    AIPathCallbackMinimum_0045583d:
-        MOV edi, dword ptr [esp + 0x18]
-    AIPathCallbackMinimum_00455841:
-        JMP AIPathCallbackMinimum_00455849
-    AIPathCallbackMinimum_00455843:
-        FLD dword ptr [aiplannerLiteral_008fa2d8]
-    AIPathCallbackMinimum_00455849:
-        MOV edx, dword ptr [esp + 0x28]
-    AIPathCallbackMinimum_0045584d:
-        FST dword ptr [edx]
-    AIPathCallbackMinimum_0045584f:
-        MOV ecx, dword ptr [ebp + 4]
-    AIPathCallbackMinimum_00455852:
-        XOR ebp, ebp
-    AIPathCallbackMinimum_00455854:
-        FILD dword ptr [ecx]
-    AIPathCallbackMinimum_00455856:
-        FCOMPP
-    AIPathCallbackMinimum_00455858:
-        FNSTSW ax
-    AIPathCallbackMinimum_0045585a:
-        SAHF
-    AIPathCallbackMinimum_0045585b:
-        MOV eax, 1
-    AIPathCallbackMinimum_00455860:
-        JE AIPathCallbackMinimum_00455864
-    AIPathCallbackMinimum_00455862:
-        MOV eax, ebp
-    AIPathCallbackMinimum_00455864:
-        MOVZX eax, al
-    AIPathCallbackMinimum_00455867:
-        ADD esp, 0x1c
-    AIPathCallbackMinimum_0045586a:
-        POP ebp
-    AIPathCallbackMinimum_0045586b:
-        RET 8
-    }
+    return limit;
 }
 __declspec(naked) std::uint32_t __fastcall AIPathCallbackChoose(NativeAIPathCallback*, void*, float*, float*) { //00455870
     __asm {

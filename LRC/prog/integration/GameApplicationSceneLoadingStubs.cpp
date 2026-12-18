@@ -1,5 +1,6 @@
 #include "GameApplicationSceneLoadingCalls.h"
 #include "GameState.h"
+#include "GameRaceShockwave.h"
 #include "game/GameVehiclePhysicalRuntime.h"
 #include "game/GameVehicleFactoryEffects.h"
 #include "game/GameVehicleEffectServices.h"
@@ -53,14 +54,6 @@ const std::uintptr_t physicalExplosionCallbackMethods[4]={
     reinterpret_cast<std::uintptr_t>(&physicalExplosionCallbackUnused),
     reinterpret_cast<std::uintptr_t>(&physicalExplosionCallbackClass)};
 
-//Actual continuous00930f94..00930fcb storage consumed by original00462614.
-struct PhysicalShockwaveState {
-    NativeVehicleEffectEntity* entity;
-    std::int32_t amount;
-    float radius,velocity[2],color[4],colorDelta[4],downOffset;
-};
-static_assert(sizeof(PhysicalShockwaveState)==0x38);
-static_assert(offsetof(PhysicalShockwaveState,color)==0x14);
 static PhysicalShockwaveState* const physicalEffectsShockwaveStorage=
     &raceVinyls.get<PhysicalShockwaveState, 0x384>();
 #include "GamePhysicalSceneEffectConstants.inc"

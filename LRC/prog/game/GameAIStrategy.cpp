@@ -1,4 +1,7 @@
 #include "GameAIStrategy.h"
+#include "ScoreAffineTransform.h"
+#include "integration/GameState.h"
+#include "recovery/foundation.h"
 #include "GameAIStateCallbacks.h"
 #include "GameAIRoadMarkup.h"
 #include "GameAIBehavior.h"
@@ -15,6 +18,7 @@
 #include "memory/MathFloatSineCosine.h"
 #include "memory/MathCpuDispatch.h"
 #include <cstring>
+#include <cmath>
 #include <stdexcept>
 
 extern "C" int __cdecl _purecall();
@@ -22,22 +26,11 @@ extern "C" int __cdecl _purecall();
 namespace lrc::game {
 namespace {
 GameAIStrategyServices* activeStrategy = nullptr;
-float* strategyBrakeLookupStart = nullptr;
-float* strategyBrakeLookupEnd = nullptr;
-float* strategyBrakeMaximumSpeed = nullptr;
 float* strategyCell9315e0 = nullptr;
 float* strategyCell9315e4 = nullptr;
-float* strategyCell931600 = nullptr;
-float* strategyCell93166c = nullptr;
-float* strategyCell9316bc = nullptr;
 float* strategyCell9316c8 = nullptr;
-std::int32_t* strategyStraightCount = nullptr;
-NativeAIRoadMarkupSection** strategyStraightEntries = nullptr;
 std::int32_t* strategyHandbrakeCount = nullptr;
 NativeAIRoadMarkupSection** strategyHandbrakeEntries = nullptr;
-float* strategyJumpParameter = nullptr;
-std::int32_t* strategyJumpCount = nullptr;
-NativeAIJumpMarkupRecord** strategyJumpEntries = nullptr;
 
 enum class StateKind {
     Abstract, StandardRaceRoot, Blocking, RaceAttack, NormalDrive, AirAutoAdjust,
@@ -264,13 +257,8 @@ void __fastcall advanceSelectedAIState(NativeAIStateStack* state, void*, float d
 }
 
 void __fastcall advanceStandardRaceAI(NativeAIStateStack* state, void*, float dt) {
-    auto& timerWord = state->owner->targets.remaining[0]; // +16c
-    float timer;
-    std::memcpy(&timer, &timerWord, sizeof(timer));
-    if (timer > 0 || timer < 0) {
-        timer -= dt;
-        std::memcpy(&timerWord, &timer, sizeof(timer));
-    }
+    auto& timer = state->owner->targets.raceTimer;
+    if (timer > 0 || timer < 0) timer -= dt;
     advanceSelectedAIState(state, nullptr, dt);
 }
 
@@ -297,7 +285,9 @@ void __fastcall loadGatherSpeed(NativeAIStateStack* value, void*, const foundati
 void __fastcall loadEvade(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044bb78
     auto& state = stateView<NativeAIDMEvadeState>(value);
     state.activeTime = namedBlock(value, block).GetReal("activeTime", 1);
-    state.words24[0] = state.words24[1] = 0;
+    state.remaining = 0;
+    state.jumping = 0;
+    std::memset(state.padding, 0, sizeof(state.padding));
 }
 void __fastcall loadSeek(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044bc5c
     auto& state = stateView<NativeAIDMSeekState>(value);
@@ -306,7 +296,7 @@ void __fastcall loadSeek(NativeAIStateStack* value, void*, const foundation::Dat
 }
 void __fastcall loadAirAdjust(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044ebc0
     auto& state = stateView<NativeAIAirAdjustState>(value);
-    state.word20 = 0;
+    state.elapsed = 0;
     state.minimumGroundRotationVelocity = namedBlock(value, block).GetReal("minGroundRotateWVel", 0.5f);
 }
 void __fastcall loadTurboAlign(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044eabc
@@ -327,7 +317,9 @@ void __fastcall loadNoHurry(NativeAIStateStack* value, void*, const foundation::
 }
 void __fastcall loadNormalDrive(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044eca8
     auto& state = stateView<NativeAINormalDriveState>(value);
-    state.words20[0] = state.words20[1] = 0;
+    state.accelerating = 0;
+    std::memset(state.padding, 0, sizeof(state.padding));
+    state.turboDelay = 0;
     const auto& selected = namedBlock(value, block);
     const auto& skill = selectedSkill(selected, NativeUserOptions()->difficulty);
     const auto distance = skill.GetPoint2("sportAccelDist", {20, 40});
@@ -348,7 +340,7 @@ void __fastcall loadPush(NativeAIStateStack* value, void*, const foundation::Dat
     state.pushTime = selected.GetReal("pushTime", 0.5f);
     state.releaseTime = selected.GetReal("releaseTime", 0.2f);
     state.accumulatedFallSpeed = selected.GetReal("accumFallSpeed", 0.5f);
-    state.words2c[0] = state.words2c[1] = 0;
+    state.strength = state.elapsed = 0;
     // Set by the source-kernel declaration below, not a pointer into the EXE.
     value->stateWord = reinterpret_cast<std::uint32_t>(&strategyPushDispatch); //00449ab0
 }
@@ -378,7 +370,8 @@ void __fastcall loadAdrShock(NativeAIStateStack* value, void*, const foundation:
 }
 void __fastcall loadTwoWheel(NativeAIStateStack* value, void*, const foundation::DataBlock*) { //00447b70
     auto& state = stateView<NativeAITwoWheelState>(value);
-    state.words20[0] = state.words20[1] = 0;
+    state.side = state.reserved = 0;
+    std::memset(state.padding, 0, sizeof(state.padding));
 }
 
 void __fastcall loadStandardRace(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //00445044
@@ -519,14 +512,133 @@ float __fastcall normalDrivePriority(NativeAIStateStack* state, void*) {
 void __fastcall activateNormalDrive(NativeAIStateStack* state, void*) {
     ResetAIHandbrakeSamples(state->owner->handbrakeTurn);
     auto& data = stateView<NativeAINormalDriveState>(state);
-    const std::uint8_t clear = 0;
-    std::memcpy(&data.words20[0], &clear, sizeof(clear));
-    data.words20[1] = 0;
+    data.accelerating = 0;
+    data.turboDelay = 0;
 }
 void __fastcall deactivateNormalDrive(NativeAIStateStack* state, void*) {
     if (PhysicalVehicleDirectionNegative(state->owner->specialVehicle, nullptr))
         ReversePhysicalVehicleDirection(state->owner->specialVehicle, nullptr);
 }
+struct VehicleAxes {
+    NativeScoreVector side, up, forward;
+};
+static VehicleAxes vehicleAxes(const NativeScoreVehicle& vehicle) {
+    VehicleAxes axes;
+    const auto* body = reinterpret_cast<const unsigned char*>(&vehicle);
+    std::memcpy(&axes, body + 0x60, sizeof(axes));
+    return axes;
+}
+static double axisElevation(const NativeScoreVector& axis) {
+    const auto horizontal = std::sqrt(double(axis.x) * axis.x + double(axis.z) * axis.z);
+    if (horizontal > 0.0001f) return std::atan2(double(axis.y), horizontal);
+    return axis.y > 0 ? 1.5707964f : -1.5707964f;
+}
+
+// Only the forward component of the local angular velocity is needed.
+// Use the inverse basis. A dot product assumes perfectly orthogonal axes.
+static double localRollRate(const VehicleAxes& axes, const NativeScoreVector& omega) {
+    const double a = axes.side.x, b = axes.side.y, c = axes.side.z;
+    const double d = axes.up.x, e = axes.up.y, f = axes.up.z;
+    const double g = axes.forward.x, h = axes.forward.y, i = axes.forward.z;
+    const double det = a*e*i + b*f*g + d*h*c - g*(c*e) - d*b*i - f*h*a;
+    if (det == 0) return 0;
+    const double x = float((double(float(b*f)) - e*c) / det);
+    const double y = (c*d - f*a) / det;
+    const double z = (double(float(a*e)) - d*b) / det;
+    return (z * omega.z + y * omega.y) + x * omega.x;
+}
+
+void __fastcall resetAirAdjust(NativeAIStateStack* state, void*) {
+    stateView<NativeAIAirAdjustState>(state).elapsed = 0;
+}
+void __fastcall advanceAirAdjust(NativeAIStateStack* state, void*, float dt) {
+    const float clearance = AIPlayerPathClearance(state->owner, nullptr);
+    strategyTrackingRoad(state->owner->pathTracking, nullptr, clearance, 0);
+    auto& player = *state->owner;
+    auto& car = *player.specialVehicle;
+    const auto axes = vehicleAxes(*player.base.vehicle);
+    if (car.airborne) {
+        constexpr float threshold = 0.034906585f; // two degrees
+        if (std::abs(float(axisElevation(axes.forward))) < threshold &&
+            std::abs(axisElevation(axes.side)) < threshold) return;
+        if (strategyZeroArgument(state, nullptr, 7)) player.pathTracking->mode2c = 7;
+        return;
+    }
+    auto& data = stateView<NativeAIAirAdjustState>(state);
+    if (axes.up.y < 0.2f) {
+        NativeScoreVector omega;
+        std::memcpy(&omega, car.unknown174, sizeof(omega));
+        const double roll = localRollRate(axes, omega);
+        if (std::abs(roll) > data.minimumGroundRotationVelocity) {
+            const float direction = roll > 0 ? -1.0f : 1.0f;
+            std::memcpy(reinterpret_cast<unsigned char*>(&car) + 0x608, &direction, sizeof(direction));
+            player.pathTracking->mode2c = 4;
+        }
+    }
+    data.elapsed += dt;
+}
+
+// Device availability on this build goes through the same fixed query
+// (0048fda8) as the other AI states. Preserve the checks and their order.
+float __fastcall airAdjustPriority(NativeAIStateStack* state, void*) {
+    const auto& player = *state->owner;
+    const auto& car = *player.specialVehicle;
+    if (car.airborne) {
+        const auto delay = player.targets.jumpDelay;
+        if (!(car.velocity.y < 0 && delay <= 0)) return 0;
+        return strategyZeroArgument(state, nullptr, 7) ? 0.9f : 0;
+    }
+    if (stateView<NativeAIAirAdjustState>(state).elapsed > 2 ||
+        !strategyZeroArgument(state, nullptr, 4)) return 0;
+    return vehicleAxes(*player.base.vehicle).up.y < 0.2f ? 0.4f : 0;
+}
+float __fastcall springboardPriority(NativeAIStateStack* state, void*) {
+    auto& base = state->owner->base;
+    auto* player = reinterpret_cast<NativeScoreModifierOwner*>(&base);
+    const float position = base.methods->roadParameter(player);
+    const auto& v = state->owner->specialVehicle->velocity;
+    const double speedSquared = double(v.x)*v.x + double(v.y)*v.y + double(v.z)*v.z;
+    if (!(speedSquared > 378.08643f) || !strategyZeroArgument(state, nullptr, 3)) return 0;
+    const int road = base.methods->roadId(player);
+    const auto& gaps = GameAIStrategyServices::Required().state.roadMarkup.groundGapSections;
+    for (int i = 0; i < gaps.count; ++i) {
+        const auto& gap = gaps.entries[i];
+        if (road == gap.road && position > gap.begin && position < gap.end)
+            return position < double(gap.begin) + 10 ? 0.85f : 0;
+    }
+    return 0;
+}
+float __fastcall turboAlignPriority(NativeAIStateStack* state, void*) {
+    const auto& data = stateView<NativeAITurboAlignState>(state);
+    auto& base = state->owner->base;
+    if (state->owner->specialVehicle->energy < GameAIStrategyServices::Required().state.nativeCell93166c ||
+        !strategyZeroArgument(state, nullptr, 5)) return 0;
+    const auto axes = vehicleAxes(*base.vehicle);
+    const auto& v = base.vehicle->velocity;
+    const auto& side = axes.side;
+    const double slip = double(side.x)*v.x + double(side.y)*v.y + double(side.z)*v.z;
+    if (std::abs(slip) < data.sideSpeed) return 0;
+
+    NativeScoreVector tangent;
+    if (base.path) {
+        WriteGameCarPathTangent(base.path, nullptr, &tangent, base.roadSegment,
+            base.pathParameter + data.lookupDistance);
+    } else {
+        auto* registry = aiRoadRegistry();
+        auto* player = reinterpret_cast<NativeScoreModifierOwner*>(&base);
+        const float distance = base.methods->roadParameter(player);
+        const int road = base.methods->roadId(player);
+        aiRoadTangent(registry, nullptr, &tangent, distance + data.lookupDistance, road);
+    }
+    const double length = std::sqrt(double(tangent.x)*tangent.x + double(tangent.y)*tangent.y +
+        double(tangent.z)*tangent.z);
+    if (!(length > 0)) return 0;
+    const auto forward = vehicleAxes(*base.vehicle).forward;
+    const float alignment = float(double(float(tangent.x / length)) * forward.x +
+        (tangent.y / length) * forward.y + (tangent.z / length) * forward.z);
+    return alignment >= strategyCosFloat(0.08726646f) ? 0.89f : 0;
+}
+
 void __fastcall advanceSpringboardJump(NativeAIStateStack* state, void*, float) {
     const auto clearance = AIPlayerPathClearance(state->owner, nullptr);
     strategyTrackingRoad(state->owner->pathTracking, nullptr, clearance, 0);
@@ -546,25 +658,593 @@ void __fastcall advanceGatherSpeed(NativeAIStateStack* state, void*, float) {
     strategyTrackingRoad(state->owner->pathTracking, nullptr, distance, flag);
 }
 
+void __fastcall advanceDriftDrive(NativeAIStateStack* state, void*, float) {
+    auto* owner = state->owner;
+    const auto clearance = AIPlayerPathClearance(owner, nullptr);
+    strategyTrackingRoad(owner->pathTracking, nullptr, clearance, 0);
+    const auto reversing = owner->driveBack->reversing;
+    if (reversing != (PhysicalVehicleDirectionNegative(owner->specialVehicle, nullptr) & 0xff))
+        ReversePhysicalVehicleDirection(owner->specialVehicle, nullptr);
+}
+
+// Each manoeuvre reserves one byte of the shared 13-byte state.
+std::uint32_t __fastcall strategySharedFlagFree(NativeAISharedState* flags, void*, std::uint32_t index) {
+    return reinterpret_cast<const std::uint8_t*>(flags)[index] == 0;
+}
+std::uint32_t __fastcall strategyClaimSharedFlag(NativeAISharedState* flags, void*, std::uint32_t index) {
+    if (!strategySharedFlagFree(flags, nullptr, index)) return 0;
+    reinterpret_cast<std::uint8_t*>(flags)[index] = 1;
+    return 1;
+}
+void __fastcall strategyReleaseSharedFlag(NativeAISharedState* flags, void*, std::uint32_t index) {
+    reinterpret_cast<std::uint8_t*>(flags)[index] = 0;
+}
+
+void chooseTwoWheelSide(NativeAIStateStack* state, std::uint32_t& seed) {
+    auto& data = stateView<NativeAITwoWheelState>(state);
+    seed = seed * 0x41c64e6du + 0x3039u;
+    const unsigned first = 2 - ((seed >> 16) & 1);
+    for (unsigned side : {first, 3u - first}) {
+        data.reserved = std::uint8_t(strategyClaimSharedFlag(state->owner->sharedState, nullptr, side));
+        if (data.reserved) {
+            data.side = side;
+            return;
+        }
+    }
+}
+void __fastcall activateTwoWheel(NativeAIStateStack* state, void*) {
+    chooseTwoWheelSide(state, *aiRandomWord);
+}
+void __fastcall deactivateTwoWheel(NativeAIStateStack* state, void*) {
+    auto& data = stateView<NativeAITwoWheelState>(state);
+    if (!data.reserved) return;
+    strategyReleaseSharedFlag(state->owner->sharedState, nullptr, data.side);
+    data.reserved = 0;
+}
+void __fastcall advanceTwoWheel(NativeAIStateStack* state, void*, float) {
+    const auto& data = stateView<NativeAITwoWheelState>(state);
+    auto* owner = state->owner;
+    float distance;
+    if (data.reserved) std::memcpy(&distance, &owner->base.word0c, sizeof(distance));
+    else distance = AIPlayerPathClearance(owner, nullptr);
+    strategyTrackingRoad(owner->pathTracking, nullptr, distance, 0);
+    if (data.reserved) owner->pathTracking->mode2c = data.side;
+}
+
+static void trackAhead(NativeAIPlayer& player, float distance) {
+    NativeScoreVector forward, position;
+    const auto* bytes = reinterpret_cast<const std::uint8_t*>(player.base.vehicle);
+    std::memcpy(&forward, bytes + 0x78, sizeof(forward));
+    std::memcpy(&position, bytes + 0x84, sizeof(position));
+    NativeScoreVector target{float(double(forward.x) * distance + position.x),
+        float(double(forward.y) * distance + position.y), float(double(forward.z) * distance + position.z)};
+    strategyTrackingPoint(player.pathTracking, nullptr, &target);
+}
+void __fastcall advanceShockWave(NativeAIStateStack* state, void*, float) {
+    auto& player = *state->owner;
+    trackAhead(player, 10);
+    if (!strategyClaimSharedFlag(player.sharedState, nullptr, 10)) return;
+    const auto timeout = stateView<NativeAIDMAdrShockState>(state).usageTimeout;
+    std::memcpy(&player.targets.other[1], &timeout, sizeof(timeout));
+    player.pathTracking->mode2c = 10;
+}
+void __fastcall deactivateEvade(NativeAIStateStack* state, void*) {
+    if (stateView<NativeAIDMEvadeState>(state).jumping)
+        strategyReleaseSharedFlag(state->owner->sharedState, nullptr, 3);
+}
+void advanceEvasion(NativeAIStateStack* state, float dt, void (*notify)()) {
+    auto& data = stateView<NativeAIDMEvadeState>(state);
+    if (data.remaining > 0) data.remaining -= dt;
+    if (data.jumping) return;
+    auto& player = *state->owner;
+    trackAhead(player, 5);
+    player.pathTracking->flag08 = 1;
+    if (!strategyClaimSharedFlag(player.sharedState, nullptr, 3)) return;
+    player.pathTracking->mode2c = 3;
+    notify();
+    data.jumping = 1;
+}
+void __fastcall advanceEvade(NativeAIStateStack* state, void*, float dt) {
+    advanceEvasion(state, dt, [] { aiAddDebugText("evasion: jumping", nullptr, nullptr, 0xffff0000u); });
+}
+
+
+static double squaredSeparation(const NativeScoreVector& a, const NativeScoreVector& b) {
+    const double x = double(a.x) - b.x, y = double(a.y) - b.y, z = double(a.z) - b.z;
+    return x * x + y * y + z * z;
+}
+
+void __fastcall advanceDeathMatchRoot(NativeAIStateStack* state, void*, float dt) {
+    auto& data = stateView<NativeAIDMRootState>(state);
+    auto& player = *state->owner;
+    auto* local = aiLocalPlayer();
+    auto* human = local ? aiPlayerVehicle(local, nullptr) : nullptr;
+    const bool far = human && player.base.vehicle &&
+        squaredSeparation(player.base.vehicle->position, human->position) >= 10000;
+    const double elapsed = far ? double(data.timeAway) + dt : 0;
+    data.timeAway = float(elapsed);
+    auto& flags = player.targets.other;
+    const std::uint8_t tooFar = elapsed > data.maximumFarFromHumanTime;
+    std::memcpy(&flags[0], &tooFar, sizeof(tooFar));
+
+    for (int i = 1; i <= 2; ++i) {
+        float remaining;
+        std::memcpy(&remaining, &flags[i], sizeof(remaining));
+        if (!(remaining > 0)) continue;
+        remaining -= dt;
+        std::memcpy(&flags[i], &remaining, sizeof(remaining));
+        if (i == 1 && remaining <= 0) strategyReleaseSharedFlag(player.sharedState, nullptr, 10);
+    }
+    advanceSelectedAIState(state, nullptr, dt);
+}
+
+void __fastcall activateGatherSpeed(NativeAIStateStack* state, void*) {
+    auto& player = *state->owner;
+    auto* target = player.targets.fallback;
+    bool reverse = false;
+    if (target && target->liveCar) {
+        const auto* car = reinterpret_cast<const NativeGameCarPlayer*>(target->liveCar);
+        float distance = car->roadPosition90 - player.base.roadPosition90;
+        const double length = aiTrackLength(aiRoadRegistry(), nullptr, -1);
+        if (distance < -length * 0.5) distance = float(distance + length);
+        else if (distance > length * 0.5) distance = float(distance - length);
+        reverse = distance < 0;
+    }
+    const std::uint8_t flags[2]{1, std::uint8_t(reverse)};
+    std::memcpy(&stateView<NativeAIDMGatherState>(state).word20, flags, sizeof(flags));
+}
+
+float __fastcall deathMatchAttackPriority(NativeAIStateStack* state, void*) {
+    auto& player = *state->owner;
+    auto* target = player.targets.fallback;
+    auto* opponent = target ? aiPlayerVehicle(target, nullptr) : nullptr;
+    if (!opponent || !target->liveCar || !player.base.vehicle) return 0;
+    const auto& from = player.base.vehicle->position;
+    const auto& to = opponent->position;
+    const auto limit = stateView<NativeAIDMAttackRootState>(state).attackDistance;
+    const double squared = squaredSeparation(to, from);
+    if (!(squared <= double(limit) * limit)) return 0;
+    const auto otherRoad = target->liveCar->methods->roadId(target->liveCar);
+    const auto road = player.base.methods->roadId(reinterpret_cast<NativeScoreModifierOwner*>(&player.base));
+    const auto distanceSquared = float(squared);
+    if (otherRoad != road && distanceSquared > 25) {
+        const NativeScoreVector direction{to.x - from.x, to.y - from.y, to.z - from.z};
+        if (TracePhysicalGroundDistance(&from, &direction, std::sqrt(distanceSquared))) return 0;
+    }
+    return 0.5f;
+}
+
+static bool trackOpponent(NativeAIPlayer& player) {
+    auto* target = player.targets.fallback;
+    auto* vehicle = target ? aiPlayerVehicle(target, nullptr) : nullptr;
+    if (!vehicle) {
+        ResetAIPathTracking(player.pathTracking, nullptr);
+        return false;
+    }
+    NativeScoreVector position{};
+    aiVehiclePosition(vehicle, nullptr, &position);
+    strategyTrackingPoint(player.pathTracking, nullptr, &position);
+    return true;
+}
+
+void __fastcall activatePush(NativeAIStateStack* state, void*) {
+    auto& push = stateView<NativeAIDMPushState>(state);
+    push.strength = push.elapsed = 0;
+}
+
+float __fastcall pushPriority(NativeAIStateStack*, void*) { return 0.1f; }
+
+void __fastcall advancePush(NativeAIStateStack* state, void*, float dt) {
+    auto& push = stateView<NativeAIDMPushState>(state);
+    const double strength = push.strength > 0
+        ? double(push.strength) - double(dt) * push.accumulatedFallSpeed : push.strength;
+    push.strength = float(strength);
+    if (strength < 0) push.elapsed = 0;
+    if (!trackOpponent(*state->owner)) {
+        push.elapsed = 0;
+        return;
+    }
+    const auto elapsed = double(push.elapsed) + dt;
+    push.elapsed = float(elapsed);
+    if (push.strength > 0 && elapsed > push.pushTime) {
+        state->owner->pathTracking->resetValue = 0;
+        state->owner->pathTracking->resetRate = 1;
+        if (double(push.pushTime) + push.releaseTime < push.elapsed) push.elapsed = 0;
+    }
+}
+
+void __fastcall advanceAdrenalineAttack(NativeAIStateStack* state, void*, float) {
+    auto& player = *state->owner;
+    if (!trackOpponent(player)) return;
+    // The original device checks for slots 8 and 9 both call the fixed
+    // false query (0048fda8). Only target tracking and the cooldown take effect.
+    const auto timeout = stateView<NativeAIDMAdrAttackState>(state).usageTimeout;
+    std::memcpy(&player.targets.other[2], &timeout, sizeof(timeout));
+}
+
+static bool onStraight(NativeGameCarPlayer& base) {
+    auto* player = reinterpret_cast<NativeScoreModifierOwner*>(&base);
+    const int road = base.methods->roadId(player);
+    const float position = base.methods->roadParameter(player);
+    const auto& straight = GameAIStrategyServices::Required().state.roadMarkup.straightSections;
+    for (int i = 0; i < straight.count; ++i) {
+        const auto& section = straight.entries[i];
+        if (section.road == road && position > section.begin && position < section.end) return true;
+    }
+    return false;
+}
+static void followRoad(NativeAIPlayer& player) {
+    const auto clearance = AIPlayerPathClearance(&player, nullptr);
+    strategyTrackingRoad(player.pathTracking, nullptr, clearance, 0);
+}
+static double speedOf(const NativeScoreVector& velocity) {
+    return std::sqrt(squaredSeparation(velocity, {}));
+}
+static float lateralPosition(const NativeGameCarPlayer& player) {
+    float offset;
+    std::memcpy(&offset, &player.word0c, sizeof(offset));
+    return offset;
+}
+void __fastcall advanceBlocking(NativeAIStateStack* state, void*, float dt) {
+    auto& player = *state->owner;
+    auto*& target = player.targets.blocking;
+    auto* other = target ? reinterpret_cast<NativeGameCarPlayer*>(target->liveCar) : nullptr;
+    float along, across;
+    if (other && CompareAIPlayerRoadPositions(&player.base, nullptr, other, &along, &across) &&
+        onStraight(player.base)) {
+        if (along > 0 || along < -10.0 - player.selectBlocking->distance) {
+            target = nullptr;
+        } else {
+            const double current = lateralPosition(player.base);
+            const double delta = lateralPosition(*other) - current;
+            const double limit = double(stateView<NativeAIBlockingState>(state).maximumLateralVelocity) * dt;
+            const double movement = delta > limit ? limit : delta < -limit ? -limit : delta;
+            strategyTrackingRoad(player.pathTracking, nullptr, float(current + movement), 0);
+            return;
+        }
+    }
+    followRoad(player);
+}
+
+static float approachAlignment(const NativeScoreVector& velocity,
+                               const NativeScoreVector& from, const NativeScoreVector& to) {
+    const double speed = speedOf(velocity);
+    const double distance = std::sqrt(squaredSeparation(to, from));
+    if (!speed || !distance) return 0;
+    const float vx = float(velocity.x / speed);
+    const double dx = float(to.x - from.x) / distance;
+    const double dy = (double(to.y) - from.y) / distance;
+    const double dz = (double(to.z) - from.z) / distance;
+    return float(vx*dx + (velocity.y/speed)*dy + (velocity.z/speed)*dz);
+}
+void __fastcall advanceRaceAttack(NativeAIStateStack* state, void*, float) {
+    auto& player = *state->owner;
+    auto*& target = player.targets.attack;
+    auto* other = target ? reinterpret_cast<NativeGameCarPlayer*>(target->liveCar) : nullptr;
+    float along, across;
+    if (!other || !CompareAIPlayerRoadPositions(&player.base, nullptr, other, &along, &across)) {
+        followRoad(player);
+        return;
+    }
+    if (along < 0 || along > player.selectAttack->distance) {
+        target = nullptr;
+        followRoad(player);
+        return;
+    }
+    auto* vehicle = aiPlayerVehicle(target, nullptr);
+    if (!vehicle) { followRoad(player); return; }
+    const auto& car = *player.specialVehicle;
+    const auto& to = vehicle->position;
+    const auto& v = vehicle->velocity;
+    const auto speed = speedOf(car.velocity);
+    const float distance = float(std::sqrt(squaredSeparation(to, car.position)));
+    const double time = speed > 1 ? distance/speed : 0;
+    const NativeScoreVector aim{float(to.x + time*v.x), float(to.y + time*v.y), float(to.z + time*v.z)};
+    strategyTrackingPoint(player.pathTracking, nullptr, &aim);
+    player.pathTracking->flag08 = 1;
+    if (distance > 10 && approachAlignment(car.velocity, car.position, to) > strategyCosFloat(.08726646f)) {
+        if (strategyZeroArgument(state, nullptr, 8)) player.pathTracking->mode2c = 8;
+        else if (strategyZeroArgument(state, nullptr, 9)) player.pathTracking->mode2c = 9;
+    }
+}
+
+// This manoeuvre uses the same mantissa lookup as the road spline sampler.
+static float tangentLength(const NativeScoreVector& tangent) {
+    const float square = float(squaredSeparation(tangent, {}));
+    if (!square) return 0;
+    std::uint32_t bits;
+    std::memcpy(&bits, &square, sizeof(bits));
+    const auto& roots = raceSceneShadows.get<foundation::MathTables::Mantissas, 0x35c0>();
+    const auto index = (bits >> 8) & 0xffff;
+    bits = ((((bits + 0xc0800000u) >> 1) + 0x3f800000u) & 0x7f800000u) | roots[index];
+    float length;
+    std::memcpy(&length, &bits, sizeof(length));
+    return length;
+}
+float __fastcall twoWheelPriority(NativeAIStateStack* state, void*) {
+    auto& owner = *state->owner;
+    auto& base = owner.base;
+    const double minimum = GameAIStrategyServices::Required().state.nativeCell931600;
+    if (squaredSeparation(base.vehicle->velocity, {}) < minimum*minimum) return 0;
+    if (!stateView<NativeAITwoWheelState>(state).reserved &&
+        !strategySharedFlagFree(owner.sharedState, nullptr, 1) &&
+        !strategySharedFlagFree(owner.sharedState, nullptr, 2)) return 0;
+    if (!onStraight(base) || !strategyZeroArgument(state, nullptr, 1)) return 0;
+    auto* registry = aiRoadRegistry();
+    auto* player = reinterpret_cast<NativeScoreModifierOwner*>(&base);
+    const float position = base.methods->roadParameter(player);
+    const int road = base.methods->roadId(player);
+    NativeScoreVector tangent;
+    aiRoadTangent(registry, nullptr, &tangent, position, road);
+    const double length = tangentLength(tangent);
+    if (!length) return 0;
+    const auto forward = vehicleAxes(*base.vehicle).forward;
+    const float dot = float(double(float(tangent.x/length))*forward.x +
+                            tangent.y/length*forward.y + tangent.z/length*forward.z);
+    return dot >= strategyCosFloat(.17453292f) ? .97f : 0;
+}
+float __fastcall evadePriority(NativeAIStateStack* state, void*) {
+    auto& player = *state->owner;
+    if (stateView<NativeAIDMEvadeState>(state).remaining > 0) return .6f;
+    const auto& car = *player.base.vehicle;
+    if (speedOf(car.velocity) < 22.222223f || !strategySharedFlagFree(player.sharedState, nullptr, 3) ||
+        !strategyZeroArgument(state, nullptr, 3)) return 0;
+    for (int i = 0; i < aiActivePlayerCount(); ++i) {
+        auto* candidate = aiActivePlayer(i);
+        if (!candidate || candidate == player.base.player) continue;
+        auto* threat = aiPlayerVehicle(candidate, nullptr);
+        if (!threat || !((threat->flags5f4 | threat->flags5f5) & 1)) continue;
+        const double squared = squaredSeparation(car.position, threat->position);
+        if (squared > 16 && squared < 900 &&
+            approachAlignment(threat->velocity, threat->position, car.position) > strategyCosFloat(.17453292f))
+            return .9f;
+    }
+    return 0;
+}
+
+float __fastcall gatherSpeedPriority(NativeAIStateStack* state, void*) {
+    const auto& data = stateView<NativeAIDMGatherState>(state);
+    auto& player = *state->owner;
+    auto* target = player.targets.fallback;
+    if (!target) return 0;
+    auto* opponent = aiPlayerVehicle(target, nullptr);
+    const auto& car = *player.specialVehicle;
+    if (data.word20 & 0xff) {
+        if (!opponent || squaredSeparation(opponent->position, car.position) >=
+            double(data.neededDistance)*data.neededDistance) return 0;
+        const auto& v = car.velocity;
+        const auto& u = opponent->velocity;
+        const double dot = double(u.x)*v.x + double(u.y)*v.y + double(u.z)*v.z;
+        return dot < 0 ? .8f : 0;
+    }
+    opponent = target->liveCar ? target->liveCar->vehicle : nullptr;
+    if (!opponent || squaredSeparation(opponent->position, car.position) >= 225) return 0;
+    const auto& u = opponent->velocity;
+    const auto& v = car.velocity;
+    const double speed = speedOf(u);
+    const float ownSpeed = float(speedOf(v));
+    if (!speed || !ownSpeed) return 0;
+    const float alignment = float(double(float(u.x/speed))*(v.x/double(ownSpeed)) +
+        u.y/speed*(v.y/double(ownSpeed)) + u.z/speed*(v.z/double(ownSpeed)));
+    // The old code also computed two local coordinates on the stack. Neither
+    // coordinate was observed by the priority result or stored in the state.
+    return alignment < -strategyCosFloat(.5235988f) ? .8f : 0;
+}
+
+static bool attackCoolingDown(const NativeAIPlayer& player) {
+    float remaining;
+    std::memcpy(&remaining, &player.targets.other[2], sizeof(remaining));
+    return remaining > 0;
+}
+float __fastcall adrenalineAttackPriority(NativeAIStateStack* state, void*) {
+    auto& player = *state->owner;
+    if (attackCoolingDown(player) || !player.targets.fallback) return 0;
+    auto* other = aiPlayerVehicle(player.targets.fallback, nullptr);
+    if (!other) return 0;
+    NativeScoreVector to, from;
+    aiVehiclePosition(other, nullptr, &to);
+    aiVehiclePosition(player.specialVehicle, nullptr, &from);
+    const double range = stateView<NativeAIDMAdrAttackState>(state).attackDistance;
+    if (squaredSeparation(to, from) > range*range) return 0;
+    const double minimum = GameAIStrategyServices::Required().state.nativeCell9316bc;
+    if (squaredSeparation(player.specialVehicle->velocity, {}) < minimum*minimum) return 0;
+    const bool first = strategyZeroArgument(state, nullptr, 8) != 0;
+    const bool second = strategyZeroArgument(state, nullptr, 9) != 0;
+    if (!first && !second) return 0;
+    aiVehiclePosition(other, nullptr, &to);
+    aiVehiclePosition(player.specialVehicle, nullptr, &from);
+    const auto forward = vehicleAxes(*player.base.vehicle).forward;
+    const double distance = std::sqrt(squaredSeparation(to, from));
+    if (!distance) return 0;
+    const float dot = float(double(float(float(to.x - from.x)/distance))*forward.x +
+        (double(to.y)-from.y)/distance*forward.y + (double(to.z)-from.z)/distance*forward.z);
+    return dot >= strategyCosFloat(.08726646f) ? .5f : 0;
+}
+static double directionDot(const NativeScoreVector& direction, double x, double y, double z) {
+    return direction.x*x + direction.y*y + direction.z*z;
+}
+static double jumpDistanceSquared(const NativeAIJumpMarkupRecord& zone, const NativeScoreVector& p,
+                                  bool useStoredProjection) {
+    const double x = double(p.x)-zone.firstCopy.x;
+    const double y = double(p.y)-zone.firstCopy.y;
+    const double z = double(p.z)-zone.firstCopy.z;
+    double t = directionDot(zone.inverseLengthDisplacement, x,y,z);
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    if (useStoredProjection) t = float(t);
+    const auto& d = zone.displacement;
+    const auto dx = x-t*d.x, dy = y-t*d.y, dz = z-t*d.z;
+    return dx*dx + dy*dy + dz*dz;
+}
+static float jumpCenterScore(const NativeAIJumpMarkupRecord& zone, const NativeScoreVector& p) {
+    const auto& a = zone.firstCopy;
+    const auto& n = zone.normalizedDisplacement;
+    const float along = float(directionDot(n, double(p.x)-a.x, double(p.y)-a.y, double(p.z)-a.z));
+    double distance;
+    if (along < 0) distance = squaredSeparation(p, a);
+    else if (along > zone.length) distance = squaredSeparation(p, zone.secondCopy);
+    else {
+        const double x = a.x + double(n.x)*along - p.x;
+        const double y = a.y + double(n.y)*along - p.y;
+        const double z = a.z + double(n.z)*along - p.z;
+        distance = x*x + y*y + z*z;
+    }
+    return float(distance / zone.radiusSquared);
+}
+static const NativeAIJumpMarkupRecord* selectJump(const NativeAIJumpMarkupCache& jumps,
+        const NativeScoreVehicle& car, const NativeAIJumpMarkupRecord* previous) {
+    const auto& v = car.velocity;
+    const auto speed = speedOf(v);
+    const auto movingForward = [&](const NativeAIJumpMarkupRecord& zone) {
+        return directionDot(zone.normalizedDisplacement, v.x,v.y,v.z) > 0;
+    };
+    const NativeAIJumpMarkupRecord* selected = nullptr;
+    float best = 0;
+    if (speed > jumps.parameter) {
+        for (int i = 0; i < jumps.sections.count; ++i) {
+            const auto& zone = jumps.sections.entries[i];
+            if (!movingForward(zone) || jumpDistanceSquared(zone, car.position, false) > zone.radiusSquared) continue;
+            const auto score = jumpCenterScore(zone, car.position);
+            if (!selected || score < best) {
+                best = score;
+                selected = &zone;
+            }
+        }
+    }
+    // A bound jump stays active at lower speeds until the car leaves or reverses.
+    if (!selected && previous && speed > jumps.parameter * .25 && movingForward(*previous) &&
+        jumpDistanceSquared(*previous, car.position, true) <= previous->radiusSquared) return previous;
+    return selected;
+}
+void __fastcall advanceJumpSelection(NativeAIStateStack* state, void*, float dt) {
+    auto& owner = *state->owner;
+    auto& timers = owner.targets;
+    const auto& car = *owner.base.vehicle;
+    const auto& jumps = GameAIStrategyServices::Required().state.jumpMarkup;
+    auto* selected = selectJump(jumps, car, timers.jump);
+    if (timers.jump != selected) {
+        if (owner.debug) aiAddDebugText(selected ? "selected capsule" : "unbound", nullptr, nullptr, 0xffffffffu);
+        timers.jump = selected;
+        timers.jumpElapsed = 0;
+    }
+    if (timers.jump) timers.jumpElapsed += dt;
+    if (timers.jumpDelay > 0) timers.jumpDelay -= dt;
+    timers.airborneTime = car.airborne ? timers.airborneTime + dt : 0;
+    advanceSelectedAIState(state, nullptr, dt);
+}
+
+static bool brakeForCurve(NativeAIPlayer& player) {
+    const auto& base = player.base;
+    const auto& config = GameAIStrategyServices::Required().state;
+    const auto& car = *base.vehicle;
+    if (!base.path || vehicleAxes(car).up.y <= .8f ||
+        squaredSeparation(car.velocity, {}) <= double(config.brakeMaximumSpeed)*config.brakeMaximumSpeed)
+        return false;
+    NativeScoreVector ahead;
+    WriteGameCarPathPosition(base.path, nullptr, &ahead, base.roadSegment,
+                             base.pathParameter + config.brakeLookupEnd);
+    NativeScoreTransform transform;
+    std::memcpy(&transform, reinterpret_cast<const unsigned char*>(&car)+0x60, sizeof(transform));
+    const auto inverse = inverseAxes(transform);
+    const auto* origin = transform.columns+9;
+    const float x = float(inverse[0]), y = float(inverse[3]), z = float(inverse[6]);
+    const double offset = -(double(origin[2])*inverse[6] + double(origin[1])*y) - double(origin[0])*x;
+    const double lateral = offset + double(ahead.z)*z + double(ahead.y)*y + double(ahead.x)*x;
+    if (!(std::fabs(lateral) > config.brakeLookupStart)) return false;
+    player.pathTracking->resetValue = 0;
+    player.pathTracking->resetRate = .3f;
+    return true;
+}
+void __fastcall advanceNormalDrive(NativeAIStateStack* state, void*, float dt) {
+    auto& data = stateView<NativeAINormalDriveState>(state);
+    auto& player = *state->owner;
+    followRoad(player);
+    const auto* wait = player.waitForHuman;
+    const bool waiting = wait && wait->waiting && !wait->expired;
+    auto& path = *player.pathTracking;
+    auto* car = player.specialVehicle;
+    if (waiting && speedOf(car->velocity) > wait->speedLimit) path.resetValue = 0;
+    if (data.turboDelay > 0) data.turboDelay -= dt;
+    if (!PhysicalVehicleDirectionNegative(car, nullptr) && !waiting) {
+        auto& turn = *player.handbrakeTurn;
+        AdvanceAIHandbrakeTurn(&turn, nullptr, dt);
+        if (turn.active) {
+            const float limit = turn.maximumWheelAngle;
+            const auto angle = turn.turnAngle > limit ? limit : turn.turnAngle < -limit ? -limit : turn.turnAngle;
+            strategyTrackingTurn(&path, nullptr, angle);
+        } else if (!brakeForCurve(player)) {
+            const auto cost = GameAIStrategyServices::Required().state.nativeCell9315e0;
+            if (car->energy > (data.accelerating ? 2.0 : 8.0)*cost) {
+                auto* human = reinterpret_cast<NativeGameCarPlayer*>(aiLocalPlayer()->liveCar);
+                if (human && !path.flag08 && double(player.base.roadPosition90)-human->roadPosition90 <
+                        data.sportAccelerationDistance) path.flag08 = 1;
+            }
+        }
+    }
+    data.accelerating = path.flag08;
+    if (player.driveBack->reversing != PhysicalVehicleDirectionNegative(car, nullptr))
+        ReversePhysicalVehicleDirection(car, nullptr);
+}
+
+struct ShockSweep {
+    NativeScoreVector start, direction;
+    float length;
+};
+static ShockSweep predictShockSweep(const NativeScoreVehicle& car, float lead, float seconds) {
+    const auto& v = car.velocity;
+    const auto speed = speedOf(v);
+    const auto& p = car.position;
+    if (speed == 0) return {p, {1,0,0}, 0};
+    const auto x = v.x/speed, y = v.y/speed, z = v.z/speed;
+    return {{float(p.x + x*lead), float(p.y + y*lead), float(p.z + z*lead)},
+            {float(x), float(y), float(z)}, float(speed*seconds)};
+}
+static bool shockIntersects(const ShockSweep& a, const ShockSweep& b) {
+    const auto& u = a.direction;
+    const auto& v = b.direction;
+    const double x = double(b.start.x)-a.start.x, y = double(b.start.y)-a.start.y, z = double(b.start.z)-a.start.z;
+    const double uv = directionDot(u, v.x,v.y,v.z);
+    const double divisor = 1 - uv*uv;
+    const auto clamp = [](double distance, float length) {
+        return distance < 0 ? 0.f : distance > length ? length : float(distance);
+    };
+    // Project the closest pair onto both finite segments. Parallel sweeps
+    // use the same half-unit starting parameter as the original test.
+    const auto guess = divisor == 0 ? .5 : directionDot({float(u.x-uv*v.x),float(u.y-uv*v.y),float(u.z-uv*v.z)},
+                                                  x,y,z) / divisor;
+    const double first = clamp(guess, a.length);
+    const double t = clamp(directionDot(v, first*u.x-x, first*u.y-y, first*u.z-z), b.length);
+    const double s = clamp(directionDot(u, x+t*v.x, y+t*v.y, z+t*v.z), a.length);
+    const double dx = x+t*v.x-s*u.x, dy = y+t*v.y-s*u.y, dz = z+t*v.z-s*u.z;
+    constexpr double radius = 10;
+    return dx*dx + dy*dy + dz*dz < (2*radius)*(2*radius);
+}
+float __fastcall shockPriority(NativeAIStateStack* state, void*) {
+    const auto& player = *state->owner;
+    if (attackCoolingDown(player) || !strategySharedFlagFree(player.sharedState, nullptr, 10) ||
+        !strategyZeroArgument(state, nullptr, 10)) return 0;
+    // The threshold is compared with the sum of squares without a square root.
+    if (squaredSeparation(player.specialVehicle->velocity, {}) < 13.888889f) return 0;
+    const auto sweep = predictShockSweep(*player.base.vehicle, 5, 2);
+    int hits = 0;
+    for (int i = 0; i < aiActivePlayerCount(); ++i) {
+        auto* active = aiActivePlayer(i);
+        auto* other = active ? aiPlayerVehicle(active, nullptr) : nullptr;
+        if (!other || other == player.specialVehicle) continue;
+        if (shockIntersects(sweep, predictShockSweep(*other, 0, 1))) ++hits;
+    }
+    return hits > 2 ? .7f : hits ? .4f : 0;
+}
+
 } // namespace ai_strategy
 
 namespace {
 using namespace ai_strategy;
 // BEGIN AI STRATEGY SOURCE KERNELS
 float __fastcall stateKernel_00444968(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00444970(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_00444b14(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_0044dda8(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_0044e364(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_0044e684(NativeAIStateStack*, void*);
-float __fastcall stateKernel_0044e68c(NativeAIStateStack*, void*);
-float __fastcall stateKernel_0044e768(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044e894(NativeAIStateStack*, void*);
 void __fastcall stateKernel_004492a0(NativeAIStateStack*, void*);
-float __fastcall stateKernel_0044e89c(NativeAIStateStack*, void*);
 float __fastcall stateKernel_00445ca8(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00445afc(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_00446398(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00446908(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00446910(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00446cc0(NativeAIStateStack*, void*);
@@ -572,30 +1252,12 @@ void __fastcall stateKernel_00446cec(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00446d3c(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00446d58(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00446f40(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00447778(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_004477d0(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00447858(NativeAIStateStack*, void*);
-float __fastcall stateKernel_0044787c(NativeAIStateStack*, void*);
-void __fastcall stateKernel_004485b8(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_004486cc(NativeAIStateStack*, void*);
 void __fastcall stateKernel_004486d4(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_00448d7c(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00448d88(NativeAIStateStack*, void*);
 float __fastcall stateKernel_00448dd0(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00448e00(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_00448ef0(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00448efc(NativeAIStateStack*, void*);
-float __fastcall stateKernel_00448f18(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00449208(NativeAIStateStack*, void*);
-float __fastcall stateKernel_004492a8(NativeAIStateStack*, void*);
-float __fastcall stateKernel_00449888(NativeAIStateStack*, void*);
-void __fastcall stateKernel_004499bc(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_00449a9c(NativeAIStateStack*, void*);
-float __fastcall stateKernel_00449aa8(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00449abc(NativeAIStateStack*, void*, float);
-float __fastcall stateKernel_00449b88(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00449d98(NativeAIStateStack*, void*, float);
-float __fastcall stateKernel_00449e2c(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044c924(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_0044c9f4(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044c9fc(NativeAIStateStack*, void*, float);
@@ -604,54 +1266,20 @@ float __fastcall stateKernel_0044cf64(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044cf84(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_0044d234(NativeAIStateStack*, void*);
 void __fastcall strategyPushDispatch(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
-std::uint32_t __fastcall strategyClaimSharedFlag(std::uint32_t, void*, NativeAISharedState*);
-void __fastcall strategyReleaseSharedFlag(std::uint32_t, void*, NativeAISharedState*);
-std::uint32_t __fastcall strategySharedFlagFree(std::uint32_t, void*, NativeAISharedState*);
 void __fastcall strategyResetBumpedVehicle(NativeAIStateStack*, void*, float);
 const std::uint32_t strategyLiteral_008f9da4 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9da8 = 0x3f800000u;
-const std::uint32_t strategyLiteral_008f9dac = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9db0 = 0xc1200000u;
 const std::uint32_t strategyLiteral_008f9db8 = 0x3e99999au;
 const std::uint32_t strategyLiteral_008f9db4 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9dbc = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9dc0 = 0x3f800000u;
-const std::uint32_t strategyLiteral_008f9dc4 = 0x41200000u;
-const std::uint32_t strategyLiteral_008f9dc8 = 0x3db2b8c2u;
 const std::uint32_t strategyLiteral_008f9dd0 = 0x3f333333u;
 const std::uint32_t strategyLiteral_008f9dcc = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa000 = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa004 = 0x3f4ccccdu;
-const std::uint32_t strategyLiteral_008fa010 = 0x40000000u;
-const std::uint32_t strategyLiteral_008fa00c = 0x41000000u;
 const std::uint32_t strategyLiteral_008fa018 = 0x42480000u;
 const std::uint32_t strategyLiteral_008fa024 = 0x3f7d70a4u;
 const std::uint32_t strategyLiteral_008fa020 = 0x3f733333u;
 const std::uint32_t strategyLiteral_008fa01c = 0x3e4ccccdu;
-const std::uint32_t strategyLiteral_008fa030 = 0x38d1b717u;
-const std::uint32_t strategyLiteral_008fa02c = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa038 = 0x3fc90fdbu;
-const std::uint32_t strategyLiteral_008fa034 = 0xbfc90fdbu;
-const std::uint32_t strategyLiteral_008fa03c = 0x3d0efa35u;
-const std::uint32_t strategyLiteral_008fa028 = 0x3e4ccccdu;
-const std::uint32_t strategyLiteral_008fa054 = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa058 = 0x3f666666u;
-const std::uint32_t strategyLiteral_008fa048 = 0x40000000u;
-const std::uint32_t strategyLiteral_008fa04c = 0x3e4ccccdu;
-const std::uint32_t strategyLiteral_008fa050 = 0x3ecccccdu;
-const std::uint32_t strategyLiteral_008fa05c = 0x43bd0b10u;
-const std::uint32_t strategyLiteral_008fa060 = 0x41200000u;
-const std::uint32_t strategyLiteral_008fa064 = 0x3f59999au;
-const std::uint32_t strategyLiteral_008fa068 = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa06c = 0x00000000u;
-const std::uint32_t strategyLiteral_008fa070 = 0x3db2b8c2u;
-const std::uint32_t strategyLiteral_008fa074 = 0x3f63d70au;
 const std::uint32_t strategyLiteral_008f9df0 = 0x3f800000u;
 const std::uint32_t strategyLiteral_008f9de4 = 0x3f733333u;
 const std::uint32_t strategyLiteral_008f9de0 = 0x3e4ccccdu;
-const std::uint32_t strategyLiteral_008f9df4 = 0x3e800000u;
-const std::uint32_t strategyLiteral_008f9df8 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9dfc = 0x3f800000u;
 const std::uint32_t strategyLiteral_008f9e00 = 0x3f800000u;
 const std::uint32_t strategyLiteral_008f9e04 = 0x3e32b8c2u;
 const std::uint32_t strategyLiteral_008f9e08 = 0x00000000u;
@@ -667,9 +1295,6 @@ const std::uint32_t strategyLiteral_008f9e34 = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9e40 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9e38 = 0x3e4ccccdu;
 const std::uint32_t strategyLiteral_008f9e3c = 0x3f75c28fu;
-const std::uint32_t strategyLiteral_008f9e48 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9e4c = 0x3e32b8c2u;
-const std::uint32_t strategyLiteral_008f9e50 = 0x3f7851ecu;
 const std::uint32_t strategyLiteral_008f9e54 = 0x461c4000u;
 const std::uint32_t strategyLiteral_008f9e58 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9e5c = 0x3f800000u;
@@ -693,38 +1318,14 @@ const std::uint32_t strategyLiteral_008f9ea4 = 0x3dcccccdu;
 const std::uint32_t strategyLiteral_008f9eac = 0x3f733333u;
 const std::uint32_t strategyLiteral_008f9ed4 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9ed8 = 0x40a00000u;
-const std::uint32_t strategyLiteral_008f9edc = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9ef4 = 0x3f19999au;
-const std::uint32_t strategyLiteral_008f9ee0 = 0x41b1c71du;
-const std::uint32_t strategyLiteral_008f9ee4 = 0x44610000u;
-const std::uint32_t strategyLiteral_008f9ee8 = 0x41800000u;
-const std::uint32_t strategyLiteral_008f9eec = 0x3e32b8c2u;
-const std::uint32_t strategyLiteral_008f9ef0 = 0x3f666666u;
 const std::uint32_t strategyLiteral_008f9ef8 = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9efc = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9f04 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9f10 = 0x3f4ccccdu;
-const std::uint32_t strategyLiteral_008f9f00 = 0x43610000u;
-const std::uint32_t strategyLiteral_008f9f08 = 0x3f060a92u;
-const std::uint32_t strategyLiteral_008f9f0c = 0x3dcccccdu;
 const std::uint32_t strategyLiteral_008f9f18 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9f14 = 0x41c80000u;
 const std::uint32_t strategyLiteral_008f9f1c = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9f20 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9f2c = 0x3dcccccdu;
-const std::uint32_t strategyLiteral_008f9f34 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9f38 = 0x3db2b8c2u;
-const std::uint32_t strategyLiteral_008f9f3c = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9f40 = 0x41200000u;
-const std::uint32_t strategyLiteral_008f9f44 = 0x00000000u;
-const std::uint32_t strategyLiteral_008f9f48 = 0x415e38e4u;
-const std::uint32_t strategyLiteral_008f9f54 = 0x40a00000u;
-const std::uint32_t strategyLiteral_008f9f58 = 0x40000000u;
-const std::uint32_t strategyLiteral_008f9f60 = 0x2edbe6ffu;
-const std::uint32_t strategyLiteral_008f9f64 = 0x3f800000u;
-const std::uint32_t strategyLiteral_008f9f70 = 0x3f333333u;
-const std::uint32_t strategyLiteral_008f9f6c = 0x3ecccccdu;
-const std::uint32_t strategyLiteral_008f9f68 = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9fac = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9fb0 = 0x3f800000u;
 const std::uint32_t strategyLiteral_008f9fb4 = 0x00000000u;
@@ -742,9 +1343,6 @@ const std::uint32_t strategyLiteral_008f9fec = 0x3f800000u;
 const std::uint32_t strategyLiteral_008f9fc4 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9fc8 = 0x3e99999au;
 const std::uint32_t strategyLiteral_008f9fcc = 0x3dcccccdu;
-const char strategyString_009c4aa8[] = "\x73\x65\x6c\x65\x63\x74\x65\x64\x20\x63\x61\x70\x73\x75\x6c\x65";
-const char strategyString_009c4abc[] = "\x75\x6e\x62\x6f\x75\x6e\x64";
-const char strategyString_009c50a4[] = "\x65\x76\x61\x73\x69\x6f\x6e\x3a\x20\x6a\x75\x6d\x70\x69\x6e\x67";
 const char strategyString_009c5324[] = "\x67\x6f\x20\x62\x61\x63\x6b\x20\x72\x65\x73\x65\x74";
 const char strategyString_009c5334[] = "\x62\x75\x6d\x70\x65\x64\x20\x72\x65\x73\x65\x74";
 const char strategyString_009c5344[] = "\x6f\x76\x65\x72\x74\x75\x72\x6e\x20\x72\x65\x73\x65\x74";
@@ -756,2549 +1354,7 @@ __declspec(naked) float __fastcall stateKernel_00444968(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_00444970(NativeAIStateStack*, void*, float) { //00444970
-    __asm {
-    stateKernel_00444970_00444970:
-        PUSH edi
-    stateKernel_00444970_00444971:
-        PUSH esi
-    stateKernel_00444970_00444972:
-        PUSH ebp
-    stateKernel_00444970_00444973:
-        PUSH ebx
-    stateKernel_00444970_00444974:
-        SUB esp, 0x10
-    stateKernel_00444970_00444977:
-        MOV ebp, ecx
-    stateKernel_00444970_00444979:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_0044497c:
-        MOV ebx, dword ptr [ecx + 0x164]
-    stateKernel_00444970_00444982:
-        TEST ebx, ebx
-    stateKernel_00444970_00444984:
-        JE stateKernel_00444970_00444abe
-    stateKernel_00444970_0044498a:
-        LEA edx, [esp + 0xc]
-    stateKernel_00444970_0044498e:
-        LEA eax, [esp + 8]
-    stateKernel_00444970_00444992:
-        PUSH eax
-    stateKernel_00444970_00444993:
-        PUSH edx
-    stateKernel_00444970_00444994:
-        PUSH dword ptr [ebx + 0x94]
-    stateKernel_00444970_0044499a:
-        CALL CompareAIPlayerRoadPositions
-    stateKernel_00444970_0044499f:
-        MOVZX eax, al
-    stateKernel_00444970_004449a2:
-        TEST eax, eax
-    stateKernel_00444970_004449a4:
-        JE stateKernel_00444970_00444abb
-    stateKernel_00444970_004449aa:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_004449ad:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00444970_004449af:
-        CALL dword ptr [eax + 0x30]
-    stateKernel_00444970_004449b2:
-        MOV dword ptr [esp + 4], eax
-    stateKernel_00444970_004449b6:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_004449b9:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00444970_004449bb:
-        CALL dword ptr [eax + 0x34]
-    stateKernel_00444970_004449be:
-        XOR edi, edi
-    stateKernel_00444970_004449c0:
-        PUSH edx
-        MOV edx, dword ptr [strategyHandbrakeCount]
-        MOV esi, dword ptr [edx]
-        POP edx
-    stateKernel_00444970_004449c6:
-        TEST esi, esi
-    stateKernel_00444970_004449c8:
-        JLE stateKernel_00444970_00444af0
-    stateKernel_00444970_004449ce:
-        PUSH edx
-        MOV edx, dword ptr [strategyHandbrakeEntries]
-        MOV ecx, dword ptr [edx]
-        POP edx
-    stateKernel_00444970_004449d4:
-        LEA eax, [edi + edi]
-    stateKernel_00444970_004449d7:
-        ADD eax, eax
-    stateKernel_00444970_004449d9:
-        LEA edx, [eax + eax]
-    stateKernel_00444970_004449dc:
-        ADD edx, eax
-    stateKernel_00444970_004449de:
-        MOV dword ptr [esp], ebp
-    stateKernel_00444970_004449e1:
-        MOV ebp, dword ptr [esp + 4]
-    stateKernel_00444970_004449e5:
-        CMP ebp, dword ptr [edx + ecx]
-    stateKernel_00444970_004449e8:
-        JNE stateKernel_00444970_00444a03
-    stateKernel_00444970_004449ea:
-        FCOM dword ptr [edx + ecx + 4]
-    stateKernel_00444970_004449ee:
-        FNSTSW ax
-    stateKernel_00444970_004449f0:
-        SAHF
-    stateKernel_00444970_004449f1:
-        JBE stateKernel_00444970_00444a03
-    stateKernel_00444970_004449f3:
-        FCOM dword ptr [edx + ecx + 8]
-    stateKernel_00444970_004449f7:
-        FNSTSW ax
-    stateKernel_00444970_004449f9:
-        SAHF
-    stateKernel_00444970_004449fa:
-        JAE stateKernel_00444970_00444a03
-    stateKernel_00444970_004449fc:
-        MOV eax, 1
-    stateKernel_00444970_00444a01:
-        JMP stateKernel_00444970_00444a05
-    stateKernel_00444970_00444a03:
-        XOR eax, eax
-    stateKernel_00444970_00444a05:
-        TEST eax, eax
-    stateKernel_00444970_00444a07:
-        JNE stateKernel_00444970_00444ae6
-    stateKernel_00444970_00444a0d:
-        ADD edx, 0xc
-    stateKernel_00444970_00444a10:
-        INC edi
-    stateKernel_00444970_00444a11:
-        CMP edi, esi
-    stateKernel_00444970_00444a13:
-        JL stateKernel_00444970_004449e5
-    stateKernel_00444970_00444a15:
-        FSTP st(0)
-    stateKernel_00444970_00444a17:
-        MOV ebp, dword ptr [esp]
-    stateKernel_00444970_00444a1a:
-        MOV edi, 0xffffffff
-    stateKernel_00444970_00444a1f:
-        TEST edi, edi
-    stateKernel_00444970_00444a21:
-        JL stateKernel_00444970_00444ab6
-    stateKernel_00444970_00444a27:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_00444970_00444a2b:
-        FCOM dword ptr [strategyLiteral_008f9dac]
-    stateKernel_00444970_00444a31:
-        FNSTSW ax
-    stateKernel_00444970_00444a33:
-        SAHF
-    stateKernel_00444970_00444a34:
-        JBE stateKernel_00444970_00444a3d
-    stateKernel_00444970_00444a36:
-        FSTP st(0)
-    stateKernel_00444970_00444a38:
-        MOV esi, dword ptr [ebp + 4]
-    stateKernel_00444970_00444a3b:
-        JMP stateKernel_00444970_00444a56
-    stateKernel_00444970_00444a3d:
-        MOV esi, dword ptr [ebp + 4]
-    stateKernel_00444970_00444a40:
-        MOV edx, dword ptr [esi + 0x144]
-    stateKernel_00444970_00444a46:
-        FLD dword ptr [strategyLiteral_008f9db0]
-    stateKernel_00444970_00444a4c:
-        FSUB dword ptr [edx + 8]
-    stateKernel_00444970_00444a4f:
-        FCOMPP
-    stateKernel_00444970_00444a51:
-        FNSTSW ax
-    stateKernel_00444970_00444a53:
-        SAHF
-    stateKernel_00444970_00444a54:
-        JBE stateKernel_00444970_00444a65
-    stateKernel_00444970_00444a56:
-        MOV dword ptr [esi + 0x164], 0
-    stateKernel_00444970_00444a60:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_00444a63:
-        JMP stateKernel_00444970_00444abe
-    stateKernel_00444970_00444a65:
-        MOV edx, dword ptr [ebx + 0x94]
-    stateKernel_00444970_00444a6b:
-        FLD dword ptr [esi + 0xc]
-    stateKernel_00444970_00444a6e:
-        FLD dword ptr [edx + 0xc]
-    stateKernel_00444970_00444a71:
-        FSUB st(0), st(1)
-    stateKernel_00444970_00444a73:
-        FLD dword ptr [ebp + 0x20]
-    stateKernel_00444970_00444a76:
-        FMUL dword ptr [esp + 0x24]
-    stateKernel_00444970_00444a7a:
-        FCOM st(1)
-    stateKernel_00444970_00444a7c:
-        FNSTSW ax
-    stateKernel_00444970_00444a7e:
-        SAHF
-    stateKernel_00444970_00444a7f:
-        JAE stateKernel_00444970_00444a85
-    stateKernel_00444970_00444a81:
-        FSTP st(1)
-    stateKernel_00444970_00444a83:
-        JMP stateKernel_00444970_00444a94
-    stateKernel_00444970_00444a85:
-        FCHS
-    stateKernel_00444970_00444a87:
-        FCOM st(1)
-    stateKernel_00444970_00444a89:
-        FNSTSW ax
-    stateKernel_00444970_00444a8b:
-        SAHF
-    stateKernel_00444970_00444a8c:
-        FXCH st(1)
-    stateKernel_00444970_00444a8e:
-        JA stateKernel_00444970_00444a92
-    stateKernel_00444970_00444a90:
-        FST st(1)
-    stateKernel_00444970_00444a92:
-        FSTP st(0)
-    stateKernel_00444970_00444a94:
-        ADD esp, -8
-    stateKernel_00444970_00444a97:
-        FADDP st(1), st(0)
-    stateKernel_00444970_00444a99:
-        MOV ecx, dword ptr [esi + 0x134]
-    stateKernel_00444970_00444a9f:
-        FSTP dword ptr [esp]
-    stateKernel_00444970_00444aa2:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_00444970_00444aa7:
-        CALL strategyTrackingRoad
-    stateKernel_00444970_00444aac:
-        ADD esp, 0x10
-    stateKernel_00444970_00444aaf:
-        POP ebx
-    stateKernel_00444970_00444ab0:
-        POP ebp
-    stateKernel_00444970_00444ab1:
-        POP esi
-    stateKernel_00444970_00444ab2:
-        POP edi
-    stateKernel_00444970_00444ab3:
-        RET 4
-    stateKernel_00444970_00444ab6:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_00444ab9:
-        JMP stateKernel_00444970_00444abe
-    stateKernel_00444970_00444abb:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00444970_00444abe:
-        CALL AIPlayerPathClearance
-    stateKernel_00444970_00444ac3:
-        ADD esp, -8
-    stateKernel_00444970_00444ac6:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00444970_00444ac9:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00444970_00444acf:
-        FSTP dword ptr [esp]
-    stateKernel_00444970_00444ad2:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_00444970_00444ad7:
-        CALL strategyTrackingRoad
-    stateKernel_00444970_00444adc:
-        ADD esp, 0x10
-    stateKernel_00444970_00444adf:
-        POP ebx
-    stateKernel_00444970_00444ae0:
-        POP ebp
-    stateKernel_00444970_00444ae1:
-        POP esi
-    stateKernel_00444970_00444ae2:
-        POP edi
-    stateKernel_00444970_00444ae3:
-        RET 4
-    stateKernel_00444970_00444ae6:
-        FSTP st(0)
-    stateKernel_00444970_00444ae8:
-        MOV ebp, dword ptr [esp]
-    stateKernel_00444970_00444aeb:
-        JMP stateKernel_00444970_00444a1f
-    stateKernel_00444970_00444af0:
-        FSTP st(0)
-    stateKernel_00444970_00444af2:
-        JMP stateKernel_00444970_00444a1a
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00444b14(NativeAIStateStack*, void*, float) { //00444b14
-    __asm {
-    stateKernel_00444b14_00444b14:
-        PUSH edi
-    stateKernel_00444b14_00444b15:
-        PUSH esi
-    stateKernel_00444b14_00444b16:
-        PUSH ebp
-    stateKernel_00444b14_00444b17:
-        PUSH ebx
-    stateKernel_00444b14_00444b18:
-        SUB esp, 0x20
-    stateKernel_00444b14_00444b1b:
-        MOV esi, ecx
-    stateKernel_00444b14_00444b1d:
-        MOV ecx, dword ptr [esi + 4]
-    stateKernel_00444b14_00444b20:
-        MOV ebx, dword ptr [ecx + 0x168]
-    stateKernel_00444b14_00444b26:
-        TEST ebx, ebx
-    stateKernel_00444b14_00444b28:
-        JE stateKernel_00444b14_00444dae
-    stateKernel_00444b14_00444b2e:
-        LEA edx, [esp + 0x14]
-    stateKernel_00444b14_00444b32:
-        LEA eax, [esp + 0x10]
-    stateKernel_00444b14_00444b36:
-        PUSH eax
-    stateKernel_00444b14_00444b37:
-        PUSH edx
-    stateKernel_00444b14_00444b38:
-        PUSH dword ptr [ebx + 0x94]
-    stateKernel_00444b14_00444b3e:
-        CALL CompareAIPlayerRoadPositions
-    stateKernel_00444b14_00444b43:
-        MOVZX eax, al
-    stateKernel_00444b14_00444b46:
-        TEST eax, eax
-    stateKernel_00444b14_00444b48:
-        JE stateKernel_00444b14_00444dab
-    stateKernel_00444b14_00444b4e:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00444b14_00444b52:
-        FCOM dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444b58:
-        FNSTSW ax
-    stateKernel_00444b14_00444b5a:
-        SAHF
-    stateKernel_00444b14_00444b5b:
-        JAE stateKernel_00444b14_00444b64
-    stateKernel_00444b14_00444b5d:
-        FSTP st(0)
-    stateKernel_00444b14_00444b5f:
-        MOV ebp, dword ptr [esi + 4]
-    stateKernel_00444b14_00444b62:
-        JMP stateKernel_00444b14_00444b75
-    stateKernel_00444b14_00444b64:
-        MOV ebp, dword ptr [esi + 4]
-    stateKernel_00444b14_00444b67:
-        MOV edx, dword ptr [ebp + 0x148]
-    stateKernel_00444b14_00444b6d:
-        FCOMP dword ptr [edx + 8]
-    stateKernel_00444b14_00444b70:
-        FNSTSW ax
-    stateKernel_00444b14_00444b72:
-        SAHF
-    stateKernel_00444b14_00444b73:
-        JBE stateKernel_00444b14_00444b87
-    stateKernel_00444b14_00444b75:
-        MOV dword ptr [ebp + 0x168], 0
-    stateKernel_00444b14_00444b7f:
-        MOV ecx, dword ptr [esi + 4]
-    stateKernel_00444b14_00444b82:
-        JMP stateKernel_00444b14_00444dae
-    stateKernel_00444b14_00444b87:
-        MOV ecx, ebx
-    stateKernel_00444b14_00444b89:
-        CALL aiPlayerVehicle
-    stateKernel_00444b14_00444b8e:
-        MOV ebx, eax
-    stateKernel_00444b14_00444b90:
-        MOV edi, dword ptr [esi + 4]
-    stateKernel_00444b14_00444b93:
-        MOV ebp, dword ptr [edi + 0xd0]
-    stateKernel_00444b14_00444b99:
-        FLD dword ptr [ebp + 0x168]
-    stateKernel_00444b14_00444b9f:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444ba1:
-        FLD dword ptr [ebp + 0x16c]
-    stateKernel_00444b14_00444ba7:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444ba9:
-        FADDP st(1), st(0)
-    stateKernel_00444b14_00444bab:
-        FLD dword ptr [ebp + 0x170]
-    stateKernel_00444b14_00444bb1:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444bb3:
-        FADDP st(1), st(0)
-    stateKernel_00444b14_00444bb5:
-        FSQRT
-    stateKernel_00444b14_00444bb7:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444bbd:
-        FLD dword ptr [ebx + 0x180]
-    stateKernel_00444b14_00444bc3:
-        FLD dword ptr [ebp + 0x180]
-    stateKernel_00444b14_00444bc9:
-        FSUBR st(0), st(1)
-    stateKernel_00444b14_00444bcb:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444bcd:
-        FLD dword ptr [ebx + 0x184]
-    stateKernel_00444b14_00444bd3:
-        FLD dword ptr [ebp + 0x184]
-    stateKernel_00444b14_00444bd9:
-        FSUBR st(0), st(1)
-    stateKernel_00444b14_00444bdb:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444bdd:
-        FADDP st(2), st(0)
-    stateKernel_00444b14_00444bdf:
-        FLD dword ptr [ebx + 0x188]
-    stateKernel_00444b14_00444be5:
-        FLD dword ptr [ebp + 0x188]
-    stateKernel_00444b14_00444beb:
-        FSUBR st(0), st(1)
-    stateKernel_00444b14_00444bed:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444bef:
-        FADDP st(3), st(0)
-    stateKernel_00444b14_00444bf1:
-        FXCH st(2)
-    stateKernel_00444b14_00444bf3:
-        FSQRT
-    stateKernel_00444b14_00444bf5:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_00444b14_00444bf9:
-        FXCH st(4)
-    stateKernel_00444b14_00444bfb:
-        FCOM dword ptr [strategyLiteral_008f9dc0]
-    stateKernel_00444b14_00444c01:
-        FNSTSW ax
-    stateKernel_00444b14_00444c03:
-        SAHF
-    stateKernel_00444b14_00444c04:
-        JBE stateKernel_00444b14_00444c10
-    stateKernel_00444b14_00444c06:
-        FSTP st(3)
-    stateKernel_00444b14_00444c08:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00444b14_00444c0c:
-        FDIV st(0), st(3)
-    stateKernel_00444b14_00444c0e:
-        FXCH st(3)
-    stateKernel_00444b14_00444c10:
-        FSTP st(0)
-    stateKernel_00444b14_00444c12:
-        FLD dword ptr [ebx + 0x168]
-    stateKernel_00444b14_00444c18:
-        FMUL st(0), st(3)
-    stateKernel_00444b14_00444c1a:
-        FADDP st(2), st(0)
-    stateKernel_00444b14_00444c1c:
-        FLD dword ptr [ebx + 0x16c]
-    stateKernel_00444b14_00444c22:
-        FMUL st(0), st(3)
-    stateKernel_00444b14_00444c24:
-        FADDP st(4), st(0)
-    stateKernel_00444b14_00444c26:
-        FLD dword ptr [ebx + 0x170]
-    stateKernel_00444b14_00444c2c:
-        FMULP st(3), st(0)
-    stateKernel_00444b14_00444c2e:
-        FADDP st(2), st(0)
-    stateKernel_00444b14_00444c30:
-        FSTP dword ptr [esp + 4]
-    stateKernel_00444b14_00444c34:
-        LEA edx, [esp + 4]
-    stateKernel_00444b14_00444c38:
-        FXCH st(1)
-    stateKernel_00444b14_00444c3a:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00444b14_00444c3e:
-        FSTP dword ptr [esp + 0xc]
-    stateKernel_00444b14_00444c42:
-        PUSH edx
-    stateKernel_00444b14_00444c43:
-        MOV ecx, dword ptr [edi + 0x134]
-    stateKernel_00444b14_00444c49:
-        CALL strategyTrackingPoint
-    stateKernel_00444b14_00444c4e:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_00444b14_00444c51:
-        MOV edi, dword ptr [edx + 0x134]
-    stateKernel_00444b14_00444c57:
-        MOV byte ptr [edi + 8], 1
-    stateKernel_00444b14_00444c5b:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00444b14_00444c5f:
-        FCOMP dword ptr [strategyLiteral_008f9dc4]
-    stateKernel_00444b14_00444c65:
-        FNSTSW ax
-    stateKernel_00444b14_00444c67:
-        SAHF
-    stateKernel_00444b14_00444c68:
-        JBE stateKernel_00444b14_00444da1
-    stateKernel_00444b14_00444c6e:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_00444b14_00444c71:
-        MOV edi, dword ptr [edx + 0xd0]
-    stateKernel_00444b14_00444c77:
-        FLD dword ptr [edi + 0x168]
-    stateKernel_00444b14_00444c7d:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444c81:
-        FLD dword ptr [edi + 0x16c]
-    stateKernel_00444b14_00444c87:
-        FXCH st(1)
-    stateKernel_00444b14_00444c89:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444c8b:
-        FLD dword ptr [edi + 0x170]
-    stateKernel_00444b14_00444c91:
-        FLD st(2)
-    stateKernel_00444b14_00444c93:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444c95:
-        FADDP st(2), st(0)
-    stateKernel_00444b14_00444c97:
-        FLD st(0)
-    stateKernel_00444b14_00444c99:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444c9b:
-        FADDP st(2), st(0)
-    stateKernel_00444b14_00444c9d:
-        FXCH st(1)
-    stateKernel_00444b14_00444c9f:
-        FSQRT
-    stateKernel_00444b14_00444ca1:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444ca7:
-        FCOM st(1)
-    stateKernel_00444b14_00444ca9:
-        FNSTSW ax
-    stateKernel_00444b14_00444cab:
-        SAHF
-    stateKernel_00444b14_00444cac:
-        JE stateKernel_00444b14_00444df1
-    stateKernel_00444b14_00444cb2:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444cb6:
-        FDIV st(0), st(2)
-    stateKernel_00444b14_00444cb8:
-        FXCH st(2)
-    stateKernel_00444b14_00444cba:
-        FDIV st(4), st(0)
-    stateKernel_00444b14_00444cbc:
-        FXCH st(2)
-    stateKernel_00444b14_00444cbe:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444cc2:
-        FXCH st(1)
-    stateKernel_00444b14_00444cc4:
-        FDIVP st(2), st(0)
-    stateKernel_00444b14_00444cc6:
-        FLD dword ptr [ebx + 0x180]
-    stateKernel_00444b14_00444ccc:
-        FSUB dword ptr [ebp + 0x180]
-    stateKernel_00444b14_00444cd2:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00444b14_00444cd6:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444cd8:
-        FLD dword ptr [ebx + 0x184]
-    stateKernel_00444b14_00444cde:
-        FSUB dword ptr [ebp + 0x184]
-    stateKernel_00444b14_00444ce4:
-        FLD dword ptr [ebx + 0x188]
-    stateKernel_00444b14_00444cea:
-        FLD st(1)
-    stateKernel_00444b14_00444cec:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444cee:
-        FXCH st(1)
-    stateKernel_00444b14_00444cf0:
-        FSUB dword ptr [ebp + 0x188]
-    stateKernel_00444b14_00444cf6:
-        FXCH st(1)
-    stateKernel_00444b14_00444cf8:
-        FADDP st(3), st(0)
-    stateKernel_00444b14_00444cfa:
-        FLD st(0)
-    stateKernel_00444b14_00444cfc:
-        FMUL st(0), st(0)
-    stateKernel_00444b14_00444cfe:
-        FADDP st(3), st(0)
-    stateKernel_00444b14_00444d00:
-        FXCH st(2)
-    stateKernel_00444b14_00444d02:
-        FSQRT
-    stateKernel_00444b14_00444d04:
-        FCOM st(3)
-    stateKernel_00444b14_00444d06:
-        FNSTSW ax
-    stateKernel_00444b14_00444d08:
-        SAHF
-    stateKernel_00444b14_00444d09:
-        JE stateKernel_00444b14_00444dd6
-    stateKernel_00444b14_00444d0f:
-        FSTP st(3)
-    stateKernel_00444b14_00444d11:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00444b14_00444d15:
-        FDIV st(0), st(3)
-    stateKernel_00444b14_00444d17:
-        FXCH st(1)
-    stateKernel_00444b14_00444d19:
-        FDIV st(0), st(3)
-    stateKernel_00444b14_00444d1b:
-        FXCH st(3)
-    stateKernel_00444b14_00444d1d:
-        FDIVP st(2), st(0)
-    stateKernel_00444b14_00444d1f:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444d23:
-        FMULP st(1), st(0)
-    stateKernel_00444b14_00444d25:
-        FXCH st(2)
-    stateKernel_00444b14_00444d27:
-        FMULP st(4), st(0)
-    stateKernel_00444b14_00444d29:
-        FXCH st(3)
-    stateKernel_00444b14_00444d2b:
-        FADDP st(1), st(0)
-    stateKernel_00444b14_00444d2d:
-        FXCH st(2)
-    stateKernel_00444b14_00444d2f:
-        FMULP st(1), st(0)
-    stateKernel_00444b14_00444d31:
-        FADDP st(1), st(0)
-    stateKernel_00444b14_00444d33:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444d37:
-        FLD dword ptr [strategyLiteral_008f9dc8]
-    stateKernel_00444b14_00444d3d:
-        FSTP dword ptr [esp]
-    stateKernel_00444b14_00444d40:
-        CALL strategyCosFloat
-    stateKernel_00444b14_00444d45:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444d49:
-        FCOMPP
-    stateKernel_00444b14_00444d4b:
-        FNSTSW ax
-    stateKernel_00444b14_00444d4d:
-        SAHF
-    stateKernel_00444b14_00444d4e:
-        JBE stateKernel_00444b14_00444da1
-    stateKernel_00444b14_00444d50:
-        PUSH 8
-    stateKernel_00444b14_00444d52:
-        MOV ecx, edi
-    stateKernel_00444b14_00444d54:
-        CALL strategyZeroArgument
-    stateKernel_00444b14_00444d59:
-        MOVZX eax, al
-    stateKernel_00444b14_00444d5c:
-        TEST eax, eax
-    stateKernel_00444b14_00444d5e:
-        JE stateKernel_00444b14_00444d7a
-    stateKernel_00444b14_00444d60:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_00444b14_00444d63:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_00444b14_00444d69:
-        MOV dword ptr [edx + 0x2c], 8
-    stateKernel_00444b14_00444d70:
-        ADD esp, 0x20
-    stateKernel_00444b14_00444d73:
-        POP ebx
-    stateKernel_00444b14_00444d74:
-        POP ebp
-    stateKernel_00444b14_00444d75:
-        POP esi
-    stateKernel_00444b14_00444d76:
-        POP edi
-    stateKernel_00444b14_00444d77:
-        RET 4
-    stateKernel_00444b14_00444d7a:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_00444b14_00444d7d:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_00444b14_00444d83:
-        PUSH 9
-    stateKernel_00444b14_00444d85:
-        CALL strategyZeroArgument
-    stateKernel_00444b14_00444d8a:
-        MOVZX eax, al
-    stateKernel_00444b14_00444d8d:
-        TEST eax, eax
-    stateKernel_00444b14_00444d8f:
-        JE stateKernel_00444b14_00444da1
-    stateKernel_00444b14_00444d91:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_00444b14_00444d94:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_00444b14_00444d9a:
-        MOV dword ptr [edx + 0x2c], 9
-    stateKernel_00444b14_00444da1:
-        ADD esp, 0x20
-    stateKernel_00444b14_00444da4:
-        POP ebx
-    stateKernel_00444b14_00444da5:
-        POP ebp
-    stateKernel_00444b14_00444da6:
-        POP esi
-    stateKernel_00444b14_00444da7:
-        POP edi
-    stateKernel_00444b14_00444da8:
-        RET 4
-    stateKernel_00444b14_00444dab:
-        MOV ecx, dword ptr [esi + 4]
-    stateKernel_00444b14_00444dae:
-        CALL AIPlayerPathClearance
-    stateKernel_00444b14_00444db3:
-        ADD esp, -8
-    stateKernel_00444b14_00444db6:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_00444b14_00444db9:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00444b14_00444dbf:
-        FSTP dword ptr [esp]
-    stateKernel_00444b14_00444dc2:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_00444b14_00444dc7:
-        CALL strategyTrackingRoad
-    stateKernel_00444b14_00444dcc:
-        ADD esp, 0x20
-    stateKernel_00444b14_00444dcf:
-        POP ebx
-    stateKernel_00444b14_00444dd0:
-        POP ebp
-    stateKernel_00444b14_00444dd1:
-        POP esi
-    stateKernel_00444b14_00444dd2:
-        POP edi
-    stateKernel_00444b14_00444dd3:
-        RET 4
-    stateKernel_00444b14_00444dd6:
-        FSTP st(2)
-    stateKernel_00444b14_00444dd8:
-        FSTP st(0)
-    stateKernel_00444b14_00444dda:
-        FSTP st(0)
-    stateKernel_00444b14_00444ddc:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444de2:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444de8:
-        FXCH st(1)
-    stateKernel_00444b14_00444dea:
-        FXCH st(2)
-    stateKernel_00444b14_00444dec:
-        JMP stateKernel_00444b14_00444d1f
-    stateKernel_00444b14_00444df1:
-        FSTP st(1)
-    stateKernel_00444b14_00444df3:
-        FSTP st(2)
-    stateKernel_00444b14_00444df5:
-        FSTP st(0)
-    stateKernel_00444b14_00444df7:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444dfd:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00444b14_00444e01:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444e07:
-        FLD dword ptr [strategyLiteral_008f9dbc]
-    stateKernel_00444b14_00444e0d:
-        FXCH st(1)
-    stateKernel_00444b14_00444e0f:
-        FXCH st(2)
-    stateKernel_00444b14_00444e11:
-        JMP stateKernel_00444b14_00444cc6
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044dda8(NativeAIStateStack*, void*, float) { //0044dda8
-    __asm {
-    stateKernel_0044dda8_0044dda8:
-        PUSH edi
-    stateKernel_0044dda8_0044dda9:
-        PUSH esi
-    stateKernel_0044dda8_0044ddaa:
-        PUSH ebx
-    stateKernel_0044dda8_0044ddab:
-        SUB esp, 0x38
-    stateKernel_0044dda8_0044ddae:
-        MOV ebx, ecx
-    stateKernel_0044dda8_0044ddb0:
-        MOV ecx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044ddb3:
-        CALL AIPlayerPathClearance
-    stateKernel_0044dda8_0044ddb8:
-        ADD esp, -8
-    stateKernel_0044dda8_0044ddbb:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044ddbe:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_0044dda8_0044ddc4:
-        FSTP dword ptr [esp]
-    stateKernel_0044dda8_0044ddc7:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_0044dda8_0044ddcc:
-        CALL strategyTrackingRoad
-    stateKernel_0044dda8_0044ddd1:
-        XOR esi, esi
-    stateKernel_0044dda8_0044ddd3:
-        MOV ecx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044ddd6:
-        MOV edx, dword ptr [ecx + 0x14c]
-    stateKernel_0044dda8_0044dddc:
-        TEST edx, edx
-    stateKernel_0044dda8_0044ddde:
-        JE stateKernel_0044dda8_0044ddf8
-    stateKernel_0044dda8_0044dde0:
-        MOVZX eax, byte ptr [edx + 1]
-    stateKernel_0044dda8_0044dde4:
-        TEST eax, eax
-    stateKernel_0044dda8_0044dde6:
-        JE stateKernel_0044dda8_0044ddf6
-    stateKernel_0044dda8_0044dde8:
-        MOVZX eax, byte ptr [edx]
-    stateKernel_0044dda8_0044ddeb:
-        TEST eax, eax
-    stateKernel_0044dda8_0044dded:
-        JNE stateKernel_0044dda8_0044ddf6
-    stateKernel_0044dda8_0044ddef:
-        MOV esi, 1
-    stateKernel_0044dda8_0044ddf4:
-        JMP stateKernel_0044dda8_0044ddf8
-    stateKernel_0044dda8_0044ddf6:
-        XOR esi, esi
-    stateKernel_0044dda8_0044ddf8:
-        TEST esi, esi
-    stateKernel_0044dda8_0044ddfa:
-        JNE stateKernel_0044dda8_0044de04
-    stateKernel_0044dda8_0044ddfc:
-        FLD dword ptr [strategyLiteral_008fa000]
-    stateKernel_0044dda8_0044de02:
-        JMP stateKernel_0044dda8_0044de4b
-    stateKernel_0044dda8_0044de04:
-        MOV edi, dword ptr [ecx + 0xd0]
-    stateKernel_0044dda8_0044de0a:
-        FLD dword ptr [edi + 0x168]
-    stateKernel_0044dda8_0044de10:
-        FLD dword ptr [edi + 0x16c]
-    stateKernel_0044dda8_0044de16:
-        FXCH st(1)
-    stateKernel_0044dda8_0044de18:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044de1a:
-        FXCH st(1)
-    stateKernel_0044dda8_0044de1c:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044de1e:
-        FLD dword ptr [edi + 0x170]
-    stateKernel_0044dda8_0044de24:
-        FXCH st(1)
-    stateKernel_0044dda8_0044de26:
-        FADDP st(2), st(0)
-    stateKernel_0044dda8_0044de28:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044de2a:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044de2c:
-        FSQRT
-    stateKernel_0044dda8_0044de2e:
-        FLD dword ptr [strategyLiteral_008fa000]
-    stateKernel_0044dda8_0044de34:
-        FXCH st(1)
-    stateKernel_0044dda8_0044de36:
-        FCOMP dword ptr [edx + 8]
-    stateKernel_0044dda8_0044de39:
-        FNSTSW ax
-    stateKernel_0044dda8_0044de3b:
-        SAHF
-    stateKernel_0044dda8_0044de3c:
-        JBE stateKernel_0044dda8_0044de4b
-    stateKernel_0044dda8_0044de3e:
-        MOV edx, dword ptr [ecx + 0x134]
-    stateKernel_0044dda8_0044de44:
-        XOR eax, eax
-    stateKernel_0044dda8_0044de46:
-        MOV dword ptr [edx], eax
-    stateKernel_0044dda8_0044de48:
-        MOV ecx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044de4b:
-        FLD dword ptr [ebx + 0x24]
-    stateKernel_0044dda8_0044de4e:
-        FCOM st(1)
-    stateKernel_0044dda8_0044de50:
-        FXCH st(1)
-    stateKernel_0044dda8_0044de52:
-        FSTP st(0)
-    stateKernel_0044dda8_0044de54:
-        FNSTSW ax
-    stateKernel_0044dda8_0044de56:
-        SAHF
-    stateKernel_0044dda8_0044de57:
-        JBE stateKernel_0044dda8_0044de62
-    stateKernel_0044dda8_0044de59:
-        FLD dword ptr [esp + 0x48]
-    stateKernel_0044dda8_0044de5d:
-        FSUBP st(1), st(0)
-    stateKernel_0044dda8_0044de5f:
-        FST dword ptr [ebx + 0x24]
-    stateKernel_0044dda8_0044de62:
-        FSTP st(0)
-    stateKernel_0044dda8_0044de64:
-        MOV ecx, dword ptr [ecx + 0xd0]
-    stateKernel_0044dda8_0044de6a:
-        CALL PhysicalVehicleDirectionNegative
-    stateKernel_0044dda8_0044de6f:
-        MOVZX eax, al
-    stateKernel_0044dda8_0044de72:
-        TEST eax, eax
-    stateKernel_0044dda8_0044de74:
-        JNE stateKernel_0044dda8_0044e2a5
-    stateKernel_0044dda8_0044de7a:
-        TEST esi, esi
-    stateKernel_0044dda8_0044de7c:
-        JE stateKernel_0044dda8_0044de90
-    stateKernel_0044dda8_0044de7e:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044de81:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044de87:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044de8b:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044de90:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044de93:
-        MOV ecx, dword ptr [eax + 0x13c]
-    stateKernel_0044dda8_0044de99:
-        PUSH dword ptr [esp + 0x48]
-    stateKernel_0044dda8_0044de9d:
-        CALL AdvanceAIHandbrakeTurn
-    stateKernel_0044dda8_0044dea2:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044dea5:
-        MOV ecx, dword ptr [edx + 0x13c]
-    stateKernel_0044dda8_0044deab:
-        XOR esi, esi
-    stateKernel_0044dda8_0044dead:
-        FLD dword ptr [ecx + 8]
-    stateKernel_0044dda8_0044deb0:
-        MOV edi, 1
-    stateKernel_0044dda8_0044deb5:
-        FCOMP dword ptr [strategyLiteral_008fa000]
-    stateKernel_0044dda8_0044debb:
-        FNSTSW ax
-    stateKernel_0044dda8_0044debd:
-        SAHF
-    stateKernel_0044dda8_0044debe:
-        JNE stateKernel_0044dda8_0044dec2
-    stateKernel_0044dda8_0044dec0:
-        MOV edi, esi
-    stateKernel_0044dda8_0044dec2:
-        AND edi, 0xff
-    stateKernel_0044dda8_0044dec8:
-        TEST edi, edi
-    stateKernel_0044dda8_0044deca:
-        JNE stateKernel_0044dda8_0044e264
-    stateKernel_0044dda8_0044ded0:
-        XOR esi, esi
-    stateKernel_0044dda8_0044ded2:
-        MOV ecx, dword ptr [edx + 0x24]
-    stateKernel_0044dda8_0044ded5:
-        TEST ecx, ecx
-    stateKernel_0044dda8_0044ded7:
-        JE stateKernel_0044dda8_0044e18d
-    stateKernel_0044dda8_0044dedd:
-        MOV edi, dword ptr [edx + 8]
-    stateKernel_0044dda8_0044dee0:
-        FLD dword ptr [edi + 0x70]
-    stateKernel_0044dda8_0044dee3:
-        FCOMP dword ptr [strategyLiteral_008fa004]
-    stateKernel_0044dda8_0044dee9:
-        FNSTSW ax
-    stateKernel_0044dda8_0044deeb:
-        SAHF
-    stateKernel_0044dda8_0044deec:
-        JBE stateKernel_0044dda8_0044e18d
-    stateKernel_0044dda8_0044def2:
-        FLD dword ptr [edi + 0x168]
-    stateKernel_0044dda8_0044def8:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044defa:
-        FLD dword ptr [edi + 0x16c]
-    stateKernel_0044dda8_0044df00:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044df02:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044df04:
-        FLD dword ptr [edi + 0x170]
-    stateKernel_0044dda8_0044df0a:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044df0c:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044df0e:
-        PUSH edx
-        MOV edx, dword ptr [strategyBrakeMaximumSpeed]
-        FLD dword ptr [edx]
-        POP edx
-    stateKernel_0044dda8_0044df14:
-        FMUL st(0), st(0)
-    stateKernel_0044dda8_0044df16:
-        FCOMPP
-    stateKernel_0044dda8_0044df18:
-        FNSTSW ax
-    stateKernel_0044dda8_0044df1a:
-        SAHF
-    stateKernel_0044dda8_0044df1b:
-        JAE stateKernel_0044dda8_0044e18d
-    stateKernel_0044dda8_0044df21:
-        ADD esp, -0xc
-    stateKernel_0044dda8_0044df24:
-        LEA eax, [esp + 0x18]
-    stateKernel_0044dda8_0044df28:
-        MOV edi, dword ptr [edx + 0x28]
-    stateKernel_0044dda8_0044df2b:
-        MOV dword ptr [esp], eax
-    stateKernel_0044dda8_0044df2e:
-        MOV dword ptr [esp + 4], edi
-    stateKernel_0044dda8_0044df32:
-        PUSH edx
-        MOV edx, dword ptr [strategyBrakeLookupEnd]
-        FLD dword ptr [edx]
-        POP edx
-    stateKernel_0044dda8_0044df38:
-        FADD dword ptr [edx + 0x2c]
-    stateKernel_0044dda8_0044df3b:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044dda8_0044df3f:
-        CALL WriteGameCarPathPosition
-    stateKernel_0044dda8_0044df44:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044df47:
-        MOV edi, dword ptr [edx + 8]
-    stateKernel_0044dda8_0044df4a:
-        FLD dword ptr [edi + 0x70]
-    stateKernel_0044dda8_0044df4d:
-        FLD dword ptr [edi + 0x60]
-    stateKernel_0044dda8_0044df50:
-        FMUL st(0), st(1)
-    stateKernel_0044dda8_0044df52:
-        FST dword ptr [esp + 0x18]
-    stateKernel_0044dda8_0044df56:
-        FLD dword ptr [edi + 0x64]
-    stateKernel_0044dda8_0044df59:
-        FLD st(0)
-    stateKernel_0044dda8_0044df5b:
-        FMUL dword ptr [edi + 0x74]
-    stateKernel_0044dda8_0044df5e:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_0044dda8_0044df62:
-        FLD dword ptr [edi + 0x6c]
-    stateKernel_0044dda8_0044df65:
-        FLD st(0)
-    stateKernel_0044dda8_0044df67:
-        FMUL dword ptr [edi + 0x7c]
-    stateKernel_0044dda8_0044df6a:
-        FST dword ptr [esp + 0x20]
-    stateKernel_0044dda8_0044df6e:
-        FLD dword ptr [edi + 0x80]
-    stateKernel_0044dda8_0044df74:
-        FMULP st(5), st(0)
-    stateKernel_0044dda8_0044df76:
-        FLD dword ptr [edi + 0x78]
-    stateKernel_0044dda8_0044df79:
-        FLD st(0)
-    stateKernel_0044dda8_0044df7b:
-        FMULP st(4), st(0)
-    stateKernel_0044dda8_0044df7d:
-        FXCH st(3)
-    stateKernel_0044dda8_0044df7f:
-        FADDP st(5), st(0)
-    stateKernel_0044dda8_0044df81:
-        FLD dword ptr [edi + 0x68]
-    stateKernel_0044dda8_0044df84:
-        FLD st(0)
-    stateKernel_0044dda8_0044df86:
-        FMULP st(2), st(0)
-    stateKernel_0044dda8_0044df88:
-        FXCH st(1)
-    stateKernel_0044dda8_0044df8a:
-        FADDP st(5), st(0)
-    stateKernel_0044dda8_0044df8c:
-        FMUL st(0), st(5)
-    stateKernel_0044dda8_0044df8e:
-        FMULP st(2), st(0)
-    stateKernel_0044dda8_0044df90:
-        FXCH st(1)
-    stateKernel_0044dda8_0044df92:
-        FSUBP st(3), st(0)
-    stateKernel_0044dda8_0044df94:
-        FLD st(1)
-    stateKernel_0044dda8_0044df96:
-        FMULP st(1), st(0)
-    stateKernel_0044dda8_0044df98:
-        FLD dword ptr [edi + 0x80]
-    stateKernel_0044dda8_0044df9e:
-        FMUL st(1), st(0)
-    stateKernel_0044dda8_0044dfa0:
-        FXCH st(1)
-    stateKernel_0044dda8_0044dfa2:
-        FSUBP st(3), st(0)
-    stateKernel_0044dda8_0044dfa4:
-        FLD dword ptr [edi + 0x74]
-    stateKernel_0044dda8_0044dfa7:
-        FLD st(0)
-    stateKernel_0044dda8_0044dfa9:
-        FLD st(5)
-    stateKernel_0044dda8_0044dfab:
-        FLD dword ptr [edi + 0x7c]
-    stateKernel_0044dda8_0044dfae:
-        FMUL st(2), st(0)
-    stateKernel_0044dda8_0044dfb0:
-        FXCH st(1)
-    stateKernel_0044dda8_0044dfb2:
-        FMUL st(0), st(4)
-    stateKernel_0044dda8_0044dfb4:
-        FXCH st(2)
-    stateKernel_0044dda8_0044dfb6:
-        FMUL dword ptr [edi + 0x60]
-    stateKernel_0044dda8_0044dfb9:
-        FSUBP st(6), st(0)
-    stateKernel_0044dda8_0044dfbb:
-        FLD st(0)
-    stateKernel_0044dda8_0044dfbd:
-        FMUL st(0), st(3)
-    stateKernel_0044dda8_0044dfbf:
-        FSUBP st(2), st(0)
-    stateKernel_0044dda8_0044dfc1:
-        FXCH st(1)
-    stateKernel_0044dda8_0044dfc3:
-        FDIV st(0), st(5)
-    stateKernel_0044dda8_0044dfc5:
-        FSTP dword ptr [esp + 0x24]
-    stateKernel_0044dda8_0044dfc9:
-        FXCH st(3)
-    stateKernel_0044dda8_0044dfcb:
-        FCHS
-    stateKernel_0044dda8_0044dfcd:
-        FMUL st(0), st(2)
-    stateKernel_0044dda8_0044dfcf:
-        FLD dword ptr [edi + 0x68]
-    stateKernel_0044dda8_0044dfd2:
-        FMUL st(4), st(0)
-    stateKernel_0044dda8_0044dfd4:
-        FXCH st(4)
-    stateKernel_0044dda8_0044dfd6:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044dfd8:
-        FDIV st(0), st(4)
-    stateKernel_0044dda8_0044dfda:
-        FXCH st(3)
-    stateKernel_0044dda8_0044dfdc:
-        FMUL st(5), st(0)
-    stateKernel_0044dda8_0044dfde:
-        FXCH st(3)
-    stateKernel_0044dda8_0044dfe0:
-        FSTP dword ptr [esp + 0x28]
-    stateKernel_0044dda8_0044dfe4:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044dda8_0044dfe8:
-        FSUBRP st(5), st(0)
-    stateKernel_0044dda8_0044dfea:
-        FXCH st(3)
-    stateKernel_0044dda8_0044dfec:
-        FDIV st(4), st(0)
-    stateKernel_0044dda8_0044dfee:
-        FXCH st(4)
-    stateKernel_0044dda8_0044dff0:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044dda8_0044dff4:
-        FLD dword ptr [edi + 0x6c]
-    stateKernel_0044dda8_0044dff7:
-        FLD st(0)
-    stateKernel_0044dda8_0044dff9:
-        FCHS
-    stateKernel_0044dda8_0044dffb:
-        FMUL st(0), st(2)
-    stateKernel_0044dda8_0044dffd:
-        FLD dword ptr [edi + 0x78]
-    stateKernel_0044dda8_0044e000:
-        FLD st(0)
-    stateKernel_0044dda8_0044e002:
-        FMUL st(0), st(6)
-    stateKernel_0044dda8_0044e004:
-        FADDP st(2), st(0)
-    stateKernel_0044dda8_0044e006:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e008:
-        FDIV st(0), st(6)
-    stateKernel_0044dda8_0044e00a:
-        FLD st(1)
-    stateKernel_0044dda8_0044e00c:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e00e:
-        FSTP dword ptr [esp + 0x2c]
-    stateKernel_0044dda8_0044e012:
-        FMUL st(0), st(4)
-    stateKernel_0044dda8_0044e014:
-        FXCH st(2)
-    stateKernel_0044dda8_0044e016:
-        FMUL st(4), st(0)
-    stateKernel_0044dda8_0044e018:
-        FLD dword ptr [edi + 0x60]
-    stateKernel_0044dda8_0044e01b:
-        FMUL st(4), st(0)
-    stateKernel_0044dda8_0044e01d:
-        FXCH st(3)
-    stateKernel_0044dda8_0044e01f:
-        FSUBP st(4), st(0)
-    stateKernel_0044dda8_0044e021:
-        FXCH st(3)
-    stateKernel_0044dda8_0044e023:
-        FDIV st(0), st(6)
-    stateKernel_0044dda8_0044e025:
-        FXCH st(2)
-    stateKernel_0044dda8_0044e027:
-        FCHS
-    stateKernel_0044dda8_0044e029:
-        FMUL st(5), st(0)
-    stateKernel_0044dda8_0044e02b:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e02d:
-        FADDP st(5), st(0)
-    stateKernel_0044dda8_0044e02f:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e031:
-        FDIV st(0), st(5)
-    stateKernel_0044dda8_0044e033:
-        FSTP dword ptr [esp + 0x30]
-    stateKernel_0044dda8_0044e037:
-        FLD dword ptr [edi + 0x70]
-    stateKernel_0044dda8_0044e03a:
-        FMUL st(0), st(4)
-    stateKernel_0044dda8_0044e03c:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_0044dda8_0044e040:
-        FSUBRP st(1), st(0)
-    stateKernel_0044dda8_0044e042:
-        FDIV st(0), st(5)
-    stateKernel_0044dda8_0044e044:
-        FST dword ptr [esp + 0x20]
-    stateKernel_0044dda8_0044e048:
-        FXCH st(3)
-    stateKernel_0044dda8_0044e04a:
-        FMUL dword ptr [edi + 0x7c]
-    stateKernel_0044dda8_0044e04d:
-        FLD dword ptr [edi + 0x64]
-    stateKernel_0044dda8_0044e050:
-        FMUL st(5), st(0)
-    stateKernel_0044dda8_0044e052:
-        FXCH st(5)
-    stateKernel_0044dda8_0044e054:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e056:
-        FDIV st(0), st(5)
-    stateKernel_0044dda8_0044e058:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e05a:
-        FMULP st(2), st(0)
-    stateKernel_0044dda8_0044e05c:
-        FXCH st(3)
-    stateKernel_0044dda8_0044e05e:
-        FST dword ptr [esp + 0x34]
-    stateKernel_0044dda8_0044e062:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_0044dda8_0044e066:
-        FSUBRP st(2), st(0)
-    stateKernel_0044dda8_0044e068:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e06a:
-        FDIVP st(1), st(0)
-    stateKernel_0044dda8_0044e06c:
-        FLD dword ptr [edi + 0x8c]
-    stateKernel_0044dda8_0044e072:
-        FLD st(0)
-    stateKernel_0044dda8_0044e074:
-        FMULP st(3), st(0)
-    stateKernel_0044dda8_0044e076:
-        FLD dword ptr [edi + 0x88]
-    stateKernel_0044dda8_0044e07c:
-        FLD st(0)
-    stateKernel_0044dda8_0044e07e:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_0044dda8_0044e082:
-        FMUL st(1), st(0)
-    stateKernel_0044dda8_0044e084:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e086:
-        FADDP st(5), st(0)
-    stateKernel_0044dda8_0044e088:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e08a:
-        FCHS
-    stateKernel_0044dda8_0044e08c:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_0044dda8_0044e090:
-        FCHS
-    stateKernel_0044dda8_0044e092:
-        FMUL dword ptr [edi + 0x84]
-    stateKernel_0044dda8_0044e098:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e09a:
-        FLD st(2)
-    stateKernel_0044dda8_0044e09c:
-        FMULP st(7), st(0)
-    stateKernel_0044dda8_0044e09e:
-        FLD st(1)
-    stateKernel_0044dda8_0044e0a0:
-        FMUL st(0), st(6)
-    stateKernel_0044dda8_0044e0a2:
-        FADDP st(7), st(0)
-    stateKernel_0044dda8_0044e0a4:
-        FXCH st(6)
-    stateKernel_0044dda8_0044e0a6:
-        FCHS
-    stateKernel_0044dda8_0044e0a8:
-        FXCH st(2)
-    stateKernel_0044dda8_0044e0aa:
-        FMUL st(0), st(3)
-    stateKernel_0044dda8_0044e0ac:
-        FLD dword ptr [esp + 0x28]
-    stateKernel_0044dda8_0044e0b0:
-        FCHS
-    stateKernel_0044dda8_0044e0b2:
-        FMUL dword ptr [edi + 0x84]
-    stateKernel_0044dda8_0044e0b8:
-        FADDP st(3), st(0)
-    stateKernel_0044dda8_0044e0ba:
-        FLD dword ptr [esp + 0x30]
-    stateKernel_0044dda8_0044e0be:
-        FMUL st(2), st(0)
-    stateKernel_0044dda8_0044e0c0:
-        FXCH st(2)
-    stateKernel_0044dda8_0044e0c2:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e0c4:
-        FCHS
-    stateKernel_0044dda8_0044e0c6:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044dda8_0044e0ca:
-        FCHS
-    stateKernel_0044dda8_0044e0cc:
-        FMUL dword ptr [edi + 0x84]
-    stateKernel_0044dda8_0044e0d2:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e0d4:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044dda8_0044e0d8:
-        FMUL dword ptr [esp + 0x20]
-    stateKernel_0044dda8_0044e0dc:
-        FADDP st(7), st(0)
-    stateKernel_0044dda8_0044e0de:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_0044dda8_0044e0e2:
-        FMULP st(5), st(0)
-    stateKernel_0044dda8_0044e0e4:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e0e6:
-        FADDP st(6), st(0)
-    stateKernel_0044dda8_0044e0e8:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044dda8_0044e0ec:
-        FMUL dword ptr [esp + 0x24]
-    stateKernel_0044dda8_0044e0f0:
-        FADDP st(6), st(0)
-    stateKernel_0044dda8_0044e0f2:
-        FXCH st(5)
-    stateKernel_0044dda8_0044e0f4:
-        FST dword ptr [esp]
-    stateKernel_0044dda8_0044e0f7:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044dda8_0044e0fb:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e0fd:
-        FABS
-    stateKernel_0044dda8_0044e0ff:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e101:
-        FMUL dword ptr [esp + 0x34]
-    stateKernel_0044dda8_0044e105:
-        FADDP st(2), st(0)
-    stateKernel_0044dda8_0044e107:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_0044dda8_0044e10b:
-        FMULP st(5), st(0)
-    stateKernel_0044dda8_0044e10d:
-        FXCH st(4)
-    stateKernel_0044dda8_0044e10f:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e111:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044dda8_0044e115:
-        FMUL dword ptr [esp + 0x28]
-    stateKernel_0044dda8_0044e119:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e11b:
-        FSTP dword ptr [esp + 4]
-    stateKernel_0044dda8_0044e11f:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044dda8_0044e123:
-        FMULP st(1), st(0)
-    stateKernel_0044dda8_0044e125:
-        FADDP st(1), st(0)
-    stateKernel_0044dda8_0044e127:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_0044dda8_0044e12b:
-        FMULP st(3), st(0)
-    stateKernel_0044dda8_0044e12d:
-        FADDP st(2), st(0)
-    stateKernel_0044dda8_0044e12f:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044dda8_0044e133:
-        FMUL dword ptr [esp + 0x1c]
-    stateKernel_0044dda8_0044e137:
-        FADDP st(2), st(0)
-    stateKernel_0044dda8_0044e139:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e13b:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044dda8_0044e13f:
-        MOV eax, dword ptr [esp]
-    stateKernel_0044dda8_0044e142:
-        MOV dword ptr [esp + 0xc], eax
-    stateKernel_0044dda8_0044e146:
-        MOV eax, dword ptr [esp + 4]
-    stateKernel_0044dda8_0044e14a:
-        MOV dword ptr [esp + 0x10], eax
-    stateKernel_0044dda8_0044e14e:
-        MOV eax, dword ptr [esp + 8]
-    stateKernel_0044dda8_0044e152:
-        MOV dword ptr [esp + 0x14], eax
-    stateKernel_0044dda8_0044e156:
-        PUSH edx
-        MOV edx, dword ptr [strategyBrakeLookupStart]
-        FCOMP dword ptr [edx]
-        POP edx
-    stateKernel_0044dda8_0044e15c:
-        FNSTSW ax
-    stateKernel_0044dda8_0044e15e:
-        SAHF
-    stateKernel_0044dda8_0044e15f:
-        JBE stateKernel_0044dda8_0044e18a
-    stateKernel_0044dda8_0044e161:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e164:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_0044dda8_0044e16a:
-        MOV dword ptr [edx], 0
-    stateKernel_0044dda8_0044e170:
-        MOV esi, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e173:
-        MOV edi, dword ptr [esi + 0x134]
-    stateKernel_0044dda8_0044e179:
-        MOV dword ptr [edi + 4], 0x3e99999a
-    stateKernel_0044dda8_0044e180:
-        MOV esi, 1
-    stateKernel_0044dda8_0044e185:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e188:
-        JMP stateKernel_0044dda8_0044e18d
-    stateKernel_0044dda8_0044e18a:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e18d:
-        MOVZX eax, byte ptr [ebx + 0x20]
-    stateKernel_0044dda8_0044e191:
-        TEST eax, eax
-    stateKernel_0044dda8_0044e193:
-        JE stateKernel_0044dda8_0044e19d
-    stateKernel_0044dda8_0044e195:
-        FLD dword ptr [strategyLiteral_008fa010]
-    stateKernel_0044dda8_0044e19b:
-        JMP stateKernel_0044dda8_0044e1a3
-    stateKernel_0044dda8_0044e19d:
-        FLD dword ptr [strategyLiteral_008fa00c]
-    stateKernel_0044dda8_0044e1a3:
-        MOV edi, dword ptr [edx + 0xd0]
-    stateKernel_0044dda8_0044e1a9:
-        XOR ecx, ecx
-    stateKernel_0044dda8_0044e1ab:
-        PUSH edx
-        MOV edx, dword ptr [strategyCell9315e0]
-        FMUL dword ptr [edx]
-        POP edx
-    stateKernel_0044dda8_0044e1b1:
-        FCOMP dword ptr [edi + 0x610]
-    stateKernel_0044dda8_0044e1b7:
-        FNSTSW ax
-    stateKernel_0044dda8_0044e1b9:
-        SAHF
-    stateKernel_0044dda8_0044e1ba:
-        MOV eax, 1
-    stateKernel_0044dda8_0044e1bf:
-        JB stateKernel_0044dda8_0044e1c3
-    stateKernel_0044dda8_0044e1c1:
-        MOV eax, ecx
-    stateKernel_0044dda8_0044e1c3:
-        MOVZX eax, al
-    stateKernel_0044dda8_0044e1c6:
-        TEST esi, esi
-    stateKernel_0044dda8_0044e1c8:
-        JNE stateKernel_0044dda8_0044e258
-    stateKernel_0044dda8_0044e1ce:
-        TEST eax, eax
-    stateKernel_0044dda8_0044e1d0:
-        JNE stateKernel_0044dda8_0044e1e1
-    stateKernel_0044dda8_0044e1d2:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e1d8:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e1dc:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e1e1:
-        CALL aiLocalPlayer
-    stateKernel_0044dda8_0044e1e6:
-        CMP dword ptr [eax + 0x94], 0
-    stateKernel_0044dda8_0044e1ed:
-        JE stateKernel_0044dda8_0044e249
-    stateKernel_0044dda8_0044e1ef:
-        CALL aiLocalPlayer
-    stateKernel_0044dda8_0044e1f4:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e1f7:
-        MOV esi, dword ptr [eax + 0x94]
-    stateKernel_0044dda8_0044e1fd:
-        XOR edi, edi
-    stateKernel_0044dda8_0044e1ff:
-        FLD dword ptr [edx + 0x90]
-    stateKernel_0044dda8_0044e205:
-        FSUB dword ptr [esi + 0x90]
-    stateKernel_0044dda8_0044e20b:
-        FCOMP dword ptr [ebx + 0x28]
-    stateKernel_0044dda8_0044e20e:
-        FNSTSW ax
-    stateKernel_0044dda8_0044e210:
-        SAHF
-    stateKernel_0044dda8_0044e211:
-        MOV esi, 1
-    stateKernel_0044dda8_0044e216:
-        JB stateKernel_0044dda8_0044e21a
-    stateKernel_0044dda8_0044e218:
-        MOV esi, edi
-    stateKernel_0044dda8_0044e21a:
-        AND esi, 0xff
-    stateKernel_0044dda8_0044e220:
-        MOV edi, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e226:
-        MOVZX eax, byte ptr [edi + 8]
-    stateKernel_0044dda8_0044e22a:
-        TEST eax, eax
-    stateKernel_0044dda8_0044e22c:
-        JNE stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e232:
-        TEST esi, esi
-    stateKernel_0044dda8_0044e234:
-        JE stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e236:
-        MOV byte ptr [edi + 8], 1
-    stateKernel_0044dda8_0044e23a:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e23d:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e243:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e247:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e249:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e24c:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e252:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e256:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e258:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e25e:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e262:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e264:
-        FLD dword ptr [ecx + 0x10]
-    stateKernel_0044dda8_0044e267:
-        FLD dword ptr [ecx + 0x84]
-    stateKernel_0044dda8_0044e26d:
-        FCOM st(1)
-    stateKernel_0044dda8_0044e26f:
-        FNSTSW ax
-    stateKernel_0044dda8_0044e271:
-        SAHF
-    stateKernel_0044dda8_0044e272:
-        JAE stateKernel_0044dda8_0044e278
-    stateKernel_0044dda8_0044e274:
-        FSTP st(1)
-    stateKernel_0044dda8_0044e276:
-        JMP stateKernel_0044dda8_0044e287
-    stateKernel_0044dda8_0044e278:
-        FCHS
-    stateKernel_0044dda8_0044e27a:
-        FCOM st(1)
-    stateKernel_0044dda8_0044e27c:
-        FNSTSW ax
-    stateKernel_0044dda8_0044e27e:
-        SAHF
-    stateKernel_0044dda8_0044e27f:
-        FXCH st(1)
-    stateKernel_0044dda8_0044e281:
-        JA stateKernel_0044dda8_0044e285
-    stateKernel_0044dda8_0044e283:
-        FST st(1)
-    stateKernel_0044dda8_0044e285:
-        FSTP st(0)
-    stateKernel_0044dda8_0044e287:
-        PUSH edi
-    stateKernel_0044dda8_0044e288:
-        MOV ecx, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e28e:
-        FSTP dword ptr [esp]
-    stateKernel_0044dda8_0044e291:
-        CALL strategyTrackingTurn
-    stateKernel_0044dda8_0044e296:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e299:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e29f:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e2a3:
-        JMP stateKernel_0044dda8_0044e2b2
-    stateKernel_0044dda8_0044e2a5:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e2a8:
-        MOV eax, dword ptr [edx + 0x134]
-    stateKernel_0044dda8_0044e2ae:
-        MOVZX eax, byte ptr [eax + 8]
-    stateKernel_0044dda8_0044e2b2:
-        MOV byte ptr [ebx + 0x20], al
-    stateKernel_0044dda8_0044e2b5:
-        MOV eax, dword ptr [edx + 0x140]
-    stateKernel_0044dda8_0044e2bb:
-        MOVZX esi, byte ptr [eax]
-    stateKernel_0044dda8_0044e2be:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_0044dda8_0044e2c4:
-        CALL PhysicalVehicleDirectionNegative
-    stateKernel_0044dda8_0044e2c9:
-        MOVZX eax, al
-    stateKernel_0044dda8_0044e2cc:
-        CMP esi, eax
-    stateKernel_0044dda8_0044e2ce:
-        JE stateKernel_0044dda8_0044e2de
-    stateKernel_0044dda8_0044e2d0:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_0044dda8_0044e2d3:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_0044dda8_0044e2d9:
-        CALL ReversePhysicalVehicleDirection
-    stateKernel_0044dda8_0044e2de:
-        ADD esp, 0x38
-    stateKernel_0044dda8_0044e2e1:
-        POP ebx
-    stateKernel_0044dda8_0044e2e2:
-        POP esi
-    stateKernel_0044dda8_0044e2e3:
-        POP edi
-    stateKernel_0044dda8_0044e2e4:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044e364(NativeAIStateStack*, void*, float) { //0044e364
-    __asm {
-    stateKernel_0044e364_0044e364:
-        PUSH ebp
-    stateKernel_0044e364_0044e365:
-        SUB esp, 0x2c
-    stateKernel_0044e364_0044e368:
-        MOV ebp, ecx
-    stateKernel_0044e364_0044e36a:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e36d:
-        CALL AIPlayerPathClearance
-    stateKernel_0044e364_0044e372:
-        ADD esp, -8
-    stateKernel_0044e364_0044e375:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e378:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_0044e364_0044e37e:
-        FSTP dword ptr [esp]
-    stateKernel_0044e364_0044e381:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_0044e364_0044e386:
-        CALL strategyTrackingRoad
-    stateKernel_0044e364_0044e38b:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e38e:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_0044e364_0044e394:
-        MOVZX eax, byte ptr [ecx + 0x5ac]
-    stateKernel_0044e364_0044e39b:
-        TEST eax, eax
-    stateKernel_0044e364_0044e39d:
-        JE stateKernel_0044e364_0044e493
-    stateKernel_0044e364_0044e3a3:
-        MOV edx, dword ptr [edx + 8]
-    stateKernel_0044e364_0044e3a6:
-        FLD dword ptr [edx + 0x78]
-    stateKernel_0044e364_0044e3a9:
-        FLD dword ptr [edx + 0x7c]
-    stateKernel_0044e364_0044e3ac:
-        FXCH st(1)
-    stateKernel_0044e364_0044e3ae:
-        FMUL st(0), st(0)
-    stateKernel_0044e364_0044e3b0:
-        FLD dword ptr [edx + 0x80]
-    stateKernel_0044e364_0044e3b6:
-        FMUL st(0), st(0)
-    stateKernel_0044e364_0044e3b8:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e3ba:
-        FSQRT
-    stateKernel_0044e364_0044e3bc:
-        FCOM dword ptr [strategyLiteral_008fa030]
-    stateKernel_0044e364_0044e3c2:
-        FNSTSW ax
-    stateKernel_0044e364_0044e3c4:
-        SAHF
-    stateKernel_0044e364_0044e3c5:
-        JA stateKernel_0044e364_0044e3ec
-    stateKernel_0044e364_0044e3c7:
-        FSTP st(0)
-    stateKernel_0044e364_0044e3c9:
-        FCOMP dword ptr [strategyLiteral_008fa02c]
-    stateKernel_0044e364_0044e3cf:
-        FNSTSW ax
-    stateKernel_0044e364_0044e3d1:
-        SAHF
-    stateKernel_0044e364_0044e3d2:
-        JBE stateKernel_0044e364_0044e3e0
-    stateKernel_0044e364_0044e3d4:
-        FLD dword ptr [strategyLiteral_008fa038]
-    stateKernel_0044e364_0044e3da:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044e364_0044e3de:
-        JMP stateKernel_0044e364_0044e3f2
-    stateKernel_0044e364_0044e3e0:
-        FLD dword ptr [strategyLiteral_008fa034]
-    stateKernel_0044e364_0044e3e6:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044e364_0044e3ea:
-        JMP stateKernel_0044e364_0044e3f2
-    stateKernel_0044e364_0044e3ec:
-        FPATAN
-    stateKernel_0044e364_0044e3ee:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044e364_0044e3f2:
-        FLD dword ptr [esp + 8]
-    stateKernel_0044e364_0044e3f6:
-        FCHS
-    stateKernel_0044e364_0044e3f8:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044e364_0044e3fc:
-        FLD dword ptr [edx + 0x60]
-    stateKernel_0044e364_0044e3ff:
-        FLD dword ptr [edx + 0x64]
-    stateKernel_0044e364_0044e402:
-        FXCH st(1)
-    stateKernel_0044e364_0044e404:
-        FMUL st(0), st(0)
-    stateKernel_0044e364_0044e406:
-        FLD dword ptr [edx + 0x68]
-    stateKernel_0044e364_0044e409:
-        FMUL st(0), st(0)
-    stateKernel_0044e364_0044e40b:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e40d:
-        FSQRT
-    stateKernel_0044e364_0044e40f:
-        FCOM dword ptr [strategyLiteral_008fa030]
-    stateKernel_0044e364_0044e415:
-        FNSTSW ax
-    stateKernel_0044e364_0044e417:
-        SAHF
-    stateKernel_0044e364_0044e418:
-        JA stateKernel_0044e364_0044e437
-    stateKernel_0044e364_0044e41a:
-        FSTP st(0)
-    stateKernel_0044e364_0044e41c:
-        FCOMP dword ptr [strategyLiteral_008fa02c]
-    stateKernel_0044e364_0044e422:
-        FNSTSW ax
-    stateKernel_0044e364_0044e424:
-        SAHF
-    stateKernel_0044e364_0044e425:
-        JBE stateKernel_0044e364_0044e42f
-    stateKernel_0044e364_0044e427:
-        FLD dword ptr [strategyLiteral_008fa038]
-    stateKernel_0044e364_0044e42d:
-        JMP stateKernel_0044e364_0044e439
-    stateKernel_0044e364_0044e42f:
-        FLD dword ptr [strategyLiteral_008fa034]
-    stateKernel_0044e364_0044e435:
-        JMP stateKernel_0044e364_0044e439
-    stateKernel_0044e364_0044e437:
-        FPATAN
-    stateKernel_0044e364_0044e439:
-        FLD dword ptr [esp + 8]
-    stateKernel_0044e364_0044e43d:
-        FABS
-    stateKernel_0044e364_0044e43f:
-        FLD dword ptr [strategyLiteral_008fa03c]
-    stateKernel_0044e364_0044e445:
-        FXCH st(1)
-    stateKernel_0044e364_0044e447:
-        FCOMP st(1)
-    stateKernel_0044e364_0044e449:
-        FNSTSW ax
-    stateKernel_0044e364_0044e44b:
-        SAHF
-    stateKernel_0044e364_0044e44c:
-        JAE stateKernel_0044e364_0044e466
-    stateKernel_0044e364_0044e44e:
-        FXCH st(1)
-    stateKernel_0044e364_0044e450:
-        FABS
-    stateKernel_0044e364_0044e452:
-        FCOM st(1)
-    stateKernel_0044e364_0044e454:
-        FNSTSW ax
-    stateKernel_0044e364_0044e456:
-        SAHF
-    stateKernel_0044e364_0044e457:
-        FXCH st(1)
-    stateKernel_0044e364_0044e459:
-        JAE stateKernel_0044e364_0044e466
-    stateKernel_0044e364_0044e45b:
-        FSTP st(1)
-    stateKernel_0044e364_0044e45d:
-        FSTP st(0)
-    stateKernel_0044e364_0044e45f:
-        ADD esp, 0x2c
-    stateKernel_0044e364_0044e462:
-        POP ebp
-    stateKernel_0044e364_0044e463:
-        RET 4
-    stateKernel_0044e364_0044e466:
-        FSTP st(0)
-    stateKernel_0044e364_0044e468:
-        FSTP st(0)
-    stateKernel_0044e364_0044e46a:
-        PUSH 7
-    stateKernel_0044e364_0044e46c:
-        CALL strategyZeroArgument
-    stateKernel_0044e364_0044e471:
-        MOVZX eax, al
-    stateKernel_0044e364_0044e474:
-        TEST eax, eax
-    stateKernel_0044e364_0044e476:
-        JE stateKernel_0044e364_0044e67c
-    stateKernel_0044e364_0044e47c:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e47f:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_0044e364_0044e485:
-        MOV dword ptr [edx + 0x2c], 7
-    stateKernel_0044e364_0044e48c:
-        ADD esp, 0x2c
-    stateKernel_0044e364_0044e48f:
-        POP ebp
-    stateKernel_0044e364_0044e490:
-        RET 4
-    stateKernel_0044e364_0044e493:
-        MOV edx, dword ptr [edx + 8]
-    stateKernel_0044e364_0044e496:
-        FLD dword ptr [edx + 0x70]
-    stateKernel_0044e364_0044e499:
-        FCOM dword ptr [strategyLiteral_008fa028]
-    stateKernel_0044e364_0044e49f:
-        FNSTSW ax
-    stateKernel_0044e364_0044e4a1:
-        SAHF
-    stateKernel_0044e364_0044e4a2:
-        JAE stateKernel_0044e364_0044e670
-    stateKernel_0044e364_0044e4a8:
-        FSTP st(0)
-    stateKernel_0044e364_0044e4aa:
-        FLD dword ptr [edx + 0x70]
-    stateKernel_0044e364_0044e4ad:
-        FLD dword ptr [edx + 0x60]
-    stateKernel_0044e364_0044e4b0:
-        FMUL st(0), st(1)
-    stateKernel_0044e364_0044e4b2:
-        FST dword ptr [esp + 8]
-    stateKernel_0044e364_0044e4b6:
-        FLD dword ptr [edx + 0x64]
-    stateKernel_0044e364_0044e4b9:
-        FLD st(0)
-    stateKernel_0044e364_0044e4bb:
-        FMUL dword ptr [edx + 0x74]
-    stateKernel_0044e364_0044e4be:
-        FST dword ptr [esp + 0xc]
-    stateKernel_0044e364_0044e4c2:
-        FLD dword ptr [edx + 0x6c]
-    stateKernel_0044e364_0044e4c5:
-        FLD st(0)
-    stateKernel_0044e364_0044e4c7:
-        FMUL dword ptr [edx + 0x7c]
-    stateKernel_0044e364_0044e4ca:
-        FST dword ptr [esp + 0x10]
-    stateKernel_0044e364_0044e4ce:
-        FLD dword ptr [edx + 0x80]
-    stateKernel_0044e364_0044e4d4:
-        FMULP st(5), st(0)
-    stateKernel_0044e364_0044e4d6:
-        FLD dword ptr [edx + 0x78]
-    stateKernel_0044e364_0044e4d9:
-        FLD st(0)
-    stateKernel_0044e364_0044e4db:
-        FMULP st(4), st(0)
-    stateKernel_0044e364_0044e4dd:
-        FXCH st(3)
-    stateKernel_0044e364_0044e4df:
-        FADDP st(5), st(0)
-    stateKernel_0044e364_0044e4e1:
-        FLD dword ptr [edx + 0x68]
-    stateKernel_0044e364_0044e4e4:
-        FLD st(0)
-    stateKernel_0044e364_0044e4e6:
-        FMULP st(2), st(0)
-    stateKernel_0044e364_0044e4e8:
-        FXCH st(1)
-    stateKernel_0044e364_0044e4ea:
-        FADDP st(5), st(0)
-    stateKernel_0044e364_0044e4ec:
-        FMUL st(0), st(5)
-    stateKernel_0044e364_0044e4ee:
-        FMULP st(2), st(0)
-    stateKernel_0044e364_0044e4f0:
-        FXCH st(1)
-    stateKernel_0044e364_0044e4f2:
-        FSUBP st(3), st(0)
-    stateKernel_0044e364_0044e4f4:
-        FLD st(1)
-    stateKernel_0044e364_0044e4f6:
-        FMULP st(1), st(0)
-    stateKernel_0044e364_0044e4f8:
-        FLD dword ptr [edx + 0x80]
-    stateKernel_0044e364_0044e4fe:
-        FMUL st(1), st(0)
-    stateKernel_0044e364_0044e500:
-        FXCH st(1)
-    stateKernel_0044e364_0044e502:
-        FSUBP st(3), st(0)
-    stateKernel_0044e364_0044e504:
-        FLD dword ptr [edx + 0x74]
-    stateKernel_0044e364_0044e507:
-        FLD st(0)
-    stateKernel_0044e364_0044e509:
-        FLD st(5)
-    stateKernel_0044e364_0044e50b:
-        FLD dword ptr [edx + 0x7c]
-    stateKernel_0044e364_0044e50e:
-        FMUL st(2), st(0)
-    stateKernel_0044e364_0044e510:
-        FXCH st(1)
-    stateKernel_0044e364_0044e512:
-        FMUL st(0), st(4)
-    stateKernel_0044e364_0044e514:
-        FXCH st(2)
-    stateKernel_0044e364_0044e516:
-        FMUL dword ptr [edx + 0x60]
-    stateKernel_0044e364_0044e519:
-        FSUBP st(6), st(0)
-    stateKernel_0044e364_0044e51b:
-        FLD st(0)
-    stateKernel_0044e364_0044e51d:
-        FMUL st(0), st(3)
-    stateKernel_0044e364_0044e51f:
-        FSUBP st(2), st(0)
-    stateKernel_0044e364_0044e521:
-        FXCH st(1)
-    stateKernel_0044e364_0044e523:
-        FDIV st(0), st(5)
-    stateKernel_0044e364_0044e525:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_0044e364_0044e529:
-        FXCH st(3)
-    stateKernel_0044e364_0044e52b:
-        FCHS
-    stateKernel_0044e364_0044e52d:
-        FMUL st(0), st(2)
-    stateKernel_0044e364_0044e52f:
-        FLD dword ptr [edx + 0x68]
-    stateKernel_0044e364_0044e532:
-        FMUL st(4), st(0)
-    stateKernel_0044e364_0044e534:
-        FXCH st(4)
-    stateKernel_0044e364_0044e536:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e538:
-        FDIV st(0), st(4)
-    stateKernel_0044e364_0044e53a:
-        FXCH st(3)
-    stateKernel_0044e364_0044e53c:
-        FMUL st(5), st(0)
-    stateKernel_0044e364_0044e53e:
-        FXCH st(3)
-    stateKernel_0044e364_0044e540:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_0044e364_0044e544:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044e364_0044e548:
-        FSUBRP st(5), st(0)
-    stateKernel_0044e364_0044e54a:
-        FXCH st(3)
-    stateKernel_0044e364_0044e54c:
-        FDIV st(4), st(0)
-    stateKernel_0044e364_0044e54e:
-        FXCH st(4)
-    stateKernel_0044e364_0044e550:
-        FSTP dword ptr [esp + 0xc]
-    stateKernel_0044e364_0044e554:
-        FLD dword ptr [edx + 0x6c]
-    stateKernel_0044e364_0044e557:
-        FLD st(0)
-    stateKernel_0044e364_0044e559:
-        FCHS
-    stateKernel_0044e364_0044e55b:
-        FMUL st(0), st(2)
-    stateKernel_0044e364_0044e55d:
-        FLD dword ptr [edx + 0x78]
-    stateKernel_0044e364_0044e560:
-        FLD st(0)
-    stateKernel_0044e364_0044e562:
-        FMUL st(0), st(6)
-    stateKernel_0044e364_0044e564:
-        FADDP st(2), st(0)
-    stateKernel_0044e364_0044e566:
-        FXCH st(1)
-    stateKernel_0044e364_0044e568:
-        FDIV st(0), st(6)
-    stateKernel_0044e364_0044e56a:
-        FLD st(1)
-    stateKernel_0044e364_0044e56c:
-        FXCH st(1)
-    stateKernel_0044e364_0044e56e:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e364_0044e572:
-        FMUL st(0), st(4)
-    stateKernel_0044e364_0044e574:
-        FXCH st(2)
-    stateKernel_0044e364_0044e576:
-        FMUL st(4), st(0)
-    stateKernel_0044e364_0044e578:
-        FLD dword ptr [edx + 0x60]
-    stateKernel_0044e364_0044e57b:
-        FMUL st(4), st(0)
-    stateKernel_0044e364_0044e57d:
-        FXCH st(3)
-    stateKernel_0044e364_0044e57f:
-        FSUBP st(4), st(0)
-    stateKernel_0044e364_0044e581:
-        FXCH st(3)
-    stateKernel_0044e364_0044e583:
-        FDIV st(0), st(6)
-    stateKernel_0044e364_0044e585:
-        FXCH st(2)
-    stateKernel_0044e364_0044e587:
-        FCHS
-    stateKernel_0044e364_0044e589:
-        FMUL st(5), st(0)
-    stateKernel_0044e364_0044e58b:
-        FXCH st(4)
-    stateKernel_0044e364_0044e58d:
-        FADDP st(5), st(0)
-    stateKernel_0044e364_0044e58f:
-        FXCH st(4)
-    stateKernel_0044e364_0044e591:
-        FDIV st(0), st(5)
-    stateKernel_0044e364_0044e593:
-        FLD dword ptr [edx + 0x70]
-    stateKernel_0044e364_0044e596:
-        FMUL st(0), st(5)
-    stateKernel_0044e364_0044e598:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_0044e364_0044e59c:
-        FSUBRP st(1), st(0)
-    stateKernel_0044e364_0044e59e:
-        FDIV st(0), st(6)
-    stateKernel_0044e364_0044e5a0:
-        FXCH st(4)
-    stateKernel_0044e364_0044e5a2:
-        FMUL dword ptr [edx + 0x7c]
-    stateKernel_0044e364_0044e5a5:
-        FLD dword ptr [edx + 0x64]
-    stateKernel_0044e364_0044e5a8:
-        FMUL st(6), st(0)
-    stateKernel_0044e364_0044e5aa:
-        FXCH st(6)
-    stateKernel_0044e364_0044e5ac:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e5ae:
-        FDIV st(0), st(6)
-    stateKernel_0044e364_0044e5b0:
-        FXCH st(5)
-    stateKernel_0044e364_0044e5b2:
-        FMULP st(3), st(0)
-    stateKernel_0044e364_0044e5b4:
-        FLD dword ptr [esp + 8]
-    stateKernel_0044e364_0044e5b8:
-        FSUBRP st(3), st(0)
-    stateKernel_0044e364_0044e5ba:
-        FXCH st(5)
-    stateKernel_0044e364_0044e5bc:
-        FDIVP st(2), st(0)
-    stateKernel_0044e364_0044e5be:
-        FXCH st(2)
-    stateKernel_0044e364_0044e5c0:
-        FMUL dword ptr [ecx + 0x17c]
-    stateKernel_0044e364_0044e5c6:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044e364_0044e5ca:
-        FMUL dword ptr [ecx + 0x178]
-    stateKernel_0044e364_0044e5d0:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e5d2:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044e364_0044e5d6:
-        FMUL dword ptr [ecx + 0x174]
-    stateKernel_0044e364_0044e5dc:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e5de:
-        FSTP dword ptr [esp + 0x20]
-    stateKernel_0044e364_0044e5e2:
-        FXCH st(2)
-    stateKernel_0044e364_0044e5e4:
-        FMUL dword ptr [ecx + 0x17c]
-    stateKernel_0044e364_0044e5ea:
-        FXCH st(1)
-    stateKernel_0044e364_0044e5ec:
-        FMUL dword ptr [ecx + 0x178]
-    stateKernel_0044e364_0044e5f2:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e5f4:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_0044e364_0044e5f8:
-        FMUL dword ptr [ecx + 0x174]
-    stateKernel_0044e364_0044e5fe:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e600:
-        FSTP dword ptr [esp + 0x24]
-    stateKernel_0044e364_0044e604:
-        FMUL dword ptr [ecx + 0x17c]
-    stateKernel_0044e364_0044e60a:
-        FXCH st(1)
-    stateKernel_0044e364_0044e60c:
-        FMUL dword ptr [ecx + 0x178]
-    stateKernel_0044e364_0044e612:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e614:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044e364_0044e618:
-        FMUL dword ptr [ecx + 0x174]
-    stateKernel_0044e364_0044e61e:
-        FADDP st(1), st(0)
-    stateKernel_0044e364_0044e620:
-        FLD st(0)
-    stateKernel_0044e364_0044e622:
-        FABS
-    stateKernel_0044e364_0044e624:
-        FXCH st(1)
-    stateKernel_0044e364_0044e626:
-        FST dword ptr [esp + 0x28]
-    stateKernel_0044e364_0044e62a:
-        FXCH st(1)
-    stateKernel_0044e364_0044e62c:
-        FCOMP dword ptr [ebp + 0x24]
-    stateKernel_0044e364_0044e62f:
-        FNSTSW ax
-    stateKernel_0044e364_0044e631:
-        SAHF
-    stateKernel_0044e364_0044e632:
-        JBE stateKernel_0044e364_0044e670
-    stateKernel_0044e364_0044e634:
-        FCOMP dword ptr [strategyLiteral_008fa02c]
-    stateKernel_0044e364_0044e63a:
-        FNSTSW ax
-    stateKernel_0044e364_0044e63c:
-        SAHF
-    stateKernel_0044e364_0044e63d:
-        JBE stateKernel_0044e364_0044e646
-    stateKernel_0044e364_0044e63f:
-        MOV eax, 0xffffffff
-    stateKernel_0044e364_0044e644:
-        JMP stateKernel_0044e364_0044e64b
-    stateKernel_0044e364_0044e646:
-        MOV eax, 1
-    stateKernel_0044e364_0044e64b:
-        MOV dword ptr [esp], eax
-    stateKernel_0044e364_0044e64e:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e651:
-        MOV edx, dword ptr [eax + 0xd0]
-    stateKernel_0044e364_0044e657:
-        FILD dword ptr [esp]
-    stateKernel_0044e364_0044e65a:
-        FST dword ptr [edx + 0x608]
-    stateKernel_0044e364_0044e660:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e364_0044e663:
-        MOV eax, dword ptr [eax + 0x134]
-    stateKernel_0044e364_0044e669:
-        MOV dword ptr [eax + 0x2c], 4
-    stateKernel_0044e364_0044e670:
-        FSTP st(0)
-    stateKernel_0044e364_0044e672:
-        FLD dword ptr [ebp + 0x20]
-    stateKernel_0044e364_0044e675:
-        FADD dword ptr [esp + 0x34]
-    stateKernel_0044e364_0044e679:
-        FSTP dword ptr [ebp + 0x20]
-    stateKernel_0044e364_0044e67c:
-        ADD esp, 0x2c
-    stateKernel_0044e364_0044e67f:
-        POP ebp
-    stateKernel_0044e364_0044e680:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044e684(NativeAIStateStack*, void*) { //0044e684
-    __asm {
-    stateKernel_0044e684_0044e684:
-        MOV dword ptr [ecx + 0x20], 0
-    stateKernel_0044e684_0044e68b:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_0044e68c(NativeAIStateStack*, void*) { //0044e68c
-    __asm {
-    stateKernel_0044e68c_0044e68c:
-        PUSH ebx
-    stateKernel_0044e68c_0044e68d:
-        MOV ebx, ecx
-    stateKernel_0044e68c_0044e68f:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044e68c_0044e692:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_0044e68c_0044e698:
-        MOVZX eax, byte ptr [ecx + 0x5ac]
-    stateKernel_0044e68c_0044e69f:
-        TEST eax, eax
-    stateKernel_0044e68c_0044e6a1:
-        JE stateKernel_0044e68c_0044e6df
-    stateKernel_0044e68c_0044e6a3:
-        FLD dword ptr [strategyLiteral_008fa054]
-    stateKernel_0044e68c_0044e6a9:
-        FCOM dword ptr [ecx + 0x16c]
-    stateKernel_0044e68c_0044e6af:
-        FNSTSW ax
-    stateKernel_0044e68c_0044e6b1:
-        SAHF
-    stateKernel_0044e68c_0044e6b2:
-        JBE stateKernel_0044e68c_0044e72d
-    stateKernel_0044e68c_0044e6b4:
-        FCOM dword ptr [edx + 0x178]
-    stateKernel_0044e68c_0044e6ba:
-        FNSTSW ax
-    stateKernel_0044e68c_0044e6bc:
-        SAHF
-    stateKernel_0044e68c_0044e6bd:
-        JB stateKernel_0044e68c_0044e72d
-    stateKernel_0044e68c_0044e6bf:
-        FSTP st(0)
-    stateKernel_0044e68c_0044e6c1:
-        PUSH 7
-    stateKernel_0044e68c_0044e6c3:
-        CALL strategyZeroArgument
-    stateKernel_0044e68c_0044e6c8:
-        MOVZX eax, al
-    stateKernel_0044e68c_0044e6cb:
-        TEST eax, eax
-    stateKernel_0044e68c_0044e6cd:
-        JNE stateKernel_0044e68c_0044e6d7
-    stateKernel_0044e68c_0044e6cf:
-        FLD dword ptr [strategyLiteral_008fa054]
-    stateKernel_0044e68c_0044e6d5:
-        POP ebx
-    stateKernel_0044e68c_0044e6d6:
-        RET
-    stateKernel_0044e68c_0044e6d7:
-        FLD dword ptr [strategyLiteral_008fa058]
-    stateKernel_0044e68c_0044e6dd:
-        POP ebx
-    stateKernel_0044e68c_0044e6de:
-        RET
-    stateKernel_0044e68c_0044e6df:
-        FLD dword ptr [ebx + 0x20]
-    stateKernel_0044e68c_0044e6e2:
-        FCOMP dword ptr [strategyLiteral_008fa048]
-    stateKernel_0044e68c_0044e6e8:
-        FNSTSW ax
-    stateKernel_0044e68c_0044e6ea:
-        SAHF
-    stateKernel_0044e68c_0044e6eb:
-        JBE stateKernel_0044e68c_0044e6f5
-    stateKernel_0044e68c_0044e6ed:
-        FLD dword ptr [strategyLiteral_008fa054]
-    stateKernel_0044e68c_0044e6f3:
-        POP ebx
-    stateKernel_0044e68c_0044e6f4:
-        RET
-    stateKernel_0044e68c_0044e6f5:
-        PUSH 4
-    stateKernel_0044e68c_0044e6f7:
-        CALL strategyZeroArgument
-    stateKernel_0044e68c_0044e6fc:
-        MOVZX eax, al
-    stateKernel_0044e68c_0044e6ff:
-        TEST eax, eax
-    stateKernel_0044e68c_0044e701:
-        JNE stateKernel_0044e68c_0044e70b
-    stateKernel_0044e68c_0044e703:
-        FLD dword ptr [strategyLiteral_008fa054]
-    stateKernel_0044e68c_0044e709:
-        POP ebx
-    stateKernel_0044e68c_0044e70a:
-        RET
-    stateKernel_0044e68c_0044e70b:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044e68c_0044e70e:
-        MOV ecx, dword ptr [edx + 8]
-    stateKernel_0044e68c_0044e711:
-        FLD dword ptr [ecx + 0x70]
-    stateKernel_0044e68c_0044e714:
-        FCOMP dword ptr [strategyLiteral_008fa04c]
-    stateKernel_0044e68c_0044e71a:
-        FNSTSW ax
-    stateKernel_0044e68c_0044e71c:
-        SAHF
-    stateKernel_0044e68c_0044e71d:
-        JAE stateKernel_0044e68c_0044e727
-    stateKernel_0044e68c_0044e71f:
-        FLD dword ptr [strategyLiteral_008fa050]
-    stateKernel_0044e68c_0044e725:
-        POP ebx
-    stateKernel_0044e68c_0044e726:
-        RET
-    stateKernel_0044e68c_0044e727:
-        FLD dword ptr [strategyLiteral_008fa054]
-    stateKernel_0044e68c_0044e72d:
-        POP ebx
-    stateKernel_0044e68c_0044e72e:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_0044e768(NativeAIStateStack*, void*) { //0044e768
-    __asm {
-    stateKernel_0044e768_0044e768:
-        PUSH edi
-    stateKernel_0044e768_0044e769:
-        PUSH esi
-    stateKernel_0044e768_0044e76a:
-        PUSH ebx
-    stateKernel_0044e768_0044e76b:
-        PUSH esi
-    stateKernel_0044e768_0044e76c:
-        MOV ebx, ecx
-    stateKernel_0044e768_0044e76e:
-        MOV ecx, dword ptr [ebx + 4]
-    stateKernel_0044e768_0044e771:
-        MOV eax, dword ptr [ecx]
-    stateKernel_0044e768_0044e773:
-        CALL dword ptr [eax + 0x34]
-    stateKernel_0044e768_0044e776:
-        FSTP dword ptr [esp]
-    stateKernel_0044e768_0044e779:
-        MOV edx, dword ptr [ebx + 4]
-    stateKernel_0044e768_0044e77c:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_0044e768_0044e782:
-        FLD dword ptr [ecx + 0x168]
-    stateKernel_0044e768_0044e788:
-        FMUL st(0), st(0)
-    stateKernel_0044e768_0044e78a:
-        FLD dword ptr [ecx + 0x16c]
-    stateKernel_0044e768_0044e790:
-        FMUL st(0), st(0)
-    stateKernel_0044e768_0044e792:
-        FADDP st(1), st(0)
-    stateKernel_0044e768_0044e794:
-        FLD dword ptr [ecx + 0x170]
-    stateKernel_0044e768_0044e79a:
-        FMUL st(0), st(0)
-    stateKernel_0044e768_0044e79c:
-        FADDP st(1), st(0)
-    stateKernel_0044e768_0044e79e:
-        FCOMP dword ptr [strategyLiteral_008fa05c]
-    stateKernel_0044e768_0044e7a4:
-        FNSTSW ax
-    stateKernel_0044e768_0044e7a6:
-        SAHF
-    stateKernel_0044e768_0044e7a7:
-        JBE stateKernel_0044e768_0044e84d
-    stateKernel_0044e768_0044e7ad:
-        PUSH 3
-    stateKernel_0044e768_0044e7af:
-        CALL strategyZeroArgument
-    stateKernel_0044e768_0044e7b4:
-        MOVZX eax, al
-    stateKernel_0044e768_0044e7b7:
-        TEST eax, eax
-    stateKernel_0044e768_0044e7b9:
-        JE stateKernel_0044e768_0044e84d
-    stateKernel_0044e768_0044e7bf:
-        MOV ecx, dword ptr [ebx + 4]
-    stateKernel_0044e768_0044e7c2:
-        MOV eax, dword ptr [ecx]
-    stateKernel_0044e768_0044e7c4:
-        CALL dword ptr [eax + 0x30]
-    stateKernel_0044e768_0044e7c7:
-        MOV esi, eax
-    stateKernel_0044e768_0044e7c9:
-        XOR edi, edi
-    stateKernel_0044e768_0044e7cb:
-        PUSH edx
-        MOV edx, dword ptr [strategyStraightCount]
-        MOV ebx, dword ptr [edx]
-        POP edx
-    stateKernel_0044e768_0044e7d1:
-        TEST ebx, ebx
-    stateKernel_0044e768_0044e7d3:
-        JLE stateKernel_0044e768_0044e816
-    stateKernel_0044e768_0044e7d5:
-        PUSH edx
-        MOV edx, dword ptr [strategyStraightEntries]
-        MOV ecx, dword ptr [edx]
-        POP edx
-    stateKernel_0044e768_0044e7db:
-        LEA eax, [edi + edi]
-    stateKernel_0044e768_0044e7de:
-        ADD eax, eax
-    stateKernel_0044e768_0044e7e0:
-        LEA edx, [eax + eax]
-    stateKernel_0044e768_0044e7e3:
-        ADD edx, eax
-    stateKernel_0044e768_0044e7e5:
-        FLD dword ptr [esp]
-    stateKernel_0044e768_0044e7e8:
-        CMP esi, dword ptr [edx + ecx]
-    stateKernel_0044e768_0044e7eb:
-        JNE stateKernel_0044e768_0044e806
-    stateKernel_0044e768_0044e7ed:
-        FCOM dword ptr [edx + ecx + 4]
-    stateKernel_0044e768_0044e7f1:
-        FNSTSW ax
-    stateKernel_0044e768_0044e7f3:
-        SAHF
-    stateKernel_0044e768_0044e7f4:
-        JBE stateKernel_0044e768_0044e806
-    stateKernel_0044e768_0044e7f6:
-        FCOM dword ptr [edx + ecx + 8]
-    stateKernel_0044e768_0044e7fa:
-        FNSTSW ax
-    stateKernel_0044e768_0044e7fc:
-        SAHF
-    stateKernel_0044e768_0044e7fd:
-        JAE stateKernel_0044e768_0044e806
-    stateKernel_0044e768_0044e7ff:
-        MOV eax, 1
-    stateKernel_0044e768_0044e804:
-        JMP stateKernel_0044e768_0044e808
-    stateKernel_0044e768_0044e806:
-        XOR eax, eax
-    stateKernel_0044e768_0044e808:
-        TEST eax, eax
-    stateKernel_0044e768_0044e80a:
-        JNE stateKernel_0044e768_0044e858
-    stateKernel_0044e768_0044e80c:
-        ADD edx, 0xc
-    stateKernel_0044e768_0044e80f:
-        INC edi
-    stateKernel_0044e768_0044e810:
-        CMP edi, ebx
-    stateKernel_0044e768_0044e812:
-        JL stateKernel_0044e768_0044e7e8
-    stateKernel_0044e768_0044e814:
-        FSTP st(0)
-    stateKernel_0044e768_0044e816:
-        MOV edi, 0xffffffff
-    stateKernel_0044e768_0044e81b:
-        TEST edi, edi
-    stateKernel_0044e768_0044e81d:
-        JL stateKernel_0044e768_0044e84d
-    stateKernel_0044e768_0044e81f:
-        ADD edi, edi
-    stateKernel_0044e768_0044e821:
-        ADD edi, edi
-    stateKernel_0044e768_0044e823:
-        LEA edx, [edi + edi]
-    stateKernel_0044e768_0044e826:
-        ADD edx, edi
-    stateKernel_0044e768_0044e828:
-        PUSH edx
-        MOV edx, dword ptr [strategyStraightEntries]
-        MOV ecx, dword ptr [edx]
-        POP edx
-    stateKernel_0044e768_0044e82e:
-        FLD dword ptr [strategyLiteral_008fa060]
-    stateKernel_0044e768_0044e834:
-        FADD dword ptr [edx + ecx + 4]
-    stateKernel_0044e768_0044e838:
-        FLD dword ptr [esp]
-    stateKernel_0044e768_0044e83b:
-        FCOMPP
-    stateKernel_0044e768_0044e83d:
-        FNSTSW ax
-    stateKernel_0044e768_0044e83f:
-        SAHF
-    stateKernel_0044e768_0044e840:
-        JAE stateKernel_0044e768_0044e84d
-    stateKernel_0044e768_0044e842:
-        FLD dword ptr [strategyLiteral_008fa064]
-    stateKernel_0044e768_0044e848:
-        POP ecx
-    stateKernel_0044e768_0044e849:
-        POP ebx
-    stateKernel_0044e768_0044e84a:
-        POP esi
-    stateKernel_0044e768_0044e84b:
-        POP edi
-    stateKernel_0044e768_0044e84c:
-        RET
-    stateKernel_0044e768_0044e84d:
-        FLD dword ptr [strategyLiteral_008fa068]
-    stateKernel_0044e768_0044e853:
-        POP ecx
-    stateKernel_0044e768_0044e854:
-        POP ebx
-    stateKernel_0044e768_0044e855:
-        POP esi
-    stateKernel_0044e768_0044e856:
-        POP edi
-    stateKernel_0044e768_0044e857:
-        RET
-    stateKernel_0044e768_0044e858:
-        FSTP st(0)
-    stateKernel_0044e768_0044e85a:
-        JMP stateKernel_0044e768_0044e81b
-    }
-}
+
 __declspec(naked) void __fastcall stateKernel_0044e894(NativeAIStateStack*, void*) { //0044e894
     __asm {
     stateKernel_0044e894_0044e894:
@@ -3315,301 +1371,6 @@ __declspec(naked) void __fastcall stateKernel_004492a0(NativeAIStateStack*, void
         RET
     }
 }
-__declspec(naked) float __fastcall stateKernel_0044e89c(NativeAIStateStack*, void*) { //0044e89c
-    __asm {
-    stateKernel_0044e89c_0044e89c:
-        PUSH edi
-    stateKernel_0044e89c_0044e89d:
-        PUSH ebp
-    stateKernel_0044e89c_0044e89e:
-        SUB esp, 0x20
-    stateKernel_0044e89c_0044e8a1:
-        MOV ebp, ecx
-    stateKernel_0044e89c_0044e8a3:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_0044e89c_0044e8a6:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_0044e89c_0044e8ac:
-        FLD dword ptr [ecx + 0x610]
-    stateKernel_0044e89c_0044e8b2:
-        PUSH edx
-        MOV edx, dword ptr [strategyCell93166c]
-        FCOMP dword ptr [edx]
-        POP edx
-    stateKernel_0044e89c_0044e8b8:
-        FNSTSW ax
-    stateKernel_0044e89c_0044e8ba:
-        SAHF
-    stateKernel_0044e89c_0044e8bb:
-        JAE stateKernel_0044e89c_0044e8c9
-    stateKernel_0044e89c_0044e8bd:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e8c3:
-        ADD esp, 0x20
-    stateKernel_0044e89c_0044e8c6:
-        POP ebp
-    stateKernel_0044e89c_0044e8c7:
-        POP edi
-    stateKernel_0044e89c_0044e8c8:
-        RET
-    stateKernel_0044e89c_0044e8c9:
-        PUSH 5
-    stateKernel_0044e89c_0044e8cb:
-        CALL strategyZeroArgument
-    stateKernel_0044e89c_0044e8d0:
-        MOVZX eax, al
-    stateKernel_0044e89c_0044e8d3:
-        TEST eax, eax
-    stateKernel_0044e89c_0044e8d5:
-        JNE stateKernel_0044e89c_0044e8e3
-    stateKernel_0044e89c_0044e8d7:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e8dd:
-        ADD esp, 0x20
-    stateKernel_0044e89c_0044e8e0:
-        POP ebp
-    stateKernel_0044e89c_0044e8e1:
-        POP edi
-    stateKernel_0044e89c_0044e8e2:
-        RET
-    stateKernel_0044e89c_0044e8e3:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_0044e89c_0044e8e6:
-        MOV edi, dword ptr [edx + 8]
-    stateKernel_0044e89c_0044e8e9:
-        FLD dword ptr [edi + 0x60]
-    stateKernel_0044e89c_0044e8ec:
-        FLD dword ptr [edi + 0x64]
-    stateKernel_0044e89c_0044e8ef:
-        FLD dword ptr [edi + 0x68]
-    stateKernel_0044e89c_0044e8f2:
-        FXCH st(2)
-    stateKernel_0044e89c_0044e8f4:
-        FMUL dword ptr [edi + 0x168]
-    stateKernel_0044e89c_0044e8fa:
-        FXCH st(1)
-    stateKernel_0044e89c_0044e8fc:
-        FMUL dword ptr [edi + 0x16c]
-    stateKernel_0044e89c_0044e902:
-        FADDP st(1), st(0)
-    stateKernel_0044e89c_0044e904:
-        FXCH st(1)
-    stateKernel_0044e89c_0044e906:
-        FMUL dword ptr [edi + 0x170]
-    stateKernel_0044e89c_0044e90c:
-        FADDP st(1), st(0)
-    stateKernel_0044e89c_0044e90e:
-        FABS
-    stateKernel_0044e89c_0044e910:
-        FCOMP dword ptr [ebp + 0x24]
-    stateKernel_0044e89c_0044e913:
-        FNSTSW ax
-    stateKernel_0044e89c_0044e915:
-        SAHF
-    stateKernel_0044e89c_0044e916:
-        JB stateKernel_0044e89c_0044e9d9
-    stateKernel_0044e89c_0044e91c:
-        MOV ecx, dword ptr [edx + 0x24]
-    stateKernel_0044e89c_0044e91f:
-        TEST ecx, ecx
-    stateKernel_0044e89c_0044e921:
-        JE stateKernel_0044e89c_0044ea03
-    stateKernel_0044e89c_0044e927:
-        ADD esp, -0xc
-    stateKernel_0044e89c_0044e92a:
-        LEA eax, [esp + 0x1c]
-    stateKernel_0044e89c_0044e92e:
-        MOV edi, dword ptr [edx + 0x28]
-    stateKernel_0044e89c_0044e931:
-        MOV dword ptr [esp], eax
-    stateKernel_0044e89c_0044e934:
-        MOV dword ptr [esp + 4], edi
-    stateKernel_0044e89c_0044e938:
-        FLD dword ptr [edx + 0x2c]
-    stateKernel_0044e89c_0044e93b:
-        FADD dword ptr [ebp + 0x28]
-    stateKernel_0044e89c_0044e93e:
-        FSTP dword ptr [esp + 8]
-    stateKernel_0044e89c_0044e942:
-        CALL WriteGameCarPathTangent
-    stateKernel_0044e89c_0044e947:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_0044e89c_0044e94b:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e94f:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044e89c_0044e953:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_0044e89c_0044e957:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e95b:
-        FMUL st(0), st(0)
-    stateKernel_0044e89c_0044e95d:
-        FLD st(2)
-    stateKernel_0044e89c_0044e95f:
-        FMUL st(0), st(0)
-    stateKernel_0044e89c_0044e961:
-        FADDP st(1), st(0)
-    stateKernel_0044e89c_0044e963:
-        FLD st(1)
-    stateKernel_0044e89c_0044e965:
-        FMUL st(0), st(0)
-    stateKernel_0044e89c_0044e967:
-        FADDP st(1), st(0)
-    stateKernel_0044e89c_0044e969:
-        FSQRT
-    stateKernel_0044e89c_0044e96b:
-        FCOM dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e971:
-        FNSTSW ax
-    stateKernel_0044e89c_0044e973:
-        SAHF
-    stateKernel_0044e89c_0044e974:
-        JE stateKernel_0044e89c_0044e9e5
-    stateKernel_0044e89c_0044e976:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e97a:
-        FDIV st(0), st(1)
-    stateKernel_0044e89c_0044e97c:
-        FXCH st(1)
-    stateKernel_0044e89c_0044e97e:
-        FDIV st(3), st(0)
-    stateKernel_0044e89c_0044e980:
-        FXCH st(1)
-    stateKernel_0044e89c_0044e982:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e986:
-        FDIVP st(1), st(0)
-    stateKernel_0044e89c_0044e988:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e89c_0044e98b:
-        MOV edx, dword ptr [eax + 8]
-    stateKernel_0044e89c_0044e98e:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e992:
-        FMUL dword ptr [edx + 0x78]
-    stateKernel_0044e89c_0044e995:
-        FXCH st(2)
-    stateKernel_0044e89c_0044e997:
-        FMUL dword ptr [edx + 0x7c]
-    stateKernel_0044e89c_0044e99a:
-        FADDP st(2), st(0)
-    stateKernel_0044e89c_0044e99c:
-        FMUL dword ptr [edx + 0x80]
-    stateKernel_0044e89c_0044e9a2:
-        FADDP st(1), st(0)
-    stateKernel_0044e89c_0044e9a4:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e9a8:
-        FLD dword ptr [strategyLiteral_008fa070]
-    stateKernel_0044e89c_0044e9ae:
-        FSTP dword ptr [esp]
-    stateKernel_0044e89c_0044e9b1:
-        CALL strategyCosFloat
-    stateKernel_0044e89c_0044e9b6:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e9ba:
-        FCOMPP
-    stateKernel_0044e89c_0044e9bc:
-        FNSTSW ax
-    stateKernel_0044e89c_0044e9be:
-        SAHF
-    stateKernel_0044e89c_0044e9bf:
-        JAE stateKernel_0044e89c_0044e9cd
-    stateKernel_0044e89c_0044e9c1:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e9c7:
-        ADD esp, 0x20
-    stateKernel_0044e89c_0044e9ca:
-        POP ebp
-    stateKernel_0044e89c_0044e9cb:
-        POP edi
-    stateKernel_0044e89c_0044e9cc:
-        RET
-    stateKernel_0044e89c_0044e9cd:
-        FLD dword ptr [strategyLiteral_008fa074]
-    stateKernel_0044e89c_0044e9d3:
-        ADD esp, 0x20
-    stateKernel_0044e89c_0044e9d6:
-        POP ebp
-    stateKernel_0044e89c_0044e9d7:
-        POP edi
-    stateKernel_0044e89c_0044e9d8:
-        RET
-    stateKernel_0044e89c_0044e9d9:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e9df:
-        ADD esp, 0x20
-    stateKernel_0044e89c_0044e9e2:
-        POP ebp
-    stateKernel_0044e89c_0044e9e3:
-        POP edi
-    stateKernel_0044e89c_0044e9e4:
-        RET
-    stateKernel_0044e89c_0044e9e5:
-        FSTP st(0)
-    stateKernel_0044e89c_0044e9e7:
-        FSTP st(1)
-    stateKernel_0044e89c_0044e9e9:
-        FSTP st(0)
-    stateKernel_0044e89c_0044e9eb:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e9f1:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044e9f5:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044e9fb:
-        FLD dword ptr [strategyLiteral_008fa06c]
-    stateKernel_0044e89c_0044ea01:
-        JMP stateKernel_0044e89c_0044e988
-    stateKernel_0044e89c_0044ea03:
-        CALL aiRoadRegistry
-    stateKernel_0044e89c_0044ea08:
-        MOV edi, eax
-    stateKernel_0044e89c_0044ea0a:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044e89c_0044ea0d:
-        MOV edx, dword ptr [ecx]
-    stateKernel_0044e89c_0044ea0f:
-        CALL dword ptr [edx + 0x34]
-    stateKernel_0044e89c_0044ea12:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044ea16:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044e89c_0044ea19:
-        MOV edx, dword ptr [ecx]
-    stateKernel_0044e89c_0044ea1b:
-        CALL dword ptr [edx + 0x30]
-    stateKernel_0044e89c_0044ea1e:
-        ADD esp, -0xc
-    stateKernel_0044e89c_0044ea21:
-        LEA edx, [esp + 0x10]
-    stateKernel_0044e89c_0044ea25:
-        MOV ecx, edi
-    stateKernel_0044e89c_0044ea27:
-        MOV dword ptr [esp], edx
-    stateKernel_0044e89c_0044ea2a:
-        FLD dword ptr [ebp + 0x28]
-    stateKernel_0044e89c_0044ea2d:
-        FADD dword ptr [esp + 0x28]
-    stateKernel_0044e89c_0044ea31:
-        FSTP dword ptr [esp + 4]
-    stateKernel_0044e89c_0044ea35:
-        MOV dword ptr [esp + 8], eax
-    stateKernel_0044e89c_0044ea39:
-        CALL aiRoadTangent
-    stateKernel_0044e89c_0044ea3e:
-        FLD dword ptr [esp + 4]
-    stateKernel_0044e89c_0044ea42:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044e89c_0044ea46:
-        FLD dword ptr [esp + 8]
-    stateKernel_0044e89c_0044ea4a:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044e89c_0044ea4e:
-        JMP stateKernel_0044e89c_0044e957
-    }
-}
 __declspec(naked) float __fastcall stateKernel_00445ca8(NativeAIStateStack*, void*) { //00445ca8
     __asm {
     stateKernel_00445ca8_00445ca8:
@@ -3618,1021 +1379,7 @@ __declspec(naked) float __fastcall stateKernel_00445ca8(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_00445afc(NativeAIStateStack*, void*, float) { //00445afc
-    __asm {
-    stateKernel_00445afc_00445afc:
-        PUSH edi
-    stateKernel_00445afc_00445afd:
-        PUSH ebx
-    stateKernel_00445afc_00445afe:
-        MOV edi, ecx
-    stateKernel_00445afc_00445b00:
-        MOV ecx, dword ptr [edi + 4]
-    stateKernel_00445afc_00445b03:
-        CALL AIPlayerPathClearance
-    stateKernel_00445afc_00445b08:
-        ADD esp, -8
-    stateKernel_00445afc_00445b0b:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00445afc_00445b0e:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00445afc_00445b14:
-        FSTP dword ptr [esp]
-    stateKernel_00445afc_00445b17:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_00445afc_00445b1c:
-        CALL strategyTrackingRoad
-    stateKernel_00445afc_00445b21:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00445afc_00445b24:
-        MOV ebx, dword ptr [eax + 0x140]
-    stateKernel_00445afc_00445b2a:
-        MOVZX ebx, byte ptr [ebx]
-    stateKernel_00445afc_00445b2d:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_00445afc_00445b33:
-        CALL PhysicalVehicleDirectionNegative
-    stateKernel_00445afc_00445b38:
-        MOVZX eax, al
-    stateKernel_00445afc_00445b3b:
-        CMP ebx, eax
-    stateKernel_00445afc_00445b3d:
-        JE stateKernel_00445afc_00445b4d
-    stateKernel_00445afc_00445b3f:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00445afc_00445b42:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_00445afc_00445b48:
-        CALL ReversePhysicalVehicleDirection
-    stateKernel_00445afc_00445b4d:
-        POP ebx
-    stateKernel_00445afc_00445b4e:
-        POP edi
-    stateKernel_00445afc_00445b4f:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00446398(NativeAIStateStack*, void*, float) { //00446398
-    __asm {
-    stateKernel_00446398_00446398:
-        PUSH edi
-    stateKernel_00446398_00446399:
-        PUSH esi
-    stateKernel_00446398_0044639a:
-        PUSH ebp
-    stateKernel_00446398_0044639b:
-        PUSH ebx
-    stateKernel_00446398_0044639c:
-        SUB esp, 0x58
-    stateKernel_00446398_0044639f:
-        MOV ebx, ecx
-    stateKernel_00446398_004463a1:
-        PUSH edx
-        MOV edx, dword ptr [strategyJumpParameter]
-        FLD dword ptr [edx]
-        POP edx
-    stateKernel_00446398_004463a7:
-        XOR ebp, ebp
-    stateKernel_00446398_004463a9:
-        MOV edi, dword ptr [ebx + 4]
-    stateKernel_00446398_004463ac:
-        FLD dword ptr [strategyLiteral_008f9df4]
-    stateKernel_00446398_004463b2:
-        FMUL st(0), st(1)
-    stateKernel_00446398_004463b4:
-        MOV esi, dword ptr [edi + 8]
-    stateKernel_00446398_004463b7:
-        FLD dword ptr [esi + 0x168]
-    stateKernel_00446398_004463bd:
-        FLD st(0)
-    stateKernel_00446398_004463bf:
-        FMUL st(0), st(0)
-    stateKernel_00446398_004463c1:
-        FLD dword ptr [esi + 0x16c]
-    stateKernel_00446398_004463c7:
-        FLD st(0)
-    stateKernel_00446398_004463c9:
-        FMUL st(0), st(0)
-    stateKernel_00446398_004463cb:
-        FADDP st(2), st(0)
-    stateKernel_00446398_004463cd:
-        FLD dword ptr [esi + 0x170]
-    stateKernel_00446398_004463d3:
-        FLD st(0)
-    stateKernel_00446398_004463d5:
-        FMUL st(0), st(0)
-    stateKernel_00446398_004463d7:
-        FADDP st(3), st(0)
-    stateKernel_00446398_004463d9:
-        FXCH st(2)
-    stateKernel_00446398_004463db:
-        FSQRT
-    stateKernel_00446398_004463dd:
-        FCOM st(5)
-    stateKernel_00446398_004463df:
-        FXCH st(5)
-    stateKernel_00446398_004463e1:
-        FSTP st(0)
-    stateKernel_00446398_004463e3:
-        FNSTSW ax
-    stateKernel_00446398_004463e5:
-        SAHF
-    stateKernel_00446398_004463e6:
-        FXCH st(2)
-    stateKernel_00446398_004463e8:
-        FXCH st(1)
-    stateKernel_00446398_004463ea:
-        FXCH st(3)
-    stateKernel_00446398_004463ec:
-        JBE stateKernel_00446398_004466ab
-    stateKernel_00446398_004463f2:
-        XOR ecx, ecx
-    stateKernel_00446398_004463f4:
-        PUSH edx
-        MOV edx, dword ptr [strategyJumpCount]
-        MOV eax, dword ptr [edx]
-        POP edx
-    stateKernel_00446398_004463f9:
-        TEST eax, eax
-    stateKernel_00446398_004463fb:
-        MOV dword ptr [esp + 0x44], eax
-    stateKernel_00446398_004463ff:
-        JLE stateKernel_00446398_004466ab
-    stateKernel_00446398_00446405:
-        FLD dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_0044640b:
-        FLDZ
-    stateKernel_00446398_0044640d:
-        PUSH edx
-        MOV edx, dword ptr [strategyJumpEntries]
-        MOV eax, dword ptr [edx]
-        POP edx
-    stateKernel_00446398_00446412:
-        LEA edx, [ecx + ecx*4]
-    stateKernel_00446398_00446415:
-        ADD edx, edx
-    stateKernel_00446398_00446417:
-        ADD edx, edx
-    stateKernel_00446398_00446419:
-        SUB edx, ecx
-    stateKernel_00446398_0044641b:
-        ADD edx, edx
-    stateKernel_00446398_0044641d:
-        ADD edx, edx
-    stateKernel_00446398_0044641f:
-        ADD edx, edx
-    stateKernel_00446398_00446421:
-        LEA edx, [eax + edx + 0x48]
-    stateKernel_00446398_00446425:
-        MOV dword ptr [esp + 0x48], edx
-    stateKernel_00446398_00446429:
-        LEA edx, [ecx + ecx*4]
-    stateKernel_00446398_0044642c:
-        ADD edx, edx
-    stateKernel_00446398_0044642e:
-        ADD edx, edx
-    stateKernel_00446398_00446430:
-        SUB edx, ecx
-    stateKernel_00446398_00446432:
-        ADD edx, edx
-    stateKernel_00446398_00446434:
-        ADD edx, edx
-    stateKernel_00446398_00446436:
-        ADD edx, edx
-    stateKernel_00446398_00446438:
-        ADD edx, eax
-    stateKernel_00446398_0044643a:
-        MOV dword ptr [esp + 0x10], edi
-    stateKernel_00446398_0044643e:
-        MOV edi, dword ptr [esp + 0x44]
-    stateKernel_00446398_00446442:
-        MOV dword ptr [esp + 0xc], ebx
-    stateKernel_00446398_00446446:
-        MOV ebx, dword ptr [esp + 0x48]
-    stateKernel_00446398_0044644a:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_00446398_0044644e:
-        FSTP st(0)
-    stateKernel_00446398_00446450:
-        FXCH st(4)
-    stateKernel_00446398_00446452:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00446398_00446456:
-        FXCH st(2)
-    stateKernel_00446398_00446458:
-        FSTP dword ptr [esp + 0x2c]
-    stateKernel_00446398_0044645c:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00446398_00446460:
-        FSTP dword ptr [esp + 0x30]
-    stateKernel_00446398_00446464:
-        FSTP dword ptr [esp + 4]
-    stateKernel_00446398_00446468:
-        FLD dword ptr [ebx]
-    stateKernel_00446398_0044646a:
-        FLD dword ptr [ebx + 4]
-    stateKernel_00446398_0044646d:
-        FLD dword ptr [ebx + 8]
-    stateKernel_00446398_00446470:
-        FLD dword ptr [esp + 0x30]
-    stateKernel_00446398_00446474:
-        FMUL st(0), st(3)
-    stateKernel_00446398_00446476:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00446398_0044647a:
-        FMUL st(0), st(3)
-    stateKernel_00446398_0044647c:
-        FADDP st(1), st(0)
-    stateKernel_00446398_0044647e:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00446398_00446482:
-        FMUL st(0), st(2)
-    stateKernel_00446398_00446484:
-        FADD st(1), st(0)
-    stateKernel_00446398_00446486:
-        FXCH st(1)
-    stateKernel_00446398_00446488:
-        FCOMP dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_0044648e:
-        FNSTSW ax
-    stateKernel_00446398_00446490:
-        SAHF
-    stateKernel_00446398_00446491:
-        JA stateKernel_00446398_0044649e
-    stateKernel_00446398_00446493:
-        FSTP st(1)
-    stateKernel_00446398_00446495:
-        FSTP st(2)
-    stateKernel_00446398_00446497:
-        FSTP st(0)
-    stateKernel_00446398_00446499:
-        JMP stateKernel_00446398_00446678
-    stateKernel_00446398_0044649e:
-        FSTP st(0)
-    stateKernel_00446398_004464a0:
-        FLD dword ptr [ebx - 0x24]
-    stateKernel_00446398_004464a3:
-        FST dword ptr [esp + 0x38]
-    stateKernel_00446398_004464a7:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_00446398_004464ad:
-        FSUBRP st(1), st(0)
-    stateKernel_00446398_004464af:
-        FLD dword ptr [ebx - 0x20]
-    stateKernel_00446398_004464b2:
-        FST dword ptr [esp + 0x3c]
-    stateKernel_00446398_004464b6:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_00446398_004464bc:
-        FSUBRP st(1), st(0)
-    stateKernel_00446398_004464be:
-        FLD dword ptr [ebx - 0x1c]
-    stateKernel_00446398_004464c1:
-        FST dword ptr [esp + 0x40]
-    stateKernel_00446398_004464c5:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_00446398_004464cb:
-        FSUBRP st(1), st(0)
-    stateKernel_00446398_004464cd:
-        FLD dword ptr [ebx + 0xc]
-    stateKernel_00446398_004464d0:
-        FMUL st(0), st(3)
-    stateKernel_00446398_004464d2:
-        FLD dword ptr [ebx + 0x10]
-    stateKernel_00446398_004464d5:
-        FMUL st(0), st(3)
-    stateKernel_00446398_004464d7:
-        FADDP st(1), st(0)
-    stateKernel_00446398_004464d9:
-        FLD dword ptr [ebx + 0x14]
-    stateKernel_00446398_004464dc:
-        FMUL st(0), st(2)
-    stateKernel_00446398_004464de:
-        FADDP st(1), st(0)
-    stateKernel_00446398_004464e0:
-        FCOM dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_004464e6:
-        FNSTSW ax
-    stateKernel_00446398_004464e8:
-        SAHF
-    stateKernel_00446398_004464e9:
-        JAE stateKernel_00446398_004464f5
-    stateKernel_00446398_004464eb:
-        FSTP st(0)
-    stateKernel_00446398_004464ed:
-        FLD dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_004464f3:
-        JMP stateKernel_00446398_00446506
-    stateKernel_00446398_004464f5:
-        FLD dword ptr [strategyLiteral_008f9dfc]
-    stateKernel_00446398_004464fb:
-        FCOM st(1)
-    stateKernel_00446398_004464fd:
-        FNSTSW ax
-    stateKernel_00446398_004464ff:
-        SAHF
-    stateKernel_00446398_00446500:
-        JAE stateKernel_00446398_00446504
-    stateKernel_00446398_00446502:
-        FST st(1)
-    stateKernel_00446398_00446504:
-        FSTP st(0)
-    stateKernel_00446398_00446506:
-        MOV dword ptr [esp + 0x4c], edx
-    stateKernel_00446398_0044650a:
-        MOV edx, 0
-    stateKernel_00446398_0044650f:
-        FXCH st(5)
-    stateKernel_00446398_00446511:
-        FSTP dword ptr [esp + 0x50]
-    stateKernel_00446398_00446515:
-        FXCH st(3)
-    stateKernel_00446398_00446517:
-        FSTP dword ptr [esp + 0x54]
-    stateKernel_00446398_0044651b:
-        FLD dword ptr [ebx - 0xc]
-    stateKernel_00446398_0044651e:
-        FMUL st(0), st(4)
-    stateKernel_00446398_00446520:
-        FSUBP st(2), st(0)
-    stateKernel_00446398_00446522:
-        FLD dword ptr [ebx - 8]
-    stateKernel_00446398_00446525:
-        FMUL st(0), st(4)
-    stateKernel_00446398_00446527:
-        FSUBP st(1), st(0)
-    stateKernel_00446398_00446529:
-        FLD dword ptr [ebx - 4]
-    stateKernel_00446398_0044652c:
-        FMULP st(4), st(0)
-    stateKernel_00446398_0044652e:
-        FXCH st(3)
-    stateKernel_00446398_00446530:
-        FSUBP st(2), st(0)
-    stateKernel_00446398_00446532:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446534:
-        FXCH st(2)
-    stateKernel_00446398_00446536:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446538:
-        FADDP st(2), st(0)
-    stateKernel_00446398_0044653a:
-        FMUL st(0), st(0)
-    stateKernel_00446398_0044653c:
-        FADD st(1), st(0)
-    stateKernel_00446398_0044653e:
-        FLD dword ptr [ebx + 0x1c]
-    stateKernel_00446398_00446541:
-        FXCH st(2)
-    stateKernel_00446398_00446543:
-        FCOMP st(2)
-    stateKernel_00446398_00446545:
-        FNSTSW ax
-    stateKernel_00446398_00446547:
-        SAHF
-    stateKernel_00446398_00446548:
-        MOV eax, 1
-    stateKernel_00446398_0044654d:
-        JBE stateKernel_00446398_00446551
-    stateKernel_00446398_0044654f:
-        MOV eax, edx
-    stateKernel_00446398_00446551:
-        MOVZX eax, al
-    stateKernel_00446398_00446554:
-        TEST eax, eax
-    stateKernel_00446398_00446556:
-        MOV edx, dword ptr [esp + 0x4c]
-    stateKernel_00446398_0044655a:
-        FLD dword ptr [esp + 0x54]
-    stateKernel_00446398_0044655e:
-        FLD dword ptr [esp + 0x50]
-    stateKernel_00446398_00446562:
-        JNE stateKernel_00446398_00446571
-    stateKernel_00446398_00446564:
-        FSTP st(1)
-    stateKernel_00446398_00446566:
-        FSTP st(2)
-    stateKernel_00446398_00446568:
-        FSTP st(2)
-    stateKernel_00446398_0044656a:
-        FSTP st(0)
-    stateKernel_00446398_0044656c:
-        JMP stateKernel_00446398_00446678
-    stateKernel_00446398_00446571:
-        FSTP st(2)
-    stateKernel_00446398_00446573:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_00446398_00446579:
-        FST dword ptr [esp + 0x24]
-    stateKernel_00446398_0044657d:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_00446398_00446581:
-        FSUBR dword ptr [esi + 0x180]
-    stateKernel_00446398_00446587:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00446398_0044658b:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_00446398_0044658f:
-        FSUBP st(2), st(0)
-    stateKernel_00446398_00446591:
-        FLD st(5)
-    stateKernel_00446398_00446593:
-        FMULP st(1), st(0)
-    stateKernel_00446398_00446595:
-        FXCH st(1)
-    stateKernel_00446398_00446597:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00446398_0044659b:
-        FLD st(3)
-    stateKernel_00446398_0044659d:
-        FMULP st(1), st(0)
-    stateKernel_00446398_0044659f:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_00446398_004465a3:
-        FXCH st(1)
-    stateKernel_00446398_004465a5:
-        FADDP st(2), st(0)
-    stateKernel_00446398_004465a7:
-        FLD st(2)
-    stateKernel_00446398_004465a9:
-        FXCH st(1)
-    stateKernel_00446398_004465ab:
-        FSUBR dword ptr [esi + 0x188]
-    stateKernel_00446398_004465b1:
-        FMUL st(1), st(0)
-    stateKernel_00446398_004465b3:
-        FXCH st(1)
-    stateKernel_00446398_004465b5:
-        FADDP st(2), st(0)
-    stateKernel_00446398_004465b7:
-        FSTP dword ptr [esp + 0x28]
-    stateKernel_00446398_004465bb:
-        FST dword ptr [esp + 0x20]
-    stateKernel_00446398_004465bf:
-        FCOMP dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_004465c5:
-        FNSTSW ax
-    stateKernel_00446398_004465c7:
-        SAHF
-    stateKernel_00446398_004465c8:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_00446398_004465ce:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_00446398_004465d4:
-        JB stateKernel_00446398_00446641
-    stateKernel_00446398_004465d6:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00446398_004465da:
-        FCOMP dword ptr [ebx + 0x20]
-    stateKernel_00446398_004465dd:
-        FNSTSW ax
-    stateKernel_00446398_004465df:
-        SAHF
-    stateKernel_00446398_004465e0:
-        JBE stateKernel_00446398_00446609
-    stateKernel_00446398_004465e2:
-        FSTP st(2)
-    stateKernel_00446398_004465e4:
-        FSTP st(4)
-    stateKernel_00446398_004465e6:
-        FSTP st(1)
-    stateKernel_00446398_004465e8:
-        FXCH st(2)
-    stateKernel_00446398_004465ea:
-        FSUB dword ptr [ebx - 0x18]
-    stateKernel_00446398_004465ed:
-        FMUL st(0), st(0)
-    stateKernel_00446398_004465ef:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_00446398_004465f3:
-        FSUB dword ptr [ebx - 0x14]
-    stateKernel_00446398_004465f6:
-        FXCH st(3)
-    stateKernel_00446398_004465f8:
-        FSUB dword ptr [ebx - 0x10]
-    stateKernel_00446398_004465fb:
-        FXCH st(3)
-    stateKernel_00446398_004465fd:
-        FMUL st(0), st(0)
-    stateKernel_00446398_004465ff:
-        FADDP st(1), st(0)
-    stateKernel_00446398_00446601:
-        FXCH st(2)
-    stateKernel_00446398_00446603:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446605:
-        FADDP st(2), st(0)
-    stateKernel_00446398_00446607:
-        JMP stateKernel_00446398_00446663
-    stateKernel_00446398_00446609:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00446398_0044660d:
-        FMUL st(6), st(0)
-    stateKernel_00446398_0044660f:
-        FMUL st(4), st(0)
-    stateKernel_00446398_00446611:
-        FMULP st(3), st(0)
-    stateKernel_00446398_00446613:
-        FXCH st(5)
-    stateKernel_00446398_00446615:
-        FADD dword ptr [esp + 0x38]
-    stateKernel_00446398_00446619:
-        FXCH st(3)
-    stateKernel_00446398_0044661b:
-        FADD dword ptr [esp + 0x3c]
-    stateKernel_00446398_0044661f:
-        FXCH st(1)
-    stateKernel_00446398_00446621:
-        FSUBP st(3), st(0)
-    stateKernel_00446398_00446623:
-        FXCH st(2)
-    stateKernel_00446398_00446625:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446627:
-        FXCH st(1)
-    stateKernel_00446398_00446629:
-        FADD dword ptr [esp + 0x40]
-    stateKernel_00446398_0044662d:
-        FSUBRP st(4), st(0)
-    stateKernel_00446398_0044662f:
-        FXCH st(3)
-    stateKernel_00446398_00446631:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446633:
-        FXCH st(1)
-    stateKernel_00446398_00446635:
-        FSUB dword ptr [esp + 0x24]
-    stateKernel_00446398_00446639:
-        FMUL st(0), st(0)
-    stateKernel_00446398_0044663b:
-        FADDP st(3), st(0)
-    stateKernel_00446398_0044663d:
-        FADDP st(2), st(0)
-    stateKernel_00446398_0044663f:
-        JMP stateKernel_00446398_00446663
-    stateKernel_00446398_00446641:
-        FSTP st(2)
-    stateKernel_00446398_00446643:
-        FSTP st(4)
-    stateKernel_00446398_00446645:
-        FSTP st(1)
-    stateKernel_00446398_00446647:
-        FSTP st(2)
-    stateKernel_00446398_00446649:
-        FSTP st(1)
-    stateKernel_00446398_0044664b:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00446398_0044664f:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446651:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00446398_00446655:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446657:
-        FADDP st(1), st(0)
-    stateKernel_00446398_00446659:
-        FLD dword ptr [esp + 0x28]
-    stateKernel_00446398_0044665d:
-        FMUL st(0), st(0)
-    stateKernel_00446398_0044665f:
-        FADDP st(1), st(0)
-    stateKernel_00446398_00446661:
-        FXCH st(1)
-    stateKernel_00446398_00446663:
-        FDIVP st(1), st(0)
-    stateKernel_00446398_00446665:
-        TEST ebp, ebp
-    stateKernel_00446398_00446667:
-        JE stateKernel_00446398_00446672
-    stateKernel_00446398_00446669:
-        FCOM dword ptr [esp + 0x14]
-    stateKernel_00446398_0044666d:
-        FNSTSW ax
-    stateKernel_00446398_0044666f:
-        SAHF
-    stateKernel_00446398_00446670:
-        JAE stateKernel_00446398_00446678
-    stateKernel_00446398_00446672:
-        MOV ebp, edx
-    stateKernel_00446398_00446674:
-        FST dword ptr [esp + 0x14]
-    stateKernel_00446398_00446678:
-        FSTP st(0)
-    stateKernel_00446398_0044667a:
-        ADD ebx, 0x98
-    stateKernel_00446398_00446680:
-        ADD edx, 0x98
-    stateKernel_00446398_00446686:
-        INC ecx
-    stateKernel_00446398_00446687:
-        CMP ecx, edi
-    stateKernel_00446398_00446689:
-        JL stateKernel_00446398_00446468
-    stateKernel_00446398_0044668f:
-        MOV edi, dword ptr [esp + 0x10]
-    stateKernel_00446398_00446693:
-        MOV ebx, dword ptr [esp + 0xc]
-    stateKernel_00446398_00446697:
-        FLD dword ptr [esp + 8]
-    stateKernel_00446398_0044669b:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00446398_0044669f:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00446398_004466a3:
-        FLD dword ptr [esp + 0x30]
-    stateKernel_00446398_004466a7:
-        FLD dword ptr [esp + 4]
-    stateKernel_00446398_004466ab:
-        MOV edx, dword ptr [edi + 0x170]
-    stateKernel_00446398_004466b1:
-        TEST ebp, ebp
-    stateKernel_00446398_004466b3:
-        JE stateKernel_00446398_004467b9
-    stateKernel_00446398_004466b9:
-        FSTP st(1)
-    stateKernel_00446398_004466bb:
-        FSTP st(0)
-    stateKernel_00446398_004466bd:
-        FSTP st(2)
-    stateKernel_00446398_004466bf:
-        FSTP st(0)
-    stateKernel_00446398_004466c1:
-        FSTP st(0)
-    stateKernel_00446398_004466c3:
-        CMP ebp, edx
-    stateKernel_00446398_004466c5:
-        JE stateKernel_00446398_004467ae
-    stateKernel_00446398_004466cb:
-        MOVZX eax, byte ptr [edi + 0xe4]
-    stateKernel_00446398_004466d2:
-        TEST eax, eax
-    stateKernel_00446398_004466d4:
-        JE stateKernel_00446398_00446706
-    stateKernel_00446398_004466d6:
-        MOV eax, 0xff
-    stateKernel_00446398_004466db:
-        TEST ebp, ebp
-    stateKernel_00446398_004466dd:
-        MOV byte ptr [esp], al
-    stateKernel_00446398_004466e0:
-        MOV byte ptr [esp + 1], al
-    stateKernel_00446398_004466e4:
-        MOV byte ptr [esp + 2], al
-    stateKernel_00446398_004466e8:
-        MOV byte ptr [esp + 3], al
-    stateKernel_00446398_004466ec:
-        JE stateKernel_00446398_004467a4
-    stateKernel_00446398_004466f2:
-        MOV ecx, OFFSET strategyString_009c4aa8
-    stateKernel_00446398_004466f7:
-        PUSH dword ptr [esp]
-    stateKernel_00446398_004466fa:
-        XOR edx, edx
-    stateKernel_00446398_004466fc:
-        PUSH 0
-    stateKernel_00446398_004466fe:
-        CALL aiAddDebugText
-    stateKernel_00446398_00446703:
-        MOV edi, dword ptr [ebx + 4]
-    stateKernel_00446398_00446706:
-        MOV dword ptr [edi + 0x170], ebp
-    stateKernel_00446398_0044670c:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_00446398_0044670f:
-        FLD dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_00446715:
-        MOV dword ptr [eax + 0x174], 0
-    stateKernel_00446398_0044671f:
-        MOV edi, dword ptr [ebx + 4]
-    stateKernel_00446398_00446722:
-        MOV edx, dword ptr [edi + 0x170]
-    stateKernel_00446398_00446728:
-        TEST edx, edx
-    stateKernel_00446398_0044672a:
-        JE stateKernel_00446398_0044673f
-    stateKernel_00446398_0044672c:
-        FLD dword ptr [edi + 0x174]
-    stateKernel_00446398_00446732:
-        FADD dword ptr [esp + 0x6c]
-    stateKernel_00446398_00446736:
-        FSTP dword ptr [edi + 0x174]
-    stateKernel_00446398_0044673c:
-        MOV edi, dword ptr [ebx + 4]
-    stateKernel_00446398_0044673f:
-        FLD dword ptr [edi + 0x178]
-    stateKernel_00446398_00446745:
-        FCOM st(1)
-    stateKernel_00446398_00446747:
-        FNSTSW ax
-    stateKernel_00446398_00446749:
-        SAHF
-    stateKernel_00446398_0044674a:
-        JBE stateKernel_00446398_00446759
-    stateKernel_00446398_0044674c:
-        FSUB dword ptr [esp + 0x6c]
-    stateKernel_00446398_00446750:
-        FST dword ptr [edi + 0x178]
-    stateKernel_00446398_00446756:
-        MOV edi, dword ptr [ebx + 4]
-    stateKernel_00446398_00446759:
-        FSTP st(0)
-    stateKernel_00446398_0044675b:
-        MOV eax, dword ptr [edi + 8]
-    stateKernel_00446398_0044675e:
-        MOVZX edx, byte ptr [eax + 0x5ac]
-    stateKernel_00446398_00446765:
-        TEST edx, edx
-    stateKernel_00446398_00446767:
-        JE stateKernel_00446398_0044677d
-    stateKernel_00446398_00446769:
-        FSTP st(0)
-    stateKernel_00446398_0044676b:
-        FLD dword ptr [edi + 0x17c]
-    stateKernel_00446398_00446771:
-        FADD dword ptr [esp + 0x6c]
-    stateKernel_00446398_00446775:
-        FSTP dword ptr [edi + 0x17c]
-    stateKernel_00446398_0044677b:
-        JMP stateKernel_00446398_00446783
-    stateKernel_00446398_0044677d:
-        FSTP dword ptr [edi + 0x17c]
-    stateKernel_00446398_00446783:
-        MOV ecx, ebx
-    stateKernel_00446398_00446785:
-        CALL strategySelectChild
-    stateKernel_00446398_0044678a:
-        MOV ecx, dword ptr [ebx + 0x1c]
-    stateKernel_00446398_0044678d:
-        TEST ecx, ecx
-    stateKernel_00446398_0044678f:
-        JE stateKernel_00446398_0044679a
-    stateKernel_00446398_00446791:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00446398_00446793:
-        PUSH dword ptr [esp + 0x6c]
-    stateKernel_00446398_00446797:
-        CALL dword ptr [eax + 0xc]
-    stateKernel_00446398_0044679a:
-        ADD esp, 0x58
-    stateKernel_00446398_0044679d:
-        POP ebx
-    stateKernel_00446398_0044679e:
-        POP ebp
-    stateKernel_00446398_0044679f:
-        POP esi
-    stateKernel_00446398_004467a0:
-        POP edi
-    stateKernel_00446398_004467a1:
-        RET 4
-    stateKernel_00446398_004467a4:
-        MOV ecx, OFFSET strategyString_009c4abc
-    stateKernel_00446398_004467a9:
-        JMP stateKernel_00446398_004466f7
-    stateKernel_00446398_004467ae:
-        FLD dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_004467b4:
-        JMP stateKernel_00446398_00446728
-    stateKernel_00446398_004467b9:
-        TEST edx, edx
-    stateKernel_00446398_004467bb:
-        JE stateKernel_00446398_004468f6
-    stateKernel_00446398_004467c1:
-        FXCH st(4)
-    stateKernel_00446398_004467c3:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00446398_004467c7:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_00446398_004467cd:
-        FSUB dword ptr [edx + 0x24]
-    stateKernel_00446398_004467d0:
-        FST dword ptr [esp + 0x38]
-    stateKernel_00446398_004467d4:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_00446398_004467da:
-        FSUB dword ptr [edx + 0x28]
-    stateKernel_00446398_004467dd:
-        FST dword ptr [esp + 0x3c]
-    stateKernel_00446398_004467e1:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_00446398_004467e7:
-        FSUB dword ptr [edx + 0x2c]
-    stateKernel_00446398_004467ea:
-        FLD dword ptr [edx + 0x54]
-    stateKernel_00446398_004467ed:
-        FMULP st(3), st(0)
-    stateKernel_00446398_004467ef:
-        FLD dword ptr [edx + 0x58]
-    stateKernel_00446398_004467f2:
-        FMULP st(2), st(0)
-    stateKernel_00446398_004467f4:
-        FXCH st(1)
-    stateKernel_00446398_004467f6:
-        FADDP st(2), st(0)
-    stateKernel_00446398_004467f8:
-        FLD dword ptr [edx + 0x5c]
-    stateKernel_00446398_004467fb:
-        FMUL st(0), st(1)
-    stateKernel_00446398_004467fd:
-        FADDP st(2), st(0)
-    stateKernel_00446398_004467ff:
-        FXCH st(1)
-    stateKernel_00446398_00446801:
-        FST dword ptr [esp + 0x40]
-    stateKernel_00446398_00446805:
-        FCOMP dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_0044680b:
-        FNSTSW ax
-    stateKernel_00446398_0044680d:
-        SAHF
-    stateKernel_00446398_0044680e:
-        FLD dword ptr [esp + 8]
-    stateKernel_00446398_00446812:
-        JAE stateKernel_00446398_00446820
-    stateKernel_00446398_00446814:
-        FLD dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_0044681a:
-        FSTP dword ptr [esp + 0x40]
-    stateKernel_00446398_0044681e:
-        JMP stateKernel_00446398_0044683b
-    stateKernel_00446398_00446820:
-        FLD dword ptr [strategyLiteral_008f9dfc]
-    stateKernel_00446398_00446826:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_00446398_0044682a:
-        FCOM st(1)
-    stateKernel_00446398_0044682c:
-        FNSTSW ax
-    stateKernel_00446398_0044682e:
-        SAHF
-    stateKernel_00446398_0044682f:
-        FXCH st(1)
-    stateKernel_00446398_00446831:
-        JBE stateKernel_00446398_00446835
-    stateKernel_00446398_00446833:
-        FST st(1)
-    stateKernel_00446398_00446835:
-        FSTP st(0)
-    stateKernel_00446398_00446837:
-        FSTP dword ptr [esp + 0x40]
-    stateKernel_00446398_0044683b:
-        FXCH st(3)
-    stateKernel_00446398_0044683d:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00446398_00446841:
-        XOR esi, esi
-    stateKernel_00446398_00446843:
-        FXCH st(3)
-    stateKernel_00446398_00446845:
-        FSTP dword ptr [esp + 0x2c]
-    stateKernel_00446398_00446849:
-        FXCH st(1)
-    stateKernel_00446398_0044684b:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00446398_0044684f:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_00446398_00446853:
-        FLD dword ptr [edx + 0x3c]
-    stateKernel_00446398_00446856:
-        FMUL st(0), st(1)
-    stateKernel_00446398_00446858:
-        FLD dword ptr [edx + 0x40]
-    stateKernel_00446398_0044685b:
-        FMUL st(0), st(2)
-    stateKernel_00446398_0044685d:
-        FLD dword ptr [edx + 0x44]
-    stateKernel_00446398_00446860:
-        FMULP st(3), st(0)
-    stateKernel_00446398_00446862:
-        FXCH st(2)
-    stateKernel_00446398_00446864:
-        FSUBP st(4), st(0)
-    stateKernel_00446398_00446866:
-        FXCH st(3)
-    stateKernel_00446398_00446868:
-        FMUL st(0), st(0)
-    stateKernel_00446398_0044686a:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_00446398_0044686e:
-        FSUBRP st(4), st(0)
-    stateKernel_00446398_00446870:
-        FXCH st(3)
-    stateKernel_00446398_00446872:
-        FMUL st(0), st(0)
-    stateKernel_00446398_00446874:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_00446398_00446878:
-        FSUBRP st(2), st(0)
-    stateKernel_00446398_0044687a:
-        FXCH st(1)
-    stateKernel_00446398_0044687c:
-        FMUL st(0), st(0)
-    stateKernel_00446398_0044687e:
-        FADDP st(1), st(0)
-    stateKernel_00446398_00446880:
-        FADDP st(2), st(0)
-    stateKernel_00446398_00446882:
-        FXCH st(1)
-    stateKernel_00446398_00446884:
-        FCOMP dword ptr [edx + 0x64]
-    stateKernel_00446398_00446887:
-        FNSTSW ax
-    stateKernel_00446398_00446889:
-        SAHF
-    stateKernel_00446398_0044688a:
-        MOV eax, 1
-    stateKernel_00446398_0044688f:
-        JBE stateKernel_00446398_00446893
-    stateKernel_00446398_00446891:
-        MOV eax, esi
-    stateKernel_00446398_00446893:
-        MOVZX eax, al
-    stateKernel_00446398_00446896:
-        TEST eax, eax
-    stateKernel_00446398_00446898:
-        FLD dword ptr [esp + 8]
-    stateKernel_00446398_0044689c:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00446398_004468a0:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00446398_004468a4:
-        JNE stateKernel_00446398_004468b5
-    stateKernel_00446398_004468a6:
-        FSTP st(3)
-    stateKernel_00446398_004468a8:
-        FSTP st(3)
-    stateKernel_00446398_004468aa:
-        FSTP st(0)
-    stateKernel_00446398_004468ac:
-        FSTP st(1)
-    stateKernel_00446398_004468ae:
-        FSTP st(0)
-    stateKernel_00446398_004468b0:
-        JMP stateKernel_00446398_004466c3
-    stateKernel_00446398_004468b5:
-        FXCH st(2)
-    stateKernel_00446398_004468b7:
-        FCOMP st(4)
-    stateKernel_00446398_004468b9:
-        FXCH st(3)
-    stateKernel_00446398_004468bb:
-        FSTP st(0)
-    stateKernel_00446398_004468bd:
-        FNSTSW ax
-    stateKernel_00446398_004468bf:
-        SAHF
-    stateKernel_00446398_004468c0:
-        JA stateKernel_00446398_004468cd
-    stateKernel_00446398_004468c2:
-        FSTP st(1)
-    stateKernel_00446398_004468c4:
-        FSTP st(1)
-    stateKernel_00446398_004468c6:
-        FSTP st(0)
-    stateKernel_00446398_004468c8:
-        JMP stateKernel_00446398_004466c3
-    stateKernel_00446398_004468cd:
-        FLD dword ptr [edx + 0x48]
-    stateKernel_00446398_004468d0:
-        FMULP st(2), st(0)
-    stateKernel_00446398_004468d2:
-        FLD dword ptr [edx + 0x4c]
-    stateKernel_00446398_004468d5:
-        FMULP st(1), st(0)
-    stateKernel_00446398_004468d7:
-        FADDP st(1), st(0)
-    stateKernel_00446398_004468d9:
-        FLD dword ptr [edx + 0x50]
-    stateKernel_00446398_004468dc:
-        FMULP st(2), st(0)
-    stateKernel_00446398_004468de:
-        FADDP st(1), st(0)
-    stateKernel_00446398_004468e0:
-        FCOMP dword ptr [strategyLiteral_008f9df8]
-    stateKernel_00446398_004468e6:
-        FNSTSW ax
-    stateKernel_00446398_004468e8:
-        SAHF
-    stateKernel_00446398_004468e9:
-        JBE stateKernel_00446398_004466c3
-    stateKernel_00446398_004468ef:
-        MOV ebp, edx
-    stateKernel_00446398_004468f1:
-        JMP stateKernel_00446398_004466c3
-    stateKernel_00446398_004468f6:
-        FSTP st(1)
-    stateKernel_00446398_004468f8:
-        FSTP st(0)
-    stateKernel_00446398_004468fa:
-        FSTP st(2)
-    stateKernel_00446398_004468fc:
-        FSTP st(0)
-    stateKernel_00446398_004468fe:
-        FSTP st(0)
-    stateKernel_00446398_00446900:
-        JMP stateKernel_00446398_004466c3
-    }
-}
+
 __declspec(naked) float __fastcall stateKernel_00446908(NativeAIStateStack*, void*) { //00446908
     __asm {
     stateKernel_00446908_00446908:
@@ -5721,833 +2468,7 @@ __declspec(naked) float __fastcall stateKernel_00446f40(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_00447778(NativeAIStateStack*, void*, float) { //00447778
-    __asm {
-    stateKernel_00447778_00447778:
-        PUSH edi
-    stateKernel_00447778_00447779:
-        MOV edi, ecx
-    stateKernel_00447778_0044777b:
-        MOVZX eax, byte ptr [edi + 0x24]
-    stateKernel_00447778_0044777f:
-        TEST eax, eax
-    stateKernel_00447778_00447781:
-        JNE stateKernel_00447778_004477a8
-    stateKernel_00447778_00447783:
-        MOV ecx, dword ptr [edi + 4]
-    stateKernel_00447778_00447786:
-        CALL AIPlayerPathClearance
-    stateKernel_00447778_0044778b:
-        ADD esp, -8
-    stateKernel_00447778_0044778e:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00447778_00447791:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00447778_00447797:
-        FSTP dword ptr [esp]
-    stateKernel_00447778_0044779a:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_00447778_0044779f:
-        CALL strategyTrackingRoad
-    stateKernel_00447778_004477a4:
-        POP edi
-    stateKernel_00447778_004477a5:
-        RET 4
-    stateKernel_00447778_004477a8:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00447778_004477ab:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00447778_004477b1:
-        PUSH 0
-    stateKernel_00447778_004477b3:
-        PUSH dword ptr [eax + 0xc]
-    stateKernel_00447778_004477b6:
-        CALL strategyTrackingRoad
-    stateKernel_00447778_004477bb:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00447778_004477be:
-        MOV eax, dword ptr [eax + 0x134]
-    stateKernel_00447778_004477c4:
-        MOV edx, dword ptr [edi + 0x20]
-    stateKernel_00447778_004477c7:
-        MOV dword ptr [eax + 0x2c], edx
-    stateKernel_00447778_004477ca:
-        POP edi
-    stateKernel_00447778_004477cb:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_004477d0(NativeAIStateStack*, void*) { //004477d0
-    __asm {
-    stateKernel_004477d0_004477d0:
-        PUSH esi
-    stateKernel_004477d0_004477d1:
-        PUSH ebx
-    stateKernel_004477d0_004477d2:
-        SUB esp, 0x10
-    stateKernel_004477d0_004477d5:
-        MOV edx, ecx
-    stateKernel_004477d0_004477d7:
-        MOV eax, 1
-    stateKernel_004477d0_004477dc:
-        XOR ecx, ecx
-    stateKernel_004477d0_004477de:
-        MOV esi, edx
-    stateKernel_004477d0_004477e0:
-        MOV dword ptr [esp], eax
-    stateKernel_004477d0_004477e3:
-        MOV dword ptr [esp + 4], 2
-    stateKernel_004477d0_004477eb:
-        MOV dword ptr [esp + 8], ecx
-    stateKernel_004477d0_004477ef:
-        MOV dword ptr [esp + 0xc], ecx
-    stateKernel_004477d0_004477f3:
-        PUSH edx
-        MOV edx, dword ptr [aiRandomWord]
-        IMUL ecx, dword ptr [edx], 0x41c64e6d
-        POP edx
-    stateKernel_004477d0_004477fd:
-        ADD ecx, 0x3039
-    stateKernel_004477d0_00447803:
-        PUSH edx
-        MOV edx, dword ptr [aiRandomWord]
-        MOV dword ptr [edx], ecx
-        POP edx
-    stateKernel_004477d0_00447809:
-        SHR ecx, 0x10
-    stateKernel_004477d0_0044780c:
-        AND ecx, 1
-    stateKernel_004477d0_0044780f:
-        MOV dword ptr [esp + ecx*4 + 8], eax
-    stateKernel_004477d0_00447813:
-        XOR eax, eax
-    stateKernel_004477d0_00447815:
-        MOV ebx, eax
-    stateKernel_004477d0_00447817:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_004477d0_0044781a:
-        MOV eax, dword ptr [esp + ebx*4 + 8]
-    stateKernel_004477d0_0044781e:
-        MOV ecx, dword ptr [edx + 0x138]
-    stateKernel_004477d0_00447824:
-        PUSH dword ptr [esp + eax*4]
-    stateKernel_004477d0_00447827:
-        CALL strategyClaimSharedFlag
-    stateKernel_004477d0_0044782c:
-        MOV byte ptr [esi + 0x24], al
-    stateKernel_004477d0_0044782f:
-        MOVZX eax, al
-    stateKernel_004477d0_00447832:
-        TEST eax, eax
-    stateKernel_004477d0_00447834:
-        JNE stateKernel_004477d0_00447842
-    stateKernel_004477d0_00447836:
-        INC ebx
-    stateKernel_004477d0_00447837:
-        CMP ebx, 2
-    stateKernel_004477d0_0044783a:
-        JL stateKernel_004477d0_00447817
-    stateKernel_004477d0_0044783c:
-        ADD esp, 0x10
-    stateKernel_004477d0_0044783f:
-        POP ebx
-    stateKernel_004477d0_00447840:
-        POP esi
-    stateKernel_004477d0_00447841:
-        RET
-    stateKernel_004477d0_00447842:
-        MOV eax, ebx
-    stateKernel_004477d0_00447844:
-        MOV edx, esi
-    stateKernel_004477d0_00447846:
-        MOV eax, dword ptr [esp + eax*4 + 8]
-    stateKernel_004477d0_0044784a:
-        MOV eax, dword ptr [esp + eax*4]
-    stateKernel_004477d0_0044784d:
-        MOV dword ptr [edx + 0x20], eax
-    stateKernel_004477d0_00447850:
-        ADD esp, 0x10
-    stateKernel_004477d0_00447853:
-        POP ebx
-    stateKernel_004477d0_00447854:
-        POP esi
-    stateKernel_004477d0_00447855:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00447858(NativeAIStateStack*, void*) { //00447858
-    __asm {
-    stateKernel_00447858_00447858:
-        PUSH ebx
-    stateKernel_00447858_00447859:
-        MOV ebx, ecx
-    stateKernel_00447858_0044785b:
-        MOVZX eax, byte ptr [ebx + 0x24]
-    stateKernel_00447858_0044785f:
-        TEST eax, eax
-    stateKernel_00447858_00447861:
-        JE stateKernel_00447858_00447878
-    stateKernel_00447858_00447863:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_00447858_00447866:
-        MOV ecx, dword ptr [eax + 0x138]
-    stateKernel_00447858_0044786c:
-        PUSH dword ptr [ebx + 0x20]
-    stateKernel_00447858_0044786f:
-        CALL strategyReleaseSharedFlag
-    stateKernel_00447858_00447874:
-        MOV byte ptr [ebx + 0x24], 0
-    stateKernel_00447858_00447878:
-        POP ebx
-    stateKernel_00447858_00447879:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_0044787c(NativeAIStateStack*, void*) { //0044787c
-    __asm {
-    stateKernel_0044787c_0044787c:
-        PUSH edi
-    stateKernel_0044787c_0044787d:
-        PUSH esi
-    stateKernel_0044787c_0044787e:
-        PUSH ebp
-    stateKernel_0044787c_0044787f:
-        PUSH ebx
-    stateKernel_0044787c_00447880:
-        SUB esp, 0x20
-    stateKernel_0044787c_00447883:
-        MOV ebp, ecx
-    stateKernel_0044787c_00447885:
-        PUSH edx
-        MOV edx, dword ptr [strategyCell931600]
-        FLD dword ptr [edx]
-        POP edx
-    stateKernel_0044787c_0044788b:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_0044788d:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_00447890:
-        MOV edx, dword ptr [ecx + 8]
-    stateKernel_0044787c_00447893:
-        FLD dword ptr [edx + 0x168]
-    stateKernel_0044787c_00447899:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_0044787c_0044789f:
-        FXCH st(1)
-    stateKernel_0044787c_004478a1:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004478a3:
-        FXCH st(1)
-    stateKernel_0044787c_004478a5:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004478a7:
-        FLD dword ptr [edx + 0x170]
-    stateKernel_0044787c_004478ad:
-        FXCH st(1)
-    stateKernel_0044787c_004478af:
-        FADDP st(2), st(0)
-    stateKernel_0044787c_004478b1:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004478b3:
-        FADDP st(1), st(0)
-    stateKernel_0044787c_004478b5:
-        FCOMPP
-    stateKernel_0044787c_004478b7:
-        FNSTSW ax
-    stateKernel_0044787c_004478b9:
-        SAHF
-    stateKernel_0044787c_004478ba:
-        JB stateKernel_0044787c_00447acd
-    stateKernel_0044787c_004478c0:
-        MOVZX eax, byte ptr [ebp + 0x24]
-    stateKernel_0044787c_004478c4:
-        TEST eax, eax
-    stateKernel_0044787c_004478c6:
-        JNE stateKernel_0044787c_00447909
-    stateKernel_0044787c_004478c8:
-        PUSH 1
-    stateKernel_0044787c_004478ca:
-        MOV ecx, dword ptr [ecx + 0x138]
-    stateKernel_0044787c_004478d0:
-        CALL strategySharedFlagFree
-    stateKernel_0044787c_004478d5:
-        MOVZX eax, al
-    stateKernel_0044787c_004478d8:
-        TEST eax, eax
-    stateKernel_0044787c_004478da:
-        JNE stateKernel_0044787c_00447906
-    stateKernel_0044787c_004478dc:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044787c_004478df:
-        MOV ecx, dword ptr [eax + 0x138]
-    stateKernel_0044787c_004478e5:
-        PUSH 2
-    stateKernel_0044787c_004478e7:
-        CALL strategySharedFlagFree
-    stateKernel_0044787c_004478ec:
-        MOVZX eax, al
-    stateKernel_0044787c_004478ef:
-        TEST eax, eax
-    stateKernel_0044787c_004478f1:
-        JNE stateKernel_0044787c_00447901
-    stateKernel_0044787c_004478f3:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_004478f9:
-        ADD esp, 0x20
-    stateKernel_0044787c_004478fc:
-        POP ebx
-    stateKernel_0044787c_004478fd:
-        POP ebp
-    stateKernel_0044787c_004478fe:
-        POP esi
-    stateKernel_0044787c_004478ff:
-        POP edi
-    stateKernel_0044787c_00447900:
-        RET
-    stateKernel_0044787c_00447901:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_00447904:
-        JMP stateKernel_0044787c_00447909
-    stateKernel_0044787c_00447906:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_00447909:
-        MOV eax, dword ptr [ecx]
-    stateKernel_0044787c_0044790b:
-        CALL dword ptr [eax + 0x30]
-    stateKernel_0044787c_0044790e:
-        MOV ebx, eax
-    stateKernel_0044787c_00447910:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_00447913:
-        MOV edx, dword ptr [ecx]
-    stateKernel_0044787c_00447915:
-        CALL dword ptr [edx + 0x34]
-    stateKernel_0044787c_00447918:
-        XOR edi, edi
-    stateKernel_0044787c_0044791a:
-        PUSH edx
-        MOV edx, dword ptr [strategyHandbrakeCount]
-        MOV esi, dword ptr [edx]
-        POP edx
-    stateKernel_0044787c_00447920:
-        TEST esi, esi
-    stateKernel_0044787c_00447922:
-        JLE stateKernel_0044787c_00447b13
-    stateKernel_0044787c_00447928:
-        PUSH edx
-        MOV edx, dword ptr [strategyHandbrakeEntries]
-        MOV ecx, dword ptr [edx]
-        POP edx
-    stateKernel_0044787c_0044792e:
-        LEA eax, [edi + edi]
-    stateKernel_0044787c_00447931:
-        ADD eax, eax
-    stateKernel_0044787c_00447933:
-        LEA edx, [eax + eax]
-    stateKernel_0044787c_00447936:
-        ADD edx, eax
-    stateKernel_0044787c_00447938:
-        CMP ebx, dword ptr [edx + ecx]
-    stateKernel_0044787c_0044793b:
-        JNE stateKernel_0044787c_00447956
-    stateKernel_0044787c_0044793d:
-        FCOM dword ptr [edx + ecx + 4]
-    stateKernel_0044787c_00447941:
-        FNSTSW ax
-    stateKernel_0044787c_00447943:
-        SAHF
-    stateKernel_0044787c_00447944:
-        JBE stateKernel_0044787c_00447956
-    stateKernel_0044787c_00447946:
-        FCOM dword ptr [edx + ecx + 8]
-    stateKernel_0044787c_0044794a:
-        FNSTSW ax
-    stateKernel_0044787c_0044794c:
-        SAHF
-    stateKernel_0044787c_0044794d:
-        JAE stateKernel_0044787c_00447956
-    stateKernel_0044787c_0044794f:
-        MOV eax, 1
-    stateKernel_0044787c_00447954:
-        JMP stateKernel_0044787c_00447958
-    stateKernel_0044787c_00447956:
-        XOR eax, eax
-    stateKernel_0044787c_00447958:
-        TEST eax, eax
-    stateKernel_0044787c_0044795a:
-        JNE stateKernel_0044787c_00447afe
-    stateKernel_0044787c_00447960:
-        ADD edx, 0xc
-    stateKernel_0044787c_00447963:
-        INC edi
-    stateKernel_0044787c_00447964:
-        CMP edi, esi
-    stateKernel_0044787c_00447966:
-        JL stateKernel_0044787c_00447938
-    stateKernel_0044787c_00447968:
-        FSTP st(0)
-    stateKernel_0044787c_0044796a:
-        MOV edi, 0xffffffff
-    stateKernel_0044787c_0044796f:
-        TEST edi, edi
-    stateKernel_0044787c_00447971:
-        JL stateKernel_0044787c_00447b05
-    stateKernel_0044787c_00447977:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044787c_0044797a:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_0044787c_00447980:
-        PUSH 1
-    stateKernel_0044787c_00447982:
-        CALL strategyZeroArgument
-    stateKernel_0044787c_00447987:
-        MOVZX eax, al
-    stateKernel_0044787c_0044798a:
-        TEST eax, eax
-    stateKernel_0044787c_0044798c:
-        JNE stateKernel_0044787c_0044799c
-    stateKernel_0044787c_0044798e:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447994:
-        ADD esp, 0x20
-    stateKernel_0044787c_00447997:
-        POP ebx
-    stateKernel_0044787c_00447998:
-        POP ebp
-    stateKernel_0044787c_00447999:
-        POP esi
-    stateKernel_0044787c_0044799a:
-        POP edi
-    stateKernel_0044787c_0044799b:
-        RET
-    stateKernel_0044787c_0044799c:
-        CALL aiRoadRegistry
-    stateKernel_0044787c_004479a1:
-        MOV ebx, eax
-    stateKernel_0044787c_004479a3:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_004479a6:
-        MOV edx, dword ptr [ecx]
-    stateKernel_0044787c_004479a8:
-        CALL dword ptr [edx + 0x34]
-    stateKernel_0044787c_004479ab:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_0044787c_004479af:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044787c_004479b2:
-        MOV edx, dword ptr [ecx]
-    stateKernel_0044787c_004479b4:
-        CALL dword ptr [edx + 0x30]
-    stateKernel_0044787c_004479b7:
-        ADD esp, -0xc
-    stateKernel_0044787c_004479ba:
-        LEA edx, [esp + 0x10]
-    stateKernel_0044787c_004479be:
-        MOV ecx, ebx
-    stateKernel_0044787c_004479c0:
-        MOV dword ptr [esp], edx
-    stateKernel_0044787c_004479c3:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_0044787c_004479c7:
-        FSTP dword ptr [esp + 4]
-    stateKernel_0044787c_004479cb:
-        MOV dword ptr [esp + 8], eax
-    stateKernel_0044787c_004479cf:
-        CALL aiRoadTangent
-    stateKernel_0044787c_004479d4:
-        FLD dword ptr [esp + 4]
-    stateKernel_0044787c_004479d8:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_0044787c_004479dc:
-        FLD dword ptr [esp + 8]
-    stateKernel_0044787c_004479e0:
-        FXCH st(1)
-    stateKernel_0044787c_004479e2:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004479e4:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_0044787c_004479e8:
-        FLD st(2)
-    stateKernel_0044787c_004479ea:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004479ec:
-        FADDP st(2), st(0)
-    stateKernel_0044787c_004479ee:
-        FLD st(0)
-    stateKernel_0044787c_004479f0:
-        FMUL st(0), st(0)
-    stateKernel_0044787c_004479f2:
-        FADDP st(2), st(0)
-    stateKernel_0044787c_004479f4:
-        FXCH st(1)
-    stateKernel_0044787c_004479f6:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_0044787c_004479fa:
-        MOV ebx, dword ptr [esp + 0x14]
-    stateKernel_0044787c_004479fe:
-        TEST ebx, ebx
-    stateKernel_0044787c_00447a00:
-        JNE stateKernel_0044787c_00447a14
-    stateKernel_0044787c_00447a02:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447a08:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_0044787c_00447a0c:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447a12:
-        JMP stateKernel_0044787c_00447a49
-    stateKernel_0044787c_00447a14:
-        MOV eax, ebx
-    stateKernel_0044787c_00447a16:
-        SHR eax, 8
-    stateKernel_0044787c_00447a19:
-        MOVZX edx, ax
-    stateKernel_0044787c_00447a1c:
-        ADD ebx, 0xc0800000
-    stateKernel_0044787c_00447a22:
-        SHR ebx, 1
-    stateKernel_0044787c_00447a24:
-        ADD ebx, 0x3f800000
-    stateKernel_0044787c_00447a2a:
-        AND ebx, 0x7f800000
-    stateKernel_0044787c_00447a30:
-        OR ebx, dword ptr [edx*4 + 0x9385e0]
-    stateKernel_0044787c_00447a37:
-        MOV dword ptr [esp + 0x14], ebx
-    stateKernel_0044787c_00447a3b:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_0044787c_00447a3f:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447a45:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_0044787c_00447a49:
-        FCOM dword ptr [esp + 0x18]
-    stateKernel_0044787c_00447a4d:
-        FNSTSW ax
-    stateKernel_0044787c_00447a4f:
-        SAHF
-    stateKernel_0044787c_00447a50:
-        JE stateKernel_0044787c_00447adb
-    stateKernel_0044787c_00447a56:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447a5a:
-        FDIV st(0), st(1)
-    stateKernel_0044787c_00447a5c:
-        FXCH st(1)
-    stateKernel_0044787c_00447a5e:
-        FDIV st(3), st(0)
-    stateKernel_0044787c_00447a60:
-        FXCH st(1)
-    stateKernel_0044787c_00447a62:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447a66:
-        FXCH st(1)
-    stateKernel_0044787c_00447a68:
-        FDIVP st(2), st(0)
-    stateKernel_0044787c_00447a6a:
-        FSTP dword ptr [esp + 4]
-    stateKernel_0044787c_00447a6e:
-        FXCH st(1)
-    stateKernel_0044787c_00447a70:
-        FST dword ptr [esp + 8]
-    stateKernel_0044787c_00447a74:
-        FXCH st(1)
-    stateKernel_0044787c_00447a76:
-        FST dword ptr [esp + 0xc]
-    stateKernel_0044787c_00447a7a:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044787c_00447a7d:
-        MOV edx, dword ptr [eax + 8]
-    stateKernel_0044787c_00447a80:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447a84:
-        FMUL dword ptr [edx + 0x78]
-    stateKernel_0044787c_00447a87:
-        FXCH st(2)
-    stateKernel_0044787c_00447a89:
-        FMUL dword ptr [edx + 0x7c]
-    stateKernel_0044787c_00447a8c:
-        FADDP st(2), st(0)
-    stateKernel_0044787c_00447a8e:
-        FMUL dword ptr [edx + 0x80]
-    stateKernel_0044787c_00447a94:
-        FADDP st(1), st(0)
-    stateKernel_0044787c_00447a96:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447a9a:
-        FLD dword ptr [strategyLiteral_008f9e4c]
-    stateKernel_0044787c_00447aa0:
-        FSTP dword ptr [esp]
-    stateKernel_0044787c_00447aa3:
-        CALL strategyCosFloat
-    stateKernel_0044787c_00447aa8:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447aac:
-        FCOMPP
-    stateKernel_0044787c_00447aae:
-        FNSTSW ax
-    stateKernel_0044787c_00447ab0:
-        SAHF
-    stateKernel_0044787c_00447ab1:
-        JAE stateKernel_0044787c_00447abf
-    stateKernel_0044787c_00447ab3:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_0044787c_00447ab7:
-        ADD esp, 0x20
-    stateKernel_0044787c_00447aba:
-        POP ebx
-    stateKernel_0044787c_00447abb:
-        POP ebp
-    stateKernel_0044787c_00447abc:
-        POP esi
-    stateKernel_0044787c_00447abd:
-        POP edi
-    stateKernel_0044787c_00447abe:
-        RET
-    stateKernel_0044787c_00447abf:
-        FLD dword ptr [strategyLiteral_008f9e50]
-    stateKernel_0044787c_00447ac5:
-        ADD esp, 0x20
-    stateKernel_0044787c_00447ac8:
-        POP ebx
-    stateKernel_0044787c_00447ac9:
-        POP ebp
-    stateKernel_0044787c_00447aca:
-        POP esi
-    stateKernel_0044787c_00447acb:
-        POP edi
-    stateKernel_0044787c_00447acc:
-        RET
-    stateKernel_0044787c_00447acd:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447ad3:
-        ADD esp, 0x20
-    stateKernel_0044787c_00447ad6:
-        POP ebx
-    stateKernel_0044787c_00447ad7:
-        POP ebp
-    stateKernel_0044787c_00447ad8:
-        POP esi
-    stateKernel_0044787c_00447ad9:
-        POP edi
-    stateKernel_0044787c_00447ada:
-        RET
-    stateKernel_0044787c_00447adb:
-        FSTP st(2)
-    stateKernel_0044787c_00447add:
-        FSTP st(0)
-    stateKernel_0044787c_00447adf:
-        FSTP st(0)
-    stateKernel_0044787c_00447ae1:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_0044787c_00447ae5:
-        FLD st(0)
-    stateKernel_0044787c_00447ae7:
-        FXCH st(1)
-    stateKernel_0044787c_00447ae9:
-        FST dword ptr [esp + 0xc]
-    stateKernel_0044787c_00447aed:
-        FST dword ptr [esp + 8]
-    stateKernel_0044787c_00447af1:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_0044787c_00447af5:
-        FST dword ptr [esp + 4]
-    stateKernel_0044787c_00447af9:
-        JMP stateKernel_0044787c_00447a7a
-    stateKernel_0044787c_00447afe:
-        FSTP st(0)
-    stateKernel_0044787c_00447b00:
-        JMP stateKernel_0044787c_0044796f
-    stateKernel_0044787c_00447b05:
-        FLD dword ptr [strategyLiteral_008f9e48]
-    stateKernel_0044787c_00447b0b:
-        ADD esp, 0x20
-    stateKernel_0044787c_00447b0e:
-        POP ebx
-    stateKernel_0044787c_00447b0f:
-        POP ebp
-    stateKernel_0044787c_00447b10:
-        POP esi
-    stateKernel_0044787c_00447b11:
-        POP edi
-    stateKernel_0044787c_00447b12:
-        RET
-    stateKernel_0044787c_00447b13:
-        FSTP st(0)
-    stateKernel_0044787c_00447b15:
-        JMP stateKernel_0044787c_0044796a
-    }
-}
-__declspec(naked) void __fastcall stateKernel_004485b8(NativeAIStateStack*, void*, float) { //004485b8
-    __asm {
-    stateKernel_004485b8_004485b8:
-        PUSH esi
-    stateKernel_004485b8_004485b9:
-        MOV esi, ecx
-    stateKernel_004485b8_004485bb:
-        CALL aiLocalPlayer
-    stateKernel_004485b8_004485c0:
-        MOV ecx, eax
-    stateKernel_004485b8_004485c2:
-        CALL aiPlayerVehicle
-    stateKernel_004485b8_004485c7:
-        MOV ecx, dword ptr [esi + 4]
-    stateKernel_004485b8_004485ca:
-        MOV edx, dword ptr [ecx + 8]
-    stateKernel_004485b8_004485cd:
-        FLD dword ptr [edx + 0x180]
-    stateKernel_004485b8_004485d3:
-        FSUB dword ptr [eax + 0x180]
-    stateKernel_004485b8_004485d9:
-        FLD dword ptr [edx + 0x184]
-    stateKernel_004485b8_004485df:
-        FXCH st(1)
-    stateKernel_004485b8_004485e1:
-        FMUL st(0), st(0)
-    stateKernel_004485b8_004485e3:
-        FXCH st(1)
-    stateKernel_004485b8_004485e5:
-        FSUB dword ptr [eax + 0x184]
-    stateKernel_004485b8_004485eb:
-        FMUL st(0), st(0)
-    stateKernel_004485b8_004485ed:
-        FADDP st(1), st(0)
-    stateKernel_004485b8_004485ef:
-        FLD dword ptr [edx + 0x188]
-    stateKernel_004485b8_004485f5:
-        FSUB dword ptr [eax + 0x188]
-    stateKernel_004485b8_004485fb:
-        FMUL st(0), st(0)
-    stateKernel_004485b8_004485fd:
-        FADDP st(1), st(0)
-    stateKernel_004485b8_004485ff:
-        FCOMP dword ptr [strategyLiteral_008f9e54]
-    stateKernel_004485b8_00448605:
-        FNSTSW ax
-    stateKernel_004485b8_00448607:
-        SAHF
-    stateKernel_004485b8_00448608:
-        JAE stateKernel_004485b8_00448621
-    stateKernel_004485b8_0044860a:
-        FLD dword ptr [strategyLiteral_008f9e58]
-    stateKernel_004485b8_00448610:
-        FLD dword ptr [strategyLiteral_008f9e58]
-    stateKernel_004485b8_00448616:
-        MOV dword ptr [esi + 0x20], 0
-    stateKernel_004485b8_0044861d:
-        FXCH st(1)
-    stateKernel_004485b8_0044861f:
-        JMP stateKernel_004485b8_00448631
-    stateKernel_004485b8_00448621:
-        FLD dword ptr [esi + 0x20]
-    stateKernel_004485b8_00448624:
-        FADD dword ptr [esp + 8]
-    stateKernel_004485b8_00448628:
-        FST dword ptr [esi + 0x20]
-    stateKernel_004485b8_0044862b:
-        FLD dword ptr [strategyLiteral_008f9e58]
-    stateKernel_004485b8_00448631:
-        FXCH st(1)
-    stateKernel_004485b8_00448633:
-        FCOMP dword ptr [esi + 0x24]
-    stateKernel_004485b8_00448636:
-        FNSTSW ax
-    stateKernel_004485b8_00448638:
-        SAHF
-    stateKernel_004485b8_00448639:
-        MOV edx, 1
-    stateKernel_004485b8_0044863e:
-        MOV eax, 0
-    stateKernel_004485b8_00448643:
-        JA stateKernel_004485b8_00448647
-    stateKernel_004485b8_00448645:
-        MOV edx, eax
-    stateKernel_004485b8_00448647:
-        MOV byte ptr [ecx + 0x158], dl
-    stateKernel_004485b8_0044864d:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_004485b8_00448650:
-        FLD dword ptr [edx + 0x15c]
-    stateKernel_004485b8_00448656:
-        FCOM st(1)
-    stateKernel_004485b8_00448658:
-        FNSTSW ax
-    stateKernel_004485b8_0044865a:
-        SAHF
-    stateKernel_004485b8_0044865b:
-        JBE stateKernel_004485b8_0044868f
-    stateKernel_004485b8_0044865d:
-        FSUB dword ptr [esp + 8]
-    stateKernel_004485b8_00448661:
-        FSTP dword ptr [edx + 0x15c]
-    stateKernel_004485b8_00448667:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_004485b8_0044866a:
-        FCOM dword ptr [edx + 0x15c]
-    stateKernel_004485b8_00448670:
-        FNSTSW ax
-    stateKernel_004485b8_00448672:
-        SAHF
-    stateKernel_004485b8_00448673:
-        JB stateKernel_004485b8_00448691
-    stateKernel_004485b8_00448675:
-        FSTP st(0)
-    stateKernel_004485b8_00448677:
-        PUSH 0xa
-    stateKernel_004485b8_00448679:
-        MOV ecx, dword ptr [edx + 0x138]
-    stateKernel_004485b8_0044867f:
-        CALL strategyReleaseSharedFlag
-    stateKernel_004485b8_00448684:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_004485b8_00448687:
-        FLD dword ptr [strategyLiteral_008f9e58]
-    stateKernel_004485b8_0044868d:
-        JMP stateKernel_004485b8_00448691
-    stateKernel_004485b8_0044868f:
-        FSTP st(0)
-    stateKernel_004485b8_00448691:
-        FLD dword ptr [edx + 0x160]
-    stateKernel_004485b8_00448697:
-        FCOM st(1)
-    stateKernel_004485b8_00448699:
-        FXCH st(1)
-    stateKernel_004485b8_0044869b:
-        FSTP st(0)
-    stateKernel_004485b8_0044869d:
-        FNSTSW ax
-    stateKernel_004485b8_0044869f:
-        SAHF
-    stateKernel_004485b8_004486a0:
-        JBE stateKernel_004485b8_004486ac
-    stateKernel_004485b8_004486a2:
-        FSUB dword ptr [esp + 8]
-    stateKernel_004485b8_004486a6:
-        FST dword ptr [edx + 0x160]
-    stateKernel_004485b8_004486ac:
-        FSTP st(0)
-    stateKernel_004485b8_004486ae:
-        MOV ecx, esi
-    stateKernel_004485b8_004486b0:
-        CALL strategySelectChild
-    stateKernel_004485b8_004486b5:
-        MOV ecx, dword ptr [esi + 0x1c]
-    stateKernel_004485b8_004486b8:
-        TEST ecx, ecx
-    stateKernel_004485b8_004486ba:
-        JE stateKernel_004485b8_004486c5
-    stateKernel_004485b8_004486bc:
-        MOV eax, dword ptr [ecx]
-    stateKernel_004485b8_004486be:
-        PUSH dword ptr [esp + 8]
-    stateKernel_004485b8_004486c2:
-        CALL dword ptr [eax + 0xc]
-    stateKernel_004485b8_004486c5:
-        POP esi
-    stateKernel_004485b8_004486c6:
-        RET 4
-    }
-}
+
 __declspec(naked) float __fastcall stateKernel_004486cc(NativeAIStateStack*, void*) { //004486cc
     __asm {
     stateKernel_004486cc_004486cc:
@@ -7632,150 +3553,6 @@ __declspec(naked) float __fastcall stateKernel_00448dd0(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_00448e00(NativeAIStateStack*, void*, float) { //00448e00
-    __asm {
-    stateKernel_00448e00_00448e00:
-        PUSH ebp
-    stateKernel_00448e00_00448e01:
-        SUB esp, 0x10
-    stateKernel_00448e00_00448e04:
-        MOV ebp, ecx
-    stateKernel_00448e00_00448e06:
-        FLD dword ptr [ebp + 0x24]
-    stateKernel_00448e00_00448e09:
-        FCOM dword ptr [strategyLiteral_008f9ed4]
-    stateKernel_00448e00_00448e0f:
-        FNSTSW ax
-    stateKernel_00448e00_00448e11:
-        SAHF
-    stateKernel_00448e00_00448e12:
-        JBE stateKernel_00448e00_00448e1d
-    stateKernel_00448e00_00448e14:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00448e00_00448e18:
-        FSUBP st(1), st(0)
-    stateKernel_00448e00_00448e1a:
-        FST dword ptr [ebp + 0x24]
-    stateKernel_00448e00_00448e1d:
-        FSTP st(0)
-    stateKernel_00448e00_00448e1f:
-        MOVZX eax, byte ptr [ebp + 0x28]
-    stateKernel_00448e00_00448e23:
-        TEST eax, eax
-    stateKernel_00448e00_00448e25:
-        JNE stateKernel_00448e00_00448ee6
-    stateKernel_00448e00_00448e2b:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00448e00_00448e2e:
-        MOV eax, dword ptr [ecx + 8]
-    stateKernel_00448e00_00448e31:
-        LEA edx, [esp]
-    stateKernel_00448e00_00448e34:
-        FLD dword ptr [eax + 0x78]
-    stateKernel_00448e00_00448e37:
-        FLD dword ptr [eax + 0x7c]
-    stateKernel_00448e00_00448e3a:
-        FLD dword ptr [eax + 0x80]
-    stateKernel_00448e00_00448e40:
-        FLD dword ptr [strategyLiteral_008f9ed8]
-    stateKernel_00448e00_00448e46:
-        FMUL st(3), st(0)
-    stateKernel_00448e00_00448e48:
-        FMUL st(2), st(0)
-    stateKernel_00448e00_00448e4a:
-        FMULP st(1), st(0)
-    stateKernel_00448e00_00448e4c:
-        FXCH st(2)
-    stateKernel_00448e00_00448e4e:
-        FADD dword ptr [eax + 0x84]
-    stateKernel_00448e00_00448e54:
-        FXCH st(1)
-    stateKernel_00448e00_00448e56:
-        FADD dword ptr [eax + 0x88]
-    stateKernel_00448e00_00448e5c:
-        FXCH st(2)
-    stateKernel_00448e00_00448e5e:
-        FADD dword ptr [eax + 0x8c]
-    stateKernel_00448e00_00448e64:
-        FXCH st(1)
-    stateKernel_00448e00_00448e66:
-        FSTP dword ptr [esp]
-    stateKernel_00448e00_00448e69:
-        FXCH st(1)
-    stateKernel_00448e00_00448e6b:
-        FSTP dword ptr [esp + 4]
-    stateKernel_00448e00_00448e6f:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00448e00_00448e73:
-        PUSH edx
-    stateKernel_00448e00_00448e74:
-        MOV ecx, dword ptr [ecx + 0x134]
-    stateKernel_00448e00_00448e7a:
-        CALL strategyTrackingPoint
-    stateKernel_00448e00_00448e7f:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00448e00_00448e82:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_00448e00_00448e88:
-        MOV byte ptr [edx + 8], 1
-    stateKernel_00448e00_00448e8c:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00448e00_00448e8f:
-        MOV ecx, dword ptr [eax + 0x138]
-    stateKernel_00448e00_00448e95:
-        PUSH 3
-    stateKernel_00448e00_00448e97:
-        CALL strategyClaimSharedFlag
-    stateKernel_00448e00_00448e9c:
-        MOVZX eax, al
-    stateKernel_00448e00_00448e9f:
-        TEST eax, eax
-    stateKernel_00448e00_00448ea1:
-        JNE stateKernel_00448e00_00448eaa
-    stateKernel_00448e00_00448ea3:
-        ADD esp, 0x10
-    stateKernel_00448e00_00448ea6:
-        POP ebp
-    stateKernel_00448e00_00448ea7:
-        RET 4
-    stateKernel_00448e00_00448eaa:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00448e00_00448ead:
-        MOV eax, dword ptr [eax + 0x134]
-    stateKernel_00448e00_00448eb3:
-        XOR edx, edx
-    stateKernel_00448e00_00448eb5:
-        MOV dword ptr [eax + 0x2c], 3
-    stateKernel_00448e00_00448ebc:
-        MOV eax, 0xff
-    stateKernel_00448e00_00448ec1:
-        MOV ecx, OFFSET strategyString_009c50a4
-    stateKernel_00448e00_00448ec6:
-        MOV byte ptr [esp + 0xc], dl
-    stateKernel_00448e00_00448eca:
-        MOV byte ptr [esp + 0xd], dl
-    stateKernel_00448e00_00448ece:
-        MOV byte ptr [esp + 0xe], al
-    stateKernel_00448e00_00448ed2:
-        MOV byte ptr [esp + 0xf], al
-    stateKernel_00448e00_00448ed6:
-        PUSH dword ptr [esp + 0xc]
-    stateKernel_00448e00_00448eda:
-        PUSH edx
-    stateKernel_00448e00_00448edb:
-        XOR edx, edx
-    stateKernel_00448e00_00448edd:
-        CALL aiAddDebugText
-    stateKernel_00448e00_00448ee2:
-        MOV byte ptr [ebp + 0x28], 1
-    stateKernel_00448e00_00448ee6:
-        ADD esp, 0x10
-    stateKernel_00448e00_00448ee9:
-        POP ebp
-    stateKernel_00448e00_00448eea:
-        RET 4
-    }
-}
 __declspec(naked) void __fastcall stateKernel_00448ef0(NativeAIStateStack*, void*) { //00448ef0
     __asm {
     stateKernel_00448ef0_00448ef0:
@@ -7788,4743 +3565,7 @@ __declspec(naked) void __fastcall stateKernel_00448ef0(NativeAIStateStack*, void
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_00448efc(NativeAIStateStack*, void*) { //00448efc
-    __asm {
-    stateKernel_00448efc_00448efc:
-        MOVZX eax, byte ptr [ecx + 0x28]
-    stateKernel_00448efc_00448f00:
-        TEST eax, eax
-    stateKernel_00448efc_00448f02:
-        JE stateKernel_00448efc_00448f14
-    stateKernel_00448efc_00448f04:
-        MOV eax, dword ptr [ecx + 4]
-    stateKernel_00448efc_00448f07:
-        MOV ecx, dword ptr [eax + 0x138]
-    stateKernel_00448efc_00448f0d:
-        PUSH 3
-    stateKernel_00448efc_00448f0f:
-        CALL strategyReleaseSharedFlag
-    stateKernel_00448efc_00448f14:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00448f18(NativeAIStateStack*, void*) { //00448f18
-    __asm {
-    stateKernel_00448f18_00448f18:
-        PUSH esi
-    stateKernel_00448f18_00448f19:
-        PUSH ebx
-    stateKernel_00448f18_00448f1a:
-        SUB esp, 0x28
-    stateKernel_00448f18_00448f1d:
-        MOV esi, ecx
-    stateKernel_00448f18_00448f1f:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_00448f25:
-        FCOM dword ptr [esi + 0x24]
-    stateKernel_00448f18_00448f28:
-        FNSTSW ax
-    stateKernel_00448f18_00448f2a:
-        SAHF
-    stateKernel_00448f18_00448f2b:
-        JAE stateKernel_00448f18_00448f3b
-    stateKernel_00448f18_00448f2d:
-        FSTP st(0)
-    stateKernel_00448f18_00448f2f:
-        FLD dword ptr [strategyLiteral_008f9ef4]
-    stateKernel_00448f18_00448f35:
-        ADD esp, 0x28
-    stateKernel_00448f18_00448f38:
-        POP ebx
-    stateKernel_00448f18_00448f39:
-        POP esi
-    stateKernel_00448f18_00448f3a:
-        RET
-    stateKernel_00448f18_00448f3b:
-        MOV ebx, dword ptr [esi + 4]
-    stateKernel_00448f18_00448f3e:
-        MOV edx, dword ptr [ebx + 8]
-    stateKernel_00448f18_00448f41:
-        FLD dword ptr [edx + 0x168]
-    stateKernel_00448f18_00448f47:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00448f49:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_00448f18_00448f4f:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00448f51:
-        FADDP st(1), st(0)
-    stateKernel_00448f18_00448f53:
-        FLD dword ptr [edx + 0x170]
-    stateKernel_00448f18_00448f59:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00448f5b:
-        FADDP st(1), st(0)
-    stateKernel_00448f18_00448f5d:
-        FSQRT
-    stateKernel_00448f18_00448f5f:
-        FCOMP dword ptr [strategyLiteral_008f9ee0]
-    stateKernel_00448f18_00448f65:
-        FNSTSW ax
-    stateKernel_00448f18_00448f67:
-        SAHF
-    stateKernel_00448f18_00448f68:
-        JAE stateKernel_00448f18_00448f70
-    stateKernel_00448f18_00448f6a:
-        ADD esp, 0x28
-    stateKernel_00448f18_00448f6d:
-        POP ebx
-    stateKernel_00448f18_00448f6e:
-        POP esi
-    stateKernel_00448f18_00448f6f:
-        RET
-    stateKernel_00448f18_00448f70:
-        FSTP st(0)
-    stateKernel_00448f18_00448f72:
-        PUSH 3
-    stateKernel_00448f18_00448f74:
-        MOV ecx, dword ptr [ebx + 0x138]
-    stateKernel_00448f18_00448f7a:
-        CALL strategySharedFlagFree
-    stateKernel_00448f18_00448f7f:
-        MOVZX eax, al
-    stateKernel_00448f18_00448f82:
-        TEST eax, eax
-    stateKernel_00448f18_00448f84:
-        JNE stateKernel_00448f18_00448f92
-    stateKernel_00448f18_00448f86:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_00448f8c:
-        ADD esp, 0x28
-    stateKernel_00448f18_00448f8f:
-        POP ebx
-    stateKernel_00448f18_00448f90:
-        POP esi
-    stateKernel_00448f18_00448f91:
-        RET
-    stateKernel_00448f18_00448f92:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_00448f18_00448f95:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_00448f18_00448f9b:
-        PUSH 3
-    stateKernel_00448f18_00448f9d:
-        CALL strategyZeroArgument
-    stateKernel_00448f18_00448fa2:
-        MOVZX eax, al
-    stateKernel_00448f18_00448fa5:
-        TEST eax, eax
-    stateKernel_00448f18_00448fa7:
-        JNE stateKernel_00448f18_00448fb5
-    stateKernel_00448f18_00448fa9:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_00448faf:
-        ADD esp, 0x28
-    stateKernel_00448f18_00448fb2:
-        POP ebx
-    stateKernel_00448f18_00448fb3:
-        POP esi
-    stateKernel_00448f18_00448fb4:
-        RET
-    stateKernel_00448f18_00448fb5:
-        XOR ebx, ebx
-    stateKernel_00448f18_00448fb7:
-        CALL aiActivePlayerCount
-    stateKernel_00448f18_00448fbc:
-        TEST eax, eax
-    stateKernel_00448f18_00448fbe:
-        JLE stateKernel_00448f18_0044902f
-    stateKernel_00448f18_00448fc0:
-        MOV dword ptr [esp + 0xc], edi
-    stateKernel_00448f18_00448fc4:
-        MOV dword ptr [esp + 0x10], ebp
-    stateKernel_00448f18_00448fc8:
-        MOV ecx, ebx
-    stateKernel_00448f18_00448fca:
-        CALL aiActivePlayer
-    stateKernel_00448f18_00448fcf:
-        MOV ebp, eax
-    stateKernel_00448f18_00448fd1:
-        TEST ebp, ebp
-    stateKernel_00448f18_00448fd3:
-        JE stateKernel_00448f18_0044901d
-    stateKernel_00448f18_00448fd5:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_00448f18_00448fd8:
-        CMP ebp, dword ptr [edx + 0x80]
-    stateKernel_00448f18_00448fde:
-        JE stateKernel_00448f18_0044901d
-    stateKernel_00448f18_00448fe0:
-        MOV ecx, ebp
-    stateKernel_00448f18_00448fe2:
-        CALL aiPlayerVehicle
-    stateKernel_00448f18_00448fe7:
-        TEST eax, eax
-    stateKernel_00448f18_00448fe9:
-        JE stateKernel_00448f18_0044901d
-    stateKernel_00448f18_00448feb:
-        MOV ecx, ebp
-    stateKernel_00448f18_00448fed:
-        CALL aiPlayerVehicle
-    stateKernel_00448f18_00448ff2:
-        MOV edi, eax
-    stateKernel_00448f18_00448ff4:
-        MOV dword ptr [esp + 4], 8
-    stateKernel_00448f18_00448ffc:
-        XOR ebp, ebp
-    stateKernel_00448f18_00448ffe:
-        MOV dword ptr [esp + 8], 9
-    stateKernel_00448f18_00449006:
-        MOV edx, dword ptr [esp + ebp*4 + 4]
-    stateKernel_00448f18_0044900a:
-        MOVZX edx, byte ptr [edx + edi + 0x5ec]
-    stateKernel_00448f18_00449012:
-        INC ebp
-    stateKernel_00448f18_00449013:
-        TEST dl, 1
-    stateKernel_00448f18_00449016:
-        JNE stateKernel_00448f18_0044903b
-    stateKernel_00448f18_00449018:
-        CMP ebp, 2
-    stateKernel_00448f18_0044901b:
-        JL stateKernel_00448f18_00449006
-    stateKernel_00448f18_0044901d:
-        INC ebx
-    stateKernel_00448f18_0044901e:
-        CALL aiActivePlayerCount
-    stateKernel_00448f18_00449023:
-        CMP ebx, eax
-    stateKernel_00448f18_00449025:
-        JL stateKernel_00448f18_00448fc8
-    stateKernel_00448f18_00449027:
-        MOV edi, dword ptr [esp + 0xc]
-    stateKernel_00448f18_0044902b:
-        MOV ebp, dword ptr [esp + 0x10]
-    stateKernel_00448f18_0044902f:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_00449035:
-        ADD esp, 0x28
-    stateKernel_00448f18_00449038:
-        POP ebx
-    stateKernel_00448f18_00449039:
-        POP esi
-    stateKernel_00448f18_0044903a:
-        RET
-    stateKernel_00448f18_0044903b:
-        MOV edx, dword ptr [esi + 4]
-    stateKernel_00448f18_0044903e:
-        MOV edx, dword ptr [edx + 8]
-    stateKernel_00448f18_00449041:
-        FLD dword ptr [edi + 0x180]
-    stateKernel_00448f18_00449047:
-        FST dword ptr [esp + 0x24]
-    stateKernel_00448f18_0044904b:
-        FLD dword ptr [edx + 0x180]
-    stateKernel_00448f18_00449051:
-        FSUB st(1), st(0)
-    stateKernel_00448f18_00449053:
-        FLD dword ptr [edi + 0x184]
-    stateKernel_00448f18_00449059:
-        FLD st(0)
-    stateKernel_00448f18_0044905b:
-        FXCH st(3)
-    stateKernel_00448f18_0044905d:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_0044905f:
-        FLD dword ptr [edx + 0x184]
-    stateKernel_00448f18_00449065:
-        FSUB st(4), st(0)
-    stateKernel_00448f18_00449067:
-        FXCH st(4)
-    stateKernel_00448f18_00449069:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_0044906b:
-        FLD dword ptr [edi + 0x188]
-    stateKernel_00448f18_00449071:
-        FLD st(0)
-    stateKernel_00448f18_00449073:
-        FXCH st(2)
-    stateKernel_00448f18_00449075:
-        FADDP st(3), st(0)
-    stateKernel_00448f18_00449077:
-        FLD dword ptr [edx + 0x188]
-    stateKernel_00448f18_0044907d:
-        FSUB st(2), st(0)
-    stateKernel_00448f18_0044907f:
-        FXCH st(2)
-    stateKernel_00448f18_00449081:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00449083:
-        FADDP st(3), st(0)
-    stateKernel_00448f18_00449085:
-        FXCH st(2)
-    stateKernel_00448f18_00449087:
-        FCOM dword ptr [strategyLiteral_008f9ee4]
-    stateKernel_00448f18_0044908d:
-        FNSTSW ax
-    stateKernel_00448f18_0044908f:
-        SAHF
-    stateKernel_00448f18_00449090:
-        JAE stateKernel_00448f18_004491ce
-    stateKernel_00448f18_00449096:
-        FCOMP dword ptr [strategyLiteral_008f9ee8]
-    stateKernel_00448f18_0044909c:
-        FNSTSW ax
-    stateKernel_00448f18_0044909e:
-        SAHF
-    stateKernel_00448f18_0044909f:
-        JA stateKernel_00448f18_004490b0
-    stateKernel_00448f18_004490a1:
-        FSTP st(0)
-    stateKernel_00448f18_004490a3:
-        FSTP st(3)
-    stateKernel_00448f18_004490a5:
-        FSTP st(1)
-    stateKernel_00448f18_004490a7:
-        FSTP st(1)
-    stateKernel_00448f18_004490a9:
-        FSTP st(0)
-    stateKernel_00448f18_004490ab:
-        JMP stateKernel_00448f18_00449018
-    stateKernel_00448f18_004490b0:
-        FLD dword ptr [edi + 0x168]
-    stateKernel_00448f18_004490b6:
-        FST dword ptr [esp + 0x20]
-    stateKernel_00448f18_004490ba:
-        FLD dword ptr [edi + 0x16c]
-    stateKernel_00448f18_004490c0:
-        FXCH st(1)
-    stateKernel_00448f18_004490c2:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_004490c4:
-        FXCH st(1)
-    stateKernel_00448f18_004490c6:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00448f18_004490ca:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_004490cc:
-        FLD dword ptr [edi + 0x170]
-    stateKernel_00448f18_004490d2:
-        FXCH st(1)
-    stateKernel_00448f18_004490d4:
-        FADDP st(2), st(0)
-    stateKernel_00448f18_004490d6:
-        FLD st(0)
-    stateKernel_00448f18_004490d8:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_004490da:
-        FADDP st(2), st(0)
-    stateKernel_00448f18_004490dc:
-        FXCH st(1)
-    stateKernel_00448f18_004490de:
-        FSQRT
-    stateKernel_00448f18_004490e0:
-        FST dword ptr [esp + 0x14]
-    stateKernel_00448f18_004490e4:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_004490ea:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00448f18_004490ee:
-        FCOMPP
-    stateKernel_00448f18_004490f0:
-        FNSTSW ax
-    stateKernel_00448f18_004490f2:
-        SAHF
-    stateKernel_00448f18_004490f3:
-        JE stateKernel_00448f18_004491ad
-    stateKernel_00448f18_004490f9:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00448f18_004490fd:
-        FDIV st(1), st(0)
-    stateKernel_00448f18_004490ff:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00448f18_00449103:
-        FDIV st(0), st(1)
-    stateKernel_00448f18_00449105:
-        FSTP dword ptr [esp + 0x20]
-    stateKernel_00448f18_00449109:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00448f18_0044910d:
-        FDIVRP st(1), st(0)
-    stateKernel_00448f18_0044910f:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00448f18_00449113:
-        FXCH st(4)
-    stateKernel_00448f18_00449115:
-        FSUB dword ptr [esp + 0x24]
-    stateKernel_00448f18_00449119:
-        FXCH st(3)
-    stateKernel_00448f18_0044911b:
-        FSUBP st(5), st(0)
-    stateKernel_00448f18_0044911d:
-        FSUBRP st(1), st(0)
-    stateKernel_00448f18_0044911f:
-        FLD st(1)
-    stateKernel_00448f18_00449121:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00449123:
-        FLD st(4)
-    stateKernel_00448f18_00449125:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_00449127:
-        FADDP st(1), st(0)
-    stateKernel_00448f18_00449129:
-        FLD st(1)
-    stateKernel_00448f18_0044912b:
-        FMUL st(0), st(0)
-    stateKernel_00448f18_0044912d:
-        FADDP st(1), st(0)
-    stateKernel_00448f18_0044912f:
-        FSQRT
-    stateKernel_00448f18_00449131:
-        FCOM dword ptr [esp + 0x18]
-    stateKernel_00448f18_00449135:
-        FNSTSW ax
-    stateKernel_00448f18_00449137:
-        SAHF
-    stateKernel_00448f18_00449138:
-        JE stateKernel_00448f18_00449191
-    stateKernel_00448f18_0044913a:
-        FDIV st(2), st(0)
-    stateKernel_00448f18_0044913c:
-        FDIV st(4), st(0)
-    stateKernel_00448f18_0044913e:
-        FXCH st(2)
-    stateKernel_00448f18_00449140:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_00448f18_00449144:
-        FDIVRP st(1), st(0)
-    stateKernel_00448f18_00449146:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00448f18_0044914a:
-        FXCH st(1)
-    stateKernel_00448f18_0044914c:
-        FMULP st(2), st(0)
-    stateKernel_00448f18_0044914e:
-        FMUL dword ptr [esp + 0x18]
-    stateKernel_00448f18_00449152:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00448f18_00449156:
-        FMULP st(3), st(0)
-    stateKernel_00448f18_00449158:
-        FADDP st(2), st(0)
-    stateKernel_00448f18_0044915a:
-        FADDP st(1), st(0)
-    stateKernel_00448f18_0044915c:
-        FSTP dword ptr [esp + 0x20]
-    stateKernel_00448f18_00449160:
-        FLD dword ptr [strategyLiteral_008f9eec]
-    stateKernel_00448f18_00449166:
-        FSTP dword ptr [esp]
-    stateKernel_00448f18_00449169:
-        CALL strategyCosFloat
-    stateKernel_00448f18_0044916e:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00448f18_00449172:
-        FCOMPP
-    stateKernel_00448f18_00449174:
-        FNSTSW ax
-    stateKernel_00448f18_00449176:
-        SAHF
-    stateKernel_00448f18_00449177:
-        JBE stateKernel_00448f18_00449018
-    stateKernel_00448f18_0044917d:
-        MOV edi, dword ptr [esp + 0xc]
-    stateKernel_00448f18_00449181:
-        MOV ebp, dword ptr [esp + 0x10]
-    stateKernel_00448f18_00449185:
-        FLD dword ptr [strategyLiteral_008f9ef0]
-    stateKernel_00448f18_0044918b:
-        ADD esp, 0x28
-    stateKernel_00448f18_0044918e:
-        POP ebx
-    stateKernel_00448f18_0044918f:
-        POP esi
-    stateKernel_00448f18_00449190:
-        RET
-    stateKernel_00448f18_00449191:
-        FSTP st(1)
-    stateKernel_00448f18_00449193:
-        FSTP st(3)
-    stateKernel_00448f18_00449195:
-        FSTP st(0)
-    stateKernel_00448f18_00449197:
-        FSTP st(1)
-    stateKernel_00448f18_00449199:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_0044919f:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_004491a5:
-        FXCH st(1)
-    stateKernel_00448f18_004491a7:
-        FXCH st(2)
-    stateKernel_00448f18_004491a9:
-        FXCH st(1)
-    stateKernel_00448f18_004491ab:
-        JMP stateKernel_00448f18_00449146
-    stateKernel_00448f18_004491ad:
-        FSTP st(0)
-    stateKernel_00448f18_004491af:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_004491b5:
-        FSTP dword ptr [esp + 0x20]
-    stateKernel_00448f18_004491b9:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_004491bf:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00448f18_004491c3:
-        FLD dword ptr [strategyLiteral_008f9edc]
-    stateKernel_00448f18_004491c9:
-        JMP stateKernel_00448f18_00449113
-    stateKernel_00448f18_004491ce:
-        FSTP st(1)
-    stateKernel_00448f18_004491d0:
-        FSTP st(4)
-    stateKernel_00448f18_004491d2:
-        FSTP st(2)
-    stateKernel_00448f18_004491d4:
-        FSTP st(1)
-    stateKernel_00448f18_004491d6:
-        FSTP st(0)
-    stateKernel_00448f18_004491d8:
-        FSTP st(0)
-    stateKernel_00448f18_004491da:
-        JMP stateKernel_00448f18_00449018
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00449208(NativeAIStateStack*, void*) { //00449208
-    __asm {
-    stateKernel_00449208_00449208:
-        PUSH ebp
-    stateKernel_00449208_00449209:
-        PUSH esi
-    stateKernel_00449208_0044920a:
-        MOV ebp, ecx
-    stateKernel_00449208_0044920c:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00449208_0044920f:
-        MOV byte ptr [ebp + 0x20], 1
-    stateKernel_00449208_00449213:
-        MOV byte ptr [ebp + 0x21], 0
-    stateKernel_00449208_00449217:
-        MOV eax, dword ptr [edx + 0x154]
-    stateKernel_00449208_0044921d:
-        TEST eax, eax
-    stateKernel_00449208_0044921f:
-        JE stateKernel_00449208_0044929a
-    stateKernel_00449208_00449221:
-        MOV eax, dword ptr [eax + 0x94]
-    stateKernel_00449208_00449227:
-        TEST eax, eax
-    stateKernel_00449208_00449229:
-        JE stateKernel_00449208_0044929a
-    stateKernel_00449208_0044922b:
-        FLD dword ptr [eax + 0x90]
-    stateKernel_00449208_00449231:
-        FSUB dword ptr [edx + 0x90]
-    stateKernel_00449208_00449237:
-        FSTP dword ptr [esp]
-    stateKernel_00449208_0044923a:
-        CALL aiRoadRegistry
-    stateKernel_00449208_0044923f:
-        PUSH -1
-    stateKernel_00449208_00449241:
-        MOV ecx, eax
-    stateKernel_00449208_00449243:
-        CALL aiTrackLength
-    stateKernel_00449208_00449248:
-        FLD dword ptr [strategyLiteral_008f9ef8]
-    stateKernel_00449208_0044924e:
-        FLD st(1)
-    stateKernel_00449208_00449250:
-        FCHS
-    stateKernel_00449208_00449252:
-        FMUL st(0), st(1)
-    stateKernel_00449208_00449254:
-        FLD dword ptr [esp]
-    stateKernel_00449208_00449257:
-        FCOMPP
-    stateKernel_00449208_00449259:
-        FNSTSW ax
-    stateKernel_00449208_0044925b:
-        SAHF
-    stateKernel_00449208_0044925c:
-        JAE stateKernel_00449208_0044926a
-    stateKernel_00449208_0044925e:
-        FSTP st(0)
-    stateKernel_00449208_00449260:
-        FLD dword ptr [esp]
-    stateKernel_00449208_00449263:
-        FADD st(0), st(1)
-    stateKernel_00449208_00449265:
-        FSTP dword ptr [esp]
-    stateKernel_00449208_00449268:
-        JMP stateKernel_00449208_0044927e
-    stateKernel_00449208_0044926a:
-        FMUL st(0), st(1)
-    stateKernel_00449208_0044926c:
-        FLD dword ptr [esp]
-    stateKernel_00449208_0044926f:
-        FCOMPP
-    stateKernel_00449208_00449271:
-        FNSTSW ax
-    stateKernel_00449208_00449273:
-        SAHF
-    stateKernel_00449208_00449274:
-        JBE stateKernel_00449208_0044927e
-    stateKernel_00449208_00449276:
-        FLD dword ptr [esp]
-    stateKernel_00449208_00449279:
-        FSUB st(0), st(1)
-    stateKernel_00449208_0044927b:
-        FSTP dword ptr [esp]
-    stateKernel_00449208_0044927e:
-        FSTP st(0)
-    stateKernel_00449208_00449280:
-        XOR edx, edx
-    stateKernel_00449208_00449282:
-        FLD dword ptr [esp]
-    stateKernel_00449208_00449285:
-        FCOMP dword ptr [strategyLiteral_008f9efc]
-    stateKernel_00449208_0044928b:
-        FNSTSW ax
-    stateKernel_00449208_0044928d:
-        SAHF
-    stateKernel_00449208_0044928e:
-        MOV eax, 1
-    stateKernel_00449208_00449293:
-        JB stateKernel_00449208_00449297
-    stateKernel_00449208_00449295:
-        MOV eax, edx
-    stateKernel_00449208_00449297:
-        MOV byte ptr [ebp + 0x21], al
-    stateKernel_00449208_0044929a:
-        POP ecx
-    stateKernel_00449208_0044929b:
-        POP ebp
-    stateKernel_00449208_0044929c:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_004492a8(NativeAIStateStack*, void*) { //004492a8
-    __asm {
-    stateKernel_004492a8_004492a8:
-        PUSH edi
-    stateKernel_004492a8_004492a9:
-        PUSH esi
-    stateKernel_004492a8_004492aa:
-        SUB esp, 0x54
-    stateKernel_004492a8_004492ad:
-        MOV esi, ecx
-    stateKernel_004492a8_004492af:
-        MOV eax, dword ptr [esi + 4]
-    stateKernel_004492a8_004492b2:
-        MOV ecx, dword ptr [eax + 0x154]
-    stateKernel_004492a8_004492b8:
-        TEST ecx, ecx
-    stateKernel_004492a8_004492ba:
-        JE stateKernel_004492a8_00449834
-    stateKernel_004492a8_004492c0:
-        CALL aiPlayerVehicle
-    stateKernel_004492a8_004492c5:
-        MOV edx, eax
-    stateKernel_004492a8_004492c7:
-        MOVZX edi, byte ptr [esi + 0x20]
-    stateKernel_004492a8_004492cb:
-        TEST edi, edi
-    stateKernel_004492a8_004492cd:
-        JE stateKernel_004492a8_00449374
-    stateKernel_004492a8_004492d3:
-        MOV edi, dword ptr [esi + 4]
-    stateKernel_004492a8_004492d6:
-        MOV edi, dword ptr [edi + 0xd0]
-    stateKernel_004492a8_004492dc:
-        FLD dword ptr [edx + 0x180]
-    stateKernel_004492a8_004492e2:
-        FSUB dword ptr [edi + 0x180]
-    stateKernel_004492a8_004492e8:
-        FLD dword ptr [edx + 0x184]
-    stateKernel_004492a8_004492ee:
-        FXCH st(1)
-    stateKernel_004492a8_004492f0:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004492f2:
-        FXCH st(1)
-    stateKernel_004492a8_004492f4:
-        FSUB dword ptr [edi + 0x184]
-    stateKernel_004492a8_004492fa:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004492fc:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_004492fe:
-        FLD dword ptr [edx + 0x188]
-    stateKernel_004492a8_00449304:
-        FSUB dword ptr [edi + 0x188]
-    stateKernel_004492a8_0044930a:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_0044930c:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044930e:
-        FLD dword ptr [esi + 0x24]
-    stateKernel_004492a8_00449311:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_00449313:
-        FCOMPP
-    stateKernel_004492a8_00449315:
-        FNSTSW ax
-    stateKernel_004492a8_00449317:
-        SAHF
-    stateKernel_004492a8_00449318:
-        JBE stateKernel_004492a8_00449365
-    stateKernel_004492a8_0044931a:
-        FLD dword ptr [edx + 0x168]
-    stateKernel_004492a8_00449320:
-        FMUL dword ptr [edi + 0x168]
-    stateKernel_004492a8_00449326:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_004492a8_0044932c:
-        FMUL dword ptr [edi + 0x16c]
-    stateKernel_004492a8_00449332:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449334:
-        FLD dword ptr [edx + 0x170]
-    stateKernel_004492a8_0044933a:
-        FMUL dword ptr [edi + 0x170]
-    stateKernel_004492a8_00449340:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449342:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_00449348:
-        FXCH st(1)
-    stateKernel_004492a8_0044934a:
-        FCOMP st(1)
-    stateKernel_004492a8_0044934c:
-        FNSTSW ax
-    stateKernel_004492a8_0044934e:
-        SAHF
-    stateKernel_004492a8_0044934f:
-        FSTP dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449353:
-        JAE stateKernel_004492a8_00449775
-    stateKernel_004492a8_00449359:
-        FLD dword ptr [strategyLiteral_008f9f10]
-    stateKernel_004492a8_0044935f:
-        ADD esp, 0x54
-    stateKernel_004492a8_00449362:
-        POP esi
-    stateKernel_004492a8_00449363:
-        POP edi
-    stateKernel_004492a8_00449364:
-        RET
-    stateKernel_004492a8_00449365:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_0044936b:
-        FSTP dword ptr [esp + 0x48]
-    stateKernel_004492a8_0044936f:
-        JMP stateKernel_004492a8_00449775
-    stateKernel_004492a8_00449374:
-        MOV edi, dword ptr [esi + 4]
-    stateKernel_004492a8_00449377:
-        MOV edx, dword ptr [edi + 0x154]
-    stateKernel_004492a8_0044937d:
-        MOV ecx, dword ptr [edx + 0x94]
-    stateKernel_004492a8_00449383:
-        MOV esi, dword ptr [ecx + 8]
-    stateKernel_004492a8_00449386:
-        MOV edx, dword ptr [edi + 0xd0]
-    stateKernel_004492a8_0044938c:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_004492a8_00449392:
-        FSUB dword ptr [edx + 0x180]
-    stateKernel_004492a8_00449398:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_004492a8_0044939e:
-        FXCH st(1)
-    stateKernel_004492a8_004493a0:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493a2:
-        FXCH st(1)
-    stateKernel_004492a8_004493a4:
-        FSUB dword ptr [edx + 0x184]
-    stateKernel_004492a8_004493aa:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493ac:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_004493ae:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_004492a8_004493b4:
-        FSUB dword ptr [edx + 0x188]
-    stateKernel_004492a8_004493ba:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493bc:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_004493be:
-        FCOMP dword ptr [strategyLiteral_008f9f00]
-    stateKernel_004492a8_004493c4:
-        FNSTSW ax
-    stateKernel_004492a8_004493c6:
-        SAHF
-    stateKernel_004492a8_004493c7:
-        JAE stateKernel_004492a8_0044976b
-    stateKernel_004492a8_004493cd:
-        FLD dword ptr [esi + 0x168]
-    stateKernel_004492a8_004493d3:
-        FST dword ptr [esp + 0x34]
-    stateKernel_004492a8_004493d7:
-        FLD dword ptr [esi + 0x16c]
-    stateKernel_004492a8_004493dd:
-        FXCH st(1)
-    stateKernel_004492a8_004493df:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493e1:
-        FLD dword ptr [esi + 0x170]
-    stateKernel_004492a8_004493e7:
-        FLD st(2)
-    stateKernel_004492a8_004493e9:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493eb:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_004493ed:
-        FLD st(0)
-    stateKernel_004492a8_004493ef:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004493f1:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_004493f3:
-        FXCH st(1)
-    stateKernel_004492a8_004493f5:
-        FSQRT
-    stateKernel_004492a8_004493f7:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004493fd:
-        FCOM st(1)
-    stateKernel_004492a8_004493ff:
-        FNSTSW ax
-    stateKernel_004492a8_00449401:
-        SAHF
-    stateKernel_004492a8_00449402:
-        FSTP dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449406:
-        JE stateKernel_004492a8_00449813
-    stateKernel_004492a8_0044940c:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_004492a8_00449410:
-        FDIV st(0), st(1)
-    stateKernel_004492a8_00449412:
-        FXCH st(1)
-    stateKernel_004492a8_00449414:
-        FDIV st(3), st(0)
-    stateKernel_004492a8_00449416:
-        FXCH st(1)
-    stateKernel_004492a8_00449418:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_004492a8_0044941c:
-        FDIVP st(1), st(0)
-    stateKernel_004492a8_0044941e:
-        FLD dword ptr [edx + 0x168]
-    stateKernel_004492a8_00449424:
-        FST dword ptr [esp + 0x40]
-    stateKernel_004492a8_00449428:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_0044942a:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_004492a8_00449430:
-        FST dword ptr [esp + 0x44]
-    stateKernel_004492a8_00449434:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_00449436:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449438:
-        FLD dword ptr [edx + 0x170]
-    stateKernel_004492a8_0044943e:
-        FST dword ptr [esp + 0x3c]
-    stateKernel_004492a8_00449442:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_00449444:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449446:
-        FSQRT
-    stateKernel_004492a8_00449448:
-        FST dword ptr [esp + 0x38]
-    stateKernel_004492a8_0044944c:
-        FCOMP dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449450:
-        FNSTSW ax
-    stateKernel_004492a8_00449452:
-        SAHF
-    stateKernel_004492a8_00449453:
-        JE stateKernel_004492a8_004497fa
-    stateKernel_004492a8_00449459:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_004492a8_0044945d:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_004492a8_00449461:
-        FDIV st(1), st(0)
-    stateKernel_004492a8_00449463:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_00449467:
-        FDIV st(0), st(1)
-    stateKernel_004492a8_00449469:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_004492a8_0044946d:
-        FDIVRP st(2), st(0)
-    stateKernel_004492a8_0044946f:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_004492a8_00449473:
-        FMULP st(3), st(0)
-    stateKernel_004492a8_00449475:
-        FMULP st(4), st(0)
-    stateKernel_004492a8_00449477:
-        FXCH st(3)
-    stateKernel_004492a8_00449479:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044947b:
-        FXCH st(2)
-    stateKernel_004492a8_0044947d:
-        FMULP st(1), st(0)
-    stateKernel_004492a8_0044947f:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449481:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_004492a8_00449485:
-        FLD dword ptr [strategyLiteral_008f9f08]
-    stateKernel_004492a8_0044948b:
-        FSTP dword ptr [esp]
-    stateKernel_004492a8_0044948e:
-        CALL strategyCosFloat
-    stateKernel_004492a8_00449493:
-        FCHS
-    stateKernel_004492a8_00449495:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_004492a8_00449499:
-        FCOMPP
-    stateKernel_004492a8_0044949b:
-        FNSTSW ax
-    stateKernel_004492a8_0044949d:
-        SAHF
-    stateKernel_004492a8_0044949e:
-        JAE stateKernel_004492a8_00449775
-    stateKernel_004492a8_004494a4:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_004492a8_004494a8:
-        FCOMP dword ptr [esp + 0x48]
-    stateKernel_004492a8_004494ac:
-        FNSTSW ax
-    stateKernel_004492a8_004494ae:
-        SAHF
-    stateKernel_004492a8_004494af:
-        JE stateKernel_004492a8_004497bd
-    stateKernel_004492a8_004494b5:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_004492a8_004494b9:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_004492a8_004494bd:
-        FDIV st(0), st(1)
-    stateKernel_004492a8_004494bf:
-        FST dword ptr [esp + 0x40]
-    stateKernel_004492a8_004494c3:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_004494c7:
-        FDIV st(0), st(2)
-    stateKernel_004492a8_004494c9:
-        FST dword ptr [esp + 0x44]
-    stateKernel_004492a8_004494cd:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_004492a8_004494d1:
-        FDIVRP st(3), st(0)
-    stateKernel_004492a8_004494d3:
-        FXCH st(2)
-    stateKernel_004492a8_004494d5:
-        FST dword ptr [esp + 0x3c]
-    stateKernel_004492a8_004494d9:
-        FXCH st(1)
-    stateKernel_004492a8_004494db:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_004492a8_004494df:
-        FXCH st(1)
-    stateKernel_004492a8_004494e1:
-        FSTP dword ptr [esp + 0x38]
-    stateKernel_004492a8_004494e5:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_004494e9:
-        FLD dword ptr [esp + 0x48]
-    stateKernel_004492a8_004494ed:
-        FMUL st(1), st(0)
-    stateKernel_004492a8_004494ef:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_004492a8_004494f3:
-        FLD st(0)
-    stateKernel_004492a8_004494f5:
-        FSUBR st(0), st(3)
-    stateKernel_004492a8_004494f7:
-        FXCH st(1)
-    stateKernel_004492a8_004494f9:
-        FMUL st(0), st(2)
-    stateKernel_004492a8_004494fb:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_004492a8_004494ff:
-        FLD st(0)
-    stateKernel_004492a8_00449501:
-        FMULP st(4), st(0)
-    stateKernel_004492a8_00449503:
-        FXCH st(3)
-    stateKernel_004492a8_00449505:
-        FSUBP st(1), st(0)
-    stateKernel_004492a8_00449507:
-        FXCH st(2)
-    stateKernel_004492a8_00449509:
-        FSUBRP st(3), st(0)
-    stateKernel_004492a8_0044950b:
-        FLD st(0)
-    stateKernel_004492a8_0044950d:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_0044950f:
-        FLD st(2)
-    stateKernel_004492a8_00449511:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_00449513:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449515:
-        FLD st(3)
-    stateKernel_004492a8_00449517:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_00449519:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044951b:
-        FCOM dword ptr [strategyLiteral_008f9f0c]
-    stateKernel_004492a8_00449521:
-        FNSTSW ax
-    stateKernel_004492a8_00449523:
-        SAHF
-    stateKernel_004492a8_00449524:
-        JA stateKernel_004492a8_00449535
-    stateKernel_004492a8_00449526:
-        FSTP st(3)
-    stateKernel_004492a8_00449528:
-        FSTP st(2)
-    stateKernel_004492a8_0044952a:
-        FSTP st(2)
-    stateKernel_004492a8_0044952c:
-        FSTP st(1)
-    stateKernel_004492a8_0044952e:
-        FSTP st(0)
-    stateKernel_004492a8_00449530:
-        JMP stateKernel_004492a8_00449775
-    stateKernel_004492a8_00449535:
-        FXCH st(4)
-    stateKernel_004492a8_00449537:
-        FSTP dword ptr [esp + 0x24]
-    stateKernel_004492a8_0044953b:
-        FXCH st(3)
-    stateKernel_004492a8_0044953d:
-        FSQRT
-    stateKernel_004492a8_0044953f:
-        FLD dword ptr [esp + 0x38]
-    stateKernel_004492a8_00449543:
-        FSTP dword ptr [esp + 0x20]
-    stateKernel_004492a8_00449547:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_004492a8_0044954b:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_004492a8_0044954f:
-        FCOM dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449553:
-        FNSTSW ax
-    stateKernel_004492a8_00449555:
-        SAHF
-    stateKernel_004492a8_00449556:
-        JE stateKernel_004492a8_0044979c
-    stateKernel_004492a8_0044955c:
-        FDIV st(3), st(0)
-    stateKernel_004492a8_0044955e:
-        FDIV st(1), st(0)
-    stateKernel_004492a8_00449560:
-        FDIVP st(2), st(0)
-    stateKernel_004492a8_00449562:
-        FXCH st(2)
-    stateKernel_004492a8_00449564:
-        FST dword ptr [esp + 0x28]
-    stateKernel_004492a8_00449568:
-        FLD st(2)
-    stateKernel_004492a8_0044956a:
-        FLD st(2)
-    stateKernel_004492a8_0044956c:
-        FXCH st(4)
-    stateKernel_004492a8_0044956e:
-        FST dword ptr [esp + 0x2c]
-    stateKernel_004492a8_00449572:
-        FXCH st(3)
-    stateKernel_004492a8_00449574:
-        FST dword ptr [esp + 0x30]
-    stateKernel_004492a8_00449578:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_004492a8_0044957c:
-        FMUL st(2), st(0)
-    stateKernel_004492a8_0044957e:
-        FMUL st(0), st(3)
-    stateKernel_004492a8_00449580:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_00449584:
-        FMUL st(6), st(0)
-    stateKernel_004492a8_00449586:
-        FXCH st(6)
-    stateKernel_004492a8_00449588:
-        FSUBP st(3), st(0)
-    stateKernel_004492a8_0044958a:
-        FLD st(1)
-    stateKernel_004492a8_0044958c:
-        FXCH st(4)
-    stateKernel_004492a8_0044958e:
-        FMUL st(6), st(0)
-    stateKernel_004492a8_00449590:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_004492a8_00449594:
-        FMUL st(5), st(0)
-    stateKernel_004492a8_00449596:
-        FXCH st(2)
-    stateKernel_004492a8_00449598:
-        FSUBP st(5), st(0)
-    stateKernel_004492a8_0044959a:
-        FXCH st(1)
-    stateKernel_004492a8_0044959c:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_0044959e:
-        FSUBP st(6), st(0)
-    stateKernel_004492a8_004495a0:
-        FLD st(2)
-    stateKernel_004492a8_004495a2:
-        FXCH st(6)
-    stateKernel_004492a8_004495a4:
-        FST dword ptr [esp + 0x44]
-    stateKernel_004492a8_004495a8:
-        FXCH st(6)
-    stateKernel_004492a8_004495aa:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004495ac:
-        FLD st(4)
-    stateKernel_004492a8_004495ae:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004495b0:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_004495b2:
-        FXCH st(6)
-    stateKernel_004492a8_004495b4:
-        FMUL st(0), st(0)
-    stateKernel_004492a8_004495b6:
-        FADDP st(6), st(0)
-    stateKernel_004492a8_004495b8:
-        FXCH st(5)
-    stateKernel_004492a8_004495ba:
-        FSQRT
-    stateKernel_004492a8_004495bc:
-        FCOM dword ptr [esp + 0x48]
-    stateKernel_004492a8_004495c0:
-        FNSTSW ax
-    stateKernel_004492a8_004495c2:
-        SAHF
-    stateKernel_004492a8_004495c3:
-        JE stateKernel_004492a8_0044977f
-    stateKernel_004492a8_004495c9:
-        FDIV st(2), st(0)
-    stateKernel_004492a8_004495cb:
-        FDIV st(3), st(0)
-    stateKernel_004492a8_004495cd:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_004495d1:
-        FDIVRP st(1), st(0)
-    stateKernel_004492a8_004495d3:
-        FXCH st(2)
-    stateKernel_004492a8_004495d5:
-        FSTP dword ptr [esp + 0x10]
-    stateKernel_004492a8_004495d9:
-        FXCH st(2)
-    stateKernel_004492a8_004495db:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_004492a8_004495df:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_004492a8_004495e3:
-        FXCH st(1)
-    stateKernel_004492a8_004495e5:
-        FST dword ptr [esp + 0x4c]
-    stateKernel_004492a8_004495e9:
-        MOV eax, dword ptr [edi + 0xd0]
-    stateKernel_004492a8_004495ef:
-        FXCH st(2)
-    stateKernel_004492a8_004495f1:
-        FST dword ptr [esp + 0x50]
-    stateKernel_004492a8_004495f5:
-        FLD st(0)
-    stateKernel_004492a8_004495f7:
-        FCHS
-    stateKernel_004492a8_004495f9:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_004492a8_004495fd:
-        FMUL st(2), st(0)
-    stateKernel_004492a8_004495ff:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_004492a8_00449603:
-        FMUL st(5), st(0)
-    stateKernel_004492a8_00449605:
-        FXCH st(2)
-    stateKernel_004492a8_00449607:
-        FST dword ptr [esp + 0x48]
-    stateKernel_004492a8_0044960b:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_004492a8_0044960f:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_004492a8_00449613:
-        FMUL st(1), st(0)
-    stateKernel_004492a8_00449615:
-        FMUL st(4), st(0)
-    stateKernel_004492a8_00449617:
-        FXCH st(1)
-    stateKernel_004492a8_00449619:
-        FSTP dword ptr [esp + 0x44]
-    stateKernel_004492a8_0044961d:
-        FXCH st(1)
-    stateKernel_004492a8_0044961f:
-        FMULP st(3), st(0)
-    stateKernel_004492a8_00449621:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_004492a8_00449625:
-        FMUL st(6), st(0)
-    stateKernel_004492a8_00449627:
-        FXCH st(3)
-    stateKernel_004492a8_00449629:
-        FADDP st(6), st(0)
-    stateKernel_004492a8_0044962b:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_004492a8_0044962f:
-        FMUL st(4), st(0)
-    stateKernel_004492a8_00449631:
-        FXCH st(4)
-    stateKernel_004492a8_00449633:
-        FADDP st(6), st(0)
-    stateKernel_004492a8_00449635:
-        FLD st(4)
-    stateKernel_004492a8_00449637:
-        FMUL st(0), st(2)
-    stateKernel_004492a8_00449639:
-        FMULP st(3), st(0)
-    stateKernel_004492a8_0044963b:
-        FXCH st(2)
-    stateKernel_004492a8_0044963d:
-        FSUBP st(5), st(0)
-    stateKernel_004492a8_0044963f:
-        FLD st(3)
-    stateKernel_004492a8_00449641:
-        FLD st(2)
-    stateKernel_004492a8_00449643:
-        FXCH st(1)
-    stateKernel_004492a8_00449645:
-        FMUL dword ptr [esp + 0x44]
-    stateKernel_004492a8_00449649:
-        FADDP st(6), st(0)
-    stateKernel_004492a8_0044964b:
-        FLD dword ptr [esp + 0x4c]
-    stateKernel_004492a8_0044964f:
-        FLD st(0)
-    stateKernel_004492a8_00449651:
-        FXCH st(3)
-    stateKernel_004492a8_00449653:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_00449655:
-        FXCH st(3)
-    stateKernel_004492a8_00449657:
-        FMUL dword ptr [esp + 0x10]
-    stateKernel_004492a8_0044965b:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_0044965d:
-        FSUBP st(7), st(0)
-    stateKernel_004492a8_0044965f:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_004492a8_00449663:
-        FMUL st(2), st(0)
-    stateKernel_004492a8_00449665:
-        FXCH st(2)
-    stateKernel_004492a8_00449667:
-        FSUBP st(3), st(0)
-    stateKernel_004492a8_00449669:
-        FXCH st(2)
-    stateKernel_004492a8_0044966b:
-        FDIV st(0), st(6)
-    stateKernel_004492a8_0044966d:
-        FLD st(2)
-    stateKernel_004492a8_0044966f:
-        FCHS
-    stateKernel_004492a8_00449671:
-        FXCH st(1)
-    stateKernel_004492a8_00449673:
-        FSTP dword ptr [esp + 0x40]
-    stateKernel_004492a8_00449677:
-        FMUL st(0), st(4)
-    stateKernel_004492a8_00449679:
-        FLD st(5)
-    stateKernel_004492a8_0044967b:
-        FMUL st(0), st(4)
-    stateKernel_004492a8_0044967d:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044967f:
-        FDIV st(0), st(6)
-    stateKernel_004492a8_00449681:
-        FSTP dword ptr [esp + 0x3c]
-    stateKernel_004492a8_00449685:
-        FXCH st(4)
-    stateKernel_004492a8_00449687:
-        FCHS
-    stateKernel_004492a8_00449689:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_004492a8_0044968d:
-        FMUL st(5), st(0)
-    stateKernel_004492a8_0044968f:
-        FMUL st(1), st(0)
-    stateKernel_004492a8_00449691:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_004492a8_00449695:
-        FCHS
-    stateKernel_004492a8_00449697:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_00449699:
-        FADDP st(6), st(0)
-    stateKernel_004492a8_0044969b:
-        FXCH st(5)
-    stateKernel_004492a8_0044969d:
-        FDIV st(0), st(6)
-    stateKernel_004492a8_0044969f:
-        FLD dword ptr [esp + 0x50]
-    stateKernel_004492a8_004496a3:
-        FMULP st(5), st(0)
-    stateKernel_004492a8_004496a5:
-        FXCH st(1)
-    stateKernel_004492a8_004496a7:
-        FADDP st(4), st(0)
-    stateKernel_004492a8_004496a9:
-        FXCH st(3)
-    stateKernel_004492a8_004496ab:
-        FDIV st(0), st(5)
-    stateKernel_004492a8_004496ad:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_004492a8_004496b1:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_004496b3:
-        FXCH st(2)
-    stateKernel_004492a8_004496b5:
-        FMULP st(5), st(0)
-    stateKernel_004492a8_004496b7:
-        FLD dword ptr [esp + 0x44]
-    stateKernel_004492a8_004496bb:
-        FSUBRP st(2), st(0)
-    stateKernel_004492a8_004496bd:
-        FXCH st(1)
-    stateKernel_004492a8_004496bf:
-        FDIV st(0), st(5)
-    stateKernel_004492a8_004496c1:
-        FLD dword ptr [esp + 0x48]
-    stateKernel_004492a8_004496c5:
-        FMULP st(3), st(0)
-    stateKernel_004492a8_004496c7:
-        FXCH st(4)
-    stateKernel_004492a8_004496c9:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_004496cb:
-        FXCH st(4)
-    stateKernel_004492a8_004496cd:
-        FDIVP st(1), st(0)
-    stateKernel_004492a8_004496cf:
-        FLD dword ptr [eax + 0x188]
-    stateKernel_004492a8_004496d5:
-        FLD st(0)
-    stateKernel_004492a8_004496d7:
-        FMUL st(0), st(4)
-    stateKernel_004492a8_004496d9:
-        FXCH st(1)
-    stateKernel_004492a8_004496db:
-        FMUL st(0), st(2)
-    stateKernel_004492a8_004496dd:
-        FLD dword ptr [eax + 0x184]
-    stateKernel_004492a8_004496e3:
-        FLD st(0)
-    stateKernel_004492a8_004496e5:
-        FMUL st(0), st(5)
-    stateKernel_004492a8_004496e7:
-        FADDP st(3), st(0)
-    stateKernel_004492a8_004496e9:
-        FXCH st(2)
-    stateKernel_004492a8_004496eb:
-        FCHS
-    stateKernel_004492a8_004496ed:
-        FXCH st(2)
-    stateKernel_004492a8_004496ef:
-        FMUL st(0), st(6)
-    stateKernel_004492a8_004496f1:
-        FLD dword ptr [esp + 0x40]
-    stateKernel_004492a8_004496f5:
-        FCHS
-    stateKernel_004492a8_004496f7:
-        FXCH st(1)
-    stateKernel_004492a8_004496f9:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_004496fb:
-        FMUL dword ptr [eax + 0x180]
-    stateKernel_004492a8_00449701:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_00449703:
-        FCHS
-    stateKernel_004492a8_00449705:
-        FLD dword ptr [esp + 0x3c]
-    stateKernel_004492a8_00449709:
-        FLD st(0)
-    stateKernel_004492a8_0044970b:
-        FCHS
-    stateKernel_004492a8_0044970d:
-        FMUL dword ptr [eax + 0x180]
-    stateKernel_004492a8_00449713:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_00449715:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_004492a8_0044971b:
-        FMULP st(6), st(0)
-    stateKernel_004492a8_0044971d:
-        FXCH st(5)
-    stateKernel_004492a8_0044971f:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_00449721:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_004492a8_00449727:
-        FMULP st(4), st(0)
-    stateKernel_004492a8_00449729:
-        FXCH st(3)
-    stateKernel_004492a8_0044972b:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044972d:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_004492a8_00449733:
-        FMUL dword ptr [esp + 0x40]
-    stateKernel_004492a8_00449737:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449739:
-        FSTP dword ptr [esp + 4]
-    stateKernel_004492a8_0044973d:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_004492a8_00449743:
-        FMULP st(1), st(0)
-    stateKernel_004492a8_00449745:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_00449747:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_004492a8_0044974d:
-        FMULP st(3), st(0)
-    stateKernel_004492a8_0044974f:
-        FADDP st(2), st(0)
-    stateKernel_004492a8_00449751:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_004492a8_00449757:
-        FMULP st(1), st(0)
-    stateKernel_004492a8_00449759:
-        FADDP st(1), st(0)
-    stateKernel_004492a8_0044975b:
-        FSTP dword ptr [esp + 8]
-    stateKernel_004492a8_0044975f:
-        FLD dword ptr [strategyLiteral_008f9f10]
-    stateKernel_004492a8_00449765:
-        ADD esp, 0x54
-    stateKernel_004492a8_00449768:
-        POP esi
-    stateKernel_004492a8_00449769:
-        POP edi
-    stateKernel_004492a8_0044976a:
-        RET
-    stateKernel_004492a8_0044976b:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_00449771:
-        FSTP dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449775:
-        FLD dword ptr [esp + 0x48]
-    stateKernel_004492a8_00449779:
-        ADD esp, 0x54
-    stateKernel_004492a8_0044977c:
-        POP esi
-    stateKernel_004492a8_0044977d:
-        POP edi
-    stateKernel_004492a8_0044977e:
-        RET
-    stateKernel_004492a8_0044977f:
-        FSTP st(0)
-    stateKernel_004492a8_00449781:
-        FSTP st(2)
-    stateKernel_004492a8_00449783:
-        FSTP st(0)
-    stateKernel_004492a8_00449785:
-        XOR eax, eax
-    stateKernel_004492a8_00449787:
-        XOR edx, edx
-    stateKernel_004492a8_00449789:
-        XOR ecx, ecx
-    stateKernel_004492a8_0044978b:
-        MOV dword ptr [esp + 0x10], eax
-    stateKernel_004492a8_0044978f:
-        MOV dword ptr [esp + 0x14], edx
-    stateKernel_004492a8_00449793:
-        MOV dword ptr [esp + 0x18], ecx
-    stateKernel_004492a8_00449797:
-        JMP stateKernel_004492a8_004495e3
-    stateKernel_004492a8_0044979c:
-        FSTP st(2)
-    stateKernel_004492a8_0044979e:
-        FSTP st(1)
-    stateKernel_004492a8_004497a0:
-        FSTP st(0)
-    stateKernel_004492a8_004497a2:
-        FSTP st(0)
-    stateKernel_004492a8_004497a4:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497aa:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497b0:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497b6:
-        FXCH st(1)
-    stateKernel_004492a8_004497b8:
-        JMP stateKernel_004492a8_00449562
-    stateKernel_004492a8_004497bd:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497c3:
-        FSTP dword ptr [esp + 0x40]
-    stateKernel_004492a8_004497c7:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497cd:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_004492a8_004497d1:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497d7:
-        FSTP dword ptr [esp + 0x44]
-    stateKernel_004492a8_004497db:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497e1:
-        FSTP dword ptr [esp + 0x38]
-    stateKernel_004492a8_004497e5:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497eb:
-        FSTP dword ptr [esp + 0x3c]
-    stateKernel_004492a8_004497ef:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_004497f5:
-        JMP stateKernel_004492a8_004494e5
-    stateKernel_004492a8_004497fa:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_00449800:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_00449806:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_0044980c:
-        FXCH st(1)
-    stateKernel_004492a8_0044980e:
-        JMP stateKernel_004492a8_0044946f
-    stateKernel_004492a8_00449813:
-        FSTP st(1)
-    stateKernel_004492a8_00449815:
-        FSTP st(1)
-    stateKernel_004492a8_00449817:
-        FSTP st(0)
-    stateKernel_004492a8_00449819:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_0044981f:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_004492a8_00449823:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_00449829:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_0044982f:
-        JMP stateKernel_004492a8_0044941e
-    stateKernel_004492a8_00449834:
-        FLD dword ptr [strategyLiteral_008f9f04]
-    stateKernel_004492a8_0044983a:
-        ADD esp, 0x54
-    stateKernel_004492a8_0044983d:
-        POP esi
-    stateKernel_004492a8_0044983e:
-        POP edi
-    stateKernel_004492a8_0044983f:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00449888(NativeAIStateStack*, void*) { //00449888
-    __asm {
-    stateKernel_00449888_00449888:
-        PUSH edi
-    stateKernel_00449888_00449889:
-        PUSH esi
-    stateKernel_00449888_0044988a:
-        PUSH ebp
-    stateKernel_00449888_0044988b:
-        SUB esp, 0x10
-    stateKernel_00449888_0044988e:
-        MOV ebp, ecx
-    stateKernel_00449888_00449890:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449888_00449893:
-        MOV edi, dword ptr [eax + 0x154]
-    stateKernel_00449888_00449899:
-        TEST edi, edi
-    stateKernel_00449888_0044989b:
-        JE stateKernel_00449888_004499a1
-    stateKernel_00449888_004498a1:
-        MOV ecx, edi
-    stateKernel_00449888_004498a3:
-        CALL aiPlayerVehicle
-    stateKernel_00449888_004498a8:
-        MOV esi, eax
-    stateKernel_00449888_004498aa:
-        TEST esi, esi
-    stateKernel_00449888_004498ac:
-        JE stateKernel_00449888_004499ae
-    stateKernel_00449888_004498b2:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00449888_004498b5:
-        MOV edx, dword ptr [edx + 8]
-    stateKernel_00449888_004498b8:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_00449888_004498be:
-        FSUB dword ptr [edx + 0x180]
-    stateKernel_00449888_004498c4:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_00449888_004498ca:
-        FXCH st(1)
-    stateKernel_00449888_004498cc:
-        FMUL st(0), st(0)
-    stateKernel_00449888_004498ce:
-        FXCH st(1)
-    stateKernel_00449888_004498d0:
-        FSUB dword ptr [edx + 0x184]
-    stateKernel_00449888_004498d6:
-        FMUL st(0), st(0)
-    stateKernel_00449888_004498d8:
-        FADDP st(1), st(0)
-    stateKernel_00449888_004498da:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_00449888_004498e0:
-        FSUB dword ptr [edx + 0x188]
-    stateKernel_00449888_004498e6:
-        FMUL st(0), st(0)
-    stateKernel_00449888_004498e8:
-        FADDP st(1), st(0)
-    stateKernel_00449888_004498ea:
-        FST dword ptr [esp]
-    stateKernel_00449888_004498ed:
-        FLD dword ptr [ebp + 0x20]
-    stateKernel_00449888_004498f0:
-        FMUL st(0), st(0)
-    stateKernel_00449888_004498f2:
-        FCOMPP
-    stateKernel_00449888_004498f4:
-        FNSTSW ax
-    stateKernel_00449888_004498f6:
-        SAHF
-    stateKernel_00449888_004498f7:
-        JAE stateKernel_00449888_00449906
-    stateKernel_00449888_004498f9:
-        FLD dword ptr [strategyLiteral_008f9f18]
-    stateKernel_00449888_004498ff:
-        ADD esp, 0x10
-    stateKernel_00449888_00449902:
-        POP ebp
-    stateKernel_00449888_00449903:
-        POP esi
-    stateKernel_00449888_00449904:
-        POP edi
-    stateKernel_00449888_00449905:
-        RET
-    stateKernel_00449888_00449906:
-        MOV ecx, dword ptr [edi + 0x94]
-    stateKernel_00449888_0044990c:
-        MOV edx, dword ptr [ecx]
-    stateKernel_00449888_0044990e:
-        CALL dword ptr [edx + 0x30]
-    stateKernel_00449888_00449911:
-        MOV edi, eax
-    stateKernel_00449888_00449913:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00449888_00449916:
-        MOV edx, dword ptr [ecx]
-    stateKernel_00449888_00449918:
-        CALL dword ptr [edx + 0x30]
-    stateKernel_00449888_0044991b:
-        CMP edi, eax
-    stateKernel_00449888_0044991d:
-        JE stateKernel_00449888_00449994
-    stateKernel_00449888_0044991f:
-        FLD dword ptr [esp]
-    stateKernel_00449888_00449922:
-        FCOMP dword ptr [strategyLiteral_008f9f14]
-    stateKernel_00449888_00449928:
-        FNSTSW ax
-    stateKernel_00449888_0044992a:
-        SAHF
-    stateKernel_00449888_0044992b:
-        JBE stateKernel_00449888_00449994
-    stateKernel_00449888_0044992d:
-        MOV edi, dword ptr [ebp + 4]
-    stateKernel_00449888_00449930:
-        MOV ebp, dword ptr [edi + 8]
-    stateKernel_00449888_00449933:
-        FLD dword ptr [esi + 0x180]
-    stateKernel_00449888_00449939:
-        FSUB dword ptr [ebp + 0x180]
-    stateKernel_00449888_0044993f:
-        FLD dword ptr [esi + 0x184]
-    stateKernel_00449888_00449945:
-        FSUB dword ptr [ebp + 0x184]
-    stateKernel_00449888_0044994b:
-        FLD dword ptr [esi + 0x188]
-    stateKernel_00449888_00449951:
-        FSUB dword ptr [ebp + 0x188]
-    stateKernel_00449888_00449957:
-        FXCH st(2)
-    stateKernel_00449888_00449959:
-        FSTP dword ptr [esp + 4]
-    stateKernel_00449888_0044995d:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00449888_00449961:
-        FSTP dword ptr [esp + 0xc]
-    stateKernel_00449888_00449965:
-        MOV ecx, dword ptr [edi + 8]
-    stateKernel_00449888_00449968:
-        ADD ecx, 0x180
-    stateKernel_00449888_0044996e:
-        FLD dword ptr [esp]
-    stateKernel_00449888_00449971:
-        FSQRT
-    stateKernel_00449888_00449973:
-        PUSH edi
-    stateKernel_00449888_00449974:
-        FSTP dword ptr [esp]
-    stateKernel_00449888_00449977:
-        LEA edx, [esp + 8]
-    stateKernel_00449888_0044997b:
-        CALL TracePhysicalGroundDistance
-    stateKernel_00449888_00449980:
-        MOVZX eax, al
-    stateKernel_00449888_00449983:
-        TEST eax, eax
-    stateKernel_00449888_00449985:
-        JE stateKernel_00449888_00449994
-    stateKernel_00449888_00449987:
-        FLD dword ptr [strategyLiteral_008f9f18]
-    stateKernel_00449888_0044998d:
-        ADD esp, 0x10
-    stateKernel_00449888_00449990:
-        POP ebp
-    stateKernel_00449888_00449991:
-        POP esi
-    stateKernel_00449888_00449992:
-        POP edi
-    stateKernel_00449888_00449993:
-        RET
-    stateKernel_00449888_00449994:
-        FLD dword ptr [strategyLiteral_008f9f1c]
-    stateKernel_00449888_0044999a:
-        ADD esp, 0x10
-    stateKernel_00449888_0044999d:
-        POP ebp
-    stateKernel_00449888_0044999e:
-        POP esi
-    stateKernel_00449888_0044999f:
-        POP edi
-    stateKernel_00449888_004499a0:
-        RET
-    stateKernel_00449888_004499a1:
-        FLD dword ptr [strategyLiteral_008f9f18]
-    stateKernel_00449888_004499a7:
-        ADD esp, 0x10
-    stateKernel_00449888_004499aa:
-        POP ebp
-    stateKernel_00449888_004499ab:
-        POP esi
-    stateKernel_00449888_004499ac:
-        POP edi
-    stateKernel_00449888_004499ad:
-        RET
-    stateKernel_00449888_004499ae:
-        FLD dword ptr [strategyLiteral_008f9f18]
-    stateKernel_00449888_004499b4:
-        ADD esp, 0x10
-    stateKernel_00449888_004499b7:
-        POP ebp
-    stateKernel_00449888_004499b8:
-        POP esi
-    stateKernel_00449888_004499b9:
-        POP edi
-    stateKernel_00449888_004499ba:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_004499bc(NativeAIStateStack*, void*, float) { //004499bc
-    __asm {
-    stateKernel_004499bc_004499bc:
-        PUSH ebp
-    stateKernel_004499bc_004499bd:
-        SUB esp, 0xc
-    stateKernel_004499bc_004499c0:
-        MOV ebp, ecx
-    stateKernel_004499bc_004499c2:
-        FLD dword ptr [ebp + 0x2c]
-    stateKernel_004499bc_004499c5:
-        FLD dword ptr [strategyLiteral_008f9f20]
-    stateKernel_004499bc_004499cb:
-        FCOM st(1)
-    stateKernel_004499bc_004499cd:
-        FNSTSW ax
-    stateKernel_004499bc_004499cf:
-        SAHF
-    stateKernel_004499bc_004499d0:
-        JAE stateKernel_004499bc_004499e4
-    stateKernel_004499bc_004499d2:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_004499bc_004499d6:
-        FCHS
-    stateKernel_004499bc_004499d8:
-        FMUL dword ptr [ebp + 0x28]
-    stateKernel_004499bc_004499db:
-        FADDP st(2), st(0)
-    stateKernel_004499bc_004499dd:
-        FXCH st(1)
-    stateKernel_004499bc_004499df:
-        FST dword ptr [ebp + 0x2c]
-    stateKernel_004499bc_004499e2:
-        FXCH st(1)
-    stateKernel_004499bc_004499e4:
-        FCOMPP
-    stateKernel_004499bc_004499e6:
-        FNSTSW ax
-    stateKernel_004499bc_004499e8:
-        SAHF
-    stateKernel_004499bc_004499e9:
-        JBE stateKernel_004499bc_004499f0
-    stateKernel_004499bc_004499eb:
-        XOR eax, eax
-    stateKernel_004499bc_004499ed:
-        MOV dword ptr [ebp + 0x30], eax
-    stateKernel_004499bc_004499f0:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_004499bc_004499f3:
-        MOV ecx, dword ptr [edx + 0x154]
-    stateKernel_004499bc_004499f9:
-        TEST ecx, ecx
-    stateKernel_004499bc_004499fb:
-        JE stateKernel_004499bc_00449a85
-    stateKernel_004499bc_00449a01:
-        CALL aiPlayerVehicle
-    stateKernel_004499bc_00449a06:
-        LEA edx, [esp]
-    stateKernel_004499bc_00449a09:
-        MOV ecx, eax
-    stateKernel_004499bc_00449a0b:
-        PUSH edx
-    stateKernel_004499bc_00449a0c:
-        CALL aiVehiclePosition
-    stateKernel_004499bc_00449a11:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_004499bc_00449a14:
-        LEA eax, [esp]
-    stateKernel_004499bc_00449a17:
-        MOV ecx, dword ptr [edx + 0x134]
-    stateKernel_004499bc_00449a1d:
-        PUSH eax
-    stateKernel_004499bc_00449a1e:
-        CALL strategyTrackingPoint
-    stateKernel_004499bc_00449a23:
-        FLD dword ptr [ebp + 0x30]
-    stateKernel_004499bc_00449a26:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_004499bc_00449a2a:
-        FADDP st(1), st(0)
-    stateKernel_004499bc_00449a2c:
-        FST dword ptr [ebp + 0x30]
-    stateKernel_004499bc_00449a2f:
-        FLD dword ptr [ebp + 0x2c]
-    stateKernel_004499bc_00449a32:
-        FCOMP dword ptr [strategyLiteral_008f9f20]
-    stateKernel_004499bc_00449a38:
-        FNSTSW ax
-    stateKernel_004499bc_00449a3a:
-        SAHF
-    stateKernel_004499bc_00449a3b:
-        JBE stateKernel_004499bc_00449a7c
-    stateKernel_004499bc_00449a3d:
-        FCOMP dword ptr [ebp + 0x20]
-    stateKernel_004499bc_00449a40:
-        FNSTSW ax
-    stateKernel_004499bc_00449a42:
-        SAHF
-    stateKernel_004499bc_00449a43:
-        JBE stateKernel_004499bc_00449a7e
-    stateKernel_004499bc_00449a45:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_004499bc_00449a48:
-        MOV edx, dword ptr [edx + 0x134]
-    stateKernel_004499bc_00449a4e:
-        XOR eax, eax
-    stateKernel_004499bc_00449a50:
-        MOV dword ptr [edx], eax
-    stateKernel_004499bc_00449a52:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_004499bc_00449a55:
-        MOV eax, dword ptr [eax + 0x134]
-    stateKernel_004499bc_00449a5b:
-        MOV dword ptr [eax + 4], 0x3f800000
-    stateKernel_004499bc_00449a62:
-        FLD dword ptr [ebp + 0x20]
-    stateKernel_004499bc_00449a65:
-        FADD dword ptr [ebp + 0x24]
-    stateKernel_004499bc_00449a68:
-        FCOMP dword ptr [ebp + 0x30]
-    stateKernel_004499bc_00449a6b:
-        FNSTSW ax
-    stateKernel_004499bc_00449a6d:
-        SAHF
-    stateKernel_004499bc_00449a6e:
-        JAE stateKernel_004499bc_00449a7e
-    stateKernel_004499bc_00449a70:
-        XOR eax, eax
-    stateKernel_004499bc_00449a72:
-        MOV dword ptr [ebp + 0x30], eax
-    stateKernel_004499bc_00449a75:
-        ADD esp, 0xc
-    stateKernel_004499bc_00449a78:
-        POP ebp
-    stateKernel_004499bc_00449a79:
-        RET 4
-    stateKernel_004499bc_00449a7c:
-        FSTP st(0)
-    stateKernel_004499bc_00449a7e:
-        ADD esp, 0xc
-    stateKernel_004499bc_00449a81:
-        POP ebp
-    stateKernel_004499bc_00449a82:
-        RET 4
-    stateKernel_004499bc_00449a85:
-        XOR eax, eax
-    stateKernel_004499bc_00449a87:
-        MOV dword ptr [ebp + 0x30], eax
-    stateKernel_004499bc_00449a8a:
-        MOV ecx, dword ptr [edx + 0x134]
-    stateKernel_004499bc_00449a90:
-        CALL ResetAIPathTracking
-    stateKernel_004499bc_00449a95:
-        ADD esp, 0xc
-    stateKernel_004499bc_00449a98:
-        POP ebp
-    stateKernel_004499bc_00449a99:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00449a9c(NativeAIStateStack*, void*) { //00449a9c
-    __asm {
-    stateKernel_00449a9c_00449a9c:
-        XOR eax, eax
-    stateKernel_00449a9c_00449a9e:
-        MOV dword ptr [ecx + 0x2c], eax
-    stateKernel_00449a9c_00449aa1:
-        MOV dword ptr [ecx + 0x30], eax
-    stateKernel_00449a9c_00449aa4:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00449aa8(NativeAIStateStack*, void*) { //00449aa8
-    __asm {
-    stateKernel_00449aa8_00449aa8:
-        FLD dword ptr [strategyLiteral_008f9f2c]
-    stateKernel_00449aa8_00449aae:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00449abc(NativeAIStateStack*, void*, float) { //00449abc
-    __asm {
-    stateKernel_00449abc_00449abc:
-        PUSH edi
-    stateKernel_00449abc_00449abd:
-        PUSH ebp
-    stateKernel_00449abc_00449abe:
-        SUB esp, 0xc
-    stateKernel_00449abc_00449ac1:
-        MOV ebp, ecx
-    stateKernel_00449abc_00449ac3:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449ac6:
-        MOV edi, dword ptr [eax + 0x154]
-    stateKernel_00449abc_00449acc:
-        TEST edi, edi
-    stateKernel_00449abc_00449ace:
-        JE stateKernel_00449abc_00449b70
-    stateKernel_00449abc_00449ad4:
-        MOV ecx, edi
-    stateKernel_00449abc_00449ad6:
-        CALL aiPlayerVehicle
-    stateKernel_00449abc_00449adb:
-        TEST eax, eax
-    stateKernel_00449abc_00449add:
-        JE stateKernel_00449abc_00449b83
-    stateKernel_00449abc_00449ae3:
-        MOV ecx, edi
-    stateKernel_00449abc_00449ae5:
-        CALL aiPlayerVehicle
-    stateKernel_00449abc_00449aea:
-        LEA edx, [esp]
-    stateKernel_00449abc_00449aed:
-        MOV ecx, eax
-    stateKernel_00449abc_00449aef:
-        PUSH edx
-    stateKernel_00449abc_00449af0:
-        CALL aiVehiclePosition
-    stateKernel_00449abc_00449af5:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449af8:
-        LEA eax, [esp]
-    stateKernel_00449abc_00449afb:
-        MOV ecx, dword ptr [edx + 0x134]
-    stateKernel_00449abc_00449b01:
-        PUSH eax
-    stateKernel_00449abc_00449b02:
-        CALL strategyTrackingPoint
-    stateKernel_00449abc_00449b07:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b0a:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_00449abc_00449b10:
-        PUSH 8
-    stateKernel_00449abc_00449b12:
-        CALL strategyZeroArgument
-    stateKernel_00449abc_00449b17:
-        MOV edi, eax
-    stateKernel_00449abc_00449b19:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b1c:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_00449abc_00449b22:
-        PUSH 9
-    stateKernel_00449abc_00449b24:
-        CALL strategyZeroArgument
-    stateKernel_00449abc_00449b29:
-        AND edi, 0xff
-    stateKernel_00449abc_00449b2f:
-        TEST edi, edi
-    stateKernel_00449abc_00449b31:
-        JE stateKernel_00449abc_00449b45
-    stateKernel_00449abc_00449b33:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b36:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_00449abc_00449b3c:
-        MOV dword ptr [edx + 0x2c], 8
-    stateKernel_00449abc_00449b43:
-        JMP stateKernel_00449abc_00449b5c
-    stateKernel_00449abc_00449b45:
-        MOVZX eax, al
-    stateKernel_00449abc_00449b48:
-        TEST eax, eax
-    stateKernel_00449abc_00449b4a:
-        JE stateKernel_00449abc_00449b5c
-    stateKernel_00449abc_00449b4c:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b4f:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_00449abc_00449b55:
-        MOV dword ptr [edx + 0x2c], 9
-    stateKernel_00449abc_00449b5c:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b5f:
-        MOV ebp, dword ptr [ebp + 0x24]
-    stateKernel_00449abc_00449b62:
-        MOV dword ptr [eax + 0x160], ebp
-    stateKernel_00449abc_00449b68:
-        ADD esp, 0xc
-    stateKernel_00449abc_00449b6b:
-        POP ebp
-    stateKernel_00449abc_00449b6c:
-        POP edi
-    stateKernel_00449abc_00449b6d:
-        RET 4
-    stateKernel_00449abc_00449b70:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_00449abc_00449b76:
-        CALL ResetAIPathTracking
-    stateKernel_00449abc_00449b7b:
-        ADD esp, 0xc
-    stateKernel_00449abc_00449b7e:
-        POP ebp
-    stateKernel_00449abc_00449b7f:
-        POP edi
-    stateKernel_00449abc_00449b80:
-        RET 4
-    stateKernel_00449abc_00449b83:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449abc_00449b86:
-        JMP stateKernel_00449abc_00449b70
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00449b88(NativeAIStateStack*, void*) { //00449b88
-    __asm {
-    stateKernel_00449b88_00449b88:
-        PUSH edi
-    stateKernel_00449b88_00449b89:
-        PUSH ebp
-    stateKernel_00449b88_00449b8a:
-        PUSH ebx
-    stateKernel_00449b88_00449b8b:
-        SUB esp, 0x38
-    stateKernel_00449b88_00449b8e:
-        MOV edi, ecx
-    stateKernel_00449b88_00449b90:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449b88_00449b93:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449b99:
-        FCOM dword ptr [edx + 0x160]
-    stateKernel_00449b88_00449b9f:
-        FNSTSW ax
-    stateKernel_00449b88_00449ba1:
-        SAHF
-    stateKernel_00449b88_00449ba2:
-        JB stateKernel_00449b88_00449d5d
-    stateKernel_00449b88_00449ba8:
-        MOV ecx, dword ptr [edx + 0x154]
-    stateKernel_00449b88_00449bae:
-        TEST ecx, ecx
-    stateKernel_00449b88_00449bb0:
-        JE stateKernel_00449b88_00449d84
-    stateKernel_00449b88_00449bb6:
-        FSTP st(0)
-    stateKernel_00449b88_00449bb8:
-        CALL aiPlayerVehicle
-    stateKernel_00449b88_00449bbd:
-        MOV ebp, eax
-    stateKernel_00449b88_00449bbf:
-        TEST ebp, ebp
-    stateKernel_00449b88_00449bc1:
-        JE stateKernel_00449b88_00449d8b
-    stateKernel_00449b88_00449bc7:
-        LEA edx, [esp + 0x28]
-    stateKernel_00449b88_00449bcb:
-        MOV ecx, ebp
-    stateKernel_00449b88_00449bcd:
-        PUSH edx
-    stateKernel_00449b88_00449bce:
-        CALL aiVehiclePosition
-    stateKernel_00449b88_00449bd3:
-        MOV ebx, dword ptr [edi + 4]
-    stateKernel_00449b88_00449bd6:
-        LEA edx, [esp + 0x1c]
-    stateKernel_00449b88_00449bda:
-        MOV ecx, dword ptr [ebx + 0xd0]
-    stateKernel_00449b88_00449be0:
-        PUSH edx
-    stateKernel_00449b88_00449be1:
-        CALL aiVehiclePosition
-    stateKernel_00449b88_00449be6:
-        FLD dword ptr [esp + 0x28]
-    stateKernel_00449b88_00449bea:
-        FSUB dword ptr [esp + 0x1c]
-    stateKernel_00449b88_00449bee:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00449b88_00449bf2:
-        FXCH st(1)
-    stateKernel_00449b88_00449bf4:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449bf6:
-        FXCH st(1)
-    stateKernel_00449b88_00449bf8:
-        FSUB dword ptr [esp + 0x20]
-    stateKernel_00449b88_00449bfc:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449bfe:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449c00:
-        FLD dword ptr [esp + 0x30]
-    stateKernel_00449b88_00449c04:
-        FSUB dword ptr [esp + 0x24]
-    stateKernel_00449b88_00449c08:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c0a:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449c0c:
-        FLD dword ptr [edi + 0x20]
-    stateKernel_00449b88_00449c0f:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c11:
-        FCOMPP
-    stateKernel_00449b88_00449c13:
-        FNSTSW ax
-    stateKernel_00449b88_00449c15:
-        SAHF
-    stateKernel_00449b88_00449c16:
-        JAE stateKernel_00449b88_00449c25
-    stateKernel_00449b88_00449c18:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449c1e:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449c21:
-        POP ebx
-    stateKernel_00449b88_00449c22:
-        POP ebp
-    stateKernel_00449b88_00449c23:
-        POP edi
-    stateKernel_00449b88_00449c24:
-        RET
-    stateKernel_00449b88_00449c25:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449b88_00449c28:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_00449b88_00449c2e:
-        FLD dword ptr [ecx + 0x168]
-    stateKernel_00449b88_00449c34:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c36:
-        FLD dword ptr [ecx + 0x16c]
-    stateKernel_00449b88_00449c3c:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c3e:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449c40:
-        FLD dword ptr [ecx + 0x170]
-    stateKernel_00449b88_00449c46:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c48:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449c4a:
-        PUSH edx
-        MOV edx, dword ptr [strategyCell9316bc]
-        FLD dword ptr [edx]
-        POP edx
-    stateKernel_00449b88_00449c50:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449c52:
-        FCOMPP
-    stateKernel_00449b88_00449c54:
-        FNSTSW ax
-    stateKernel_00449b88_00449c56:
-        SAHF
-    stateKernel_00449b88_00449c57:
-        JBE stateKernel_00449b88_00449c66
-    stateKernel_00449b88_00449c59:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449c5f:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449c62:
-        POP ebx
-    stateKernel_00449b88_00449c63:
-        POP ebp
-    stateKernel_00449b88_00449c64:
-        POP edi
-    stateKernel_00449b88_00449c65:
-        RET
-    stateKernel_00449b88_00449c66:
-        PUSH 8
-    stateKernel_00449b88_00449c68:
-        CALL strategyZeroArgument
-    stateKernel_00449b88_00449c6d:
-        MOV ebx, eax
-    stateKernel_00449b88_00449c6f:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449b88_00449c72:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_00449b88_00449c78:
-        PUSH 9
-    stateKernel_00449b88_00449c7a:
-        CALL strategyZeroArgument
-    stateKernel_00449b88_00449c7f:
-        MOVZX ebx, bl
-    stateKernel_00449b88_00449c82:
-        TEST ebx, ebx
-    stateKernel_00449b88_00449c84:
-        JNE stateKernel_00449b88_00449c9a
-    stateKernel_00449b88_00449c86:
-        MOVZX eax, al
-    stateKernel_00449b88_00449c89:
-        TEST eax, eax
-    stateKernel_00449b88_00449c8b:
-        JNE stateKernel_00449b88_00449c9a
-    stateKernel_00449b88_00449c8d:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449c93:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449c96:
-        POP ebx
-    stateKernel_00449b88_00449c97:
-        POP ebp
-    stateKernel_00449b88_00449c98:
-        POP edi
-    stateKernel_00449b88_00449c99:
-        RET
-    stateKernel_00449b88_00449c9a:
-        LEA edx, [esp + 0x10]
-    stateKernel_00449b88_00449c9e:
-        MOV ecx, ebp
-    stateKernel_00449b88_00449ca0:
-        PUSH edx
-    stateKernel_00449b88_00449ca1:
-        CALL aiVehiclePosition
-    stateKernel_00449b88_00449ca6:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449b88_00449ca9:
-        LEA eax, [esp + 4]
-    stateKernel_00449b88_00449cad:
-        MOV ecx, dword ptr [edx + 0xd0]
-    stateKernel_00449b88_00449cb3:
-        PUSH eax
-    stateKernel_00449b88_00449cb4:
-        CALL aiVehiclePosition
-    stateKernel_00449b88_00449cb9:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_00449b88_00449cbd:
-        FSUB dword ptr [esp + 4]
-    stateKernel_00449b88_00449cc1:
-        FST dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449cc5:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449cc7:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449b88_00449ccb:
-        FSUB dword ptr [esp + 8]
-    stateKernel_00449b88_00449ccf:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449b88_00449cd3:
-        FLD st(1)
-    stateKernel_00449b88_00449cd5:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449cd7:
-        FXCH st(1)
-    stateKernel_00449b88_00449cd9:
-        FSUB dword ptr [esp + 0xc]
-    stateKernel_00449b88_00449cdd:
-        FXCH st(1)
-    stateKernel_00449b88_00449cdf:
-        FADDP st(3), st(0)
-    stateKernel_00449b88_00449ce1:
-        FLD st(0)
-    stateKernel_00449b88_00449ce3:
-        FMUL st(0), st(0)
-    stateKernel_00449b88_00449ce5:
-        FADDP st(3), st(0)
-    stateKernel_00449b88_00449ce7:
-        FXCH st(2)
-    stateKernel_00449b88_00449ce9:
-        FSQRT
-    stateKernel_00449b88_00449ceb:
-        FCOM dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449cf1:
-        FNSTSW ax
-    stateKernel_00449b88_00449cf3:
-        SAHF
-    stateKernel_00449b88_00449cf4:
-        JE stateKernel_00449b88_00449d64
-    stateKernel_00449b88_00449cf6:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449cfa:
-        FDIV st(0), st(1)
-    stateKernel_00449b88_00449cfc:
-        FXCH st(1)
-    stateKernel_00449b88_00449cfe:
-        FDIV st(2), st(0)
-    stateKernel_00449b88_00449d00:
-        FXCH st(1)
-    stateKernel_00449b88_00449d02:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449d06:
-        FDIVP st(2), st(0)
-    stateKernel_00449b88_00449d08:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00449b88_00449d0b:
-        MOV edx, dword ptr [eax + 8]
-    stateKernel_00449b88_00449d0e:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449d12:
-        FMUL dword ptr [edx + 0x78]
-    stateKernel_00449b88_00449d15:
-        FXCH st(1)
-    stateKernel_00449b88_00449d17:
-        FMUL dword ptr [edx + 0x7c]
-    stateKernel_00449b88_00449d1a:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449d1c:
-        FXCH st(1)
-    stateKernel_00449b88_00449d1e:
-        FMUL dword ptr [edx + 0x80]
-    stateKernel_00449b88_00449d24:
-        FADDP st(1), st(0)
-    stateKernel_00449b88_00449d26:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449d2a:
-        FLD dword ptr [strategyLiteral_008f9f38]
-    stateKernel_00449b88_00449d30:
-        FSTP dword ptr [esp]
-    stateKernel_00449b88_00449d33:
-        CALL strategyCosFloat
-    stateKernel_00449b88_00449d38:
-        FLD dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449d3c:
-        FCOMPP
-    stateKernel_00449b88_00449d3e:
-        FNSTSW ax
-    stateKernel_00449b88_00449d40:
-        SAHF
-    stateKernel_00449b88_00449d41:
-        JAE stateKernel_00449b88_00449d50
-    stateKernel_00449b88_00449d43:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449d49:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449d4c:
-        POP ebx
-    stateKernel_00449b88_00449d4d:
-        POP ebp
-    stateKernel_00449b88_00449d4e:
-        POP edi
-    stateKernel_00449b88_00449d4f:
-        RET
-    stateKernel_00449b88_00449d50:
-        FLD dword ptr [strategyLiteral_008f9f3c]
-    stateKernel_00449b88_00449d56:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449d59:
-        POP ebx
-    stateKernel_00449b88_00449d5a:
-        POP ebp
-    stateKernel_00449b88_00449d5b:
-        POP edi
-    stateKernel_00449b88_00449d5c:
-        RET
-    stateKernel_00449b88_00449d5d:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449d60:
-        POP ebx
-    stateKernel_00449b88_00449d61:
-        POP ebp
-    stateKernel_00449b88_00449d62:
-        POP edi
-    stateKernel_00449b88_00449d63:
-        RET
-    stateKernel_00449b88_00449d64:
-        FSTP st(0)
-    stateKernel_00449b88_00449d66:
-        FSTP st(0)
-    stateKernel_00449b88_00449d68:
-        FSTP st(0)
-    stateKernel_00449b88_00449d6a:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449d70:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00449b88_00449d74:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449d7a:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449d80:
-        FXCH st(1)
-    stateKernel_00449b88_00449d82:
-        JMP stateKernel_00449b88_00449d08
-    stateKernel_00449b88_00449d84:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449d87:
-        POP ebx
-    stateKernel_00449b88_00449d88:
-        POP ebp
-    stateKernel_00449b88_00449d89:
-        POP edi
-    stateKernel_00449b88_00449d8a:
-        RET
-    stateKernel_00449b88_00449d8b:
-        FLD dword ptr [strategyLiteral_008f9f34]
-    stateKernel_00449b88_00449d91:
-        ADD esp, 0x38
-    stateKernel_00449b88_00449d94:
-        POP ebx
-    stateKernel_00449b88_00449d95:
-        POP ebp
-    stateKernel_00449b88_00449d96:
-        POP edi
-    stateKernel_00449b88_00449d97:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00449d98(NativeAIStateStack*, void*, float) { //00449d98
-    __asm {
-    stateKernel_00449d98_00449d98:
-        PUSH ebp
-    stateKernel_00449d98_00449d99:
-        SUB esp, 0xc
-    stateKernel_00449d98_00449d9c:
-        MOV ebp, ecx
-    stateKernel_00449d98_00449d9e:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00449d98_00449da1:
-        MOV eax, dword ptr [ecx + 8]
-    stateKernel_00449d98_00449da4:
-        LEA edx, [esp]
-    stateKernel_00449d98_00449da7:
-        FLD dword ptr [eax + 0x78]
-    stateKernel_00449d98_00449daa:
-        FLD dword ptr [eax + 0x7c]
-    stateKernel_00449d98_00449dad:
-        FLD dword ptr [eax + 0x80]
-    stateKernel_00449d98_00449db3:
-        FLD dword ptr [strategyLiteral_008f9f40]
-    stateKernel_00449d98_00449db9:
-        FMUL st(3), st(0)
-    stateKernel_00449d98_00449dbb:
-        FMUL st(2), st(0)
-    stateKernel_00449d98_00449dbd:
-        FMULP st(1), st(0)
-    stateKernel_00449d98_00449dbf:
-        FXCH st(2)
-    stateKernel_00449d98_00449dc1:
-        FADD dword ptr [eax + 0x84]
-    stateKernel_00449d98_00449dc7:
-        FXCH st(1)
-    stateKernel_00449d98_00449dc9:
-        FADD dword ptr [eax + 0x88]
-    stateKernel_00449d98_00449dcf:
-        FXCH st(2)
-    stateKernel_00449d98_00449dd1:
-        FADD dword ptr [eax + 0x8c]
-    stateKernel_00449d98_00449dd7:
-        FXCH st(1)
-    stateKernel_00449d98_00449dd9:
-        FSTP dword ptr [esp]
-    stateKernel_00449d98_00449ddc:
-        FXCH st(1)
-    stateKernel_00449d98_00449dde:
-        FSTP dword ptr [esp + 4]
-    stateKernel_00449d98_00449de2:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00449d98_00449de6:
-        PUSH edx
-    stateKernel_00449d98_00449de7:
-        MOV ecx, dword ptr [ecx + 0x134]
-    stateKernel_00449d98_00449ded:
-        CALL strategyTrackingPoint
-    stateKernel_00449d98_00449df2:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_00449d98_00449df5:
-        MOV ecx, dword ptr [eax + 0x138]
-    stateKernel_00449d98_00449dfb:
-        PUSH 0xa
-    stateKernel_00449d98_00449dfd:
-        CALL strategyClaimSharedFlag
-    stateKernel_00449d98_00449e02:
-        MOVZX eax, al
-    stateKernel_00449d98_00449e05:
-        TEST eax, eax
-    stateKernel_00449d98_00449e07:
-        JE stateKernel_00449d98_00449e25
-    stateKernel_00449d98_00449e09:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00449d98_00449e0c:
-        MOV eax, dword ptr [ebp + 0x20]
-    stateKernel_00449d98_00449e0f:
-        MOV dword ptr [edx + 0x15c], eax
-    stateKernel_00449d98_00449e15:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_00449d98_00449e18:
-        MOV ebp, dword ptr [ecx + 0x134]
-    stateKernel_00449d98_00449e1e:
-        MOV dword ptr [ebp + 0x2c], 0xa
-    stateKernel_00449d98_00449e25:
-        ADD esp, 0xc
-    stateKernel_00449d98_00449e28:
-        POP ebp
-    stateKernel_00449d98_00449e29:
-        RET 4
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00449e2c(NativeAIStateStack*, void*) { //00449e2c
-    __asm {
-    stateKernel_00449e2c_00449e2c:
-        PUSH edi
-    stateKernel_00449e2c_00449e2d:
-        PUSH esi
-    stateKernel_00449e2c_00449e2e:
-        PUSH ebp
-    stateKernel_00449e2c_00449e2f:
-        SUB esp, 0x198
-    stateKernel_00449e2c_00449e35:
-        MOV edi, ecx
-    stateKernel_00449e2c_00449e37:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449e2c_00449e3a:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_00449e40:
-        FCOM dword ptr [edx + 0x160]
-    stateKernel_00449e2c_00449e46:
-        FNSTSW ax
-    stateKernel_00449e2c_00449e48:
-        SAHF
-    stateKernel_00449e2c_00449e49:
-        JAE stateKernel_00449e2c_00449e55
-    stateKernel_00449e2c_00449e4b:
-        ADD esp, 0x198
-    stateKernel_00449e2c_00449e51:
-        POP ebp
-    stateKernel_00449e2c_00449e52:
-        POP esi
-    stateKernel_00449e2c_00449e53:
-        POP edi
-    stateKernel_00449e2c_00449e54:
-        RET
-    stateKernel_00449e2c_00449e55:
-        FSTP st(0)
-    stateKernel_00449e2c_00449e57:
-        PUSH 0xa
-    stateKernel_00449e2c_00449e59:
-        MOV ecx, dword ptr [edx + 0x138]
-    stateKernel_00449e2c_00449e5f:
-        CALL strategySharedFlagFree
-    stateKernel_00449e2c_00449e64:
-        MOVZX eax, al
-    stateKernel_00449e2c_00449e67:
-        TEST eax, eax
-    stateKernel_00449e2c_00449e69:
-        JNE stateKernel_00449e2c_00449e7b
-    stateKernel_00449e2c_00449e6b:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_00449e71:
-        ADD esp, 0x198
-    stateKernel_00449e2c_00449e77:
-        POP ebp
-    stateKernel_00449e2c_00449e78:
-        POP esi
-    stateKernel_00449e2c_00449e79:
-        POP edi
-    stateKernel_00449e2c_00449e7a:
-        RET
-    stateKernel_00449e2c_00449e7b:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00449e2c_00449e7e:
-        MOV ebp, dword ptr [eax + 0xd0]
-    stateKernel_00449e2c_00449e84:
-        MOV ecx, ebp
-    stateKernel_00449e2c_00449e86:
-        PUSH 0xa
-    stateKernel_00449e2c_00449e88:
-        CALL strategyZeroArgument
-    stateKernel_00449e2c_00449e8d:
-        MOVZX eax, al
-    stateKernel_00449e2c_00449e90:
-        TEST eax, eax
-    stateKernel_00449e2c_00449e92:
-        JNE stateKernel_00449e2c_00449ea4
-    stateKernel_00449e2c_00449e94:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_00449e9a:
-        ADD esp, 0x198
-    stateKernel_00449e2c_00449ea0:
-        POP ebp
-    stateKernel_00449e2c_00449ea1:
-        POP esi
-    stateKernel_00449e2c_00449ea2:
-        POP edi
-    stateKernel_00449e2c_00449ea3:
-        RET
-    stateKernel_00449e2c_00449ea4:
-        FLD dword ptr [ebp + 0x168]
-    stateKernel_00449e2c_00449eaa:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449eac:
-        FLD dword ptr [ebp + 0x16c]
-    stateKernel_00449e2c_00449eb2:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449eb4:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_00449eb6:
-        FLD dword ptr [ebp + 0x170]
-    stateKernel_00449e2c_00449ebc:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449ebe:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_00449ec0:
-        FCOMP dword ptr [strategyLiteral_008f9f48]
-    stateKernel_00449e2c_00449ec6:
-        FNSTSW ax
-    stateKernel_00449e2c_00449ec8:
-        SAHF
-    stateKernel_00449e2c_00449ec9:
-        JAE stateKernel_00449e2c_00449edb
-    stateKernel_00449e2c_00449ecb:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_00449ed1:
-        ADD esp, 0x198
-    stateKernel_00449e2c_00449ed7:
-        POP ebp
-    stateKernel_00449e2c_00449ed8:
-        POP esi
-    stateKernel_00449e2c_00449ed9:
-        POP edi
-    stateKernel_00449e2c_00449eda:
-        RET
-    stateKernel_00449e2c_00449edb:
-        XOR esi, esi
-    stateKernel_00449e2c_00449edd:
-        MOV edx, 0x7f7fffff
-    stateKernel_00449e2c_00449ee2:
-        MOV ebp, 0xff7fffff
-    stateKernel_00449e2c_00449ee7:
-        MOV dword ptr [esp + 0x5c], edx
-    stateKernel_00449e2c_00449eeb:
-        MOV dword ptr [esp + 0x60], edx
-    stateKernel_00449e2c_00449eef:
-        MOV dword ptr [esp + 0x64], edx
-    stateKernel_00449e2c_00449ef3:
-        MOV dword ptr [esp + 0xe8], 0x7f7fffff
-    stateKernel_00449e2c_00449efe:
-        MOV dword ptr [esp + 0xec], 0x7f7fffff
-    stateKernel_00449e2c_00449f09:
-        MOV dword ptr [esp + 0xf0], 0x7f7fffff
-    stateKernel_00449e2c_00449f14:
-        MOV dword ptr [esp + 0x50], ebp
-    stateKernel_00449e2c_00449f18:
-        MOV dword ptr [esp + 0x54], ebp
-    stateKernel_00449e2c_00449f1c:
-        MOV dword ptr [esp + 0x58], ebp
-    stateKernel_00449e2c_00449f20:
-        MOV dword ptr [esp + 0xf4], 0xff7fffff
-    stateKernel_00449e2c_00449f2b:
-        MOV dword ptr [esp + 0xf8], 0xff7fffff
-    stateKernel_00449e2c_00449f36:
-        MOV dword ptr [esp + 0xfc], 0xff7fffff
-    stateKernel_00449e2c_00449f41:
-        MOV dword ptr [esp + 0x44], edx
-    stateKernel_00449e2c_00449f45:
-        MOV dword ptr [esp + 0x48], edx
-    stateKernel_00449e2c_00449f49:
-        MOV dword ptr [esp + 0x4c], edx
-    stateKernel_00449e2c_00449f4d:
-        MOV dword ptr [esp + 0x180], 0x7f7fffff
-    stateKernel_00449e2c_00449f58:
-        MOV dword ptr [esp + 0x184], 0x7f7fffff
-    stateKernel_00449e2c_00449f63:
-        MOV dword ptr [esp + 0x188], 0x7f7fffff
-    stateKernel_00449e2c_00449f6e:
-        MOV dword ptr [esp + 0x38], ebp
-    stateKernel_00449e2c_00449f72:
-        MOV dword ptr [esp + 0x3c], ebp
-    stateKernel_00449e2c_00449f76:
-        MOV dword ptr [esp + 0x40], ebp
-    stateKernel_00449e2c_00449f7a:
-        MOV dword ptr [esp + 0x18c], 0xff7fffff
-    stateKernel_00449e2c_00449f85:
-        MOV dword ptr [esp + 0x190], 0xff7fffff
-    stateKernel_00449e2c_00449f90:
-        MOV dword ptr [esp + 0x194], 0xff7fffff
-    stateKernel_00449e2c_00449f9b:
-        MOV eax, dword ptr [edi + 4]
-    stateKernel_00449e2c_00449f9e:
-        MOV edx, dword ptr [eax + 8]
-    stateKernel_00449e2c_00449fa1:
-        FLD dword ptr [edx + 0x168]
-    stateKernel_00449e2c_00449fa7:
-        FLD st(0)
-    stateKernel_00449e2c_00449fa9:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449fab:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_00449e2c_00449fb1:
-        FLD st(0)
-    stateKernel_00449e2c_00449fb3:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449fb5:
-        FLD dword ptr [edx + 0x170]
-    stateKernel_00449e2c_00449fbb:
-        FXCH st(1)
-    stateKernel_00449e2c_00449fbd:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_00449fbf:
-        FLD st(0)
-    stateKernel_00449e2c_00449fc1:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_00449fc3:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_00449fc5:
-        FXCH st(2)
-    stateKernel_00449e2c_00449fc7:
-        FSQRT
-    stateKernel_00449e2c_00449fc9:
-        FCOM dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_00449fcf:
-        FNSTSW ax
-    stateKernel_00449e2c_00449fd1:
-        SAHF
-    stateKernel_00449e2c_00449fd2:
-        JE stateKernel_00449e2c_0044ad18
-    stateKernel_00449e2c_00449fd8:
-        FLD st(3)
-    stateKernel_00449e2c_00449fda:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_00449fdc:
-        FLD st(2)
-    stateKernel_00449e2c_00449fde:
-        FDIV st(0), st(2)
-    stateKernel_00449e2c_00449fe0:
-        FXCH st(2)
-    stateKernel_00449e2c_00449fe2:
-        FDIVR st(0), st(4)
-    stateKernel_00449e2c_00449fe4:
-        FLD dword ptr [strategyLiteral_008f9f54]
-    stateKernel_00449e2c_00449fea:
-        FMUL st(2), st(0)
-    stateKernel_00449e2c_00449fec:
-        FMUL st(3), st(0)
-    stateKernel_00449e2c_00449fee:
-        FMULP st(1), st(0)
-    stateKernel_00449e2c_00449ff0:
-        FXCH st(1)
-    stateKernel_00449e2c_00449ff2:
-        FADD dword ptr [edx + 0x180]
-    stateKernel_00449e2c_00449ff8:
-        FXCH st(2)
-    stateKernel_00449e2c_00449ffa:
-        FADD dword ptr [edx + 0x184]
-    stateKernel_00449e2c_0044a000:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a002:
-        FADD dword ptr [edx + 0x188]
-    stateKernel_00449e2c_0044a008:
-        FLD dword ptr [strategyLiteral_008f9f58]
-    stateKernel_00449e2c_0044a00e:
-        FMUL st(6), st(0)
-    stateKernel_00449e2c_0044a010:
-        FMUL st(4), st(0)
-    stateKernel_00449e2c_0044a012:
-        FMULP st(5), st(0)
-    stateKernel_00449e2c_0044a014:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a016:
-        FADD st(5), st(0)
-    stateKernel_00449e2c_0044a018:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a01a:
-        FADD st(3), st(0)
-    stateKernel_00449e2c_0044a01c:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a01e:
-        FADD st(4), st(0)
-    stateKernel_00449e2c_0044a020:
-        MOV edx, 0x41200000
-    stateKernel_00449e2c_0044a025:
-        FLD st(5)
-    stateKernel_00449e2c_0044a027:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a029:
-        FST dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a02d:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a02f:
-        FSUB st(5), st(0)
-    stateKernel_00449e2c_0044a031:
-        FLD st(4)
-    stateKernel_00449e2c_0044a033:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a035:
-        FST dword ptr [esp + 0x68]
-    stateKernel_00449e2c_0044a039:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a03b:
-        FSUB st(0), st(4)
-    stateKernel_00449e2c_0044a03d:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a03f:
-        FST dword ptr [esp + 0x6c]
-    stateKernel_00449e2c_0044a043:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a045:
-        FST dword ptr [esp + 0x70]
-    stateKernel_00449e2c_0044a049:
-        FXCH st(7)
-    stateKernel_00449e2c_0044a04b:
-        FST dword ptr [esp + 0x74]
-    stateKernel_00449e2c_0044a04f:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a051:
-        FST dword ptr [esp + 0x78]
-    stateKernel_00449e2c_0044a055:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a057:
-        FST dword ptr [esp + 0x7c]
-    stateKernel_00449e2c_0044a05b:
-        FSUB st(0), st(7)
-    stateKernel_00449e2c_0044a05d:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a05f:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a063:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a065:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a067:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a06b:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a06d:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a06f:
-        FST dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a073:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a075:
-        FADDP st(4), st(0)
-    stateKernel_00449e2c_0044a077:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a079:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a07b:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a07d:
-        FLD dword ptr [strategyLiteral_008f9f60]
-    stateKernel_00449e2c_0044a083:
-        FCOM st(3)
-    stateKernel_00449e2c_0044a085:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a087:
-        SAHF
-    stateKernel_00449e2c_0044a088:
-        JBE stateKernel_00449e2c_0044a08c
-    stateKernel_00449e2c_0044a08a:
-        FST st(3)
-    stateKernel_00449e2c_0044a08c:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a08e:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a090:
-        FST dword ptr [esp + 0xd4]
-    stateKernel_00449e2c_0044a097:
-        FSQRT
-    stateKernel_00449e2c_0044a099:
-        FST dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044a09d:
-        FST dword ptr [esp + 0xd0]
-    stateKernel_00449e2c_0044a0a4:
-        FCOMP dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044a0aa:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a0ac:
-        SAHF
-    stateKernel_00449e2c_0044a0ad:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a0b1:
-        JE stateKernel_00449e2c_0044acd8
-    stateKernel_00449e2c_0044a0b7:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044a0bb:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a0bf:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a0c1:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a0c5:
-        FSTP dword ptr [esp + 0x80]
-    stateKernel_00449e2c_0044a0cc:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a0d0:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a0d2:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a0d6:
-        FSTP dword ptr [esp + 0x84]
-    stateKernel_00449e2c_0044a0dd:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a0e1:
-        FDIVRP st(1), st(0)
-    stateKernel_00449e2c_0044a0e3:
-        FST dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a0e7:
-        FSTP dword ptr [esp + 0x88]
-    stateKernel_00449e2c_0044a0ee:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a0f0:
-        FSTP dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044a0f4:
-        FSTP dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a0f8:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a0fc:
-        FLD st(0)
-    stateKernel_00449e2c_0044a0fe:
-        FCHS
-    stateKernel_00449e2c_0044a100:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a104:
-        FCHS
-    stateKernel_00449e2c_0044a106:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a108:
-        FMUL st(0), st(5)
-    stateKernel_00449e2c_0044a10a:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a10e:
-        FCHS
-    stateKernel_00449e2c_0044a110:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a112:
-        FMUL st(0), st(4)
-    stateKernel_00449e2c_0044a114:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a116:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a118:
-        FMUL st(0), st(6)
-    stateKernel_00449e2c_0044a11a:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a11c:
-        FSTP dword ptr [esp + 0xd8]
-    stateKernel_00449e2c_0044a123:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044a125:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044a129:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a12d:
-        FMUL st(0), st(1)
-    stateKernel_00449e2c_0044a12f:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a131:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a135:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a139:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a13b:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a13d:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a13f:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a141:
-        FSTP dword ptr [esp + 0xdc]
-    stateKernel_00449e2c_0044a148:
-        MOV dword ptr [esp + 0xc8], edx
-    stateKernel_00449e2c_0044a14f:
-        MOV dword ptr [esp + 0xcc], 0x42c80000
-    stateKernel_00449e2c_0044a15a:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a15c:
-        FSTP dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044a163:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a165:
-        FSTP dword ptr [esp + 0x90]
-    stateKernel_00449e2c_0044a16c:
-        MOV edx, dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044a173:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a175:
-        FSTP dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044a17c:
-        MOV dword ptr [esp + 0xf4], edx
-    stateKernel_00449e2c_0044a183:
-        MOV ebp, dword ptr [esp + 0x90]
-    stateKernel_00449e2c_0044a18a:
-        MOV dword ptr [esp + 0xf8], ebp
-    stateKernel_00449e2c_0044a191:
-        MOV eax, dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044a198:
-        MOV dword ptr [esp + 0xfc], eax
-    stateKernel_00449e2c_0044a19f:
-        MOV dword ptr [esp + 0xe8], edx
-    stateKernel_00449e2c_0044a1a6:
-        MOV dword ptr [esp + 0xec], ebp
-    stateKernel_00449e2c_0044a1ad:
-        MOV dword ptr [esp + 0xf0], eax
-    stateKernel_00449e2c_0044a1b4:
-        FST dword ptr [esp + 0x98]
-    stateKernel_00449e2c_0044a1bb:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a1bd:
-        FST dword ptr [esp + 0x9c]
-    stateKernel_00449e2c_0044a1c4:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a1c6:
-        FST dword ptr [esp + 0xa0]
-    stateKernel_00449e2c_0044a1cd:
-        FLD dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044a1d4:
-        FSUBR st(0), st(2)
-    stateKernel_00449e2c_0044a1d6:
-        FLD st(0)
-    stateKernel_00449e2c_0044a1d8:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a1da:
-        FSUB dword ptr [esp + 0x90]
-    stateKernel_00449e2c_0044a1e1:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a1e3:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a1e5:
-        FLD st(4)
-    stateKernel_00449e2c_0044a1e7:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a1e9:
-        FSUB dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044a1f0:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a1f2:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a1f4:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a1f6:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a1f8:
-        FST dword ptr [esp + 0xa4]
-    stateKernel_00449e2c_0044a1ff:
-        FLD st(2)
-    stateKernel_00449e2c_0044a201:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a203:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a205:
-        FST dword ptr [esp + 0xa8]
-    stateKernel_00449e2c_0044a20c:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a20e:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a210:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a212:
-        FST dword ptr [esp + 0xac]
-    stateKernel_00449e2c_0044a219:
-        FLD dword ptr [strategyLiteral_008f9f60]
-    stateKernel_00449e2c_0044a21f:
-        FCOM st(2)
-    stateKernel_00449e2c_0044a221:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a223:
-        SAHF
-    stateKernel_00449e2c_0044a224:
-        JBE stateKernel_00449e2c_0044a228
-    stateKernel_00449e2c_0044a226:
-        FST st(2)
-    stateKernel_00449e2c_0044a228:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a22a:
-        FLD st(1)
-    stateKernel_00449e2c_0044a22c:
-        FSQRT
-    stateKernel_00449e2c_0044a22e:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a230:
-        FST dword ptr [esp + 0xd4]
-    stateKernel_00449e2c_0044a237:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a239:
-        FST dword ptr [esp + 0xd0]
-    stateKernel_00449e2c_0044a240:
-        FCOM dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044a246:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a248:
-        SAHF
-    stateKernel_00449e2c_0044a249:
-        JE stateKernel_00449e2c_0044acb4
-    stateKernel_00449e2c_0044a24f:
-        FLD st(3)
-    stateKernel_00449e2c_0044a251:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a253:
-        FLD st(6)
-    stateKernel_00449e2c_0044a255:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a257:
-        FSTP dword ptr [esp + 0xb0]
-    stateKernel_00449e2c_0044a25e:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a260:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a262:
-        FDIVR st(0), st(2)
-    stateKernel_00449e2c_0044a264:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a266:
-        FSTP dword ptr [esp + 0xb4]
-    stateKernel_00449e2c_0044a26d:
-        FSTP dword ptr [esp + 0xb8]
-    stateKernel_00449e2c_0044a274:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a276:
-        FDIV st(2), st(0)
-    stateKernel_00449e2c_0044a278:
-        FDIV st(4), st(0)
-    stateKernel_00449e2c_0044a27a:
-        FDIVP st(1), st(0)
-    stateKernel_00449e2c_0044a27c:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a27e:
-        FSTP dword ptr [esp + 0xbc]
-    stateKernel_00449e2c_0044a285:
-        XOR ebp, ebp
-    stateKernel_00449e2c_0044a287:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a289:
-        FSTP dword ptr [esp + 0xc0]
-    stateKernel_00449e2c_0044a290:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a292:
-        FSTP dword ptr [esp + 0xc4]
-    stateKernel_00449e2c_0044a299:
-        FLD dword ptr [esp + 0xe8]
-    stateKernel_00449e2c_0044a2a0:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a2a2:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a2a4:
-        SAHF
-    stateKernel_00449e2c_0044a2a5:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a2a7:
-        JBE stateKernel_00449e2c_0044a2ab
-    stateKernel_00449e2c_0044a2a9:
-        FST st(1)
-    stateKernel_00449e2c_0044a2ab:
-        FLD dword ptr [esp + 0xf4]
-    stateKernel_00449e2c_0044a2b2:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a2b4:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a2b6:
-        SAHF
-    stateKernel_00449e2c_0044a2b7:
-        JB stateKernel_00449e2c_0044a2bb
-    stateKernel_00449e2c_0044a2b9:
-        FST st(1)
-    stateKernel_00449e2c_0044a2bb:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a2bd:
-        FST dword ptr [esp + 0xf4]
-    stateKernel_00449e2c_0044a2c4:
-        FLD dword ptr [esp + 0x9c]
-    stateKernel_00449e2c_0044a2cb:
-        FLD dword ptr [esp + 0xec]
-    stateKernel_00449e2c_0044a2d2:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a2d4:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a2d6:
-        SAHF
-    stateKernel_00449e2c_0044a2d7:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a2d9:
-        JBE stateKernel_00449e2c_0044a2dd
-    stateKernel_00449e2c_0044a2db:
-        FST st(1)
-    stateKernel_00449e2c_0044a2dd:
-        FLD dword ptr [esp + 0xf8]
-    stateKernel_00449e2c_0044a2e4:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a2e6:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a2e8:
-        SAHF
-    stateKernel_00449e2c_0044a2e9:
-        JB stateKernel_00449e2c_0044a2ed
-    stateKernel_00449e2c_0044a2eb:
-        FST st(1)
-    stateKernel_00449e2c_0044a2ed:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a2ef:
-        FST dword ptr [esp + 0xf8]
-    stateKernel_00449e2c_0044a2f6:
-        FLD dword ptr [esp + 0xa0]
-    stateKernel_00449e2c_0044a2fd:
-        FLD dword ptr [esp + 0xf0]
-    stateKernel_00449e2c_0044a304:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a306:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a308:
-        SAHF
-    stateKernel_00449e2c_0044a309:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a30b:
-        JBE stateKernel_00449e2c_0044a30f
-    stateKernel_00449e2c_0044a30d:
-        FST st(1)
-    stateKernel_00449e2c_0044a30f:
-        FLD dword ptr [esp + 0xfc]
-    stateKernel_00449e2c_0044a316:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a318:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a31a:
-        SAHF
-    stateKernel_00449e2c_0044a31b:
-        JB stateKernel_00449e2c_0044a31f
-    stateKernel_00449e2c_0044a31d:
-        FST st(1)
-    stateKernel_00449e2c_0044a31f:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a321:
-        FST dword ptr [esp + 0xfc]
-    stateKernel_00449e2c_0044a328:
-        FLD dword ptr [esp + 0xc8]
-    stateKernel_00449e2c_0044a32f:
-        FSUB st(6), st(0)
-    stateKernel_00449e2c_0044a331:
-        FSUB st(4), st(0)
-    stateKernel_00449e2c_0044a333:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a335:
-        FSTP dword ptr [esp + 0xe8]
-    stateKernel_00449e2c_0044a33c:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a33e:
-        FSUBP st(1), st(0)
-    stateKernel_00449e2c_0044a340:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a342:
-        FSTP dword ptr [esp + 0xec]
-    stateKernel_00449e2c_0044a349:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a34b:
-        FSTP dword ptr [esp + 0xf0]
-    stateKernel_00449e2c_0044a352:
-        FLD dword ptr [esp + 0xc8]
-    stateKernel_00449e2c_0044a359:
-        FADD st(2), st(0)
-    stateKernel_00449e2c_0044a35b:
-        FADD st(1), st(0)
-    stateKernel_00449e2c_0044a35d:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a35f:
-        FSTP dword ptr [esp + 0xf4]
-    stateKernel_00449e2c_0044a366:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a368:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a36a:
-        FSTP dword ptr [esp + 0xf8]
-    stateKernel_00449e2c_0044a371:
-        FSTP dword ptr [esp + 0xfc]
-    stateKernel_00449e2c_0044a378:
-        FLD dword ptr [esp + 0xb0]
-    stateKernel_00449e2c_0044a37f:
-        FLD st(0)
-    stateKernel_00449e2c_0044a381:
-        FCHS
-    stateKernel_00449e2c_0044a383:
-        FLD dword ptr [esp + 0xb4]
-    stateKernel_00449e2c_0044a38a:
-        FLD st(0)
-    stateKernel_00449e2c_0044a38c:
-        FCHS
-    stateKernel_00449e2c_0044a38e:
-        FLD dword ptr [esp + 0xb8]
-    stateKernel_00449e2c_0044a395:
-        FLD st(0)
-    stateKernel_00449e2c_0044a397:
-        FCHS
-    stateKernel_00449e2c_0044a399:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a39b:
-        FMUL dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044a3a2:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a3a4:
-        FMUL dword ptr [esp + 0x90]
-    stateKernel_00449e2c_0044a3ab:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a3ad:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a3af:
-        FMUL dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044a3b6:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a3b8:
-        FSTP dword ptr [esp + 0xe0]
-    stateKernel_00449e2c_0044a3bf:
-        FLD dword ptr [esp + 0x98]
-    stateKernel_00449e2c_0044a3c6:
-        FMULP st(3), st(0)
-    stateKernel_00449e2c_0044a3c8:
-        FLD dword ptr [esp + 0x9c]
-    stateKernel_00449e2c_0044a3cf:
-        FMULP st(1), st(0)
-    stateKernel_00449e2c_0044a3d1:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a3d3:
-        FLD dword ptr [esp + 0xa0]
-    stateKernel_00449e2c_0044a3da:
-        FMULP st(1), st(0)
-    stateKernel_00449e2c_0044a3dc:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a3de:
-        FSTP dword ptr [esp + 0xe4]
-    stateKernel_00449e2c_0044a3e5:
-        CALL aiActivePlayerCount
-    stateKernel_00449e2c_0044a3ea:
-        TEST eax, eax
-    stateKernel_00449e2c_0044a3ec:
-        JLE stateKernel_00449e2c_0044ac14
-    stateKernel_00449e2c_0044a3f2:
-        MOV dword ptr [esp], ebx
-    stateKernel_00449e2c_0044a3f5:
-        MOV ecx, ebp
-    stateKernel_00449e2c_0044a3f7:
-        CALL aiActivePlayer
-    stateKernel_00449e2c_0044a3fc:
-        MOV ebx, eax
-    stateKernel_00449e2c_0044a3fe:
-        TEST ebx, ebx
-    stateKernel_00449e2c_0044a400:
-        JE stateKernel_00449e2c_0044ac03
-    stateKernel_00449e2c_0044a406:
-        MOV ecx, ebx
-    stateKernel_00449e2c_0044a408:
-        CALL aiPlayerVehicle
-    stateKernel_00449e2c_0044a40d:
-        TEST eax, eax
-    stateKernel_00449e2c_0044a40f:
-        JE stateKernel_00449e2c_0044ac03
-    stateKernel_00449e2c_0044a415:
-        MOV ecx, ebx
-    stateKernel_00449e2c_0044a417:
-        CALL aiPlayerVehicle
-    stateKernel_00449e2c_0044a41c:
-        MOV edx, dword ptr [edi + 4]
-    stateKernel_00449e2c_0044a41f:
-        CMP eax, dword ptr [edx + 0xd0]
-    stateKernel_00449e2c_0044a425:
-        JE stateKernel_00449e2c_0044ac03
-    stateKernel_00449e2c_0044a42b:
-        MOV ecx, ebx
-    stateKernel_00449e2c_0044a42d:
-        CALL aiPlayerVehicle
-    stateKernel_00449e2c_0044a432:
-        MOV ecx, eax
-    stateKernel_00449e2c_0044a434:
-        FLD dword ptr [strategyLiteral_008f9f64]
-    stateKernel_00449e2c_0044a43a:
-        MOV edx, dword ptr [ecx + 0x180]
-    stateKernel_00449e2c_0044a440:
-        FLD dword ptr [ecx + 0x168]
-    stateKernel_00449e2c_0044a446:
-        FMUL st(0), st(1)
-    stateKernel_00449e2c_0044a448:
-        FLD dword ptr [ecx + 0x16c]
-    stateKernel_00449e2c_0044a44e:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044a450:
-        FLD dword ptr [ecx + 0x170]
-    stateKernel_00449e2c_0044a456:
-        FMULP st(3), st(0)
-    stateKernel_00449e2c_0044a458:
-        FLD dword ptr [ecx + 0x180]
-    stateKernel_00449e2c_0044a45e:
-        FADD st(2), st(0)
-    stateKernel_00449e2c_0044a460:
-        FST dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a464:
-        FSUBR st(0), st(2)
-    stateKernel_00449e2c_0044a466:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a468:
-        FADD dword ptr [ecx + 0x184]
-    stateKernel_00449e2c_0044a46e:
-        FST dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a472:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a474:
-        FADD dword ptr [ecx + 0x188]
-    stateKernel_00449e2c_0044a47a:
-        MOV dword ptr [esp + 0x100], edx
-    stateKernel_00449e2c_0044a481:
-        FLD dword ptr [ecx + 0x184]
-    stateKernel_00449e2c_0044a487:
-        MOV ebx, dword ptr [ecx + 0x184]
-    stateKernel_00449e2c_0044a48d:
-        FST dword ptr [esp + 8]
-    stateKernel_00449e2c_0044a491:
-        FSUBR st(0), st(4)
-    stateKernel_00449e2c_0044a493:
-        MOV dword ptr [esp + 0x104], ebx
-    stateKernel_00449e2c_0044a49a:
-        MOV edx, dword ptr [ecx + 0x188]
-    stateKernel_00449e2c_0044a4a0:
-        FLD st(0)
-    stateKernel_00449e2c_0044a4a2:
-        FLD dword ptr [ecx + 0x188]
-    stateKernel_00449e2c_0044a4a8:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a4aa:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a4ac:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a4ae:
-        FST dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044a4b2:
-        FSUBR st(0), st(3)
-    stateKernel_00449e2c_0044a4b4:
-        MOV dword ptr [esp + 0x108], edx
-    stateKernel_00449e2c_0044a4bb:
-        MOV edx, 0x41200000
-    stateKernel_00449e2c_0044a4c0:
-        FLD st(0)
-    stateKernel_00449e2c_0044a4c2:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a4c4:
-        FST dword ptr [esp + 0x10c]
-    stateKernel_00449e2c_0044a4cb:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a4cd:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a4cf:
-        FXCH st(7)
-    stateKernel_00449e2c_0044a4d1:
-        FSTP dword ptr [esp + 0x110]
-    stateKernel_00449e2c_0044a4d8:
-        FLD st(4)
-    stateKernel_00449e2c_0044a4da:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a4dc:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a4de:
-        FST dword ptr [esp + 0x114]
-    stateKernel_00449e2c_0044a4e5:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a4e7:
-        FADDP st(4), st(0)
-    stateKernel_00449e2c_0044a4e9:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a4eb:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a4ed:
-        MOV dword ptr [esp + 0x160], edx
-    stateKernel_00449e2c_0044a4f4:
-        MOV dword ptr [esp + 0x164], 0x42c80000
-    stateKernel_00449e2c_0044a4ff:
-        FLD dword ptr [strategyLiteral_008f9f60]
-    stateKernel_00449e2c_0044a505:
-        FCOM st(3)
-    stateKernel_00449e2c_0044a507:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a509:
-        SAHF
-    stateKernel_00449e2c_0044a50a:
-        JBE stateKernel_00449e2c_0044a50e
-    stateKernel_00449e2c_0044a50c:
-        FST st(3)
-    stateKernel_00449e2c_0044a50e:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a510:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a512:
-        FST dword ptr [esp + 0x16c]
-    stateKernel_00449e2c_0044a519:
-        FSQRT
-    stateKernel_00449e2c_0044a51b:
-        FST dword ptr [esp + 0x168]
-    stateKernel_00449e2c_0044a522:
-        FCOM dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044a528:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a52a:
-        SAHF
-    stateKernel_00449e2c_0044a52b:
-        JE stateKernel_00449e2c_0044ac77
-    stateKernel_00449e2c_0044a531:
-        FDIV st(3), st(0)
-    stateKernel_00449e2c_0044a533:
-        FDIV st(1), st(0)
-    stateKernel_00449e2c_0044a535:
-        FDIVP st(5), st(0)
-    stateKernel_00449e2c_0044a537:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a539:
-        FST dword ptr [esp + 0x118]
-    stateKernel_00449e2c_0044a540:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a542:
-        FST dword ptr [esp + 0x11c]
-    stateKernel_00449e2c_0044a549:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a54b:
-        FST dword ptr [esp + 0x120]
-    stateKernel_00449e2c_0044a552:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a554:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a556:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a558:
-        FLD st(2)
-    stateKernel_00449e2c_0044a55a:
-        FCHS
-    stateKernel_00449e2c_0044a55c:
-        FLD st(2)
-    stateKernel_00449e2c_0044a55e:
-        FCHS
-    stateKernel_00449e2c_0044a560:
-        FLD st(2)
-    stateKernel_00449e2c_0044a562:
-        FCHS
-    stateKernel_00449e2c_0044a564:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a566:
-        FMUL dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a56a:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a56c:
-        FMULP st(5), st(0)
-    stateKernel_00449e2c_0044a56e:
-        FXCH st(6)
-    stateKernel_00449e2c_0044a570:
-        FMULP st(2), st(0)
-    stateKernel_00449e2c_0044a572:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a574:
-        FMUL dword ptr [esp + 8]
-    stateKernel_00449e2c_0044a578:
-        FADDP st(4), st(0)
-    stateKernel_00449e2c_0044a57a:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a57c:
-        FMUL dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044a580:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a582:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a584:
-        FSTP dword ptr [esp + 0x170]
-    stateKernel_00449e2c_0044a58b:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a58d:
-        FMUL dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a591:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a593:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a595:
-        FSTP dword ptr [esp + 0x174]
-    stateKernel_00449e2c_0044a59c:
-        FLD dword ptr [ecx + 0x168]
-    stateKernel_00449e2c_0044a5a2:
-        FLD dword ptr [strategyLiteral_008f9f64]
-    stateKernel_00449e2c_0044a5a8:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a5aa:
-        FLD dword ptr [ecx + 0x16c]
-    stateKernel_00449e2c_0044a5b0:
-        FMUL st(0), st(1)
-    stateKernel_00449e2c_0044a5b2:
-        FLD dword ptr [ecx + 0x170]
-    stateKernel_00449e2c_0044a5b8:
-        FMULP st(2), st(0)
-    stateKernel_00449e2c_0044a5ba:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a5bc:
-        FADD dword ptr [ecx + 0x180]
-    stateKernel_00449e2c_0044a5c2:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a5c4:
-        FADD dword ptr [ecx + 0x184]
-    stateKernel_00449e2c_0044a5ca:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a5cc:
-        FADD dword ptr [ecx + 0x188]
-    stateKernel_00449e2c_0044a5d2:
-        MOV dword ptr [esp + 0x160], edx
-    stateKernel_00449e2c_0044a5d9:
-        MOV dword ptr [esp + 0x164], 0x42c80000
-    stateKernel_00449e2c_0044a5e4:
-        MOV edx, dword ptr [ecx + 0x180]
-    stateKernel_00449e2c_0044a5ea:
-        MOV dword ptr [esp + 0x124], edx
-    stateKernel_00449e2c_0044a5f1:
-        MOV ebx, dword ptr [ecx + 0x184]
-    stateKernel_00449e2c_0044a5f7:
-        MOV dword ptr [esp + 0x128], ebx
-    stateKernel_00449e2c_0044a5fe:
-        MOV eax, dword ptr [ecx + 0x188]
-    stateKernel_00449e2c_0044a604:
-        MOV dword ptr [esp + 0x12c], eax
-    stateKernel_00449e2c_0044a60b:
-        MOV dword ptr [esp + 0x18c], edx
-    stateKernel_00449e2c_0044a612:
-        MOV eax, dword ptr [esp + 0x128]
-    stateKernel_00449e2c_0044a619:
-        MOV dword ptr [esp + 0x190], eax
-    stateKernel_00449e2c_0044a620:
-        MOV ebx, dword ptr [esp + 0x12c]
-    stateKernel_00449e2c_0044a627:
-        MOV dword ptr [esp + 0x194], ebx
-    stateKernel_00449e2c_0044a62e:
-        MOV dword ptr [esp + 0x180], edx
-    stateKernel_00449e2c_0044a635:
-        MOV dword ptr [esp + 0x184], eax
-    stateKernel_00449e2c_0044a63c:
-        MOV dword ptr [esp + 0x188], ebx
-    stateKernel_00449e2c_0044a643:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a645:
-        FST dword ptr [esp + 0x130]
-    stateKernel_00449e2c_0044a64c:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a64e:
-        FST dword ptr [esp + 0x134]
-    stateKernel_00449e2c_0044a655:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a657:
-        FST dword ptr [esp + 0x138]
-    stateKernel_00449e2c_0044a65e:
-        FLD dword ptr [esp + 0x124]
-    stateKernel_00449e2c_0044a665:
-        FSUBR st(0), st(2)
-    stateKernel_00449e2c_0044a667:
-        FLD st(0)
-    stateKernel_00449e2c_0044a669:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a66b:
-        FSUB dword ptr [esp + 0x128]
-    stateKernel_00449e2c_0044a672:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a674:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a676:
-        FLD st(4)
-    stateKernel_00449e2c_0044a678:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a67a:
-        FSUB dword ptr [esp + 0x12c]
-    stateKernel_00449e2c_0044a681:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a683:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a685:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a687:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a689:
-        FST dword ptr [esp + 0x13c]
-    stateKernel_00449e2c_0044a690:
-        FLD st(2)
-    stateKernel_00449e2c_0044a692:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a694:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a696:
-        FST dword ptr [esp + 0x140]
-    stateKernel_00449e2c_0044a69d:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a69f:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a6a1:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a6a3:
-        FST dword ptr [esp + 0x144]
-    stateKernel_00449e2c_0044a6aa:
-        FLD dword ptr [strategyLiteral_008f9f60]
-    stateKernel_00449e2c_0044a6b0:
-        FCOM st(2)
-    stateKernel_00449e2c_0044a6b2:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a6b4:
-        SAHF
-    stateKernel_00449e2c_0044a6b5:
-        JBE stateKernel_00449e2c_0044a6b9
-    stateKernel_00449e2c_0044a6b7:
-        FST st(2)
-    stateKernel_00449e2c_0044a6b9:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a6bb:
-        FLD st(1)
-    stateKernel_00449e2c_0044a6bd:
-        FSQRT
-    stateKernel_00449e2c_0044a6bf:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a6c1:
-        FST dword ptr [esp + 0x16c]
-    stateKernel_00449e2c_0044a6c8:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a6ca:
-        FST dword ptr [esp + 0x168]
-    stateKernel_00449e2c_0044a6d1:
-        FCOM dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044a6d7:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a6d9:
-        SAHF
-    stateKernel_00449e2c_0044a6da:
-        JE stateKernel_00449e2c_0044ac52
-    stateKernel_00449e2c_0044a6e0:
-        FLD st(3)
-    stateKernel_00449e2c_0044a6e2:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a6e4:
-        FLD st(6)
-    stateKernel_00449e2c_0044a6e6:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a6e8:
-        FSTP dword ptr [esp + 0x148]
-    stateKernel_00449e2c_0044a6ef:
-        FDIV st(0), st(1)
-    stateKernel_00449e2c_0044a6f1:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a6f3:
-        FDIVR st(0), st(2)
-    stateKernel_00449e2c_0044a6f5:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a6f7:
-        FSTP dword ptr [esp + 0x14c]
-    stateKernel_00449e2c_0044a6fe:
-        FSTP dword ptr [esp + 0x150]
-    stateKernel_00449e2c_0044a705:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a707:
-        FDIV st(2), st(0)
-    stateKernel_00449e2c_0044a709:
-        FDIV st(4), st(0)
-    stateKernel_00449e2c_0044a70b:
-        FDIVP st(1), st(0)
-    stateKernel_00449e2c_0044a70d:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a70f:
-        FSTP dword ptr [esp + 0x154]
-    stateKernel_00449e2c_0044a716:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a718:
-        FSTP dword ptr [esp + 0x158]
-    stateKernel_00449e2c_0044a71f:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a721:
-        FSTP dword ptr [esp + 0x15c]
-    stateKernel_00449e2c_0044a728:
-        FLD dword ptr [esp + 0x180]
-    stateKernel_00449e2c_0044a72f:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a731:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a733:
-        SAHF
-    stateKernel_00449e2c_0044a734:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a736:
-        JBE stateKernel_00449e2c_0044a73a
-    stateKernel_00449e2c_0044a738:
-        FST st(1)
-    stateKernel_00449e2c_0044a73a:
-        FLD dword ptr [esp + 0x18c]
-    stateKernel_00449e2c_0044a741:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a743:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a745:
-        SAHF
-    stateKernel_00449e2c_0044a746:
-        JB stateKernel_00449e2c_0044a74a
-    stateKernel_00449e2c_0044a748:
-        FST st(1)
-    stateKernel_00449e2c_0044a74a:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a74c:
-        FST dword ptr [esp + 0x18c]
-    stateKernel_00449e2c_0044a753:
-        FLD dword ptr [esp + 0x134]
-    stateKernel_00449e2c_0044a75a:
-        FLD dword ptr [esp + 0x184]
-    stateKernel_00449e2c_0044a761:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a763:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a765:
-        SAHF
-    stateKernel_00449e2c_0044a766:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a768:
-        JBE stateKernel_00449e2c_0044a76c
-    stateKernel_00449e2c_0044a76a:
-        FST st(1)
-    stateKernel_00449e2c_0044a76c:
-        FLD dword ptr [esp + 0x190]
-    stateKernel_00449e2c_0044a773:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a775:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a777:
-        SAHF
-    stateKernel_00449e2c_0044a778:
-        JB stateKernel_00449e2c_0044a77c
-    stateKernel_00449e2c_0044a77a:
-        FST st(1)
-    stateKernel_00449e2c_0044a77c:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a77e:
-        FST dword ptr [esp + 0x190]
-    stateKernel_00449e2c_0044a785:
-        FLD dword ptr [esp + 0x138]
-    stateKernel_00449e2c_0044a78c:
-        FLD dword ptr [esp + 0x188]
-    stateKernel_00449e2c_0044a793:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a795:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a797:
-        SAHF
-    stateKernel_00449e2c_0044a798:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a79a:
-        JBE stateKernel_00449e2c_0044a79e
-    stateKernel_00449e2c_0044a79c:
-        FST st(1)
-    stateKernel_00449e2c_0044a79e:
-        FLD dword ptr [esp + 0x194]
-    stateKernel_00449e2c_0044a7a5:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a7a7:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a7a9:
-        SAHF
-    stateKernel_00449e2c_0044a7aa:
-        JB stateKernel_00449e2c_0044a7ae
-    stateKernel_00449e2c_0044a7ac:
-        FST st(1)
-    stateKernel_00449e2c_0044a7ae:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a7b0:
-        FST dword ptr [esp + 0x194]
-    stateKernel_00449e2c_0044a7b7:
-        FXCH st(5)
-    stateKernel_00449e2c_0044a7b9:
-        FSUB dword ptr [esp + 0x160]
-    stateKernel_00449e2c_0044a7c0:
-        FST dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044a7c4:
-        FSTP dword ptr [esp + 0x180]
-    stateKernel_00449e2c_0044a7cb:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a7cd:
-        FSUB dword ptr [esp + 0x160]
-    stateKernel_00449e2c_0044a7d4:
-        FSTP dword ptr [esp + 0x184]
-    stateKernel_00449e2c_0044a7db:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a7dd:
-        FSUB dword ptr [esp + 0x160]
-    stateKernel_00449e2c_0044a7e4:
-        FSTP dword ptr [esp + 0x188]
-    stateKernel_00449e2c_0044a7eb:
-        FLD dword ptr [esp + 0x160]
-    stateKernel_00449e2c_0044a7f2:
-        FADD st(2), st(0)
-    stateKernel_00449e2c_0044a7f4:
-        FADD st(1), st(0)
-    stateKernel_00449e2c_0044a7f6:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a7f8:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a7fa:
-        FSTP dword ptr [esp + 0x18c]
-    stateKernel_00449e2c_0044a801:
-        FSTP dword ptr [esp + 0x190]
-    stateKernel_00449e2c_0044a808:
-        FSTP dword ptr [esp + 0x194]
-    stateKernel_00449e2c_0044a80f:
-        FLD dword ptr [esp + 0x148]
-    stateKernel_00449e2c_0044a816:
-        FLD st(0)
-    stateKernel_00449e2c_0044a818:
-        FCHS
-    stateKernel_00449e2c_0044a81a:
-        FLD dword ptr [esp + 0x14c]
-    stateKernel_00449e2c_0044a821:
-        FLD st(0)
-    stateKernel_00449e2c_0044a823:
-        FCHS
-    stateKernel_00449e2c_0044a825:
-        FLD dword ptr [esp + 0x150]
-    stateKernel_00449e2c_0044a82c:
-        FCHS
-    stateKernel_00449e2c_0044a82e:
-        FLD dword ptr [esp + 0x124]
-    stateKernel_00449e2c_0044a835:
-        FMUL st(4), st(0)
-    stateKernel_00449e2c_0044a837:
-        FSTP dword ptr [esp + 8]
-    stateKernel_00449e2c_0044a83b:
-        FLD dword ptr [esp + 0x128]
-    stateKernel_00449e2c_0044a842:
-        FST dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a846:
-        FMULP st(2), st(0)
-    stateKernel_00449e2c_0044a848:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a84a:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a84c:
-        FLD dword ptr [esp + 0x12c]
-    stateKernel_00449e2c_0044a853:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a855:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a857:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044a859:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a85b:
-        FSTP dword ptr [esp + 0x178]
-    stateKernel_00449e2c_0044a862:
-        FLD dword ptr [esp + 0x130]
-    stateKernel_00449e2c_0044a869:
-        FMUL st(0), st(3)
-    stateKernel_00449e2c_0044a86b:
-        FLD dword ptr [esp + 0x134]
-    stateKernel_00449e2c_0044a872:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044a874:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044a876:
-        FLD dword ptr [esp + 0x138]
-    stateKernel_00449e2c_0044a87d:
-        FLD dword ptr [esp + 0x150]
-    stateKernel_00449e2c_0044a884:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a886:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a888:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044a88a:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a88c:
-        FSTP dword ptr [esp + 0x17c]
-    stateKernel_00449e2c_0044a893:
-        FLD dword ptr [esp + 0x18c]
-    stateKernel_00449e2c_0044a89a:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044a89e:
-        FCOM st(1)
-    stateKernel_00449e2c_0044a8a0:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a8a2:
-        SAHF
-    stateKernel_00449e2c_0044a8a3:
-        JA stateKernel_00449e2c_0044a8cb
-    stateKernel_00449e2c_0044a8a5:
-        FLD dword ptr [esp + 0x184]
-    stateKernel_00449e2c_0044a8ac:
-        FCOMP dword ptr [esp + 0x190]
-    stateKernel_00449e2c_0044a8b3:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a8b5:
-        SAHF
-    stateKernel_00449e2c_0044a8b6:
-        JA stateKernel_00449e2c_0044a8cb
-    stateKernel_00449e2c_0044a8b8:
-        FLD dword ptr [esp + 0x188]
-    stateKernel_00449e2c_0044a8bf:
-        FCOMP dword ptr [esp + 0x194]
-    stateKernel_00449e2c_0044a8c6:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a8c8:
-        SAHF
-    stateKernel_00449e2c_0044a8c9:
-        JBE stateKernel_00449e2c_0044a8d2
-    stateKernel_00449e2c_0044a8cb:
-        MOV eax, 1
-    stateKernel_00449e2c_0044a8d0:
-        JMP stateKernel_00449e2c_0044a8d4
-    stateKernel_00449e2c_0044a8d2:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a8d4:
-        TEST eax, eax
-    stateKernel_00449e2c_0044a8d6:
-        JNE stateKernel_00449e2c_0044a961
-    stateKernel_00449e2c_0044a8dc:
-        FCOMP dword ptr [esp + 0xf4]
-    stateKernel_00449e2c_0044a8e3:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a8e5:
-        SAHF
-    stateKernel_00449e2c_0044a8e6:
-        JA stateKernel_00449e2c_0044a95b
-    stateKernel_00449e2c_0044a8e8:
-        FCOMP dword ptr [esp + 0xe8]
-    stateKernel_00449e2c_0044a8ef:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a8f1:
-        SAHF
-    stateKernel_00449e2c_0044a8f2:
-        JB stateKernel_00449e2c_0044a957
-    stateKernel_00449e2c_0044a8f4:
-        FLD dword ptr [esp + 0x184]
-    stateKernel_00449e2c_0044a8fb:
-        FCOMP dword ptr [esp + 0xf8]
-    stateKernel_00449e2c_0044a902:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a904:
-        SAHF
-    stateKernel_00449e2c_0044a905:
-        JA stateKernel_00449e2c_0044a953
-    stateKernel_00449e2c_0044a907:
-        FLD dword ptr [esp + 0x190]
-    stateKernel_00449e2c_0044a90e:
-        FCOMP dword ptr [esp + 0xec]
-    stateKernel_00449e2c_0044a915:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a917:
-        SAHF
-    stateKernel_00449e2c_0044a918:
-        JB stateKernel_00449e2c_0044a94f
-    stateKernel_00449e2c_0044a91a:
-        FLD dword ptr [esp + 0x188]
-    stateKernel_00449e2c_0044a921:
-        FCOMP dword ptr [esp + 0xfc]
-    stateKernel_00449e2c_0044a928:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a92a:
-        SAHF
-    stateKernel_00449e2c_0044a92b:
-        JA stateKernel_00449e2c_0044a94b
-    stateKernel_00449e2c_0044a92d:
-        FLD dword ptr [esp + 0x194]
-    stateKernel_00449e2c_0044a934:
-        FCOMP dword ptr [esp + 0xf0]
-    stateKernel_00449e2c_0044a93b:
-        FNSTSW ax
-    stateKernel_00449e2c_0044a93d:
-        SAHF
-    stateKernel_00449e2c_0044a93e:
-        JAE stateKernel_00449e2c_0044a944
-    stateKernel_00449e2c_0044a940:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a942:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a944:
-        MOV eax, 1
-    stateKernel_00449e2c_0044a949:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a94b:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a94d:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a94f:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a951:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a953:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a955:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a957:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a959:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a95b:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a95d:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a95f:
-        JMP stateKernel_00449e2c_0044a967
-    stateKernel_00449e2c_0044a961:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a963:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a965:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a967:
-        TEST eax, eax
-    stateKernel_00449e2c_0044a969:
-        JNE stateKernel_00449e2c_0044a97a
-    stateKernel_00449e2c_0044a96b:
-        FSTP st(2)
-    stateKernel_00449e2c_0044a96d:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a96f:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a971:
-        FSTP st(0)
-    stateKernel_00449e2c_0044a973:
-        XOR eax, eax
-    stateKernel_00449e2c_0044a975:
-        JMP stateKernel_00449e2c_0044abfe
-    stateKernel_00449e2c_0044a97a:
-        FST dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044a97e:
-        FLD st(3)
-    stateKernel_00449e2c_0044a980:
-        FXCH st(2)
-    stateKernel_00449e2c_0044a982:
-        FST dword ptr [esp + 0x28]
-    stateKernel_00449e2c_0044a986:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a988:
-        FST dword ptr [esp + 0x2c]
-    stateKernel_00449e2c_0044a98c:
-        FLD dword ptr [esp + 0xb0]
-    stateKernel_00449e2c_0044a993:
-        FMUL st(3), st(0)
-    stateKernel_00449e2c_0044a995:
-        FSTP dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044a999:
-        FLD st(3)
-    stateKernel_00449e2c_0044a99b:
-        FLD dword ptr [esp + 0xb4]
-    stateKernel_00449e2c_0044a9a2:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a9a4:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a9a6:
-        FADDP st(4), st(0)
-    stateKernel_00449e2c_0044a9a8:
-        FST dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044a9ac:
-        FLD st(2)
-    stateKernel_00449e2c_0044a9ae:
-        FLD dword ptr [esp + 0xb8]
-    stateKernel_00449e2c_0044a9b5:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044a9b7:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a9b9:
-        FADDP st(5), st(0)
-    stateKernel_00449e2c_0044a9bb:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044a9bf:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a9c1:
-        FMUL st(4), st(0)
-    stateKernel_00449e2c_0044a9c3:
-        FMUL st(2), st(0)
-    stateKernel_00449e2c_0044a9c5:
-        FLD dword ptr [esp + 8]
-    stateKernel_00449e2c_0044a9c9:
-        FXCH st(4)
-    stateKernel_00449e2c_0044a9cb:
-        FSUBRP st(5), st(0)
-    stateKernel_00449e2c_0044a9cd:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a9cf:
-        FSUB dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044a9d6:
-        FSTP dword ptr [esp + 0x30]
-    stateKernel_00449e2c_0044a9da:
-        FLD dword ptr [esp + 0x90]
-    stateKernel_00449e2c_0044a9e1:
-        FST dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044a9e5:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044a9e9:
-        FSUBRP st(1), st(0)
-    stateKernel_00449e2c_0044a9eb:
-        FLD st(5)
-    stateKernel_00449e2c_0044a9ed:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a9ef:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044a9f3:
-        FMUL st(0), st(3)
-    stateKernel_00449e2c_0044a9f5:
-        FXCH st(3)
-    stateKernel_00449e2c_0044a9f7:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044a9f9:
-        FXCH st(1)
-    stateKernel_00449e2c_0044a9fb:
-        FSUB dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044aa02:
-        FXCH st(3)
-    stateKernel_00449e2c_0044aa04:
-        FSUBR dword ptr [esp + 0xb0]
-    stateKernel_00449e2c_0044aa0b:
-        FSTP dword ptr [esp + 0x34]
-    stateKernel_00449e2c_0044aa0f:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aa11:
-        FSUBR dword ptr [esp + 0xb8]
-    stateKernel_00449e2c_0044aa18:
-        FLD dword ptr [esp + 0x30]
-    stateKernel_00449e2c_0044aa1c:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aa1e:
-        FMULP st(3), st(0)
-    stateKernel_00449e2c_0044aa20:
-        FMUL dword ptr [esp + 0x34]
-    stateKernel_00449e2c_0044aa24:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044aa28:
-        FMULP st(4), st(0)
-    stateKernel_00449e2c_0044aa2a:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044aa2c:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aa2e:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044aa30:
-        FSUBR dword ptr [strategyLiteral_008f9f64]
-    stateKernel_00449e2c_0044aa36:
-        FST dword ptr [esp + 4]
-    stateKernel_00449e2c_0044aa3a:
-        FCOMP dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aa40:
-        FNSTSW ax
-    stateKernel_00449e2c_0044aa42:
-        SAHF
-    stateKernel_00449e2c_0044aa43:
-        FLD dword ptr [esp + 0x8c]
-    stateKernel_00449e2c_0044aa4a:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00449e2c_0044aa4e:
-        FLD dword ptr [esp + 0x94]
-    stateKernel_00449e2c_0044aa55:
-        FLD dword ptr [esp + 0x28]
-    stateKernel_00449e2c_0044aa59:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044aa5d:
-        JE stateKernel_00449e2c_0044ac45
-    stateKernel_00449e2c_0044aa63:
-        FXCH st(5)
-    stateKernel_00449e2c_0044aa65:
-        FDIV dword ptr [esp + 4]
-    stateKernel_00449e2c_0044aa69:
-        FCOM dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aa6f:
-        FNSTSW ax
-    stateKernel_00449e2c_0044aa71:
-        SAHF
-    stateKernel_00449e2c_0044aa72:
-        JAE stateKernel_00449e2c_0044aa82
-    stateKernel_00449e2c_0044aa74:
-        FSTP st(0)
-    stateKernel_00449e2c_0044aa76:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aa7c:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044aa80:
-        JMP stateKernel_00449e2c_0044aa9a
-    stateKernel_00449e2c_0044aa82:
-        FLD dword ptr [esp + 0xd0]
-    stateKernel_00449e2c_0044aa89:
-        FCOM st(1)
-    stateKernel_00449e2c_0044aa8b:
-        FNSTSW ax
-    stateKernel_00449e2c_0044aa8d:
-        SAHF
-    stateKernel_00449e2c_0044aa8e:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aa90:
-        JB stateKernel_00449e2c_0044aa94
-    stateKernel_00449e2c_0044aa92:
-        FST st(1)
-    stateKernel_00449e2c_0044aa94:
-        FSTP st(0)
-    stateKernel_00449e2c_0044aa96:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044aa9a:
-        FXCH st(4)
-    stateKernel_00449e2c_0044aa9c:
-        FSTP dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044aaa0:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044aaa4:
-        FLD dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044aaa8:
-        FMUL st(1), st(0)
-    stateKernel_00449e2c_0044aaaa:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aaac:
-        FADD st(0), st(4)
-    stateKernel_00449e2c_0044aaae:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044aab2:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044aab4:
-        FXCH st(2)
-    stateKernel_00449e2c_0044aab6:
-        FMUL dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044aaba:
-        FADD st(0), st(3)
-    stateKernel_00449e2c_0044aabc:
-        FSUB st(0), st(4)
-    stateKernel_00449e2c_0044aabe:
-        FXCH st(2)
-    stateKernel_00449e2c_0044aac0:
-        FADD dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044aac4:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aac6:
-        FSUB dword ptr [esp + 8]
-    stateKernel_00449e2c_0044aaca:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aacc:
-        FSUB dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044aad0:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aad2:
-        FMUL st(0), st(7)
-    stateKernel_00449e2c_0044aad4:
-        FXCH st(1)
-    stateKernel_00449e2c_0044aad6:
-        FMUL st(0), st(6)
-    stateKernel_00449e2c_0044aad8:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044aada:
-        FLD dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044aade:
-        FMUL st(2), st(0)
-    stateKernel_00449e2c_0044aae0:
-        FXCH st(2)
-    stateKernel_00449e2c_0044aae2:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044aae4:
-        FST dword ptr [esp + 4]
-    stateKernel_00449e2c_0044aae8:
-        FCOMP dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aaee:
-        FNSTSW ax
-    stateKernel_00449e2c_0044aaf0:
-        SAHF
-    stateKernel_00449e2c_0044aaf1:
-        JAE stateKernel_00449e2c_0044aafb
-    stateKernel_00449e2c_0044aaf3:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aaf9:
-        JMP stateKernel_00449e2c_0044ab11
-    stateKernel_00449e2c_0044aafb:
-        FLD dword ptr [esp + 0x168]
-    stateKernel_00449e2c_0044ab02:
-        FLD dword ptr [esp + 4]
-    stateKernel_00449e2c_0044ab06:
-        FCOM st(1)
-    stateKernel_00449e2c_0044ab08:
-        FNSTSW ax
-    stateKernel_00449e2c_0044ab0a:
-        SAHF
-    stateKernel_00449e2c_0044ab0b:
-        JA stateKernel_00449e2c_0044ab0f
-    stateKernel_00449e2c_0044ab0d:
-        FST st(1)
-    stateKernel_00449e2c_0044ab0f:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ab11:
-        FMUL st(6), st(0)
-    stateKernel_00449e2c_0044ab13:
-        FMUL st(5), st(0)
-    stateKernel_00449e2c_0044ab15:
-        FMULP st(1), st(0)
-    stateKernel_00449e2c_0044ab17:
-        FXCH st(4)
-    stateKernel_00449e2c_0044ab19:
-        FST dword ptr [esp + 0x28]
-    stateKernel_00449e2c_0044ab1d:
-        FLD dword ptr [esp + 8]
-    stateKernel_00449e2c_0044ab21:
-        FADD st(0), st(6)
-    stateKernel_00449e2c_0044ab23:
-        FSUB st(0), st(4)
-    stateKernel_00449e2c_0044ab25:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044ab29:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044ab2b:
-        FLD st(3)
-    stateKernel_00449e2c_0044ab2d:
-        FADD st(0), st(6)
-    stateKernel_00449e2c_0044ab2f:
-        FSUB st(0), st(3)
-    stateKernel_00449e2c_0044ab31:
-        FXCH st(2)
-    stateKernel_00449e2c_0044ab33:
-        FSUB dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044ab37:
-        FXCH st(1)
-    stateKernel_00449e2c_0044ab39:
-        FMUL dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044ab3d:
-        FXCH st(1)
-    stateKernel_00449e2c_0044ab3f:
-        FMUL dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044ab43:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044ab45:
-        FXCH st(1)
-    stateKernel_00449e2c_0044ab47:
-        FMUL dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044ab4b:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044ab4d:
-        FST dword ptr [esp + 4]
-    stateKernel_00449e2c_0044ab51:
-        FCOMP dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ab57:
-        FNSTSW ax
-    stateKernel_00449e2c_0044ab59:
-        SAHF
-    stateKernel_00449e2c_0044ab5a:
-        FLD dword ptr [esp + 0x28]
-    stateKernel_00449e2c_0044ab5e:
-        JAE stateKernel_00449e2c_0044ab68
-    stateKernel_00449e2c_0044ab60:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ab66:
-        JMP stateKernel_00449e2c_0044ab7e
-    stateKernel_00449e2c_0044ab68:
-        FLD dword ptr [esp + 0xd0]
-    stateKernel_00449e2c_0044ab6f:
-        FLD dword ptr [esp + 4]
-    stateKernel_00449e2c_0044ab73:
-        FCOM st(1)
-    stateKernel_00449e2c_0044ab75:
-        FNSTSW ax
-    stateKernel_00449e2c_0044ab77:
-        SAHF
-    stateKernel_00449e2c_0044ab78:
-        JA stateKernel_00449e2c_0044ab7c
-    stateKernel_00449e2c_0044ab7a:
-        FST st(1)
-    stateKernel_00449e2c_0044ab7c:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ab7e:
-        FXCH st(3)
-    stateKernel_00449e2c_0044ab80:
-        FSTP dword ptr [esp + 0x2c]
-    stateKernel_00449e2c_0044ab84:
-        FXCH st(4)
-    stateKernel_00449e2c_0044ab86:
-        FSTP dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044ab8a:
-        FLD dword ptr [esp + 0xc]
-    stateKernel_00449e2c_0044ab8e:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044ab90:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044ab92:
-        FLD dword ptr [esp + 0x10]
-    stateKernel_00449e2c_0044ab96:
-        FMUL st(0), st(2)
-    stateKernel_00449e2c_0044ab98:
-        FLD dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044ab9c:
-        FMULP st(3), st(0)
-    stateKernel_00449e2c_0044ab9e:
-        FXCH st(2)
-    stateKernel_00449e2c_0044aba0:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044aba2:
-        FLD dword ptr [esp + 0x20]
-    stateKernel_00449e2c_0044aba6:
-        FADDP st(2), st(0)
-    stateKernel_00449e2c_0044aba8:
-        FLD dword ptr [esp + 8]
-    stateKernel_00449e2c_0044abac:
-        FADDP st(5), st(0)
-    stateKernel_00449e2c_0044abae:
-        FXCH st(4)
-    stateKernel_00449e2c_0044abb0:
-        FSUBP st(2), st(0)
-    stateKernel_00449e2c_0044abb2:
-        FLD dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044abb6:
-        FADDP st(3), st(0)
-    stateKernel_00449e2c_0044abb8:
-        FSUBRP st(2), st(0)
-    stateKernel_00449e2c_0044abba:
-        FLD dword ptr [esp + 0x2c]
-    stateKernel_00449e2c_0044abbe:
-        FXCH st(1)
-    stateKernel_00449e2c_0044abc0:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044abc2:
-        FXCH st(2)
-    stateKernel_00449e2c_0044abc4:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044abc6:
-        FXCH st(1)
-    stateKernel_00449e2c_0044abc8:
-        FADD dword ptr [esp + 0x24]
-    stateKernel_00449e2c_0044abcc:
-        FSUBP st(3), st(0)
-    stateKernel_00449e2c_0044abce:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044abd0:
-        FXCH st(1)
-    stateKernel_00449e2c_0044abd2:
-        FMUL st(0), st(0)
-    stateKernel_00449e2c_0044abd4:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044abd6:
-        FSQRT
-    stateKernel_00449e2c_0044abd8:
-        FLD dword ptr [esp + 0xc8]
-    stateKernel_00449e2c_0044abdf:
-        FADD dword ptr [esp + 0x160]
-    stateKernel_00449e2c_0044abe6:
-        FCHS
-    stateKernel_00449e2c_0044abe8:
-        FADDP st(1), st(0)
-    stateKernel_00449e2c_0044abea:
-        FCOMP dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044abf0:
-        FNSTSW ax
-    stateKernel_00449e2c_0044abf2:
-        SAHF
-    stateKernel_00449e2c_0044abf3:
-        JB stateKernel_00449e2c_0044abf9
-    stateKernel_00449e2c_0044abf5:
-        XOR eax, eax
-    stateKernel_00449e2c_0044abf7:
-        JMP stateKernel_00449e2c_0044abfe
-    stateKernel_00449e2c_0044abf9:
-        MOV eax, 1
-    stateKernel_00449e2c_0044abfe:
-        TEST eax, eax
-    stateKernel_00449e2c_0044ac00:
-        JE stateKernel_00449e2c_0044ac03
-    stateKernel_00449e2c_0044ac02:
-        INC esi
-    stateKernel_00449e2c_0044ac03:
-        INC ebp
-    stateKernel_00449e2c_0044ac04:
-        CALL aiActivePlayerCount
-    stateKernel_00449e2c_0044ac09:
-        CMP ebp, eax
-    stateKernel_00449e2c_0044ac0b:
-        JL stateKernel_00449e2c_0044a3f5
-    stateKernel_00449e2c_0044ac11:
-        MOV ebx, dword ptr [esp]
-    stateKernel_00449e2c_0044ac14:
-        TEST esi, esi
-    stateKernel_00449e2c_0044ac16:
-        JE stateKernel_00449e2c_0044ac35
-    stateKernel_00449e2c_0044ac18:
-        CMP esi, 2
-    stateKernel_00449e2c_0044ac1b:
-        JLE stateKernel_00449e2c_0044ac25
-    stateKernel_00449e2c_0044ac1d:
-        FLD dword ptr [strategyLiteral_008f9f70]
-    stateKernel_00449e2c_0044ac23:
-        JMP stateKernel_00449e2c_0044ac2b
-    stateKernel_00449e2c_0044ac25:
-        FLD dword ptr [strategyLiteral_008f9f6c]
-    stateKernel_00449e2c_0044ac2b:
-        ADD esp, 0x198
-    stateKernel_00449e2c_0044ac31:
-        POP ebp
-    stateKernel_00449e2c_0044ac32:
-        POP esi
-    stateKernel_00449e2c_0044ac33:
-        POP edi
-    stateKernel_00449e2c_0044ac34:
-        RET
-    stateKernel_00449e2c_0044ac35:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ac3b:
-        ADD esp, 0x198
-    stateKernel_00449e2c_0044ac41:
-        POP ebp
-    stateKernel_00449e2c_0044ac42:
-        POP esi
-    stateKernel_00449e2c_0044ac43:
-        POP edi
-    stateKernel_00449e2c_0044ac44:
-        RET
-    stateKernel_00449e2c_0044ac45:
-        FSTP st(5)
-    stateKernel_00449e2c_0044ac47:
-        FLD dword ptr [strategyLiteral_008f9f68]
-    stateKernel_00449e2c_0044ac4d:
-        JMP stateKernel_00449e2c_0044aa82
-    stateKernel_00449e2c_0044ac52:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ac54:
-        MOV eax, 0x3f800000
-    stateKernel_00449e2c_0044ac59:
-        XOR edx, edx
-    stateKernel_00449e2c_0044ac5b:
-        XOR ebx, ebx
-    stateKernel_00449e2c_0044ac5d:
-        MOV dword ptr [esp + 0x148], eax
-    stateKernel_00449e2c_0044ac64:
-        MOV dword ptr [esp + 0x14c], edx
-    stateKernel_00449e2c_0044ac6b:
-        MOV dword ptr [esp + 0x150], ebx
-    stateKernel_00449e2c_0044ac72:
-        JMP stateKernel_00449e2c_0044a705
-    stateKernel_00449e2c_0044ac77:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ac79:
-        FSTP st(4)
-    stateKernel_00449e2c_0044ac7b:
-        FSTP st(3)
-    stateKernel_00449e2c_0044ac7d:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ac7f:
-        FLD dword ptr [strategyLiteral_008f9f64]
-    stateKernel_00449e2c_0044ac85:
-        MOV ebx, 0x3f800000
-    stateKernel_00449e2c_0044ac8a:
-        MOV dword ptr [esp + 0x118], ebx
-    stateKernel_00449e2c_0044ac91:
-        XOR ebx, ebx
-    stateKernel_00449e2c_0044ac93:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ac99:
-        MOV dword ptr [esp + 0x11c], ebx
-    stateKernel_00449e2c_0044aca0:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044aca6:
-        XOR ebx, ebx
-    stateKernel_00449e2c_0044aca8:
-        MOV dword ptr [esp + 0x120], ebx
-    stateKernel_00449e2c_0044acaf:
-        JMP stateKernel_00449e2c_0044a558
-    stateKernel_00449e2c_0044acb4:
-        FSTP st(0)
-    stateKernel_00449e2c_0044acb6:
-        MOV dword ptr [esp + 0xb0], 0x3f800000
-    stateKernel_00449e2c_0044acc1:
-        XOR eax, eax
-    stateKernel_00449e2c_0044acc3:
-        XOR edx, edx
-    stateKernel_00449e2c_0044acc5:
-        MOV dword ptr [esp + 0xb4], eax
-    stateKernel_00449e2c_0044accc:
-        MOV dword ptr [esp + 0xb8], edx
-    stateKernel_00449e2c_0044acd3:
-        JMP stateKernel_00449e2c_0044a274
-    stateKernel_00449e2c_0044acd8:
-        FLD dword ptr [strategyLiteral_008f9f64]
-    stateKernel_00449e2c_0044acde:
-        XOR eax, eax
-    stateKernel_00449e2c_0044ace0:
-        XOR ebp, ebp
-    stateKernel_00449e2c_0044ace2:
-        FSTP dword ptr [esp + 0x18]
-    stateKernel_00449e2c_0044ace6:
-        MOV dword ptr [esp + 0x80], 0x3f800000
-    stateKernel_00449e2c_0044acf1:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044acf7:
-        FSTP dword ptr [esp + 0x1c]
-    stateKernel_00449e2c_0044acfb:
-        MOV dword ptr [esp + 0x84], eax
-    stateKernel_00449e2c_0044ad02:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ad08:
-        FSTP dword ptr [esp + 0x14]
-    stateKernel_00449e2c_0044ad0c:
-        MOV dword ptr [esp + 0x88], ebp
-    stateKernel_00449e2c_0044ad13:
-        JMP stateKernel_00449e2c_0044a0ee
-    stateKernel_00449e2c_0044ad18:
-        FSTP st(0)
-    stateKernel_00449e2c_0044ad1a:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ad20:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ad26:
-        FLD dword ptr [strategyLiteral_008f9f44]
-    stateKernel_00449e2c_0044ad2c:
-        FXCH st(2)
-    stateKernel_00449e2c_0044ad2e:
-        FXCH st(1)
-    stateKernel_00449e2c_0044ad30:
-        FXCH st(2)
-    stateKernel_00449e2c_0044ad32:
-        JMP stateKernel_00449e2c_00449fe4
-    }
-}
+
 __declspec(naked) void __fastcall stateKernel_0044c924(NativeAIStateStack*, void*, float) { //0044c924
     __asm {
     stateKernel_0044c924_0044c924:
@@ -13749,54 +4790,6 @@ __declspec(naked) void __fastcall strategyPushDispatch(NativeAIStateStack*, void
         RET 0xc
     }
 }
-__declspec(naked) std::uint32_t __fastcall strategyClaimSharedFlag(std::uint32_t, void*, NativeAISharedState*) { //004538c0
-    __asm {
-    strategyClaimSharedFlag_004538c0:
-        MOV edx, dword ptr [esp + 4]
-    strategyClaimSharedFlag_004538c4:
-        MOVZX eax, byte ptr [edx + ecx]
-    strategyClaimSharedFlag_004538c8:
-        TEST eax, eax
-    strategyClaimSharedFlag_004538ca:
-        JE strategyClaimSharedFlag_004538d1
-    strategyClaimSharedFlag_004538cc:
-        XOR eax, eax
-    strategyClaimSharedFlag_004538ce:
-        RET 4
-    strategyClaimSharedFlag_004538d1:
-        MOV byte ptr [edx + ecx], 1
-    strategyClaimSharedFlag_004538d5:
-        MOV eax, 1
-    strategyClaimSharedFlag_004538da:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall strategyReleaseSharedFlag(std::uint32_t, void*, NativeAISharedState*) { //004538e0
-    __asm {
-    strategyReleaseSharedFlag_004538e0:
-        MOV eax, dword ptr [esp + 4]
-    strategyReleaseSharedFlag_004538e4:
-        MOV byte ptr [eax + ecx], 0
-    strategyReleaseSharedFlag_004538e8:
-        RET 4
-    }
-}
-__declspec(naked) std::uint32_t __fastcall strategySharedFlagFree(std::uint32_t, void*, NativeAISharedState*) { //004538ec
-    __asm {
-    strategySharedFlagFree_004538ec:
-        MOV edx, dword ptr [esp + 4]
-    strategySharedFlagFree_004538f0:
-        MOVZX eax, byte ptr [edx + ecx]
-    strategySharedFlagFree_004538f4:
-        TEST eax, eax
-    strategySharedFlagFree_004538f6:
-        MOV eax, 0
-    strategySharedFlagFree_004538fb:
-        SETE al
-    strategySharedFlagFree_004538fe:
-        RET 4
-    }
-}
 __declspec(naked) void __fastcall strategyResetBumpedVehicle(NativeAIStateStack*, void*, float) { //0044ccc0
     __asm {
     strategyResetBumpedVehicle_0044ccc0:
@@ -14247,7 +5240,7 @@ const NativeAIStateStackMethods stateTableBlocking{ //009c4680
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyBlocking),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameBlocking),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadBlocking),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00444970),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceBlocking),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&blockingPriority),
@@ -14259,7 +5252,7 @@ const NativeAIStateStackMethods stateTableRaceAttack{ //009c46a0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyRaceAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameRaceAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&strategyEmptyLoad),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00444b14),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceRaceAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&attackPriority),
@@ -14271,7 +5264,7 @@ const NativeAIStateStackMethods stateTableNormalDrive{ //009c46c0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadNormalDrive),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044dda8),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&activateNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&normalDrivePriority),
@@ -14283,10 +5276,10 @@ const NativeAIStateStackMethods stateTableAirAutoAdjust{ //009c46e0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyAirAutoAdjust),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameAirAutoAdjust),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadAirAdjust),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044e364),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_0044e684),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044e684),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e68c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceAirAdjust),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&resetAirAdjust),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&resetAirAdjust),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&airAdjustPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameSpringboardJump(NativeAIStateStack*, void*) { return "SpringboardJump"; } //0044483c,MOV EAX literal
@@ -14298,7 +5291,7 @@ const NativeAIStateStackMethods stateTableSpringboardJump{ //009c4700
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceSpringboardJump),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e768),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&springboardPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameTurboSkidAlign(NativeAIStateStack*, void*) { return "TurboSkidAlign"; } //00444844,MOV EAX literal
@@ -14310,7 +5303,7 @@ const NativeAIStateStackMethods stateTableTurboSkidAlign{ //009c4720
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceTurboAlign),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_0044e894),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_004492a0),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e89c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&turboAlignPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDriftRaceRoot(NativeAIStateStack*, void*) { return "DriftRaceRoot"; } //00445f40,MOV EAX literal
@@ -14331,7 +5324,7 @@ const NativeAIStateStackMethods stateTableDriftDrive{ //009c4890
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDriftDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDriftDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadDriftDrive),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00445afc),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceDriftDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&driftDrivePriority),
@@ -14343,7 +5336,7 @@ const NativeAIStateStackMethods stateTableJumpRaceRoot{ //009c49f0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyJumpRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameJumpRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadJumpRace),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00446398),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceJumpSelection),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00446908),
@@ -14391,10 +5384,10 @@ const NativeAIStateStackMethods stateTableTwoWheelTrick{ //009c4b28
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyTwoWheelTrick),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameTwoWheelTrick),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadTwoWheel),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00447778),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_004477d0),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_00447858),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044787c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceTwoWheel),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&activateTwoWheel),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateTwoWheel),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&twoWheelPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMRoot(NativeAIStateStack*, void*) { return "DMRoot"; } //00448578,MOV EAX literal
@@ -14403,7 +5396,7 @@ const NativeAIStateStackMethods stateTableDMRoot{ //009c4f00
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadDeathMatch),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_004485b8),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceDeathMatchRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_004486cc),
@@ -14427,10 +5420,10 @@ const NativeAIStateStackMethods stateTableDMEvade{ //009c4f40
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMEvade),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMEvade),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadEvade),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00448e00),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceEvade),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_00448ef0),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_00448efc),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00448f18),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateEvade),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&evadePriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMGatherSpeed(NativeAIStateStack*, void*) { return "DMGatherSpeed"; } //00448590,MOV EAX literal
@@ -14440,9 +5433,9 @@ const NativeAIStateStackMethods stateTableDMGatherSpeed{ //009c4f60
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceGatherSpeed),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_00449208),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&activateGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_004492a0),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_004492a8),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&gatherSpeedPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMAttackRoot(NativeAIStateStack*, void*) { return "DMAttackRoot"; } //00448598,MOV EAX literal
@@ -14454,7 +5447,7 @@ const NativeAIStateStackMethods stateTableDMAttackRoot{ //009c4f80
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceDeathMatchAI),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00449888),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&deathMatchAttackPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMPush(NativeAIStateStack*, void*) { return "DMPush"; } //004485a0,MOV EAX literal
@@ -14463,10 +5456,10 @@ const NativeAIStateStackMethods stateTableDMPush{ //009c4fa0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMPush),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMPush),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadPush),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_004499bc),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_00449a9c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advancePush),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&activatePush),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00449aa8),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&pushPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMAdrAttack(NativeAIStateStack*, void*) { return "DMAdrAttack"; } //004485a8,MOV EAX literal
@@ -14475,10 +5468,10 @@ const NativeAIStateStackMethods stateTableDMAdrAttack{ //009c4fc0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMAdrAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMAdrAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadAdrAttack),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00449abc),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceAdrenalineAttack),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00449b88),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&adrenalineAttackPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameDMAdrShockWave(NativeAIStateStack*, void*) { return "DMAdrShockWave"; } //004485b0,MOV EAX literal
@@ -14487,10 +5480,10 @@ const NativeAIStateStackMethods stateTableDMAdrShockWave{ //009c4fe0
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMAdrShockWave),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMAdrShockWave),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadAdrShock),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00449d98),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceShockWave),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00449e2c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&shockPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameMaxSpeedRoot(NativeAIStateStack*, void*) { return "MaxSpeedRoot"; } //0044c90c,MOV EAX literal
@@ -14535,7 +5528,7 @@ const NativeAIStateStackMethods stateTableMaxTricksRoot{ //009c5b54
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyMaxTricksRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameMaxTricksRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadMaxTricks),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00446398),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceJumpSelection),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00446908),
@@ -14581,22 +5574,11 @@ GameAIStrategyServices::~GameAIStrategyServices() { Deactivate(); }
 void GameAIStrategyServices::Activate() {
     if (activeStrategy && activeStrategy != this) throw std::logic_error("AI strategy owner already active");
     activeStrategy = this;
-    strategyBrakeLookupStart = &state.brakeLookupStart;
-    strategyBrakeLookupEnd = &state.brakeLookupEnd;
-    strategyBrakeMaximumSpeed = &state.brakeMaximumSpeed;
     strategyCell9315e0 = &state.nativeCell9315e0;
     strategyCell9315e4 = &state.nativeCell9315e4;
-    strategyCell931600 = &state.nativeCell931600;
-    strategyCell93166c = &state.nativeCell93166c;
-    strategyCell9316bc = &state.nativeCell9316bc;
     strategyCell9316c8 = &state.nativeCell9316c8;
-    strategyStraightCount = &state.roadMarkup.groundGapSections.count; //00930f2c,original gap Tab
-    strategyStraightEntries = &state.roadMarkup.groundGapSections.entries; //00930f30
     strategyHandbrakeCount = &state.roadMarkup.straightSections.count; //00930f3c,original straight Tab
     strategyHandbrakeEntries = &state.roadMarkup.straightSections.entries; //00930f40
-    strategyJumpParameter = &state.jumpMarkup.parameter;
-    strategyJumpCount = &state.jumpMarkup.sections.count;
-    strategyJumpEntries = &state.jumpMarkup.sections.entries;
 }
 void GameAIStrategyServices::Deactivate() noexcept { if (activeStrategy == this) activeStrategy = nullptr; }
 GameAIStrategyServices& GameAIStrategyServices::Required() {

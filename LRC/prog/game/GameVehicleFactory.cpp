@@ -82,26 +82,10 @@ void releasePlacementRegistry() {
     if (table.entries) table.allocator->methods->release(table.allocator, table.entries);
 }
 extern "C" {
-static DWORD __stdcall lrcVehicleFactoryMilliseconds() { return timeGetTime(); }
-static NativeScoreVehicle* __fastcall lrcVehicleFactoryAllocate(const char* name,
-    std::uint32_t constructionMode, std::uint32_t enabled) {
-    return GameVehicleFactory::Required().Allocate(name,
-        static_cast<std::uint8_t>(constructionMode), static_cast<std::uint8_t>(enabled));
-}
-static std::uint8_t __fastcall lrcVehicleFactoryTrace(const NativeScoreVector* point,
-    const NativeScoreVector* direction, float* distance, std::int32_t* material) {
-    return TracePhysicalGround(point, direction, distance, material);
-}
 __declspec(naked) static void __fastcall placementTransform(NativeVehiclePlacementRegistry*,
     void*, std::int32_t, NativeScoreTransform*) {
     __asm {
 #include "GameVehicleNative005043e4.inc"
-    }
-}
-__declspec(naked) static NativeScoreVehicle* __fastcall createAt(const char*,
-    const NativeScoreTransform*, std::uint32_t, std::uint32_t) {
-    __asm {
-#include "GameVehicleNative0055ef40.inc"
     }
 }
 __declspec(naked) static float __cdecl garageHeight(float, float) {
@@ -248,7 +232,20 @@ NativeScoreVehicle* GameVehicleFactory::Allocate(const char* name,
 }
 NativeScoreVehicle* GameVehicleFactory::CreateAt(const char* name,
     const NativeScoreTransform* transform, std::uint8_t constructionMode, std::uint8_t enabled) {
-    return createAt(name, transform, constructionMode, enabled);
+    auto* vehicle = Allocate(name, constructionMode, enabled);
+    if (!vehicle) return nullptr;
+
+    // Project the spawn position onto a road within five metres above or below it.
+    auto pose = *transform;
+    const NativeScoreVector origin{pose.columns[9], pose.columns[10] + 5.0f, pose.columns[11]};
+    const NativeScoreVector down{0, -1, 0};
+    float distance = 10.0f;
+    std::int32_t material;
+    auto* body = reinterpret_cast<NativeFactoryVehicleView*>(vehicle);
+    if (TracePhysicalGround(&origin, &down, &distance, &material))
+        pose.columns[10] = float(5.0 + pose.columns[10] - distance + body->height);
+    body->methods->setTransform(vehicle, &pose);
+    return vehicle;
 }
 NativeScoreVehicle* GameVehicleFactory::Create(const char* name, std::int32_t placement,
     std::uint8_t cabrio, std::uint8_t constructionMode, std::uint8_t enabled) {

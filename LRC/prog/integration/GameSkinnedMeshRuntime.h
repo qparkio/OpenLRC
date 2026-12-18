@@ -43,6 +43,10 @@ NativeSkinnedShaderMesh* BuildGameSkinnedShaderMesh(const NativeSkinnedMeshData&
     NativeGameMeshVertexFactory*);
 NativeSkinnedShaderMesh* CloneGameSkinnedShaderMesh(const NativeSkinnedShaderMesh&);
 void DestroyGameSkinnedShaderMesh(NativeSkinnedShaderMesh*);
+NativeSkinnedMeshData* __fastcall CopySkinInput(NativeSkinnedMeshData*, void*);
+NativeSkinnedShaderMesh* __fastcall CopySkinGeometry(NativeSkinnedShaderMesh*, void*);
+std::int32_t __fastcall BuildSkinGeometry(NativeSkinnedShaderMesh*, void*,
+    const NativeSkinnedMeshData*, NativeGameMeshVertexFactory*);
 void __fastcall PrepareGameSkinnedShaderMesh(NativeSkinnedShaderMesh*,void*,NativeActorSceneInstance*); //00899458,RET4
 void SubmitFirstGameSkinnedShaderMesh(NativeSkinnedShaderMesh&); //008993A0
 void SubmitSecondGameSkinnedShaderMesh(NativeSkinnedShaderMesh&); //008993FC

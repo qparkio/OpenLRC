@@ -160,18 +160,22 @@ MathTables::MathTables(std::uint32_t seed) {
     }
     Reseed(seed);
 }
-float MathTables::ApproximateSqrt(float value) const {
+static float ApproximateSqrt(float value, const MathTables::Mantissas& roots) {
     const auto bits = FloatBits(value);
     if (bits == 0) return 0.0f;
     const auto exponent = (((bits + 0xc0800000u) >> 1) + 0x3f800000u) & 0x7f800000u;
-    return FloatFromBits(exponent | sqrtMantissas_[(bits >> 8) & 0xffff]);
+    return FloatFromBits(exponent | roots[(bits >> 8) & 0xffff]);
 }
 void MathTables::Reseed(std::uint32_t seed) {
+    BuildNoise(seed, sqrtMantissas_, permutation_, gradients_);
+}
+void MathTables::BuildNoise(std::uint32_t seed, const Mantissas& roots,
+                            PermutationTable& permutation, GradientTable& gradients) {
     auto next = [&seed]() {
         seed = seed * 0x41c64e6du + 0x3039u;
         return seed;
     };
-    for (auto& gradient : gradients_) {
+    for (auto& gradient : gradients) {
         double x, y, z, squared;
         do {
             x = (static_cast<std::int32_t>((next() >> 16) & 0x7fff) * 2 - 0x8000) / 32768.0;
@@ -179,18 +183,18 @@ void MathTables::Reseed(std::uint32_t seed) {
             z = (static_cast<std::int32_t>((next() >> 16) & 0x7fff) * 2 - 0x8000) / 32768.0;
             squared = (x * x + y * y) + z * z;
         } while (squared < static_cast<double>(0.1f));
-        const float length = ApproximateSqrt(static_cast<float>(squared));
+        const float length = ApproximateSqrt(static_cast<float>(squared), roots);
         gradient[0] = static_cast<float>(x / length);
         gradient[1] = static_cast<float>(y / length);
     }
-    for (std::uint32_t i = 0; i < 512; ++i) permutation_[i] = i;
+    for (std::uint32_t i = 0; i < 512; ++i) permutation[i] = i;
     for (int pass = 0; pass < 7; ++pass) {
         for (std::uint32_t i = 0; i < 512; ++i) {
             const auto other = (next() >> 16) & 0x1ff;
-            std::swap(permutation_[i], permutation_[other]);
+            std::swap(permutation[i], permutation[other]);
         }
     }
-    std::copy_n(permutation_.begin(), 512, permutation_.begin() + 512);
+    std::copy_n(permutation.begin(), 512, permutation.begin() + 512);
 }
 double MathTables::Sample1D(float x) const {
     // Valid native input domain is finite x with floor representable in int32.

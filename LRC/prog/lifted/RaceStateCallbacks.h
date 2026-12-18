@@ -13,6 +13,23 @@ using lrc::game::ai_strategy::strategyTrackingPoint;
 using lrc::game::ai_strategy::strategyTrackingRoad;
 using lrc::game::ai_strategy::strategyTrackingTurn;
 using lrc::game::aiSelectOptionalRoad;
+using lrc::game::CompareAIPlayerRoadPositions;
+
+void __fastcall advanceRaceAIPlayer(NativeAIPlayer* player, void*, float dt) {
+    using namespace lrc::game;
+    AdvanceAIPlayerFrame(player, dt, raceAnimationActive, reinterpret_cast<BaseCarAdvance>(aiBaseAdvance),
+        reinterpret_cast<PlannerAdvance>(raceMethod_00453b54));
+}
+
+void __fastcall activateRaceTwoWheel(NativeAIStateStack* state, void*) {
+    lrc::game::ai_strategy::chooseTwoWheelSide(state, raceAnimationRandom);
+}
+void __fastcall advanceRaceEvade(NativeAIStateStack* state, void*, float dt) {
+    lrc::game::ai_strategy::advanceEvasion(state, dt, [] {
+        lrc::game::aiAddDebugText(
+            raceText_evasion_jumping, nullptr, nullptr, 0xffff0000u);
+    });
+}
 
 void __fastcall releaseRaceObject(void* object) {
     if (!object) return;

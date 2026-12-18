@@ -246,7 +246,7 @@ std::int32_t GameProcessVehicleEffectPBlocks::Write(const Block& b,foundation::F
             if(!entity)continue;std::int32_t length=0;
             if(!WriteBytes(f,&length,4))return 0;const auto start=foundation::TellFile(f);if(start==-1)return 0;
             using Save=std::uint8_t(__thiscall*)(NativeVehicleEffectEntity*,NativeScoreFile*);
-            const auto save=reinterpret_cast<Save>(entity->methods->unknown14[1]); //actual+18
+            const auto save=reinterpret_cast<Save>(entity->methods->unknown18); //actual+18
             if(!save(entity,reinterpret_cast<NativeScoreFile*>(&f)))return 0;
             const auto end=foundation::TellFile(f);if(end==-1)return 0;length=end-start;
             if(foundation::SeekFile(f,start-4,0)==-1||!WriteBytes(f,&length,4)||foundation::SeekFile(f,end,0)==-1)return 0;

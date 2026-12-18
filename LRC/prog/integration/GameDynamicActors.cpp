@@ -1,5 +1,11 @@
 ﻿#include <cstdio>
 #include "GameDynamicActors.h"
+#include "GameActorEngine.h"
+#include "GameFoundationBridge.h"
+#include "game/GamePlayerActors.h"
+#include "game/GameVehicleFactory.h"
+#include <new>
+#include <cmath>
 #include "game/GameCarPlayerPaths.h"
 #include "game/GameRendererRoutines.h"
 #include "game/LadaGameMode.h"
@@ -109,6 +115,133 @@ void ClearCheckpointActors() {
         state.finishActor = nullptr;
     }
 }
+namespace {
+void loadMarker(NativeGameDynamicActorEntry& entry, const char* resource) {
+    auto* character = CreateGameEngineCharacter();
+    if (!character) return;
+    auto* actor = &character->actor;
+    entry.actor = actor;
+    if (!(actor->methods->load(actor, resource, 0, 1) & 0xff)) {
+        entry.actor = nullptr;
+        actor->methods->release(actor);
+        return;
+    }
+    auto* director = actor->methods->animationDirector(actor);
+    auto* lookup = actor->methods->animationDirector(actor);
+    if (director && lookup) {
+        const auto idle = lookup->methods->findState(lookup, "idle");
+        director->methods->setState(director, idle);
+    }
+}
+
+enum class MarkerType { Checkpoint, Finish };
+
+NativeScoreVector groundMarker(NativeScoreVector position, MarkerType type) {
+    const NativeScoreVector down{0, -1, 0};
+    float distance = 10;
+    std::int32_t material = -1;
+    if (TracePhysicalGround(&position, &down, &distance, &material)) {
+        // The finish applies the complete vertical offset to the pose. Keep the
+        // two evaluation orders distinct even at single-precision x87 settings.
+        position.y = type == MarkerType::Finish
+            ? float((.5 - distance) + position.y)
+            : float(double(position.y) + .5 - distance);
+    }
+    return position;
+}
+
+NativeScoreVector checkpointMarker(NativeCarPlayerPathRegistry* paths, int index) {
+    NativeScoreVector center;
+    WriteGameCarCheckpointCenter(paths, nullptr, &center, index);
+    const int waypoint = FindGameCarPathWaypoint(paths, nullptr, &center);
+    if (waypoint >= 0 && waypoint < paths->waypoints.count) {
+        const auto& position = paths->waypoints.entries[waypoint].position;
+        if (InsideCarCheckpoint(paths->checkpoints.entries[index], position))
+            return groundMarker(position, MarkerType::Checkpoint);
+    }
+    return groundMarker(center, MarkerType::Checkpoint);
+}
+
+struct Direction {
+    double x, y, z;
+    double squared() const { return x*x + y*y + z*z; }
+    Direction unit() const {
+        const auto length = std::sqrt(squared());
+        return length > 0 ? Direction{x/length, y/length, z/length} : Direction{};
+    }
+    NativeScoreVector stored() const { return {float(x), float(y), float(z)}; }
+};
+
+NativeScoreTransform finishMarker(NativeScorePath* path) {
+    NativeScoreVector first, a, last, b;
+    const auto end = path->segments.count - 1;
+    WriteGameCarPathPosition(path, nullptr, &first, 0, 0);
+    WriteGameCarPathTangent(path, nullptr, &a, 0, 0);
+    WriteGameCarPathPosition(path, nullptr, &last, end, path->length);
+    WriteGameCarPathTangent(path, nullptr, &b, end, path->length);
+    const auto start = Direction{a.x, a.y, a.z}.unit().stored();
+    const auto finish = Direction{b.x, b.y, b.z}.unit();
+    const Direction delta{double(first.x)-last.x, double(first.y)-last.y, double(first.z)-last.z};
+    const double alignment = start.x*finish.x + start.y*finish.y + start.z*finish.z;
+    NativeScoreVector forward;
+    auto position = last;
+    // Join the endpoints of a circuit only when the tangents agree.
+    if (delta.squared() < 100 && alignment > 0) {
+        const Direction average{(double(first.x)+last.x)*.5, (double(first.y)+last.y)*.5,
+                                (double(first.z)+last.z)*.5};
+        position = average.stored();
+        const Direction along{(start.x+finish.x)*.5, (start.y+finish.y)*.5, (start.z+finish.z)*.5};
+        const auto length = std::sqrt(along.squared());
+        const auto stored = along.stored();
+        forward = {float(stored.x/length), float(stored.y/length), float(stored.z/length)};
+    } else {
+        forward = finish.unit().stored();
+    }
+    position = groundMarker(position, MarkerType::Finish);
+    return {{forward.z, 0, -forward.x, 0, 1, 0, forward.x, forward.y, forward.z,
+             position.x, position.y, position.z}};
+}
+} // namespace
+
+void InitializeCheckpointActors() {
+    auto& state = GameDynamicActorServices::Required().state;
+    state.elapsed = 0;
+    if (state.actors.count || state.finishActor) ClearCheckpointActors();
+    auto* player = lrc_score_players::getLocalPlayer();
+    if (!player) return;
+    auto* paths = CurrentGameCarPlayerPaths();
+    if (!paths) return;
+    try {
+        auto& actors = state.actors;
+        for (int i = 0; i < paths->checkpoints.count; ++i) {
+            if (actors.append(NativeGameDynamicActorEntry{}) < 0) throw std::bad_alloc();
+            auto& marker = actors.entries[i];
+            loadMarker(marker, "resources/characters/checkpoint.anim.blk");
+            if (auto* actor = marker.actor) {
+                const auto position = checkpointMarker(paths, i);
+                actor->methods->setPosition(actor, &position);
+            }
+        }
+        if (actors.count || !player->liveCar) return;
+        auto* path = GameCarPlayerStorage(player->liveCar)->path;
+        if (!path || !path->segments.count) return;
+        auto* heap = GameFoundationBridge::Required().TemporaryAllocator();
+        if (!heap) throw std::bad_alloc();
+        auto* storage = heap->methods->allocate(heap, sizeof(NativeGameDynamicActorEntry));
+        if (!storage) throw std::bad_alloc();
+        state.finishActor = new(storage) NativeGameDynamicActorEntry{};
+        loadMarker(*state.finishActor, "resources/characters/finish_line.anim.blk");
+        if (auto* actor = state.finishActor->actor) {
+            const auto pose = finishMarker(path);
+            actor->methods->setTransform(actor, &pose);
+        } else {
+            ClearCheckpointActors();
+        }
+    } catch (...) {
+        ClearCheckpointActors();
+        throw;
+    }
+}
 void __stdcall AdvanceGameDynamicScene(float deltaTime) { //004071f8
     //The original repeats the local-player getter, allowing its native lazy
     //initialization at each observed call rather than caching its first result.
@@ -121,6 +254,7 @@ void __stdcall AdvanceGameDynamicScene(float deltaTime) { //004071f8
     auto* paths = CurrentGameCarPlayerPaths();
     for (std::int32_t i = 0; i < state.actors.count; ++i) {
         auto& entry = state.actors.entries[i];
+        if (!entry.actor) { entry.enabled = 0; continue; }
         entry.enabled = paths->orderedCheckpoints
             ? static_cast<std::uint8_t>(i == car->rankingCounter)
             : static_cast<std::uint8_t>(car->table48.entries[i] == 0);

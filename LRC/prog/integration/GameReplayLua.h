@@ -12,7 +12,7 @@ struct NativeReplaySmartStep {
     float presentationStart;        // +10, accumulated time across steps
     float timestamp;                // +14, end of the step on the presentation clock
     std::int32_t playerIndex;        // +18, 005062BE
-    std::uint8_t unknown1c[8];
+    float score, activity;          // +1c/+20, accumulated player signals
     NativeReplaySceneStage* cameraStage; // +24, 00509994
 };
 struct GameReplayLuaState {

@@ -96,8 +96,7 @@ void constructLoaded(NativeLoadedGroundMesh& self, NativeScoreAllocator* allocat
 }
 
 //007e071c, with the original IGenLoad read calls forwarded to a real FileInput.
-template<class Input>
-bool readPayload(NativeLoadedGroundMesh& self, Input& input,
+bool readPayload(NativeLoadedGroundMesh& self, lrc::foundation::FileInput& input,
     lrc::game::GameFoundationBridge& foundation) {
     if (self.dump) foundation.ReleaseAnyMemory(self.dump);
     self.dump = nullptr;
@@ -218,7 +217,13 @@ std::int32_t GameGroundRegistryServices::AcquireSlot(NativeVehicleGroundRegistry
         meshes.count = required;
     }
     meshes.entries[at] = {nullptr, nullptr, 0}; //007a8884, zero native3-word entry
-    if (registry.resourceIds.appendUninitialized(1) < 0) throw std::bad_alloc();
+    try {
+        if (registry.resourceIds.appendUninitialized(1) < 0) throw std::bad_alloc();
+        registry.resourceIds.entries[at] = -1;
+    } catch (...) {
+        --meshes.count;
+        throw;
+    }
     return at;
 }
 void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
@@ -240,6 +245,8 @@ void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
     }
     entry.mesh = &loaded->mesh;
     const auto count = loaded->mesh.triangleCount;
+    if (count < 0 || count > std::numeric_limits<std::int32_t>::max() / 4)
+        throw foundation::StreamError("invalid ground triangle count");
     entry.unknown08 = static_cast<std::uint32_t>(count);
     if (count > 0) {
         entry.triangleMaterials = static_cast<std::int32_t*>(
@@ -255,10 +262,15 @@ void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
         if (id == -1) id = 0;
     }
     auto* packed = reinterpret_cast<std::uint32_t*>(loaded->mesh.unknown90[0]);
-    for (auto at = static_cast<std::int32_t>(loaded->mesh.unknown90[1]) - 1; at >= 0; --at) {
+    const auto packedCount = loaded->mesh.unknown90[1];
+    if (packedCount && !packed) throw foundation::StreamError("missing ground triangle references");
+    for (auto at = packedCount; at > 0; ) {
+        --at;
         auto* flags = reinterpret_cast<std::uint8_t*>(packed + at) + 3;
         *flags &= 0x0fu;
         const auto materialIndex = packed[at] & 0x00ffffffu;
+        if (materialIndex >= static_cast<std::uint32_t>(count))
+            throw foundation::StreamError("invalid ground material reference");
         const auto* material = materials_.Material(entry.triangleMaterials[materialIndex]);
         if (!material) throw foundation::StreamError("ground RTdump requires real physical materials");
         if (!material->physicsCollision) *flags |= 0x08u;
@@ -271,7 +283,14 @@ std::int32_t GameGroundRegistryServices::Load(foundation::FileInput& input,
     std::int32_t resourceId) { //006d4c98
     if (!initialized_) throw std::logic_error("native ground registry must be initialized before load");
     const auto at = AcquireSlot(registry_);
-    ReadEntry(registry_.meshes.entries[at], input);
+    try {
+        ReadEntry(registry_.meshes.entries[at], input);
+    } catch (...) {
+        // A truncated material table must not publish a half-loaded mesh.
+        ReleaseMesh(registry_.meshes.entries[at], foundation_);
+        registry_.resourceIds.entries[at] = -1;
+        throw;
+    }
     if (!registry_.meshes.entries[at].mesh) return -1;
     incrementRevision(registry_.revision);
     registry_.resourceIds.entries[at] = resourceId;
@@ -284,40 +303,4 @@ void GameGroundRegistryServices::Destroy() { //006d4ce8
     registry_.resourceIds.release();
     initialized_ = false;
 }
-}
-
-namespace {
-// IGenLoad supplies a Win32 method table. The regular FileInput and the
-// native stream both use the same checked RTdump decoder above.
-struct RaceMeshInput {
-    void* stream;
-    void** methods() const { return *static_cast<void***>(stream); }
-    void Read(void* bytes, std::int32_t count) {
-        using ReadMethod = void (__thiscall*)(void*, void*, std::int32_t);
-        reinterpret_cast<ReadMethod>(methods()[1])(stream, bytes, count);
-    }
-    void begin() {
-        using Begin = std::uint32_t (__thiscall*)(void*);
-        reinterpret_cast<Begin>(methods()[6])(stream);
-    }
-    void end() {
-        using End = void (__thiscall*)(void*);
-        reinterpret_cast<End>(methods()[8])(stream);
-    }
-};
-}
-
-extern "C" lrc::game::NativeLoadedGroundMesh* __fastcall raceConstructMesh(
-    lrc::game::NativeLoadedGroundMesh* mesh) {
-    constructLoaded(*mesh, lrc::game::GameFoundationBridge::Required().RequiredScoreAllocator());
-    return mesh;
-}
-
-extern "C" bool __fastcall raceReadMesh(
-    lrc::game::NativeLoadedGroundMesh* mesh, void*, void* stream) {
-    RaceMeshInput input{stream};
-    input.begin();
-    const bool ok = readPayload(*mesh, input, lrc::game::GameFoundationBridge::Required());
-    input.end();
-    return ok;
 }

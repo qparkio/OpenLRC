@@ -44,8 +44,6 @@ static void __fastcall sceneReplayTransform(NativeScoreVehicle*, std::uint32_t,
     NativeScoreTransform*);
 static std::uint32_t __fastcall sceneQueryLighting(const NativeScoreVector*,
     NativeVehicleSceneLightOutput*);
-static NativeVehicleSceneLightTreeNode* __fastcall sceneLightingLeaf(
-    NativeVehicleSceneLightTreeNode*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
 static void __fastcall sceneSetProjector(const NativeScoreTransform*, void*,
     float, float, float, float, float);
 static void __fastcall sceneProjectorPerspective(float*, void*, float, float, float, float);
@@ -147,12 +145,6 @@ __declspec(naked) static std::uint32_t __fastcall sceneQueryLighting(const Nativ
     NativeVehicleSceneLightOutput*) {
     __asm {
 #include "GameVehicleScene00422220.inc"
-    }
-}
-__declspec(naked) static NativeVehicleSceneLightTreeNode* __fastcall sceneLightingLeaf(
-    NativeVehicleSceneLightTreeNode*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-#include "GameVehicleScene0042318c.inc"
     }
 }
 __declspec(naked) static void __fastcall sceneSetProjector(const NativeScoreTransform*,

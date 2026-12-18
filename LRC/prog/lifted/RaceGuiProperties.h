@@ -54,22 +54,29 @@ void* __fastcall initGuiView(void* view, void*, void* owner) {
     return view;
 }
 
-template<std::size_t Offset, void** Methods, std::size_t Size>
-void* __fastcall guiProperties(void* owner) {
-    if (auto* cached = readMember<void*>(owner, Offset)) return cached;
-    auto* allocator = raceEditor.get<NativeScoreAllocator*, 0x4438>();
+template<std::size_t Size, std::size_t Allocator, class Initialize>
+void* cachedGuiView(void* owner, std::size_t offset, Initialize initialize) {
+    if (auto* cached = readMember<void*>(owner, offset)) return cached;
+    auto* allocator = raceEditor.get<NativeScoreAllocator*, Allocator>();
     auto* view = allocator->methods->allocate(allocator, Size);
     if (view) {
-        initGuiView<Methods, Size, (Size > 0x1c)>(view, nullptr, owner);
+        initialize(view);
         retainObject(view);
     }
-    auto* previous = readMember<void*>(owner, Offset);
-    writeMember(owner, Offset, view);
+    auto* previous = readMember<void*>(owner, offset);
+    writeMember(owner, offset, view);
     if (view) retainObject(view);
     if (previous) releaseObject(previous);
-    auto* result = readMember<void*>(owner, Offset);
+    auto* result = readMember<void*>(owner, offset);
     if (view) releaseObject(view);
     return result;
+}
+
+template<std::size_t Offset, void** Methods, std::size_t Size>
+void* __fastcall guiProperties(void* owner) {
+    return cachedGuiView<Size, 0x4438>(owner, Offset, [owner](void* view) {
+        initGuiView<Methods, Size, (Size > 0x1c)>(view, nullptr, owner);
+    });
 }
 
 template<std::size_t... Children>

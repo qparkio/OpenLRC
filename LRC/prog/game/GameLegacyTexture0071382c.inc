@@ -649,7 +649,7 @@ texture_00713d22:
 texture_00713d28:
     PUSH EAX
 texture_00713d29:
-    CALL textureSplitPath
+    CALL splitResourcePath
 texture_00713d2e:
     PUSH offset textureText009c3dc0
 texture_00713d33:

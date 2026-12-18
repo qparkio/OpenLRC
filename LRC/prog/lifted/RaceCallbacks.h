@@ -3,6 +3,7 @@
 // places the first explicit thiscall argument on the stack (MSVC x86).
 #include "game/ScoreReplayServices.h"
 #include "game/GameCarPlayer.h"
+#include "RaceTrafficTypes.h"
 #include "integration/GameDynamicActors.h"
 #include "integration/GameApplicationSceneCalls.h"
 #include "integration/GameApplicationScene.h"
@@ -38,7 +39,6 @@ using lrc::game::DrawSceneActorsTransparent;
 namespace {
 using Word = std::uint32_t;
 using Byte = std::uint8_t;
-using Writer = lrc::game::NativeReplayWriter;
 
 // Packed engine objects whose full type is private to another subsystem.
 // Only copy the specified member, even for unaligned texture and GUI data.
@@ -254,11 +254,6 @@ const char* __fastcall nameOfAnimationGraph(const void*) {
 }
 
 
-// 005b61a0
-const char* __fastcall nameOfAnimData(const void*) {
-    return raceText_AnimData;
-}
-
 
 // 005c9e1c
 const char* __fastcall nameOfEventHandlerHub(const void*) {
@@ -412,11 +407,6 @@ float __fastcall arenaDriveWeight(const void*) {
 }
 
 
-// 00449aa8
-float __fastcall shortDecisionInterval(const void*) {
-    return raceFactor_0_1f;
-}
-
 
 // 00706770
 float __fastcall emptyTrackTime(const void*, void*, int) {
@@ -498,24 +488,6 @@ int __fastcall declineSceneRequest(const void*, void*, Word, Word, Word, Word, W
 
 // Replay, input and process state.
 
-// 007382ec
-Byte* __fastcall replayWriterData(const Writer* writer) {
-    return writer->data;
-}
-
-
-// 0077c2bc
-int __fastcall replayWriterLength(const Writer* writer) {
-    return writer->length;
-}
-
-
-// 0050d9dc
-NativeScoreVehicle* __fastcall replayVehicleAt(int index) {
-    return raceVehiclePhysics.get<NativeScoreVehicle**, 0x14>()[index];
-}
-
-
 // 0051707c
 Word __fastcall readInputMode() {
     return raceInput.get<Byte, 8>();
@@ -534,12 +506,6 @@ void* __fastcall dialogSettings() {
 }
 
 
-// 005cde48
-float __fastcall dialogScale() {
-    return raceDialogs.get<float, 0x984>();
-}
-
-
 // 00664f94
 Word __fastcall currentRenderContext() {
     return raceDialogs.get<Word, 0x1ed0>();
@@ -549,24 +515,6 @@ Word __fastcall currentRenderContext() {
 // 006c5558
 float __fastcall moduleFrameTime() {
     return raceRenderModules.get<float, 0x2c>();
-}
-
-
-// 0049d56c
-void __fastcall bindEffectOwner(void* owner) {
-    raceEffects.get<void*, 0xf8>() = owner;
-}
-
-
-// 00708300
-void __fastcall setStripMinimum(int minimum) {
-    raceStripMinSize = minimum;
-}
-
-
-// 00708308
-void __fastcall setStripStitching(Byte enabled) {
-    raceStripStitch = enabled;
 }
 
 
@@ -582,13 +530,6 @@ void __fastcall accumulateRenderTime(int delta) {
 }
 
 
-// 005c0ee4
-void __fastcall setDialogPair(const Word* values) {
-    raceDialogs.get<Word, 0x2dc>() = values[0];
-    raceDialogs.get<Word, 0x2e0>() = values[1];
-}
-
-
 // 007a33e8
 long __fastcall addReference(volatile long* counter) {
     return _InterlockedExchangeAdd(counter, 1);
@@ -598,12 +539,6 @@ long __fastcall addReference(volatile long* counter) {
 // 007a33f4
 long __fastcall dropReference(volatile long* counter) {
     return _InterlockedExchangeAdd(counter, -1);
-}
-
-
-// 007a8814
-Word __fastcall hasAllocationCapacity(void*, void*, void* address, Word bytes) {
-    return raceAllocationSize(address) >= bytes;
 }
 
 
@@ -630,12 +565,6 @@ void* __fastcall cutScenePointClass() {
 // 004010c8
 float __fastcall carRoadParameter(const void* self) {
     return readMember<float>(self, 0x88);
-}
-
-
-// 004b5880
-float __fastcall vehicleCoefficient(const void* self) {
-    return readMember<float>(self, 0x114);
 }
 
 
@@ -759,21 +688,9 @@ Word __fastcall pointChannelCount(const void* self) {
 }
 
 
-// 00510b18
-float __fastcall readKeyTime(const void* self, void*, int index) {
-    return readMember<const float*>(self, 0x28)[index * 2];
-}
-
-
 // 0076d678
 Word* __fastcall elementSlot(const void* self, void*, int index) {
     return readMember<Word*>(self, 4) + index;
-}
-
-
-// 006539c8
-Byte* __fastcall renderRecordAt(int index) {
-    return raceDialogs.get<Byte*, 0x1838>() + 40 * index;
 }
 
 
@@ -892,18 +809,6 @@ float __fastcall block_GetReal(const RaceBlockView* view, void*, const char* nam
 
 
 // FMOD calls are resolved once by BindRaceAudio in GameState.cpp.
-
-// 0059c8ae
-int __stdcall audioMasterGroup(void* system, void** group) {
-    return reinterpret_cast<decltype(&audioMasterGroup)>(raceFmodgetMasterChannelGroup)(system, group);
-}
-
-
-// 0059c8b4
-int __stdcall audioGroupVolume(void* group, float volume) {
-    return reinterpret_cast<decltype(&audioGroupVolume)>(raceFmodsetVolume)(group, volume);
-}
-
 
 // 0059c86c
 int __stdcall audioPlay(void* system, int channel, void* sound, bool paused, void** result) {
@@ -1174,19 +1079,6 @@ Word* __fastcall clearPair(Word* pair) {
 }
 
 
-// 006fa38c
-void __fastcall clearTriple(Word* values) {
-    std::fill_n(values, 3, 0u);
-}
-
-
-// 00763854
-Word* __fastcall initializeTriple(Word* self) {
-    std::fill_n(self + 1, 3, 0u);
-    return self;
-}
-
-
 // 007a8884
 Word* __fastcall initializeEmptyBuffer(Word* self) {
     std::fill_n(self, 3, 0u);
@@ -1208,18 +1100,6 @@ Word* __fastcall copyResourceId(const Word* self, void*, Word* out) {
 }
 
 
-// 004538e0
-void __fastcall clearIndexedFlag(Byte* flags, void*, int index) {
-    flags[index] = 0;
-}
-
-
-// 004538ec
-Word __fastcall isFlagClear(const Byte* flags, void*, int index) {
-    return !flags[index];
-}
-
-
 // 004611f0
 Word* __fastcall defaultEffectClass(void*, void*, Word* id) {
     id[0] = 0;
@@ -1229,10 +1109,16 @@ Word* __fastcall defaultEffectClass(void*, void*, Word* id) {
 
 
 // 006c4f7c
+constexpr Word clipMeshType = 0xd74110a2u;
+constexpr Word clipMeshSubtype = 0x8c36b6aau;
+
 Word* __fastcall clipMeshClass(void*, void*, Word* id) {
-    id[0] = 0xd74110a2u;
-    id[1] = 0x8c36b6aau;
+    id[0] = clipMeshType;
+    id[1] = clipMeshSubtype;
     return id;
+}
+Word __fastcall matchesClipMeshClass(void*, void*, Word type, Word subtype) {
+    return (type == clipMeshType && subtype == clipMeshSubtype) || (type == 0 && subtype == 1);
 }
 
 
@@ -1257,12 +1143,6 @@ Word __fastcall resetArenaState(void* self) {
     return initial;
 }
 
-
-// 00449a9c
-void __fastcall resetSteering(void* self) {
-    writeMember<float>(self, 0x2c, 0);
-    writeMember<float>(self, 0x30, 0);
-}
 
 
 // 00449ab0
@@ -1381,12 +1261,6 @@ using lrc::game::NativeReplayStorage;
 // 0050b07c
 void __stdcall recordReplayFrame(float dt) {
     ScoreReplayServices::Required().CaptureFrame(dt);
-}
-
-
-// 0050a57c
-void __fastcall beginReplayRecording(NativeReplayStorage* storage) {
-    ScoreReplayServices::Required().BeginRecording(*storage);
 }
 
 
@@ -1645,12 +1519,6 @@ void __fastcall removeVehicle(NativeScoreVehicle* car) {
 }
 
 
-// 00487150
-void __fastcall detachVehicle(NativeScoreVehicle* car) {
-    lrc::game::GamePlayerCarServices::Required().DetachVehicle(car);
-}
-
-
 // 00473d80
 void __fastcall removeSpatialVehicle(NativeScoreVehicle* car) {
     lrc::game::GamePlayerCarServices::Required().RemoveSpatialVehicle(car);
@@ -1754,44 +1622,6 @@ void* __fastcall pointerEntryAt(const ScoreNativeTable<void*>* table, void*, int
 }
 
 
-// Script menu events return the number of Lua values produced.
-
-// 0052c1e0
-int __cdecl openNetworkMenu() {
-    lrc::game::OpenGameNetwork();
-    return 0;
-}
-
-
-// 0052c1e8
-int __cdecl closeNetworkMenu() {
-    lrc::game::CloseGameNetwork();
-    return 0;
-}
-
-
-// 0052c344
-int __cdecl refreshTrackTable() {
-    lrc::game::SynchronizeNetworkTrackTable();
-    return 0;
-}
-
-
-// 0052caa8
-int __cdecl stopServerSearch() {
-    lrc::game::EndNetworkServerSearch();
-    return 0;
-}
-
-
-// 0052c334
-int __cdecl changeNetworkTrack() {
-    lrc::game::ChangeNetworkTrack();
-    lrc::game::SynchronizeNetworkTrackTable();
-    return 0;
-}
-
-
 // Traffic callbacks and platform services
 
 // 00402f94
@@ -1879,9 +1709,9 @@ static_assert(offsetof(WorldStorage, visibility) == 0x84);
 
 // 0042df98
 void __fastcall destroyWorldShaderScene(NativeGameShaderScene* scene, void*, Word flags) {
-    using DestroyMembers = void (__thiscall*)(NativeGameShaderScene*);
-    reinterpret_cast<DestroyMembers>(&lrcFn_0065cc0c)(scene);
-    if (flags & 1u) lrc_score_host::releaseAnyMemory(scene);
+    // The city provider owns the scene payload and its streaming identity.
+    // DestroySky is the shared scalar destructor (0042df98) for both kinds of scene.
+    lrc::game::GameApplicationWorldServices::Required().DestroySky(scene, flags);
 }
 
 
@@ -1998,12 +1828,6 @@ float __fastcall worldRegionDistanceSquared(const WorldStorage* world, void*, in
 }
 
 
-// 00753ee0
-void __fastcall releaseGroundMesh(NativeVehicleGroundMeshEntry* entry) {
-    GameGroundRegistryServices::ReleaseMesh(*entry, GameFoundationBridge::Required());
-}
-
-
 // 006d49dc
 void __fastcall clearGroundMeshes(NativeVehicleGroundRegistry* ground) {
     GameGroundRegistryServices::ClearMeshes(*ground, GameFoundationBridge::Required());
@@ -2013,24 +1837,6 @@ void __fastcall clearGroundMeshes(NativeVehicleGroundRegistry* ground) {
 // 006d4a90
 void __fastcall removeGroundMesh(NativeVehicleGroundRegistry* ground, void*, int id) {
     GameGroundRegistryServices::RemoveMesh(*ground, GameFoundationBridge::Required(), id);
-}
-
-
-// 006d3b2c
-int __fastcall acquireGroundMeshSlot(NativeVehicleGroundRegistry* ground) {
-    return GameGroundRegistryServices::AcquireSlot(*ground);
-}
-
-
-// 006d4c98
-int __fastcall loadGroundMesh(NativeVehicleGroundRegistry* ground, void*, void* stream, int id) {
-    const int index = acquireGroundMeshSlot(ground);
-    using ReadMesh = void (__thiscall*)(NativeVehicleGroundMeshEntry*, void*);
-    reinterpret_cast<ReadMesh>(&lrcFn_00753c7c)(&ground->meshes.entries[index], stream);
-    if (!ground->meshes.entries[index].mesh) return -1;
-    ground->revision = static_cast<int>(static_cast<Word>(ground->revision) + 1u);
-    ground->resourceIds.entries[index] = id;
-    return index;
 }
 
 
@@ -2054,34 +1860,6 @@ void __fastcall clearWorldGeometry(WorldStorage* world) {
 
 
 // GameTraffic vehicle and pedestrian callbacks
-
-struct TrafficDriveCommand {
-    int mode;
-    float steering;
-    NativeScoreVector target;
-    float throttle, brake;
-    Byte handbrake;
-    Byte padding[3];
-    NativeScoreTransform transform;
-    NativeScoreVector velocity;
-    float firstParameter, secondParameter;
-};
-static_assert(offsetof(TrafficDriveCommand, transform) == 0x20);
-static_assert(sizeof(TrafficDriveCommand) == 0x64);
-struct TrafficCarController {
-    Byte state[0xd0];
-    TrafficDriveCommand command;
-};
-struct TrafficCarView {
-    void* methods;
-    TrafficCarController* controller;
-    NativeScoreVehicle* vehicle;
-};
-struct TrafficModelView {
-    void* methods;
-    NativeScoreVehicle* vehicle;
-    int type;
-};
 
 void copyTrafficSegment(const NativeScoreVehicle* vehicle, void* output) {
     // The engine and DLL exchange a 152-byte slice, not the complete segment.

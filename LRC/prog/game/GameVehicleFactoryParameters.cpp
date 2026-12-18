@@ -1,4 +1,5 @@
 #include "GameVehicleFactory.h"
+#include "GameVehiclePhysicalStorage.h"
 #include "GameVehicleObjectSounds.h"
 #include "integration/GameFoundationBridge.h"
 #include "UserPrefs.h"
@@ -273,15 +274,30 @@ __declspec(naked) void __fastcall configureClipping(NativePhysicalObjectStorage*
         RET 4
     }
 }
-__declspec(naked) void __fastcall torqueCoefficients(NativeScoreVehicle*, void*) {
-    __asm {
-#include "GameVehicleFactoryTorque.inc"
-    }
-}
+
 }
 
 namespace lrc::game {
-void CalculatePhysicalTorqueCoefficients(NativeScoreVehicle* self) { torqueCoefficients(self, nullptr); }
+void CalculatePhysicalTorqueCoefficients(NativeScoreVehicle* self) {
+    auto& engine = *reinterpret_cast<NativePhysicalVehicleStorage*>(self);
+    const double low = engine.engineMinimumRpm;
+    const double high = engine.engineMaximumRpm;
+    const double limit = engine.engineRpmLimit;
+    const double minTorque = engine.engineMinimumTorque + double(0.7f) * engine.engineTorqueAdjustment;
+    const double maxTorque = double(engine.engineMaximumTorque) + engine.engineTorqueAdjustment;
+    const double slope = (maxTorque - minTorque) / (high - low);
+    const double span = high - limit;
+    const double square = span * span;
+
+    auto& curve = engine.engineTorqueCoefficients;
+    curve[0] = float(slope);
+    curve[1] = float(minTorque - low * slope);
+    curve[2] = float((minTorque - engine.engineStartTorque) / low);
+    curve[3] = engine.engineStartTorque;
+    curve[4] = float((span * slope - maxTorque) / square);
+    curve[5] = float(((limit * limit - high * high) * slope + 2 * high * maxTorque) / square);
+    curve[6] = float(((limit * maxTorque - 2 * high * maxTorque) + high * slope * float(span)) / square);
+}
 
 std::int32_t FindPhysicalRestClass(const char* name) {
     //00489d58 captures both count and the table pointer before the scan.
@@ -298,7 +314,7 @@ void LoadPhysicalVehicleConfiguration(NativePhysicalFactoryCar* self,
     const foundation::DataBlock& segment, const foundation::DataBlock& wheel) {
     auto& vehicle = self->base.base;
     auto& state = GameVehicleFactory::Required().state;
-    assignCameraName(self->base.driverResourceName, main.GetStr(factoryString009dccd4, ""));
+    assignCameraName(self->base.cameraConfig, main.GetStr(factoryString009dccd4, ""));
     vehicle.field2e4 = halfWidth(main.GetReal(factoryString009dccdc, wordFloat(0x3ff33333)));
     vehicle.axleRotation = axleRotation(main.GetReal(factoryString009dcce8, 0));
     vehicle.tireHeight = main.GetReal(factoryString009dccf0, wordFloat(0x3da3d70a));

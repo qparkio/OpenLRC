@@ -125,9 +125,9 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
     std::fill_n(self->scratchValues, 30, 0.0f);
     self->scratchCapacity = 30;
     self->scratchFields[0] = self->scratchFields[1] = 0;
-    self->driverResourceName = {0, 0, nullptr, lrc_score_host::stringAllocator};
+    self->cameraConfig = {0, 0, nullptr, lrc_score_host::stringAllocator};
     if (!lrc_score_host::stringAllocator)
-        self->driverResourceName.allocator = lrc_score_host::requiredStringAllocator();
+        self->cameraConfig.allocator = lrc_score_host::requiredStringAllocator();
     nameInitialized = true;
     self->field9b8 = 0;
     self->driverTransform = nullptr;
@@ -199,9 +199,9 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
             //The earlier native FH chain has no completed Car destructor.
             //All initialized Car wrappers are empty at this stage; unwind
             //their real owned allocation, twelve ClassIds and BaseVehicle.
-            if (nameInitialized && self->driverResourceName.characters)
-                self->driverResourceName.allocator->methods->release(
-                    self->driverResourceName.allocator, self->driverResourceName.characters);
+            if (nameInitialized && self->cameraConfig.characters)
+                self->cameraConfig.allocator->methods->release(
+                    self->cameraConfig.allocator, self->cameraConfig.characters);
             if (scratchInitialized && self->scratchValues)
                 lrc_score_host::releaseAnyMemory(self->scratchValues);
             if (tablesInitialized) {

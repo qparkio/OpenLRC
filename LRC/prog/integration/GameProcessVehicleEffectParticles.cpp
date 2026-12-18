@@ -60,10 +60,10 @@ template<unsigned N> std::uint32_t __fastcall IsClass(void*,void*,std::uint32_t 
 }
 template<unsigned N> NativeScoreString* __fastcall Name(void*,void*,NativeScoreString* out){Assign(*out,names[N]);return out;}
 std::uint32_t __fastcall Zero8(void*,void*,std::uint32_t,std::uint32_t){return 0;} //0049627C
-std::uint32_t __fastcall Zero4(void*,void*,std::uint32_t){return 0;} //0048FDA8
+std::uint8_t __fastcall DeclineTransform(void*,void*,const NativeScoreTransform*) { return 0; }
 void __fastcall Nothing(void*,void*){} //00453994
 void __fastcall Nothing8(void*,void*,std::uint32_t,void*){} //0070310C
-void __fastcall Nothing12(void*,void*,std::uint32_t,std::uint32_t,std::uint32_t){} //00492ED0
+std::uint8_t __fastcall DeclineTranslation(void*,void*,float,float,float) { return 0; }
 NativeVehicleEffectManager* __fastcall Manager(Entity* e,void*){return reinterpret_cast<Prefix*>(e)->manager;}
 void __fastcall SetManager(Entity* e,void*,NativeVehicleEffectManager* next){
     GameProcessVehicleEffectParticles::Required().Validate(*e);
@@ -133,7 +133,7 @@ template<unsigned N> NativeVehicleEffectEntityMethods MakeMethods(
         reinterpret_cast<std::uintptr_t>(&Nothing),render,reinterpret_cast<std::uintptr_t>(&CopyTexture),
         reinterpret_cast<std::uintptr_t>(&SetTexture),reinterpret_cast<std::uintptr_t>(&Zero8),
         reinterpret_cast<std::uintptr_t>(&ChannelCount<N>),reinterpret_cast<std::uintptr_t>(&ParameterBlock),changed,
-        reinterpret_cast<std::uintptr_t>(&Nothing8),reinterpret_cast<std::uintptr_t>(&Zero4),reinterpret_cast<std::uintptr_t>(&Nothing12)};
+        reinterpret_cast<std::uintptr_t>(&Nothing8),reinterpret_cast<std::uintptr_t>(&DeclineTransform),reinterpret_cast<std::uintptr_t>(&DeclineTranslation)};
     NativeVehicleEffectEntityMethods result;std::memcpy(&result,slots,sizeof result);return result;
 }
 const NativeVehicleEffectEntityMethods entityMethods[familyCount]={

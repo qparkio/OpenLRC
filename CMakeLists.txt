@@ -16,6 +16,7 @@ add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>"
 
 # The traffic DLL has its own SSE2 build. Only the game and engine use x87.
 add_subdirectory(GameTraffic)
+add_subdirectory(Launcher)
 add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/arch:IA32>"
                     "$<$<COMPILE_LANGUAGE:C,CXX>:/fp:strict>")
 add_subdirectory(prog/engine)

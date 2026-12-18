@@ -1,4 +1,5 @@
 #include "GameAIPlayer.h"
+#include "GameVehiclePhysicsControls.h"
 #include "ScoreRoadGeometry.h"
 #include <limits>
 #include "integration/GameCameraSelection.h"
@@ -23,6 +24,7 @@
 #include "core/CommandDispatcher.h"
 #include <cstring>
 #include <cstdlib>
+#include <cmath>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -338,11 +340,7 @@ void SelectAIPlayerOptionalRoad(NativeAIPlayer* value) { //004521ac,plainRET
         auto* ownRange = value->base.roadRange;
         if (targetRange && ownRange) {
             for (std::int32_t index = 0; index < 2; ++index) {
-                NativeCarPlayerRoadRange* first;
-                NativeCarPlayerRoadRange* second;
-                std::memcpy(&first, reinterpret_cast<const std::uint8_t*>(ownRange) + 0x14 + index * 4, 4);
-                std::memcpy(&second, reinterpret_cast<const std::uint8_t*>(ownRange) + 0x1c + index * 4, 4);
-                if (targetRange == first || targetRange == second) {
+                if (targetRange == ownRange->previous[index] || targetRange == ownRange->next[index]) {
                     value->base.roadIndex = targetRange->roadIndex;
                     if (value->debug) {
                         GameLuaString text("");
@@ -407,34 +405,20 @@ void __cdecl aiChoiceExit() {} //00453994 is literally RET
 std::int32_t __cdecl aiRegisterExit(void (__cdecl* function)()) { return std::atexit(function); }
 
 // BEGIN AI PLAYER SOURCE KERNELS
-const std::uint32_t aiplayerLiteral_008fa1ec = 0x00000000u;
-const std::uint32_t aiplayerLiteral_008fa1f0 = 0x38000000u;
-const std::uint32_t aiplayerLiteral_008fa1f4 = 0x3f800000u;
-const std::uint32_t aiplayerLiteral_008fa200 = 0x00000000u;
 const std::uint32_t aiplayerLiteral_008fa204 = 0x00000000u;
 const std::uint32_t aiplayerLiteral_008fa208 = 0xb8d1b717u;
 const std::uint32_t aiplayerLiteral_008fa20c = 0x3f800000u;
 const std::uint32_t aiplayerLiteral_008fa210 = 0x40400000u;
 const std::uint32_t aiplayerLiteral_008fa214 = 0x40000000u;
-const std::uint32_t aiplayerLiteral_008fa218 = 0xc0800000u;
-const std::uint32_t aiplayerLiteral_008fa220 = 0x3e4ccccdu;
-const std::uint32_t aiplayerLiteral_008fa21c = 0xbe4ccccdu;
-const std::uint32_t aiplayerLiteral_008fa224 = 0x00000000u;
-const std::uint32_t aiplayerLiteral_008fa228 = 0x00000000u;
 const std::uint32_t aiplayerLiteral_008fa22c = 0x3f19999au;
 const std::uint32_t aiplayerLiteral_008faf20 = 0x3f800000u;
 const std::uint32_t aiplayerLiteral_008faf24 = 0x00000000u;
 const std::uint32_t aiplayerLiteral_008fa350 = 0xbf000000u;
-const char aiplayerString_009c5cc0[] = "\x66\x69\x78\x65\x64\x5f\x74\x61\x72\x67\x5f\x64\x69\x73\x74";
-const char aiplayerString_009c5cd0[] = "\x76\x65\x6c\x5f\x74\x61\x72\x67\x5f\x64\x69\x73\x74";
-const char aiplayerString_009c5ce0[] = "\x6f\x62\x73\x74\x61\x63\x6c\x65\x5f\x6d\x61\x78\x5f\x64\x69\x73\x74";
-const char aiplayerString_009c5cf4[] = "\x72\x61\x6e\x64\x6f\x6d\x5f\x74\x61\x72\x67\x5f\x66\x70\x5f\x63\x68\x61\x6e\x67\x65";
-const char aiplayerString_009c5d0c[] = "\x6f\x70\x74\x69\x6f\x6e\x61\x6c\x5f\x73\x65\x6c\x65\x63\x74\x5f\x63\x6f\x65\x66\x66";
 void __fastcall LoadAIPlayerParameters(NativeAIPlayer*, void*, const foundation::IniReader*);
 void __fastcall AdvanceAIPlayer(NativeAIPlayer*, void*, float);
 void __fastcall ApplyAIPlayerControls(NativeAIPlayer*, void*, float);
 void __fastcall UpdateAIPlayerSteering(NativeAIPlayer*, void*, const NativeScoreTransform*, float);
-NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*, std::uint8_t, std::uint8_t);
+NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*, float, std::uint8_t);
 void __fastcall UpdateAIPlayerRoadParameter(NativeAIPlayer*, void*, const NativeScoreVector*);
 void __fastcall UpdateGameCarPlayerRoadRange(NativeGameCarPlayer*, void*);
 std::uint32_t __fastcall AIPlayerFollowingDistance(NativeGameCarPlayer*, void*, NativeGameCarPlayer*, float, float*);
@@ -445,696 +429,112 @@ std::uint32_t __fastcall CanAIPlayerUseStyle(NativeAIPlayer*, void*);
 float __fastcall EvaluatePhysicalVehicleTorque(NativeScoreVehicle*, void*, float);
 NativeAIRoadCurveSample* __fastcall aiRoadCurve(NativeScoreRoadRegistry*, void*, float, std::int32_t);
 std::int32_t __fastcall aiFindOptionalRoad(NativeScoreRoadRegistry*, void*, float);
-__declspec(naked) void __fastcall LoadAIPlayerParameters(NativeAIPlayer*, void*, const foundation::IniReader*) { //004515ac
-    __asm {
-    LoadAIPlayerParameters_004515ac:
-        PUSH ebp
-    LoadAIPlayerParameters_004515ad:
-        PUSH ebx
-    LoadAIPlayerParameters_004515ae:
-        SUB esp, 8
-    LoadAIPlayerParameters_004515b1:
-        MOV ebp, ecx
-    LoadAIPlayerParameters_004515b3:
-        MOV ebx, dword ptr [esp + 0x14]
-    LoadAIPlayerParameters_004515b7:
-        MOV ecx, ebx
-    LoadAIPlayerParameters_004515b9:
-        PUSH 0x40c00000
-    LoadAIPlayerParameters_004515be:
-        PUSH OFFSET aiplayerString_009c5cc0
-    LoadAIPlayerParameters_004515c3:
-        CALL aiIniReal
-    LoadAIPlayerParameters_004515c8:
-        FSTP dword ptr [ebp + 0x110]
-    LoadAIPlayerParameters_004515ce:
-        MOV ecx, ebx
-    LoadAIPlayerParameters_004515d0:
-        PUSH 0x3dcccccd
-    LoadAIPlayerParameters_004515d5:
-        PUSH OFFSET aiplayerString_009c5cd0
-    LoadAIPlayerParameters_004515da:
-        CALL aiIniReal
-    LoadAIPlayerParameters_004515df:
-        FSTP dword ptr [ebp + 0x114]
-    LoadAIPlayerParameters_004515e5:
-        MOV ecx, ebx
-    LoadAIPlayerParameters_004515e7:
-        PUSH 0x42200000
-    LoadAIPlayerParameters_004515ec:
-        PUSH OFFSET aiplayerString_009c5ce0
-    LoadAIPlayerParameters_004515f1:
-        CALL aiIniReal
-    LoadAIPlayerParameters_004515f6:
-        FSTP dword ptr [ebp + 0x118]
-    LoadAIPlayerParameters_004515fc:
-        MOV ecx, ebx
-    LoadAIPlayerParameters_004515fe:
-        PUSH 0
-    LoadAIPlayerParameters_00451600:
-        PUSH OFFSET aiplayerString_009c5cf4
-    LoadAIPlayerParameters_00451605:
-        CALL aiIniReal
-    LoadAIPlayerParameters_0045160a:
-        FCOM dword ptr [aiplayerLiteral_008fa1ec]
-    LoadAIPlayerParameters_00451610:
-        FNSTSW ax
-    LoadAIPlayerParameters_00451612:
-        SAHF
-    LoadAIPlayerParameters_00451613:
-        JBE LoadAIPlayerParameters_00451666
-    LoadAIPlayerParameters_00451615:
-        PUSH eax
-        MOV eax, dword ptr [aiRandomWord]
-        IMUL edx, dword ptr [eax], 0x41c64e6d
-        POP eax
-    LoadAIPlayerParameters_0045161f:
-        ADD edx, 0x3039
-    LoadAIPlayerParameters_00451625:
-        PUSH eax
-        MOV eax, dword ptr [aiRandomWord]
-        MOV dword ptr [eax], edx
-        POP eax
-    LoadAIPlayerParameters_0045162b:
-        SHR edx, 0x10
-    LoadAIPlayerParameters_0045162e:
-        AND edx, 0x7fff
-    LoadAIPlayerParameters_00451634:
-        LEA eax, [edx + edx - 0x8000]
-    LoadAIPlayerParameters_0045163b:
-        MOV dword ptr [esp], eax
-    LoadAIPlayerParameters_0045163e:
-        FILD dword ptr [esp]
-    LoadAIPlayerParameters_00451641:
-        FMUL dword ptr [aiplayerLiteral_008fa1f0]
-    LoadAIPlayerParameters_00451647:
-        FMULP st(1), st(0)
-    LoadAIPlayerParameters_00451649:
-        FADD dword ptr [ebp + 0x110]
-    LoadAIPlayerParameters_0045164f:
-        FLD dword ptr [aiplayerLiteral_008fa1f4]
-    LoadAIPlayerParameters_00451655:
-        FCOM st(1)
-    LoadAIPlayerParameters_00451657:
-        FNSTSW ax
-    LoadAIPlayerParameters_00451659:
-        SAHF
-    LoadAIPlayerParameters_0045165a:
-        JBE LoadAIPlayerParameters_0045165e
-    LoadAIPlayerParameters_0045165c:
-        FST st(1)
-    LoadAIPlayerParameters_0045165e:
-        FSTP st(0)
-    LoadAIPlayerParameters_00451660:
-        FST dword ptr [ebp + 0x110]
-    LoadAIPlayerParameters_00451666:
-        FSTP st(0)
-    LoadAIPlayerParameters_00451668:
-        PUSH 0x42480000
-    LoadAIPlayerParameters_0045166d:
-        MOV ecx, ebx
-    LoadAIPlayerParameters_0045166f:
-        PUSH OFFSET aiplayerString_009c5d0c
-    LoadAIPlayerParameters_00451674:
-        CALL aiIniReal
-    LoadAIPlayerParameters_00451679:
-        FSTP dword ptr [ebp + 0x11c]
-    LoadAIPlayerParameters_0045167f:
-        ADD esp, 8
-    LoadAIPlayerParameters_00451682:
-        POP ebx
-    LoadAIPlayerParameters_00451683:
-        POP ebp
-    LoadAIPlayerParameters_00451684:
-        RET 4
+void ReadAIPlayerParameters(NativeAIPlayer* player, const foundation::IniReader* file, std::uint32_t& random) {
+    player->fixedTargetDistance = float(aiIniReal(file, nullptr, "fixed_targ_dist", 6));
+    player->velocityTargetDistance = float(aiIniReal(file, nullptr, "vel_targ_dist", 0.1f));
+    player->maximumObstacleDistance = float(aiIniReal(file, nullptr, "obstacle_max_dist", 40));
+    const auto variation = aiIniReal(file, nullptr, "random_targ_fp_change", 0);
+    if (variation > 0) {
+        random = random * 0x41c64e6du + 0x3039u;
+        const int offset = 2 * int((random >> 16) & 0x7fff) - 32768;
+        const auto distance = player->fixedTargetDistance + variation * (offset / 32768.0);
+        player->fixedTargetDistance = distance < 1 ? 1.0f : float(distance);
     }
+    player->optionalSelectCoefficient = float(aiIniReal(file, nullptr, "optional_select_coeff", 50));
 }
-__declspec(naked) void __fastcall AdvanceAIPlayer(NativeAIPlayer*, void*, float) { //00451688
-    __asm {
-    AdvanceAIPlayer_00451688:
-        PUSH edi
-    AdvanceAIPlayer_00451689:
-        PUSH esi
-    AdvanceAIPlayer_0045168a:
-        MOV edi, ecx
-    AdvanceAIPlayer_0045168c:
-        MOV eax, dword ptr [edi + 8]
-    AdvanceAIPlayer_0045168f:
-        MOVZX edx, byte ptr [eax + 0x90]
-    AdvanceAIPlayer_00451696:
-        TEST edx, edx
-    AdvanceAIPlayer_00451698:
-        JE AdvanceAIPlayer_004517d0
-    AdvanceAIPlayer_0045169e:
-        MOVZX eax, byte ptr [edi + 0x108]
-    AdvanceAIPlayer_004516a5:
-        TEST eax, eax
-    AdvanceAIPlayer_004516a7:
-        JNE AdvanceAIPlayer_004516b0
-    AdvanceAIPlayer_004516a9:
-        MOV eax, dword ptr [edi]
-    AdvanceAIPlayer_004516ab:
-        MOV ecx, edi
-    AdvanceAIPlayer_004516ad:
-        CALL dword ptr [eax + 0x18]
-    AdvanceAIPlayer_004516b0:
-        MOVZX eax, byte ptr [edi + 0x10]
-    AdvanceAIPlayer_004516b4:
-        TEST eax, eax
-    AdvanceAIPlayer_004516b6:
-        JE AdvanceAIPlayer_004516d4
-    AdvanceAIPlayer_004516b8:
-        MOV ecx, dword ptr [edi + 0x134]
-    AdvanceAIPlayer_004516be:
-        CALL ResetAIPathTracking
-    AdvanceAIPlayer_004516c3:
-        MOV eax, dword ptr [esp + 0xc]
-    AdvanceAIPlayer_004516c7:
-        MOV ecx, edi
-    AdvanceAIPlayer_004516c9:
-        PUSH eax
-    AdvanceAIPlayer_004516ca:
-        CALL ApplyAIPlayerControls
-    AdvanceAIPlayer_004516cf:
-        POP ecx
-    AdvanceAIPlayer_004516d0:
-        POP edi
-    AdvanceAIPlayer_004516d1:
-        RET 4
-    AdvanceAIPlayer_004516d4:
-        MOV eax, dword ptr [esp + 0xc]
-    AdvanceAIPlayer_004516d8:
-        MOV ecx, edi
-    AdvanceAIPlayer_004516da:
-        PUSH eax
-    AdvanceAIPlayer_004516db:
-        CALL aiBaseAdvance
-    AdvanceAIPlayer_004516e0:
-        PUSH edx
-        MOV edx, dword ptr [aiEnabledWord]
-        MOVZX eax, byte ptr [edx]
-        POP edx
-    AdvanceAIPlayer_004516e7:
-        TEST eax, eax
-    AdvanceAIPlayer_004516e9:
-        JNE AdvanceAIPlayer_00451707
-    AdvanceAIPlayer_004516eb:
-        MOV ecx, dword ptr [edi + 0x134]
-    AdvanceAIPlayer_004516f1:
-        CALL ResetAIPathTracking
-    AdvanceAIPlayer_004516f6:
-        MOV eax, dword ptr [esp + 0xc]
-    AdvanceAIPlayer_004516fa:
-        MOV ecx, edi
-    AdvanceAIPlayer_004516fc:
-        PUSH eax
-    AdvanceAIPlayer_004516fd:
-        CALL ApplyAIPlayerControls
-    AdvanceAIPlayer_00451702:
-        POP ecx
-    AdvanceAIPlayer_00451703:
-        POP edi
-    AdvanceAIPlayer_00451704:
-        RET 4
-    AdvanceAIPlayer_00451707:
-        CALL aiRoadRegistry
-    AdvanceAIPlayer_0045170c:
-        MOV ecx, eax
-    AdvanceAIPlayer_0045170e:
-        CALL aiRoadCount
-    AdvanceAIPlayer_00451713:
-        TEST eax, eax
-    AdvanceAIPlayer_00451715:
-        JNE AdvanceAIPlayer_00451721
-    AdvanceAIPlayer_00451717:
-        CMP dword ptr [edi + 0x24], 0
-    AdvanceAIPlayer_0045171b:
-        JE AdvanceAIPlayer_004517d0
-    AdvanceAIPlayer_00451721:
-        CMP dword ptr [edi + 8], 0
-    AdvanceAIPlayer_00451725:
-        JE AdvanceAIPlayer_004517d0
-    AdvanceAIPlayer_0045172b:
-        FLD dword ptr [edi + 0x120]
-    AdvanceAIPlayer_00451731:
-        FLD dword ptr [esp + 0xc]
-    AdvanceAIPlayer_00451735:
-        FADDP st(1), st(0)
-    AdvanceAIPlayer_00451737:
-        FLD dword ptr [edi + 0xf4]
-    AdvanceAIPlayer_0045173d:
-        FCOM st(1)
-    AdvanceAIPlayer_0045173f:
-        FNSTSW ax
-    AdvanceAIPlayer_00451741:
-        SAHF
-    AdvanceAIPlayer_00451742:
-        JA AdvanceAIPlayer_004517d5
-    AdvanceAIPlayer_00451748:
-        FCOM dword ptr [esp + 0xc]
-    AdvanceAIPlayer_0045174c:
-        FNSTSW ax
-    AdvanceAIPlayer_0045174e:
-        SAHF
-    AdvanceAIPlayer_0045174f:
-        FSUB st(1), st(0)
-    AdvanceAIPlayer_00451751:
-        FLD dword ptr [esp + 0xc]
-    AdvanceAIPlayer_00451755:
-        MOV ecx, edi
-    AdvanceAIPlayer_00451757:
-        FXCH st(1)
-    AdvanceAIPlayer_00451759:
-        JBE AdvanceAIPlayer_0045175d
-    AdvanceAIPlayer_0045175b:
-        FST st(1)
-    AdvanceAIPlayer_0045175d:
-        FSTP st(0)
-    AdvanceAIPlayer_0045175f:
-        FSTP dword ptr [esp]
-    AdvanceAIPlayer_00451762:
-        FSTP dword ptr [edi + 0x120]
-    AdvanceAIPlayer_00451768:
-        CALL aiSelectOptionalRoad
-    AdvanceAIPlayer_0045176d:
-        MOV eax, dword ptr [edi + 8]
-    AdvanceAIPlayer_00451770:
-        ADD eax, 0x180
-    AdvanceAIPlayer_00451775:
-        MOV ecx, edi
-    AdvanceAIPlayer_00451777:
-        PUSH eax
-    AdvanceAIPlayer_00451778:
-        CALL UpdateAIPlayerRoadParameter
-    AdvanceAIPlayer_0045177d:
-        MOV ecx, edi
-    AdvanceAIPlayer_0045177f:
-        CALL UpdateGameCarPlayerRoadRange
-    AdvanceAIPlayer_00451784:
-        PUSH edi
-    AdvanceAIPlayer_00451785:
-        MOV ecx, dword ptr [edi + 0xd4]
-    AdvanceAIPlayer_0045178b:
-        CALL SetAIPathPlannerOwner
-    AdvanceAIPlayer_00451790:
-        MOV ecx, dword ptr [edi + 0xd4]
-    AdvanceAIPlayer_00451796:
-        CALL AdvanceAIPathPlanner
-    AdvanceAIPlayer_0045179b:
-        PUSH edi
-    AdvanceAIPlayer_0045179c:
-        MOV ecx, edi
-    AdvanceAIPlayer_0045179e:
-        FLD dword ptr [esp + 4]
-    AdvanceAIPlayer_004517a2:
-        FSTP dword ptr [esp]
-    AdvanceAIPlayer_004517a5:
-        CALL AdvanceAIBehaviorTimers
-    AdvanceAIPlayer_004517aa:
-        MOV ecx, dword ptr [edi + 0x104]
-    AdvanceAIPlayer_004517b0:
-        TEST ecx, ecx
-    AdvanceAIPlayer_004517b2:
-        JE AdvanceAIPlayer_004517c1
-    AdvanceAIPlayer_004517b4:
-        MOV eax, dword ptr [ecx]
-    AdvanceAIPlayer_004517b6:
-        PUSH edi
-    AdvanceAIPlayer_004517b7:
-        FLD dword ptr [esp + 4]
-    AdvanceAIPlayer_004517bb:
-        FSTP dword ptr [esp]
-    AdvanceAIPlayer_004517be:
-        CALL dword ptr [eax + 0xc]
-    AdvanceAIPlayer_004517c1:
-        PUSH edi
-    AdvanceAIPlayer_004517c2:
-        MOV ecx, edi
-    AdvanceAIPlayer_004517c4:
-        FLD dword ptr [esp + 4]
-    AdvanceAIPlayer_004517c8:
-        FSTP dword ptr [esp]
-    AdvanceAIPlayer_004517cb:
-        CALL ApplyAIPlayerControls
-    AdvanceAIPlayer_004517d0:
-        POP ecx
-    AdvanceAIPlayer_004517d1:
-        POP edi
-    AdvanceAIPlayer_004517d2:
-        RET 4
-    AdvanceAIPlayer_004517d5:
-        FSTP st(0)
-    AdvanceAIPlayer_004517d7:
-        FSTP dword ptr [edi + 0x120]
-    AdvanceAIPlayer_004517dd:
-        POP ecx
-    AdvanceAIPlayer_004517de:
-        POP edi
-    AdvanceAIPlayer_004517df:
-        RET 4
+
+void __fastcall LoadAIPlayerParameters(NativeAIPlayer* player, void*, const foundation::IniReader* file) {
+    ReadAIPlayerParameters(player, file, *aiRandomWord);
+}
+
+void AdvanceAIPlayerFrame(NativeAIPlayer* player, float dt, const std::uint8_t& enabled,
+    BaseCarAdvance advanceBase, PlannerAdvance advancePlanner) {
+    auto& car = player->base;
+    if (!car.vehicle || !reinterpret_cast<const std::uint8_t*>(car.vehicle)[0x90]) return;
+    if (!player->initialized)
+        car.methods->initialize(reinterpret_cast<NativeScoreModifierOwner*>(&car));
+    if (!car.resetRequested) {
+        advanceBase(&car, dt);
+        if (enabled) {
+            if ((!aiRoadCount(aiRoadRegistry(), nullptr) && !car.path) || !car.vehicle) return;
+            const auto time = double(player->actionTimer) + dt;
+            const float period = player->actionRate;
+            if (period > time) {
+                player->actionTimer = float(time);
+                return;
+            }
+            // One decision per frame. Keep the unconsumed time for the next update.
+            player->actionTimer = float(time - period);
+            const float step = period > dt ? period : dt;
+            aiSelectOptionalRoad(player, nullptr);
+            UpdateAIPlayerRoadParameter(player, nullptr, &car.vehicle->position);
+            UpdateGameCarPlayerRoadRange(&car, nullptr);
+            SetAIPathPlannerOwner(player->planner, nullptr, player);
+            advancePlanner(player->planner);
+            AdvanceAIBehaviorTimers(player, nullptr, step);
+            if (auto* stack = player->stateStack) stack->methods->advance(stack, step);
+            ApplyAIPlayerControls(player, nullptr, step);
+            return;
+        }
     }
+    ResetAIPathTracking(player->pathTracking, nullptr);
+    ApplyAIPlayerControls(player, nullptr, dt);
 }
-__declspec(naked) void __fastcall ApplyAIPlayerControls(NativeAIPlayer*, void*, float) { //004517e4
-    __asm {
-    ApplyAIPlayerControls_004517e4:
-        PUSH edi
-    ApplyAIPlayerControls_004517e5:
-        PUSH esi
-    ApplyAIPlayerControls_004517e6:
-        MOV edi, ecx
-    ApplyAIPlayerControls_004517e8:
-        MOV esi, dword ptr [esp + 0xc]
-    ApplyAIPlayerControls_004517ec:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_004517f2:
-        MOV ecx, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_004517f8:
-        PUSH dword ptr [eax]
-    ApplyAIPlayerControls_004517fa:
-        CALL SetPhysicalVehicleResetValue
-    ApplyAIPlayerControls_004517ff:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_00451805:
-        MOV ecx, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_0045180b:
-        PUSH dword ptr [eax + 4]
-    ApplyAIPlayerControls_0045180e:
-        CALL SetPhysicalVehicleResetRates
-    ApplyAIPlayerControls_00451813:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_00451819:
-        MOVZX edx, byte ptr [eax + 8]
-    ApplyAIPlayerControls_0045181d:
-        MOV ecx, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_00451823:
-        PUSH edx
-    ApplyAIPlayerControls_00451824:
-        PUSH esi
-    ApplyAIPlayerControls_00451825:
-        CALL SetPhysicalVehicleFlag300
-    ApplyAIPlayerControls_0045182a:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_00451830:
-        MOVZX edx, byte ptr [eax + 9]
-    ApplyAIPlayerControls_00451834:
-        TEST edx, edx
-    ApplyAIPlayerControls_00451836:
-        JE ApplyAIPlayerControls_0045187b
-    ApplyAIPlayerControls_00451838:
-        MOV eax, dword ptr [edi + 8]
-    ApplyAIPlayerControls_0045183b:
-        MOV byte ptr [eax + 0x4d8], 1
-    ApplyAIPlayerControls_00451842:
-        MOV edx, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_00451848:
-        MOV ecx, dword ptr [edi + 8]
-    ApplyAIPlayerControls_0045184b:
-        PUSH dword ptr [edx + 0xc]
-    ApplyAIPlayerControls_0045184e:
-        CALL SetPhysicalVehicleTurn
-    ApplyAIPlayerControls_00451853:
-        MOV ecx, dword ptr [edi + 8]
-    ApplyAIPlayerControls_00451856:
-        PUSH 0x3f800000
-    ApplyAIPlayerControls_0045185b:
-        PUSH dword ptr [ecx + 0x4cc]
-    ApplyAIPlayerControls_00451861:
-        CALL SetPhysicalVehicleResetRate
-    ApplyAIPlayerControls_00451866:
-        MOV ecx, dword ptr [edi + 8]
-    ApplyAIPlayerControls_00451869:
-        PUSH 0x3f800000
-    ApplyAIPlayerControls_0045186e:
-        PUSH dword ptr [ecx + 0x4d0]
-    ApplyAIPlayerControls_00451874:
-        CALL SetPhysicalVehicleResetRate
-    ApplyAIPlayerControls_00451879:
-        JMP ApplyAIPlayerControls_00451894
-    ApplyAIPlayerControls_0045187b:
-        MOV eax, dword ptr [edi + 8]
-    ApplyAIPlayerControls_0045187e:
-        MOV ecx, edi
-    ApplyAIPlayerControls_00451880:
-        MOV byte ptr [eax + 0x4d8], 0
-    ApplyAIPlayerControls_00451887:
-        MOV edx, dword ptr [edi + 8]
-    ApplyAIPlayerControls_0045188a:
-        ADD edx, 0x60
-    ApplyAIPlayerControls_0045188d:
-        PUSH esi
-    ApplyAIPlayerControls_0045188e:
-        PUSH edx
-    ApplyAIPlayerControls_0045188f:
-        CALL UpdateAIPlayerSteering
-    ApplyAIPlayerControls_00451894:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_0045189a:
-        CMP dword ptr [eax + 0x2c], 0
-    ApplyAIPlayerControls_0045189e:
-        MOV edx, 0
-    ApplyAIPlayerControls_004518a3:
-        SETNE dl
-    ApplyAIPlayerControls_004518a6:
-        MOV esi, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_004518ac:
-        MOV byte ptr [esi + 0x5fc], dl
-    ApplyAIPlayerControls_004518b2:
-        MOV eax, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_004518b8:
-        MOV edx, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_004518be:
-        MOV eax, dword ptr [eax + 0x2c]
-    ApplyAIPlayerControls_004518c1:
-        MOV dword ptr [edx + 0x600], eax
-    ApplyAIPlayerControls_004518c7:
-        MOV edx, dword ptr [edi + 0xd0]
-    ApplyAIPlayerControls_004518cd:
-        MOV ecx, dword ptr [edi + 0x134]
-    ApplyAIPlayerControls_004518d3:
-        MOVZX eax, byte ptr [ecx + 0x10]
-    ApplyAIPlayerControls_004518d7:
-        MOV byte ptr [edx + 0xa1d], al
-    ApplyAIPlayerControls_004518dd:
-        POP esi
-    ApplyAIPlayerControls_004518de:
-        POP edi
-    ApplyAIPlayerControls_004518df:
-        RET 4
+
+void __fastcall AdvanceAIPlayer(NativeAIPlayer* player, void*, float dt) {
+    AdvanceAIPlayerFrame(player, dt, *aiEnabledWord,
+        reinterpret_cast<BaseCarAdvance>(aiBaseAdvance), reinterpret_cast<PlannerAdvance>(AdvanceAIPathPlanner));
+}
+
+void __fastcall ApplyAIPlayerControls(NativeAIPlayer* player, void*, float dt) {
+    auto* controls = player->specialVehicle;
+    auto* vehicle = player->base.vehicle;
+    auto& path = *player->pathTracking;
+    SetPhysicalVehicleResetValue(controls, nullptr, path.resetValue);
+    SetPhysicalVehicleResetRates(controls, nullptr, path.resetRate);
+    SetPhysicalVehicleFlag300(controls, nullptr, dt, path.flag08);
+    auto* body = reinterpret_cast<std::uint8_t*>(vehicle);
+    body[0x4d8] = path.flag09 != 0;
+    if (path.flag09) {
+        SetPhysicalVehicleTurn(vehicle, nullptr, path.turn);
+        std::int32_t wheels[2];
+        std::memcpy(wheels, body + 0x4cc, sizeof(wheels));
+        for (auto index : wheels) SetPhysicalVehicleResetRate(vehicle, nullptr, index, 1);
+    } else {
+        NativeScoreTransform pose;
+        std::memcpy(&pose, body + 0x60, sizeof(pose));
+        UpdateAIPlayerSteering(player, nullptr, &pose, dt);
     }
+    // The full physics vehicle extends beyond the score subsystem's prefix.
+    auto* device = reinterpret_cast<std::uint8_t*>(controls);
+    device[0x5fc] = path.mode2c != 0;
+    std::memcpy(device + 0x600, &path.mode2c, sizeof(path.mode2c));
+    device[0xa1d] = path.flag10;
 }
-__declspec(naked) void __fastcall UpdateAIPlayerSteering(NativeAIPlayer*, void*, const NativeScoreTransform*, float) { //004518e4
-    __asm {
-    UpdateAIPlayerSteering_004518e4:
-        PUSH esi
-    UpdateAIPlayerSteering_004518e5:
-        PUSH ebp
-    UpdateAIPlayerSteering_004518e6:
-        SUB esp, 0x14
-    UpdateAIPlayerSteering_004518e9:
-        MOV ebp, ecx
-    UpdateAIPlayerSteering_004518eb:
-        MOV esi, dword ptr [esp + 0x20]
-    UpdateAIPlayerSteering_004518ef:
-        MOV edx, dword ptr [ebp + 0x134]
-    UpdateAIPlayerSteering_004518f5:
-        CMP dword ptr [edx + 0x14], 0
-    UpdateAIPlayerSteering_004518f9:
-        FLD dword ptr [esi + 0x24]
-    UpdateAIPlayerSteering_004518fc:
-        FSTP dword ptr [esp + 0xc]
-    UpdateAIPlayerSteering_00451900:
-        FLD dword ptr [esi + 0x2c]
-    UpdateAIPlayerSteering_00451903:
-        FSTP dword ptr [esp + 0x10]
-    UpdateAIPlayerSteering_00451907:
-        JNE UpdateAIPlayerSteering_00451911
-    UpdateAIPlayerSteering_00451909:
-        FLD dword ptr [edx + 0x18]
-    UpdateAIPlayerSteering_0045190c:
-        FLD dword ptr [edx + 0x20]
-    UpdateAIPlayerSteering_0045190f:
-        JMP UpdateAIPlayerSteering_0045192b
-    UpdateAIPlayerSteering_00451911:
-        LEA ecx, [esp]
-    UpdateAIPlayerSteering_00451914:
-        MOVZX eax, byte ptr [edx + 0x28]
-    UpdateAIPlayerSteering_00451918:
-        PUSH eax
-    UpdateAIPlayerSteering_00451919:
-        PUSH dword ptr [edx + 0x24]
-    UpdateAIPlayerSteering_0045191c:
-        PUSH ecx
-    UpdateAIPlayerSteering_0045191d:
-        MOV ecx, ebp
-    UpdateAIPlayerSteering_0045191f:
-        CALL WriteAIPlayerTarget
-    UpdateAIPlayerSteering_00451924:
-        FLD dword ptr [esp]
-    UpdateAIPlayerSteering_00451927:
-        FLD dword ptr [esp + 8]
-    UpdateAIPlayerSteering_0045192b:
-        FXCH st(1)
-    UpdateAIPlayerSteering_0045192d:
-        FSUB dword ptr [esp + 0xc]
-    UpdateAIPlayerSteering_00451931:
-        FLD st(0)
-    UpdateAIPlayerSteering_00451933:
-        FMUL st(0), st(0)
-    UpdateAIPlayerSteering_00451935:
-        FXCH st(2)
-    UpdateAIPlayerSteering_00451937:
-        FSUB dword ptr [esp + 0x10]
-    UpdateAIPlayerSteering_0045193b:
-        FLD st(0)
-    UpdateAIPlayerSteering_0045193d:
-        FMUL st(0), st(0)
-    UpdateAIPlayerSteering_0045193f:
-        FADDP st(3), st(0)
-    UpdateAIPlayerSteering_00451941:
-        FXCH st(2)
-    UpdateAIPlayerSteering_00451943:
-        FSQRT
-    UpdateAIPlayerSteering_00451945:
-        FLD dword ptr [aiplayerLiteral_008fa200]
-    UpdateAIPlayerSteering_0045194b:
-        FCOM st(1)
-    UpdateAIPlayerSteering_0045194d:
-        FNSTSW ax
-    UpdateAIPlayerSteering_0045194f:
-        SAHF
-    UpdateAIPlayerSteering_00451950:
-        JE UpdateAIPlayerSteering_004519dc
-    UpdateAIPlayerSteering_00451956:
-        FXCH st(1)
-    UpdateAIPlayerSteering_00451958:
-        FDIV st(2), st(0)
-    UpdateAIPlayerSteering_0045195a:
-        FDIVP st(3), st(0)
-    UpdateAIPlayerSteering_0045195c:
-        FLD dword ptr [esi + 0x18]
-    UpdateAIPlayerSteering_0045195f:
-        FLD st(0)
-    UpdateAIPlayerSteering_00451961:
-        FMUL st(0), st(0)
-    UpdateAIPlayerSteering_00451963:
-        FLD dword ptr [esi + 0x20]
-    UpdateAIPlayerSteering_00451966:
-        FLD st(0)
-    UpdateAIPlayerSteering_00451968:
-        FMUL st(0), st(0)
-    UpdateAIPlayerSteering_0045196a:
-        FADDP st(2), st(0)
-    UpdateAIPlayerSteering_0045196c:
-        FXCH st(1)
-    UpdateAIPlayerSteering_0045196e:
-        FSQRT
-    UpdateAIPlayerSteering_00451970:
-        FCOM st(3)
-    UpdateAIPlayerSteering_00451972:
-        FNSTSW ax
-    UpdateAIPlayerSteering_00451974:
-        SAHF
-    UpdateAIPlayerSteering_00451975:
-        JE UpdateAIPlayerSteering_004519ce
-    UpdateAIPlayerSteering_00451977:
-        FSTP st(3)
-    UpdateAIPlayerSteering_00451979:
-        FXCH st(1)
-    UpdateAIPlayerSteering_0045197b:
-        FDIV st(0), st(2)
-    UpdateAIPlayerSteering_0045197d:
-        FXCH st(2)
-    UpdateAIPlayerSteering_0045197f:
-        FDIVP st(1), st(0)
-    UpdateAIPlayerSteering_00451981:
-        FLD st(2)
-    UpdateAIPlayerSteering_00451983:
-        FMUL st(0), st(2)
-    UpdateAIPlayerSteering_00451985:
-        FLD st(4)
-    UpdateAIPlayerSteering_00451987:
-        FMUL st(0), st(2)
-    UpdateAIPlayerSteering_00451989:
-        FADDP st(1), st(0)
-    UpdateAIPlayerSteering_0045198b:
-        FXCH st(4)
-    UpdateAIPlayerSteering_0045198d:
-        FCHS
-    UpdateAIPlayerSteering_0045198f:
-        FMULP st(2), st(0)
-    UpdateAIPlayerSteering_00451991:
-        FMULP st(2), st(0)
-    UpdateAIPlayerSteering_00451993:
-        FADDP st(1), st(0)
-    UpdateAIPlayerSteering_00451995:
-        FXCH st(1)
-    UpdateAIPlayerSteering_00451997:
-        FPATAN
-    UpdateAIPlayerSteering_00451999:
-        FSTP dword ptr [esp + 0x10]
-    UpdateAIPlayerSteering_0045199d:
-        MOV ecx, dword ptr [ebp + 8]
-    UpdateAIPlayerSteering_004519a0:
-        CALL PhysicalVehicleDirectionNegative
-    UpdateAIPlayerSteering_004519a5:
-        MOVZX eax, al
-    UpdateAIPlayerSteering_004519a8:
-        TEST eax, eax
-    UpdateAIPlayerSteering_004519aa:
-        JE UpdateAIPlayerSteering_004519b6
-    UpdateAIPlayerSteering_004519ac:
-        FLD dword ptr [esp + 0x10]
-    UpdateAIPlayerSteering_004519b0:
-        FCHS
-    UpdateAIPlayerSteering_004519b2:
-        FSTP dword ptr [esp + 0x10]
-    UpdateAIPlayerSteering_004519b6:
-        PUSH edi
-    UpdateAIPlayerSteering_004519b7:
-        MOV ecx, dword ptr [ebp + 8]
-    UpdateAIPlayerSteering_004519ba:
-        FLD dword ptr [esp + 0x14]
-    UpdateAIPlayerSteering_004519be:
-        FSTP dword ptr [esp]
-    UpdateAIPlayerSteering_004519c1:
-        CALL SetPhysicalVehicleTurn
-    UpdateAIPlayerSteering_004519c6:
-        ADD esp, 0x14
-    UpdateAIPlayerSteering_004519c9:
-        POP ebp
-    UpdateAIPlayerSteering_004519ca:
-        POP esi
-    UpdateAIPlayerSteering_004519cb:
-        RET 8
-    UpdateAIPlayerSteering_004519ce:
-        FSTP st(1)
-    UpdateAIPlayerSteering_004519d0:
-        FSTP st(1)
-    UpdateAIPlayerSteering_004519d2:
-        FSTP st(0)
-    UpdateAIPlayerSteering_004519d4:
-        FLD dword ptr [aiplayerLiteral_008fa200]
-    UpdateAIPlayerSteering_004519da:
-        JMP UpdateAIPlayerSteering_00451981
-    UpdateAIPlayerSteering_004519dc:
-        FSTP st(3)
-    UpdateAIPlayerSteering_004519de:
-        FSTP st(1)
-    UpdateAIPlayerSteering_004519e0:
-        FSTP st(0)
-    UpdateAIPlayerSteering_004519e2:
-        FLD dword ptr [aiplayerLiteral_008fa200]
-    UpdateAIPlayerSteering_004519e8:
-        FLD dword ptr [aiplayerLiteral_008fa200]
-    UpdateAIPlayerSteering_004519ee:
-        FXCH st(1)
-    UpdateAIPlayerSteering_004519f0:
-        FXCH st(2)
-    UpdateAIPlayerSteering_004519f2:
-        JMP UpdateAIPlayerSteering_0045195c
+
+void __fastcall UpdateAIPlayerSteering(NativeAIPlayer* player, void*, const NativeScoreTransform* pose, float) {
+    auto& path = *player->pathTracking;
+    auto target = path.target;
+    if (path.targetMode) {
+        float distance;
+        std::memcpy(&distance, path.words24, sizeof(distance));
+        WriteAIPlayerTarget(player, nullptr, &target, distance, std::uint8_t(path.words24[1]));
     }
+    const auto* axis = pose->columns + 6;
+    double x = double(target.x) - axis[3], z = double(target.z) - axis[5];
+    double fx = axis[0], fz = axis[2];
+    const auto distance = std::sqrt(x*x + z*z);
+    const auto length = std::sqrt(fx*fx + fz*fz);
+    if (distance > 0) { x /= distance; z /= distance; }
+    else x = z = 0;
+    if (length > 0) { fx /= length; fz /= length; }
+    else fx = fz = 0;
+    float turn = float(std::atan2(x*fz - z*fx, x*fx + z*fz));
+    if (PhysicalVehicleDirectionNegative(player->base.vehicle, nullptr)) turn = -turn;
+    SetPhysicalVehicleTurn(player->base.vehicle, nullptr, turn);
 }
-__declspec(naked) NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*, std::uint8_t, std::uint8_t) { //004519f8
+
+__declspec(naked) NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*, float, std::uint8_t) { //004519f8
     __asm {
     WriteAIPlayerTarget_004519f8:
         PUSH edi
@@ -2554,865 +1954,106 @@ __declspec(naked) NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlay
         JMP WriteAIPlayerTarget_00451e4b
     }
 }
-__declspec(naked) void __fastcall UpdateAIPlayerRoadParameter(NativeAIPlayer*, void*, const NativeScoreVector*) { //00452578
-    __asm {
-    UpdateAIPlayerRoadParameter_00452578:
-        PUSH esi
-    UpdateAIPlayerRoadParameter_00452579:
-        MOV esi, ecx
-    UpdateAIPlayerRoadParameter_0045257b:
-        CMP dword ptr [esi + 0x84], 0
-    UpdateAIPlayerRoadParameter_00452582:
-        JNE UpdateAIPlayerRoadParameter_00452594
-    UpdateAIPlayerRoadParameter_00452584:
-        MOV eax, dword ptr [esi + 0x90]
-    UpdateAIPlayerRoadParameter_0045258a:
-        MOV dword ptr [esi + 0x88], eax
-    UpdateAIPlayerRoadParameter_00452590:
-        POP esi
-    UpdateAIPlayerRoadParameter_00452591:
-        RET 4
-    UpdateAIPlayerRoadParameter_00452594:
-        CALL aiRoadRegistry
-    UpdateAIPlayerRoadParameter_00452599:
-        PUSH dword ptr [esi + 0x84]
-    UpdateAIPlayerRoadParameter_0045259f:
-        MOV ecx, eax
-    UpdateAIPlayerRoadParameter_004525a1:
-        PUSH dword ptr [esp + 0xc]
-    UpdateAIPlayerRoadParameter_004525a5:
-        CALL aiRoadParameter
-    UpdateAIPlayerRoadParameter_004525aa:
-        FSTP dword ptr [esi + 0x88]
-    UpdateAIPlayerRoadParameter_004525b0:
-        CALL aiRoadRegistry
-    UpdateAIPlayerRoadParameter_004525b5:
-        PUSH dword ptr [esi + 0x84]
-    UpdateAIPlayerRoadParameter_004525bb:
-        MOV ecx, eax
-    UpdateAIPlayerRoadParameter_004525bd:
-        CALL aiTrackLength
-    UpdateAIPlayerRoadParameter_004525c2:
-        FLD dword ptr [aiplayerLiteral_008fa218]
-    UpdateAIPlayerRoadParameter_004525c8:
-        FADDP st(1), st(0)
-    UpdateAIPlayerRoadParameter_004525ca:
-        FCOMP dword ptr [esi + 0x88]
-    UpdateAIPlayerRoadParameter_004525d0:
-        FNSTSW ax
-    UpdateAIPlayerRoadParameter_004525d2:
-        SAHF
-    UpdateAIPlayerRoadParameter_004525d3:
-        JA UpdateAIPlayerRoadParameter_004525eb
-    UpdateAIPlayerRoadParameter_004525d5:
-        MOV dword ptr [esi + 0x84], 0
-    UpdateAIPlayerRoadParameter_004525df:
-        MOV eax, dword ptr [esi + 0x90]
-    UpdateAIPlayerRoadParameter_004525e5:
-        MOV dword ptr [esi + 0x88], eax
-    UpdateAIPlayerRoadParameter_004525eb:
-        POP esi
-    UpdateAIPlayerRoadParameter_004525ec:
-        RET 4
+void __fastcall UpdateAIPlayerRoadParameter(NativeAIPlayer* player, void*, const NativeScoreVector* point) {
+    auto& car = player->base;
+    if (car.roadIndex) {
+        car.roadPosition = aiRoadParameter(aiRoadRegistry(), nullptr, point, car.roadIndex);
+        if (aiTrackLength(aiRoadRegistry(), nullptr, car.roadIndex) - 4.0 > car.roadPosition) return;
+        car.roadIndex = 0;
     }
+    car.roadPosition = car.roadPosition90;
 }
-__declspec(naked) void __fastcall UpdateGameCarPlayerRoadRange(NativeGameCarPlayer*, void*) { //0046843c
-    __asm {
-    UpdateGameCarPlayerRoadRange_0046843c:
-        PUSH edi
-    UpdateGameCarPlayerRoadRange_0046843d:
-        PUSH esi
-    UpdateGameCarPlayerRoadRange_0046843e:
-        PUSH ebp
-    UpdateGameCarPlayerRoadRange_0046843f:
-        PUSH ebx
-    UpdateGameCarPlayerRoadRange_00468440:
-        SUB esp, 8
-    UpdateGameCarPlayerRoadRange_00468443:
-        MOV ebp, ecx
-    UpdateGameCarPlayerRoadRange_00468445:
-        MOV ebx, dword ptr [ebp + 0x14]
-    UpdateGameCarPlayerRoadRange_00468448:
-        TEST ebx, ebx
-    UpdateGameCarPlayerRoadRange_0046844a:
-        JE UpdateGameCarPlayerRoadRange_00468478
-    UpdateGameCarPlayerRoadRange_0046844c:
-        MOV eax, dword ptr [ebx]
-    UpdateGameCarPlayerRoadRange_0046844e:
-        CMP eax, dword ptr [ebp + 0x84]
-    UpdateGameCarPlayerRoadRange_00468454:
-        JNE UpdateGameCarPlayerRoadRange_00468478
-    UpdateGameCarPlayerRoadRange_00468456:
-        FLD dword ptr [ebp + 0x90]
-    UpdateGameCarPlayerRoadRange_0046845c:
-        FCOM dword ptr [ebx + 4]
-    UpdateGameCarPlayerRoadRange_0046845f:
-        FNSTSW ax
-    UpdateGameCarPlayerRoadRange_00468461:
-        SAHF
-    UpdateGameCarPlayerRoadRange_00468462:
-        JB UpdateGameCarPlayerRoadRange_004684fe
-    UpdateGameCarPlayerRoadRange_00468468:
-        FCOMP dword ptr [ebx + 8]
-    UpdateGameCarPlayerRoadRange_0046846b:
-        FNSTSW ax
-    UpdateGameCarPlayerRoadRange_0046846d:
-        SAHF
-    UpdateGameCarPlayerRoadRange_0046846e:
-        JA UpdateGameCarPlayerRoadRange_00468478
-    UpdateGameCarPlayerRoadRange_00468470:
-        ADD esp, 8
-    UpdateGameCarPlayerRoadRange_00468473:
-        POP ebx
-    UpdateGameCarPlayerRoadRange_00468474:
-        POP ebp
-    UpdateGameCarPlayerRoadRange_00468475:
-        POP esi
-    UpdateGameCarPlayerRoadRange_00468476:
-        POP edi
-    UpdateGameCarPlayerRoadRange_00468477:
-        RET
-    UpdateGameCarPlayerRoadRange_00468478:
-        MOV dword ptr [ebp + 0x14], 0
-    UpdateGameCarPlayerRoadRange_0046847f:
-        CALL aiRoadRegistry
-    UpdateGameCarPlayerRoadRange_00468484:
-        MOV edx, eax
-    UpdateGameCarPlayerRoadRange_00468486:
-        XOR eax, eax
-    UpdateGameCarPlayerRoadRange_00468488:
-        MOV edi, dword ptr [edx + 0x28]
-    UpdateGameCarPlayerRoadRange_0046848b:
-        TEST edi, edi
-    UpdateGameCarPlayerRoadRange_0046848d:
-        JLE UpdateGameCarPlayerRoadRange_004684f9
-    UpdateGameCarPlayerRoadRange_0046848f:
-        MOV esi, dword ptr [edx + 0x2c]
-    UpdateGameCarPlayerRoadRange_00468492:
-        MOV ecx, dword ptr [ebp + 0x84]
-    UpdateGameCarPlayerRoadRange_00468498:
-        LEA edx, [eax + eax]
-    UpdateGameCarPlayerRoadRange_0046849b:
-        ADD edx, edx
-    UpdateGameCarPlayerRoadRange_0046849d:
-        LEA edx, [edx + edx*8]
-    UpdateGameCarPlayerRoadRange_004684a0:
-        MOV dword ptr [esp], ebx
-    UpdateGameCarPlayerRoadRange_004684a3:
-        MOV dword ptr [esp + 4], ebp
-    UpdateGameCarPlayerRoadRange_004684a7:
-        MOV ebp, eax
-    UpdateGameCarPlayerRoadRange_004684a9:
-        LEA ebx, [esi + edx]
-    UpdateGameCarPlayerRoadRange_004684ac:
-        CMP ecx, dword ptr [ebx]
-    UpdateGameCarPlayerRoadRange_004684ae:
-        JNE UpdateGameCarPlayerRoadRange_004684ca
-    UpdateGameCarPlayerRoadRange_004684b0:
-        MOV eax, dword ptr [esp + 4]
-    UpdateGameCarPlayerRoadRange_004684b4:
-        FLD dword ptr [eax + 0x90]
-    UpdateGameCarPlayerRoadRange_004684ba:
-        FCOM dword ptr [ebx + 4]
-    UpdateGameCarPlayerRoadRange_004684bd:
-        FNSTSW ax
-    UpdateGameCarPlayerRoadRange_004684bf:
-        SAHF
-    UpdateGameCarPlayerRoadRange_004684c0:
-        JB UpdateGameCarPlayerRoadRange_00468505
-    UpdateGameCarPlayerRoadRange_004684c2:
-        FCOMP dword ptr [ebx + 8]
-    UpdateGameCarPlayerRoadRange_004684c5:
-        FNSTSW ax
-    UpdateGameCarPlayerRoadRange_004684c7:
-        SAHF
-    UpdateGameCarPlayerRoadRange_004684c8:
-        JBE UpdateGameCarPlayerRoadRange_004684eb
-    UpdateGameCarPlayerRoadRange_004684ca:
-        ADD edx, 0x24
-    UpdateGameCarPlayerRoadRange_004684cd:
-        INC ebp
-    UpdateGameCarPlayerRoadRange_004684ce:
-        CMP ebp, edi
-    UpdateGameCarPlayerRoadRange_004684d0:
-        JL UpdateGameCarPlayerRoadRange_004684a9
-    UpdateGameCarPlayerRoadRange_004684d2:
-        MOV ebx, dword ptr [esp]
-    UpdateGameCarPlayerRoadRange_004684d5:
-        MOV ebp, dword ptr [esp + 4]
-    UpdateGameCarPlayerRoadRange_004684d9:
-        MOV eax, dword ptr [ebp + 0x14]
-    UpdateGameCarPlayerRoadRange_004684dc:
-        TEST eax, eax
-    UpdateGameCarPlayerRoadRange_004684de:
-        JNE UpdateGameCarPlayerRoadRange_004684e3
-    UpdateGameCarPlayerRoadRange_004684e0:
-        MOV dword ptr [ebp + 0x14], ebx
-    UpdateGameCarPlayerRoadRange_004684e3:
-        ADD esp, 8
-    UpdateGameCarPlayerRoadRange_004684e6:
-        POP ebx
-    UpdateGameCarPlayerRoadRange_004684e7:
-        POP ebp
-    UpdateGameCarPlayerRoadRange_004684e8:
-        POP esi
-    UpdateGameCarPlayerRoadRange_004684e9:
-        POP edi
-    UpdateGameCarPlayerRoadRange_004684ea:
-        RET
-    UpdateGameCarPlayerRoadRange_004684eb:
-        MOV eax, ebx
-    UpdateGameCarPlayerRoadRange_004684ed:
-        MOV ebx, dword ptr [esp]
-    UpdateGameCarPlayerRoadRange_004684f0:
-        MOV ebp, dword ptr [esp + 4]
-    UpdateGameCarPlayerRoadRange_004684f4:
-        MOV dword ptr [ebp + 0x14], eax
-    UpdateGameCarPlayerRoadRange_004684f7:
-        JMP UpdateGameCarPlayerRoadRange_004684dc
-    UpdateGameCarPlayerRoadRange_004684f9:
-        MOV eax, dword ptr [ebp + 0x14]
-    UpdateGameCarPlayerRoadRange_004684fc:
-        JMP UpdateGameCarPlayerRoadRange_004684dc
-    UpdateGameCarPlayerRoadRange_004684fe:
-        FSTP st(0)
-    UpdateGameCarPlayerRoadRange_00468500:
-        JMP UpdateGameCarPlayerRoadRange_00468478
-    UpdateGameCarPlayerRoadRange_00468505:
-        FSTP st(0)
-    UpdateGameCarPlayerRoadRange_00468507:
-        JMP UpdateGameCarPlayerRoadRange_004684ca
-    }
+static float roadParameterOf(NativeGameCarPlayer* car) {
+    return car->methods->roadParameter(reinterpret_cast<NativeScoreModifierOwner*>(car));
 }
-__declspec(naked) std::uint32_t __fastcall AIPlayerFollowingDistance(NativeGameCarPlayer*, void*, NativeGameCarPlayer*, float, float*) { //00452690
-    __asm {
-    AIPlayerFollowingDistance_00452690:
-        PUSH edi
-    AIPlayerFollowingDistance_00452691:
-        PUSH esi
-    AIPlayerFollowingDistance_00452692:
-        PUSH ebp
-    AIPlayerFollowingDistance_00452693:
-        PUSH ebx
-    AIPlayerFollowingDistance_00452694:
-        SUB esp, 0x1c
-    AIPlayerFollowingDistance_00452697:
-        MOV esi, ecx
-    AIPlayerFollowingDistance_00452699:
-        MOV ebp, dword ptr [esp + 0x30]
-    AIPlayerFollowingDistance_0045269d:
-        MOV ecx, dword ptr [esi + 8]
-    AIPlayerFollowingDistance_004526a0:
-        TEST ecx, ecx
-    AIPlayerFollowingDistance_004526a2:
-        JE AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_004526a8:
-        TEST ebp, ebp
-    AIPlayerFollowingDistance_004526aa:
-        JE AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_004526b0:
-        CMP dword ptr [ebp + 8], 0
-    AIPlayerFollowingDistance_004526b4:
-        JE AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_004526ba:
-        LEA eax, [esp + 0x10]
-    AIPlayerFollowingDistance_004526be:
-        PUSH eax
-    AIPlayerFollowingDistance_004526bf:
-        CALL aiVehiclePosition
-    AIPlayerFollowingDistance_004526c4:
-        LEA eax, [esp + 4]
-    AIPlayerFollowingDistance_004526c8:
-        MOV ecx, dword ptr [ebp + 8]
-    AIPlayerFollowingDistance_004526cb:
-        PUSH eax
-    AIPlayerFollowingDistance_004526cc:
-        CALL aiVehiclePosition
-    AIPlayerFollowingDistance_004526d1:
-        FLD dword ptr [esp + 0x10]
-    AIPlayerFollowingDistance_004526d5:
-        FSUB dword ptr [esp + 4]
-    AIPlayerFollowingDistance_004526d9:
-        FLD dword ptr [esp + 0x14]
-    AIPlayerFollowingDistance_004526dd:
-        FXCH st(1)
-    AIPlayerFollowingDistance_004526df:
-        FMUL st(0), st(0)
-    AIPlayerFollowingDistance_004526e1:
-        FXCH st(1)
-    AIPlayerFollowingDistance_004526e3:
-        FSUB dword ptr [esp + 8]
-    AIPlayerFollowingDistance_004526e7:
-        FMUL st(0), st(0)
-    AIPlayerFollowingDistance_004526e9:
-        FADDP st(1), st(0)
-    AIPlayerFollowingDistance_004526eb:
-        FLD dword ptr [esp + 0x18]
-    AIPlayerFollowingDistance_004526ef:
-        FSUB dword ptr [esp + 0xc]
-    AIPlayerFollowingDistance_004526f3:
-        FMUL st(0), st(0)
-    AIPlayerFollowingDistance_004526f5:
-        FADDP st(1), st(0)
-    AIPlayerFollowingDistance_004526f7:
-        FLD dword ptr [esp + 0x34]
-    AIPlayerFollowingDistance_004526fb:
-        FMUL st(0), st(0)
-    AIPlayerFollowingDistance_004526fd:
-        FCOMPP
-    AIPlayerFollowingDistance_004526ff:
-        FNSTSW ax
-    AIPlayerFollowingDistance_00452701:
-        SAHF
-    AIPlayerFollowingDistance_00452702:
-        JB AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_00452708:
-        MOV ebx, dword ptr [esi + 0x14]
-    AIPlayerFollowingDistance_0045270b:
-        TEST ebx, ebx
-    AIPlayerFollowingDistance_0045270d:
-        JE AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_00452713:
-        MOV edi, dword ptr [ebp + 0x14]
-    AIPlayerFollowingDistance_00452716:
-        TEST edi, edi
-    AIPlayerFollowingDistance_00452718:
-        JE AIPlayerFollowingDistance_004527dc
-    AIPlayerFollowingDistance_0045271e:
-        CMP ebx, edi
-    AIPlayerFollowingDistance_00452720:
-        JE AIPlayerFollowingDistance_004527b0
-    AIPlayerFollowingDistance_00452726:
-        XOR ecx, ecx
-    AIPlayerFollowingDistance_00452728:
-        LEA edx, [ebx + 0x14]
-    AIPlayerFollowingDistance_0045272b:
-        LEA eax, [ebx + 0x1c]
-    AIPlayerFollowingDistance_0045272e:
-        CMP edi, dword ptr [edx]
-    AIPlayerFollowingDistance_00452730:
-        JE AIPlayerFollowingDistance_00452779
-    AIPlayerFollowingDistance_00452732:
-        CMP edi, dword ptr [edx + 8]
-    AIPlayerFollowingDistance_00452735:
-        JE AIPlayerFollowingDistance_0045274a
-    AIPlayerFollowingDistance_00452737:
-        ADD edx, 4
-    AIPlayerFollowingDistance_0045273a:
-        CMP eax, edx
-    AIPlayerFollowingDistance_0045273c:
-        JA AIPlayerFollowingDistance_0045272e
-    AIPlayerFollowingDistance_0045273e:
-        MOV eax, ecx
-    AIPlayerFollowingDistance_00452740:
-        ADD esp, 0x1c
-    AIPlayerFollowingDistance_00452743:
-        POP ebx
-    AIPlayerFollowingDistance_00452744:
-        POP ebp
-    AIPlayerFollowingDistance_00452745:
-        POP esi
-    AIPlayerFollowingDistance_00452746:
-        POP edi
-    AIPlayerFollowingDistance_00452747:
-        RET 0xc
-    AIPlayerFollowingDistance_0045274a:
-        MOV eax, dword ptr [esi]
-    AIPlayerFollowingDistance_0045274c:
-        MOV ecx, esi
-    AIPlayerFollowingDistance_0045274e:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_00452751:
-        FLD dword ptr [ebx + 0x10]
-    AIPlayerFollowingDistance_00452754:
-        FSUBRP st(1), st(0)
-    AIPlayerFollowingDistance_00452756:
-        MOV eax, dword ptr [ebp]
-    AIPlayerFollowingDistance_00452759:
-        FSTP dword ptr [esp]
-    AIPlayerFollowingDistance_0045275c:
-        MOV ecx, ebp
-    AIPlayerFollowingDistance_0045275e:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_00452761:
-        MOV eax, dword ptr [ebp + 0x14]
-    AIPlayerFollowingDistance_00452764:
-        MOV edx, dword ptr [esp + 0x38]
-    AIPlayerFollowingDistance_00452768:
-        MOV ecx, 1
-    AIPlayerFollowingDistance_0045276d:
-        FSUB dword ptr [eax + 0xc]
-    AIPlayerFollowingDistance_00452770:
-        FLD dword ptr [esp]
-    AIPlayerFollowingDistance_00452773:
-        FADDP st(1), st(0)
-    AIPlayerFollowingDistance_00452775:
-        FSTP dword ptr [edx]
-    AIPlayerFollowingDistance_00452777:
-        JMP AIPlayerFollowingDistance_0045273e
-    AIPlayerFollowingDistance_00452779:
-        MOV eax, dword ptr [esi]
-    AIPlayerFollowingDistance_0045277b:
-        MOV ecx, esi
-    AIPlayerFollowingDistance_0045277d:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_00452780:
-        FSTP dword ptr [esp]
-    AIPlayerFollowingDistance_00452783:
-        FLD dword ptr [esp]
-    AIPlayerFollowingDistance_00452786:
-        MOV eax, dword ptr [ebp]
-    AIPlayerFollowingDistance_00452789:
-        MOV ecx, ebp
-    AIPlayerFollowingDistance_0045278b:
-        FSUB dword ptr [ebx + 0xc]
-    AIPlayerFollowingDistance_0045278e:
-        FSTP dword ptr [esp]
-    AIPlayerFollowingDistance_00452791:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_00452794:
-        MOV eax, dword ptr [ebp + 0x14]
-    AIPlayerFollowingDistance_00452797:
-        MOV edx, dword ptr [esp + 0x38]
-    AIPlayerFollowingDistance_0045279b:
-        MOV ecx, 1
-    AIPlayerFollowingDistance_004527a0:
-        FLD dword ptr [eax + 0x10]
-    AIPlayerFollowingDistance_004527a3:
-        FSUBRP st(1), st(0)
-    AIPlayerFollowingDistance_004527a5:
-        FLD dword ptr [esp]
-    AIPlayerFollowingDistance_004527a8:
-        FADDP st(1), st(0)
-    AIPlayerFollowingDistance_004527aa:
-        FCHS
-    AIPlayerFollowingDistance_004527ac:
-        FSTP dword ptr [edx]
-    AIPlayerFollowingDistance_004527ae:
-        JMP AIPlayerFollowingDistance_0045273e
-    AIPlayerFollowingDistance_004527b0:
-        MOV eax, dword ptr [ebp]
-    AIPlayerFollowingDistance_004527b3:
-        MOV ecx, ebp
-    AIPlayerFollowingDistance_004527b5:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_004527b8:
-        FSTP dword ptr [esp]
-    AIPlayerFollowingDistance_004527bb:
-        MOV eax, dword ptr [esi]
-    AIPlayerFollowingDistance_004527bd:
-        MOV ecx, esi
-    AIPlayerFollowingDistance_004527bf:
-        CALL dword ptr [eax + 0x34]
-    AIPlayerFollowingDistance_004527c2:
-        FLD dword ptr [esp]
-    AIPlayerFollowingDistance_004527c5:
-        FSUBRP st(1), st(0)
-    AIPlayerFollowingDistance_004527c7:
-        MOV edx, dword ptr [esp + 0x38]
-    AIPlayerFollowingDistance_004527cb:
-        FSTP dword ptr [edx]
-    AIPlayerFollowingDistance_004527cd:
-        MOV eax, 1
-    AIPlayerFollowingDistance_004527d2:
-        ADD esp, 0x1c
-    AIPlayerFollowingDistance_004527d5:
-        POP ebx
-    AIPlayerFollowingDistance_004527d6:
-        POP ebp
-    AIPlayerFollowingDistance_004527d7:
-        POP esi
-    AIPlayerFollowingDistance_004527d8:
-        POP edi
-    AIPlayerFollowingDistance_004527d9:
-        RET 0xc
-    AIPlayerFollowingDistance_004527dc:
-        XOR eax, eax
-    AIPlayerFollowingDistance_004527de:
-        ADD esp, 0x1c
-    AIPlayerFollowingDistance_004527e1:
-        POP ebx
-    AIPlayerFollowingDistance_004527e2:
-        POP ebp
-    AIPlayerFollowingDistance_004527e3:
-        POP esi
-    AIPlayerFollowingDistance_004527e4:
-        POP edi
-    AIPlayerFollowingDistance_004527e5:
-        RET 0xc
-    }
+
+static int roadIndexOf(NativeGameCarPlayer* car) {
+    return car->methods->roadId(reinterpret_cast<NativeScoreModifierOwner*>(car));
 }
-__declspec(naked) float __fastcall AIPlayerPathClearance(NativeAIPlayer*, void*) { //004527e8
-    __asm {
-    AIPlayerPathClearance_004527e8:
-        PUSH ebp
-    AIPlayerPathClearance_004527e9:
-        MOV ebp, esp
-    AIPlayerPathClearance_004527eb:
-        AND esp, 0xfffffff8
-    AIPlayerPathClearance_004527ee:
-        PUSH edi
-    AIPlayerPathClearance_004527ef:
-        SUB esp, 0x14
-    AIPlayerPathClearance_004527f2:
-        MOV edi, ecx
-    AIPlayerPathClearance_004527f4:
-        LEA edx, [esp + 0xc]
-    AIPlayerPathClearance_004527f8:
-        LEA eax, [esp + 8]
-    AIPlayerPathClearance_004527fc:
-        MOV ecx, dword ptr [edi + 0xd4]
-    AIPlayerPathClearance_00452802:
-        PUSH eax
-    AIPlayerPathClearance_00452803:
-        PUSH edx
-    AIPlayerPathClearance_00452804:
-        CALL ChooseAIPathPlannerTarget
-    AIPlayerPathClearance_00452809:
-        MOVZX eax, al
-    AIPlayerPathClearance_0045280c:
-        TEST eax, eax
-    AIPlayerPathClearance_0045280e:
-        JE AIPlayerPathClearance_004528a7
-    AIPlayerPathClearance_00452814:
-        MOV ecx, dword ptr [edi + 0x24]
-    AIPlayerPathClearance_00452817:
-        TEST ecx, ecx
-    AIPlayerPathClearance_00452819:
-        JE AIPlayerPathClearance_004528b5
-    AIPlayerPathClearance_0045281f:
-        LEA eax, [esp]
-    AIPlayerPathClearance_00452822:
-        PUSH dword ptr [edi + 0x2c]
-    AIPlayerPathClearance_00452825:
-        PUSH dword ptr [edi + 0x28]
-    AIPlayerPathClearance_00452828:
-        PUSH eax
-    AIPlayerPathClearance_00452829:
-        CALL WriteGameCarPathWidth
-    AIPlayerPathClearance_0045282e:
-        FLD dword ptr [esp + 0xc]
-    AIPlayerPathClearance_00452832:
-        FLD dword ptr [esp]
-    AIPlayerPathClearance_00452835:
-        FCOM st(1)
-    AIPlayerPathClearance_00452837:
-        FNSTSW ax
-    AIPlayerPathClearance_00452839:
-        SAHF
-    AIPlayerPathClearance_0045283a:
-        JBE AIPlayerPathClearance_00452855
-    AIPlayerPathClearance_0045283c:
-        FSTP st(1)
-    AIPlayerPathClearance_0045283e:
-        MOV eax, dword ptr [edi + 8]
-    AIPlayerPathClearance_00452841:
-        FLD dword ptr [aiplayerLiteral_008fa220]
-    AIPlayerPathClearance_00452847:
-        FADDP st(1), st(0)
-    AIPlayerPathClearance_00452849:
-        FADD dword ptr [eax + 0x2e4]
-    AIPlayerPathClearance_0045284f:
-        FSTP dword ptr [esp + 0xc]
-    AIPlayerPathClearance_00452853:
-        JMP AIPlayerPathClearance_0045287d
-    AIPlayerPathClearance_00452855:
-        FSTP st(0)
-    AIPlayerPathClearance_00452857:
-        FLD dword ptr [esp + 4]
-    AIPlayerPathClearance_0045285b:
-        FXCH st(1)
-    AIPlayerPathClearance_0045285d:
-        FCOMP st(1)
-    AIPlayerPathClearance_0045285f:
-        FNSTSW ax
-    AIPlayerPathClearance_00452861:
-        SAHF
-    AIPlayerPathClearance_00452862:
-        JA AIPlayerPathClearance_00452868
-    AIPlayerPathClearance_00452864:
-        FSTP st(0)
-    AIPlayerPathClearance_00452866:
-        JMP AIPlayerPathClearance_0045287d
-    AIPlayerPathClearance_00452868:
-        MOV eax, dword ptr [edi + 8]
-    AIPlayerPathClearance_0045286b:
-        FLD dword ptr [aiplayerLiteral_008fa21c]
-    AIPlayerPathClearance_00452871:
-        FADDP st(1), st(0)
-    AIPlayerPathClearance_00452873:
-        FSUB dword ptr [eax + 0x2e4]
-    AIPlayerPathClearance_00452879:
-        FSTP dword ptr [esp + 0xc]
-    AIPlayerPathClearance_0045287d:
-        FLD dword ptr [aiplayerLiteral_008fa224]
-    AIPlayerPathClearance_00452883:
-        FLD dword ptr [esp + 8]
-    AIPlayerPathClearance_00452887:
-        FCOM st(1)
-    AIPlayerPathClearance_00452889:
-        FNSTSW ax
-    AIPlayerPathClearance_0045288b:
-        SAHF
-    AIPlayerPathClearance_0045288c:
-        JB AIPlayerPathClearance_004528cf
-    AIPlayerPathClearance_0045288e:
-        FCOMP dword ptr [edi + 0x118]
-    AIPlayerPathClearance_00452894:
-        FNSTSW ax
-    AIPlayerPathClearance_00452896:
-        SAHF
-    AIPlayerPathClearance_00452897:
-        JA AIPlayerPathClearance_004528ad
-    AIPlayerPathClearance_00452899:
-        FSTP st(0)
-    AIPlayerPathClearance_0045289b:
-        FLD dword ptr [esp + 0xc]
-    AIPlayerPathClearance_0045289f:
-        ADD esp, 0x14
-    AIPlayerPathClearance_004528a2:
-        POP edi
-    AIPlayerPathClearance_004528a3:
-        MOV esp, ebp
-    AIPlayerPathClearance_004528a5:
-        POP ebp
-    AIPlayerPathClearance_004528a6:
-        RET
-    AIPlayerPathClearance_004528a7:
-        FLD dword ptr [aiplayerLiteral_008fa224]
-    AIPlayerPathClearance_004528ad:
-        ADD esp, 0x14
-    AIPlayerPathClearance_004528b0:
-        POP edi
-    AIPlayerPathClearance_004528b1:
-        MOV esp, ebp
-    AIPlayerPathClearance_004528b3:
-        POP ebp
-    AIPlayerPathClearance_004528b4:
-        RET
-    AIPlayerPathClearance_004528b5:
-        CALL aiRoadRegistry
-    AIPlayerPathClearance_004528ba:
-        PUSH dword ptr [edi + 0x84]
-    AIPlayerPathClearance_004528c0:
-        MOV ecx, eax
-    AIPlayerPathClearance_004528c2:
-        PUSH dword ptr [edi + 0x88]
-    AIPlayerPathClearance_004528c8:
-        CALL aiRoadCurve
-    AIPlayerPathClearance_004528cd:
-        JMP AIPlayerPathClearance_0045287d
-    AIPlayerPathClearance_004528cf:
-        FSTP st(0)
-    AIPlayerPathClearance_004528d1:
-        ADD esp, 0x14
-    AIPlayerPathClearance_004528d4:
-        POP edi
-    AIPlayerPathClearance_004528d5:
-        MOV esp, ebp
-    AIPlayerPathClearance_004528d7:
-        POP ebp
-    AIPlayerPathClearance_004528d8:
-        RET
+
+void __fastcall UpdateGameCarPlayerRoadRange(NativeGameCarPlayer* car, void*) {
+    auto contains = [car](const NativeScoreRoadConnection& range) {
+        return range.roadIndex == car->roadIndex && range.mainStart <= car->roadPosition90 &&
+            car->roadPosition90 <= range.mainEnd;
+    };
+    if (car->roadRange && contains(*car->roadRange)) return;
+    auto& connections = aiRoadRegistry()->field24;
+    for (int i = 0; i < connections.count; ++i) {
+        if (contains(connections.entries[i])) {
+            car->roadRange = &connections.entries[i];
+            break;
+        }
     }
+    // Outside all ranges the previous connection stays selected.
 }
-__declspec(naked) std::uint32_t __fastcall CompareAIPlayerRoadPositions(NativeGameCarPlayer*, void*, NativeGameCarPlayer*, float*, float*) { //004528dc
-    __asm {
-    CompareAIPlayerRoadPositions_004528dc:
-        PUSH edi
-    CompareAIPlayerRoadPositions_004528dd:
-        PUSH ebp
-    CompareAIPlayerRoadPositions_004528de:
-        PUSH ebx
-    CompareAIPlayerRoadPositions_004528df:
-        SUB esp, 0x24
-    CompareAIPlayerRoadPositions_004528e2:
-        MOV ebp, ecx
-    CompareAIPlayerRoadPositions_004528e4:
-        MOV ebx, dword ptr [esp + 0x34]
-    CompareAIPlayerRoadPositions_004528e8:
-        TEST ebp, ebp
-    CompareAIPlayerRoadPositions_004528ea:
-        JE CompareAIPlayerRoadPositions_004529e2
-    CompareAIPlayerRoadPositions_004528f0:
-        TEST ebx, ebx
-    CompareAIPlayerRoadPositions_004528f2:
-        JE CompareAIPlayerRoadPositions_004529e2
-    CompareAIPlayerRoadPositions_004528f8:
-        MOV eax, dword ptr [ebx]
-    CompareAIPlayerRoadPositions_004528fa:
-        MOV ecx, ebx
-    CompareAIPlayerRoadPositions_004528fc:
-        CALL dword ptr [eax + 0x30]
-    CompareAIPlayerRoadPositions_004528ff:
-        MOV edi, eax
-    CompareAIPlayerRoadPositions_00452901:
-        MOV edx, dword ptr [ebp]
-    CompareAIPlayerRoadPositions_00452904:
-        MOV ecx, ebp
-    CompareAIPlayerRoadPositions_00452906:
-        CALL dword ptr [edx + 0x30]
-    CompareAIPlayerRoadPositions_00452909:
-        CMP edi, eax
-    CompareAIPlayerRoadPositions_0045290b:
-        JNE CompareAIPlayerRoadPositions_004529e2
-    CompareAIPlayerRoadPositions_00452911:
-        MOV eax, dword ptr [ebx]
-    CompareAIPlayerRoadPositions_00452913:
-        MOV ecx, ebx
-    CompareAIPlayerRoadPositions_00452915:
-        CALL dword ptr [eax + 0x34]
-    CompareAIPlayerRoadPositions_00452918:
-        FSTP dword ptr [esp + 0x20]
-    CompareAIPlayerRoadPositions_0045291c:
-        MOV eax, dword ptr [ebp]
-    CompareAIPlayerRoadPositions_0045291f:
-        MOV ecx, ebp
-    CompareAIPlayerRoadPositions_00452921:
-        CALL dword ptr [eax + 0x34]
-    CompareAIPlayerRoadPositions_00452924:
-        FLD dword ptr [esp + 0x20]
-    CompareAIPlayerRoadPositions_00452928:
-        FSUBRP st(1), st(0)
-    CompareAIPlayerRoadPositions_0045292a:
-        MOV eax, dword ptr [esp + 0x38]
-    CompareAIPlayerRoadPositions_0045292e:
-        FSTP dword ptr [eax]
-    CompareAIPlayerRoadPositions_00452930:
-        MOV edx, dword ptr [ebp]
-    CompareAIPlayerRoadPositions_00452933:
-        MOV ecx, ebp
-    CompareAIPlayerRoadPositions_00452935:
-        CALL dword ptr [edx + 0x30]
-    CompareAIPlayerRoadPositions_00452938:
-        TEST eax, eax
-    CompareAIPlayerRoadPositions_0045293a:
-        JNE CompareAIPlayerRoadPositions_004529c8
-    CompareAIPlayerRoadPositions_00452940:
-        MOV edx, dword ptr [esp + 0x38]
-    CompareAIPlayerRoadPositions_00452944:
-        FLD dword ptr [edx]
-    CompareAIPlayerRoadPositions_00452946:
-        FCOMP dword ptr [aiplayerLiteral_008fa228]
-    CompareAIPlayerRoadPositions_0045294c:
-        FNSTSW ax
-    CompareAIPlayerRoadPositions_0045294e:
-        SAHF
-    CompareAIPlayerRoadPositions_0045294f:
-        JBE CompareAIPlayerRoadPositions_004529c8
-    CompareAIPlayerRoadPositions_00452951:
-        CALL aiRoadRegistry
-    CompareAIPlayerRoadPositions_00452956:
-        PUSH -1
-    CompareAIPlayerRoadPositions_00452958:
-        MOV ecx, eax
-    CompareAIPlayerRoadPositions_0045295a:
-        CALL aiTrackLength
-    CompareAIPlayerRoadPositions_0045295f:
-        MOV ecx, ebx
-    CompareAIPlayerRoadPositions_00452961:
-        FNSTCW word ptr [esp]
-    CompareAIPlayerRoadPositions_00452964:
-        MOVZX eax, word ptr [esp]
-    CompareAIPlayerRoadPositions_00452968:
-        OR eax, 0xc00
-    CompareAIPlayerRoadPositions_0045296d:
-        MOV dword ptr [esp + 8], eax
-    CompareAIPlayerRoadPositions_00452971:
-        FLDCW word ptr [esp + 8]
-    CompareAIPlayerRoadPositions_00452975:
-        FISTP dword ptr [esp + 0x10]
-    CompareAIPlayerRoadPositions_00452979:
-        FLDCW word ptr [esp]
-    CompareAIPlayerRoadPositions_0045297c:
-        MOV edi, dword ptr [esp + 0x10]
-    CompareAIPlayerRoadPositions_00452980:
-        MOV eax, dword ptr [ebx]
-    CompareAIPlayerRoadPositions_00452982:
-        CALL dword ptr [eax + 0x34]
-    CompareAIPlayerRoadPositions_00452985:
-        MOV edx, edi
-    CompareAIPlayerRoadPositions_00452987:
-        SHR edx, 0x1f
-    CompareAIPlayerRoadPositions_0045298a:
-        ADD edx, edi
-    CompareAIPlayerRoadPositions_0045298c:
-        SAR edx, 1
-    CompareAIPlayerRoadPositions_0045298e:
-        MOV dword ptr [esp + 0x18], edx
-    CompareAIPlayerRoadPositions_00452992:
-        FILD dword ptr [esp + 0x18]
-    CompareAIPlayerRoadPositions_00452996:
-        FXCH st(1)
-    CompareAIPlayerRoadPositions_00452998:
-        FCOMP st(1)
-    CompareAIPlayerRoadPositions_0045299a:
-        FNSTSW ax
-    CompareAIPlayerRoadPositions_0045299c:
-        SAHF
-    CompareAIPlayerRoadPositions_0045299d:
-        FSTP dword ptr [esp + 0x20]
-    CompareAIPlayerRoadPositions_004529a1:
-        JAE CompareAIPlayerRoadPositions_004529c8
-    CompareAIPlayerRoadPositions_004529a3:
-        MOV eax, dword ptr [ebp]
-    CompareAIPlayerRoadPositions_004529a6:
-        MOV ecx, ebp
-    CompareAIPlayerRoadPositions_004529a8:
-        CALL dword ptr [eax + 0x34]
-    CompareAIPlayerRoadPositions_004529ab:
-        FCOMP dword ptr [esp + 0x20]
-    CompareAIPlayerRoadPositions_004529af:
-        FNSTSW ax
-    CompareAIPlayerRoadPositions_004529b1:
-        SAHF
-    CompareAIPlayerRoadPositions_004529b2:
-        JBE CompareAIPlayerRoadPositions_004529c8
-    CompareAIPlayerRoadPositions_004529b4:
-        MOV dword ptr [esp + 0x18], edi
-    CompareAIPlayerRoadPositions_004529b8:
-        MOV eax, dword ptr [esp + 0x38]
-    CompareAIPlayerRoadPositions_004529bc:
-        MOV edx, dword ptr [esp + 0x38]
-    CompareAIPlayerRoadPositions_004529c0:
-        FILD dword ptr [esp + 0x18]
-    CompareAIPlayerRoadPositions_004529c4:
-        FSUBR dword ptr [eax]
-    CompareAIPlayerRoadPositions_004529c6:
-        FSTP dword ptr [edx]
-    CompareAIPlayerRoadPositions_004529c8:
-        FLD dword ptr [ebx + 0xc]
-    CompareAIPlayerRoadPositions_004529cb:
-        MOV edx, dword ptr [esp + 0x3c]
-    CompareAIPlayerRoadPositions_004529cf:
-        MOV eax, 1
-    CompareAIPlayerRoadPositions_004529d4:
-        FSUB dword ptr [ebp + 0xc]
-    CompareAIPlayerRoadPositions_004529d7:
-        FSTP dword ptr [edx]
-    CompareAIPlayerRoadPositions_004529d9:
-        ADD esp, 0x24
-    CompareAIPlayerRoadPositions_004529dc:
-        POP ebx
-    CompareAIPlayerRoadPositions_004529dd:
-        POP ebp
-    CompareAIPlayerRoadPositions_004529de:
-        POP edi
-    CompareAIPlayerRoadPositions_004529df:
-        RET 0xc
-    CompareAIPlayerRoadPositions_004529e2:
-        XOR eax, eax
-    CompareAIPlayerRoadPositions_004529e4:
-        ADD esp, 0x24
-    CompareAIPlayerRoadPositions_004529e7:
-        POP ebx
-    CompareAIPlayerRoadPositions_004529e8:
-        POP ebp
-    CompareAIPlayerRoadPositions_004529e9:
-        POP edi
-    CompareAIPlayerRoadPositions_004529ea:
-        RET 0xc
+
+std::uint32_t __fastcall AIPlayerFollowingDistance(NativeGameCarPlayer* car, void*,
+    NativeGameCarPlayer* other, float radius, float* result) {
+    if (!car || !car->vehicle || !other || !other->vehicle) return 0;
+    NativeScoreVector a, b;
+    aiVehiclePosition(car->vehicle, nullptr, &a);
+    aiVehiclePosition(other->vehicle, nullptr, &b);
+    const double x = double(a.x) - b.x, y = double(a.y) - b.y, z = double(a.z) - b.z;
+    if (!(double(radius) * radius >= x*x + y*y + z*z)) return 0;
+    auto* here = car->roadRange;
+    auto* there = other->roadRange;
+    if (!here || !there) return 0;
+    if (here == there) {
+        const float target = roadParameterOf(other);
+        *result = target - roadParameterOf(car);
+        return 1;
     }
+    for (int i = 0; i < 2; ++i) {
+        if (here->previous[i] == there) {
+            const float distance = roadParameterOf(car) - here->localStart;
+            *result = -float(double(there->localEnd) - roadParameterOf(other) + distance);
+            return 1;
+        }
+        if (here->next[i] == there) {
+            const float distance = here->localEnd - roadParameterOf(car);
+            *result = float(double(roadParameterOf(other)) - there->localStart + distance);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+std::uint32_t __fastcall CompareAIPlayerRoadPositions(NativeGameCarPlayer* car, void*,
+    NativeGameCarPlayer* other, float* along, float* across) {
+    if (!car || !other) return 0;
+    const auto road = roadIndexOf(other);
+    if (road != roadIndexOf(car)) return 0;
+    const float target = roadParameterOf(other);
+    *along = target - roadParameterOf(car);
+    if (roadIndexOf(car) == 0 && *along > 0) {
+        const int length = int(aiTrackLength(aiRoadRegistry(), nullptr, -1));
+        const int half = length / 2;
+        if (roadParameterOf(other) < half && roadParameterOf(car) > half)
+            *along = float(double(*along) - length);
+    }
+    float left, right;
+    std::memcpy(&left, &other->word0c, sizeof(left));
+    std::memcpy(&right, &car->word0c, sizeof(right));
+    *across = left - right;
+    return 1;
+}
+
+float __fastcall AIPlayerPathClearance(NativeAIPlayer* player, void*) {
+    float lateral, distance;
+    if (!(ChooseAIPathPlannerTarget(player->planner, nullptr, &lateral, &distance) & 0xff)) return 0;
+    const auto& car = player->base;
+    if (car.path) {
+        NativeCarPathWidth bounds;
+        WriteGameCarPathWidth(car.path, nullptr, &bounds, car.roadSegment, car.pathParameter);
+        float width;
+        std::memcpy(&width, car.vehicle->unknown2e1 + 3, sizeof(width));
+        if (lateral < bounds.first) lateral = float(double(bounds.first) + 0.2f + width);
+        else if (lateral > bounds.second) lateral = float(double(bounds.second) - 0.2f - width);
+    } else {
+        // The registry updates its current curve sample even when no clipping is needed.
+        aiRoadCurve(aiRoadRegistry(), nullptr, car.roadPosition, car.roadIndex);
+    }
+    return distance >= 0 && distance <= player->maximumObstacleDistance ? lateral : 0.0f;
 }
 __declspec(naked) std::uint32_t __fastcall IsAIPlayerFeaturedRace() { //004529f0
     __asm {
@@ -3502,101 +2143,8 @@ __declspec(naked) std::uint32_t __fastcall CanAIPlayerUseStyle(NativeAIPlayer*, 
         RET
     }
 }
-__declspec(naked) float __fastcall EvaluatePhysicalVehicleTorque(NativeScoreVehicle*, void*, float) { //0049cf54
-    __asm {
-    EvaluatePhysicalVehicleTorque_0049cf54:
-        FLD dword ptr [esp + 4]
-    EvaluatePhysicalVehicleTorque_0049cf58:
-        FLD dword ptr [aiplayerLiteral_008faf20]
-    EvaluatePhysicalVehicleTorque_0049cf5e:
-        FADD dword ptr [ecx + 0x304]
-    EvaluatePhysicalVehicleTorque_0049cf64:
-        FXCH st(1)
-    EvaluatePhysicalVehicleTorque_0049cf66:
-        FCOM dword ptr [ecx + 0x510]
-    EvaluatePhysicalVehicleTorque_0049cf6c:
-        FNSTSW ax
-    EvaluatePhysicalVehicleTorque_0049cf6e:
-        SAHF
-    EvaluatePhysicalVehicleTorque_0049cf6f:
-        JA EvaluatePhysicalVehicleTorque_0049cf9a
-    EvaluatePhysicalVehicleTorque_0049cf71:
-        FLD dword ptr [aiplayerLiteral_008faf24]
-    EvaluatePhysicalVehicleTorque_0049cf77:
-        FCOM st(1)
-    EvaluatePhysicalVehicleTorque_0049cf79:
-        FNSTSW ax
-    EvaluatePhysicalVehicleTorque_0049cf7b:
-        SAHF
-    EvaluatePhysicalVehicleTorque_0049cf7c:
-        JB EvaluatePhysicalVehicleTorque_0049cf85
-    EvaluatePhysicalVehicleTorque_0049cf7e:
-        FSTP st(1)
-    EvaluatePhysicalVehicleTorque_0049cf80:
-        FSTP st(1)
-    EvaluatePhysicalVehicleTorque_0049cf82:
-        RET 4
-    EvaluatePhysicalVehicleTorque_0049cf85:
-        FSTP st(0)
-    EvaluatePhysicalVehicleTorque_0049cf87:
-        FLD dword ptr [ecx + 0x594]
-    EvaluatePhysicalVehicleTorque_0049cf8d:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cf8f:
-        FADD dword ptr [ecx + 0x598]
-    EvaluatePhysicalVehicleTorque_0049cf95:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cf97:
-        RET 4
-    EvaluatePhysicalVehicleTorque_0049cf9a:
-        FCOM dword ptr [ecx + 0x514]
-    EvaluatePhysicalVehicleTorque_0049cfa0:
-        FNSTSW ax
-    EvaluatePhysicalVehicleTorque_0049cfa2:
-        SAHF
-    EvaluatePhysicalVehicleTorque_0049cfa3:
-        JBE EvaluatePhysicalVehicleTorque_0049cfd8
-    EvaluatePhysicalVehicleTorque_0049cfa5:
-        FCOM dword ptr [ecx + 0x53c]
-    EvaluatePhysicalVehicleTorque_0049cfab:
-        FNSTSW ax
-    EvaluatePhysicalVehicleTorque_0049cfad:
-        SAHF
-    EvaluatePhysicalVehicleTorque_0049cfae:
-        JB EvaluatePhysicalVehicleTorque_0049cfbd
-    EvaluatePhysicalVehicleTorque_0049cfb0:
-        FSTP st(0)
-    EvaluatePhysicalVehicleTorque_0049cfb2:
-        FSTP st(0)
-    EvaluatePhysicalVehicleTorque_0049cfb4:
-        FLD dword ptr [aiplayerLiteral_008faf24]
-    EvaluatePhysicalVehicleTorque_0049cfba:
-        RET 4
-    EvaluatePhysicalVehicleTorque_0049cfbd:
-        FLD dword ptr [ecx + 0x59c]
-    EvaluatePhysicalVehicleTorque_0049cfc3:
-        FMUL st(0), st(1)
-    EvaluatePhysicalVehicleTorque_0049cfc5:
-        FADD dword ptr [ecx + 0x5a0]
-    EvaluatePhysicalVehicleTorque_0049cfcb:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cfcd:
-        FADD dword ptr [ecx + 0x5a4]
-    EvaluatePhysicalVehicleTorque_0049cfd3:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cfd5:
-        RET 4
-    EvaluatePhysicalVehicleTorque_0049cfd8:
-        FLD dword ptr [ecx + 0x58c]
-    EvaluatePhysicalVehicleTorque_0049cfde:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cfe0:
-        FADD dword ptr [ecx + 0x590]
-    EvaluatePhysicalVehicleTorque_0049cfe6:
-        FMULP st(1), st(0)
-    EvaluatePhysicalVehicleTorque_0049cfe8:
-        RET 4
-    }
+float __fastcall EvaluatePhysicalVehicleTorque(NativeScoreVehicle* car, void*, float rpm) {
+    return PhysicalVehicleTorque(car, nullptr, rpm);
 }
 __declspec(naked) NativeAIRoadCurveSample* __fastcall aiRoadCurve(NativeScoreRoadRegistry*, void*, float, std::int32_t) { //00456c38
     __asm {

@@ -70,14 +70,6 @@ extern "C" {
 
 namespace lrc::game {
 namespace {
-//The original Lua build passes lua_State in ECX to C functions, while the vendored VM pushes it on the stack.
-//Each lifted Lua entry gets a thunk moving the stack argument into ECX before running the original body.
-#define LRC_LIFTED_LUA_ENTRY(address) \
-    __declspec(naked) int __cdecl LiftedLuaEntry##address(lua_State*) { __asm { mov ecx, dword ptr [esp + 4] } __asm { jmp lrcFn_##address } }
-LRC_LIFTED_LUA_ENTRY(008747f4)
-LRC_LIFTED_LUA_ENTRY(0087524c)
-LRC_LIFTED_LUA_ENTRY(00876774)
-#undef LRC_LIFTED_LUA_ENTRY
 GameProcessGui* activeGui;
 struct GuiLocale final:dagor::script::LocalizationHost {
     const char* getLocalizedText(const char* key) override {
@@ -854,8 +846,7 @@ void GameProcessGui::State::Compose() {
         {0x008713a0,gui::registerStdGuiBoxVisualLuaBindings},{0x00871e1c,gui::registerStdGuiSimpleTextVisualLuaBindings},
         {0x0087288c,GameProcessGuiExtensionServices::RegisterTextVisual},{0x008732d4,gui::registerGuiHLSwitchVisualLuaBindings},
         {0x00873d68,gui::registerStdGuiPictureVisualLuaBindings},
-        //GuiTilerVisual has no restored class yet (only hud\lada_criminal.gui): its original registrar runs as lifted code.
-        {0x0088d2c0,gui::registerGuiBitmapFontLuaBindings},{0x008747f4,gui::registerGuiTextureTextVisualLuaBindings},{0x0087524c,gui::registerGuiMorphingVisualLuaBindings},{0x00876774,LiftedLuaEntry00876774}};
+        {0x0088d2c0,gui::registerGuiBitmapFontLuaBindings},{0x008747f4,gui::registerGuiTextureTextVisualLuaBindings},{0x0087524c,gui::registerGuiMorphingVisualLuaBindings},{0x00876774,RegisterRaceTiler}};
     functionBindings={{"addRenderer",gui::guiAddRendererLua},{"removeRenderer",gui::guiRemoveRendererLua},
         {"getMainWindowRoot",gui::guiGetMainWindowRootLua},{"getMouseCapture",gui::guiGetMouseCaptureLua},
         {"setMouseCapture",gui::guiSetMouseCaptureLua},{"getKeyboardFocus",gui::guiGetKeyboardFocusLua},

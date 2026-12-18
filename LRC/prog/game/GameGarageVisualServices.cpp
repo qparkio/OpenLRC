@@ -481,6 +481,32 @@ extern "C" void __fastcall lrcGarageTint(NativeGaragePaintableTexture* texture,
     void*, const NativeScoreString* name, std::uint32_t color) {
     GameGarageVisualServices::Required().Tint(*texture, *name, color);
 }
+void GameGarageVisualServices::SetNodeColor(NativeGarageVisualResource& resource, int nodeId,
+                                           int parameter, const NativeGarageColor4& color) {
+    for (int lod = 0; lod < resource.lodCount; ++lod) {
+        SceneReference borrowed(*this, resource.lods[lod].resource);
+        if (!borrowed.value) continue;
+        auto* node = FindNode(*borrowed.value, nodeId);
+        if (!node || !node->mesh) continue;
+        auto& parts = node->mesh->opaque;
+        for (int index = 0; index < parts.count; ++index) {
+            if (auto* material = parts.entries[index].material)
+                material->methods->setColor(material, parameter, &color);
+        }
+    }
+}
+
+void GameGarageVisualServices::ApplyTrafficReflection(NativeGarageVisualResource& resource) {
+    if (!resource.names) return;
+    constexpr NativeGarageColor4 colors[] = {{.1f, .1f, .1f, 1}, {.5f, .5f, .5f, 1}};
+    for (int parameter = 0; parameter < 2; ++parameter) {
+        const auto id = dagor_native::shaders::FindMaterialShaderName(shaderNames_, paintShaderNames[parameter]);
+        if (id == -1) break;
+        for (int node = 0; node < resource.names->count; ++node)
+            SetNodeColor(resource, node, id, colors[parameter]);
+    }
+}
+
 void GameGarageVisualServices::PaintResource(NativeGarageVisualResource& resource,
     const NativeScoreString& part, const NativeGaragePaintPreset& preset) {
     if (!resource.controller) return;
@@ -496,15 +522,7 @@ void GameGarageVisualServices::PaintResource(NativeGarageVisualResource& resourc
             CopiedName copy(names.value.entries[name]);
             const auto nodeId = FindNativeGameName(*resource.names, text(copy.value));
             if (nodeId < 0) continue;
-            for (std::int32_t lod = 0; lod < resource.lodCount; ++lod) {
-                SceneReference borrowed(*this, resource.lods[lod].resource);
-                auto* node = FindNode(*borrowed.value, nodeId); // native does not guard a null resource
-                if (!node || !node->mesh) continue;
-                for (std::int32_t element = 0; element < node->mesh->opaque.count; ++element) {
-                    auto* material = node->mesh->opaque.entries[element].material;
-                    material->methods->setColor(material, id, values[parameter]);
-                }
-            }
+            SetNodeColor(resource, nodeId, id, *values[parameter]);
         }
     }
 }

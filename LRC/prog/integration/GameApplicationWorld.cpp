@@ -36,14 +36,6 @@ std::int32_t __fastcall addScene(NativeGameApplicationWorldIdentity*, void*, std
     streaming::StreamingScene* scene) { //0042e3cc
     return GameApplicationWorldServices::Required().state.scenes.Add(scene, resourceId);
 }
-std::uint32_t __fastcall baseExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t resourceId,
-    std::uint32_t tag, foundation::ByteInput* source, const NativeSceneFlareTextureMap*) { //0042e3e0,RET10
-    return GameApplicationWorldServices::Required().LoadExtraBlock(resourceId, tag, *source, false);
-}
-std::uint32_t __fastcall derivedExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t resourceId,
-    std::uint32_t tag, foundation::ByteInput* source, const NativeSceneFlareTextureMap*) { //00439254,RET10
-    return GameApplicationWorldServices::Required().LoadExtraBlock(resourceId, tag, *source, true);
-}
 void __fastcall baseRemoveScene(NativeGameApplicationWorldIdentity*, void*, std::int32_t resourceId) {
     GameApplicationWorldServices::Required().RemoveScene(resourceId, false);
 }
@@ -93,6 +85,15 @@ struct CapturedString {
     ~CapturedString() { track_storage::Release(value); }
 };
 }
+std::uint32_t __fastcall baseExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t resourceId,
+    std::uint32_t tag, foundation::ByteInput* source, const NativeSceneFlareTextureMap*) { //0042e3e0,RET10
+    return GameApplicationWorldServices::Required().LoadExtraBlock(resourceId, tag, *source, false);
+}
+std::uint32_t __fastcall derivedExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t resourceId,
+    std::uint32_t tag, foundation::ByteInput* source, const NativeSceneFlareTextureMap*) { //00439254,RET10
+    return GameApplicationWorldServices::Required().LoadExtraBlock(resourceId, tag, *source, true);
+}
+
 GameApplicationWorldServices::~GameApplicationWorldServices() { Deactivate(); }
 void GameApplicationWorldServices::Activate() {
     if (activeWorld && activeWorld != this) throw std::logic_error("Application world owner is already active");

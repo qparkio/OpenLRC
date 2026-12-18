@@ -52,25 +52,22 @@ __declspec(naked) NativeReplaySceneStage* __fastcall gateCurrentGroupStage(Nativ
         ret
     }
 }
-//006DFD78 is a tail dispatch, with no added ownership operation.
-__declspec(naked) void __fastcall gateReleaseStage(NativeReplaySceneStage*) {
-    __asm {
-        mov eax,dword ptr [ecx]
-        mov edx,dword ptr [eax+0ch]
-        jmp edx
-    }
-}
-void __fastcall gateClearGroup(NativeReplaySceneGroup*);
-void __fastcall gateDestroyGroup(NativeReplaySceneGroup* group,void*,std::uint32_t flags) {
-    //006DFC08 FH3 releases the captured Tab even when a stage release throws.
-    //006DFBE8 frees the outer0x14 only after successful member destruction.
-    try { gateClearGroup(group); }
-    catch(...) {
-        if(group->entries)group->allocator->methods->release(group->allocator,group->entries);
+void destroyCameraGroup(NativeReplaySceneGroup* group) {
+    // The table is released during unwinding as well. The outer allocation
+    // is freed only after successful destruction of all the stages.
+    try {
+        for (int i = 0; i < group->count; ++i) {
+            if (auto* stage = group->entries[i]) stage->methods->release(stage);
+        }
+    } catch (...) {
+        if (group->entries) group->allocator->methods->release(group->allocator, group->entries);
         throw;
     }
-    if(group->entries)group->allocator->methods->release(group->allocator,group->entries);
-    if(flags&1)GameFoundationBridge::Required().ReleaseAnyMemory(group);
+    if (group->entries) group->allocator->methods->release(group->allocator, group->entries);
+    group->entries = nullptr;
+    group->count = group->capacity = 0;
+    group->selected = -1;
+    GameFoundationBridge::Required().ReleaseAnyMemory(group);
 }
 #include "GameProcessCameraGateNative.inc"
 void __fastcall gateDestroy(NativeCameraGateBacking* value,void*,std::uint32_t flags) {
@@ -231,7 +228,19 @@ void GameProcessCameraGate::Select(std::int32_t group,std::uint32_t mask) {
 NativeReplaySceneStage* GameProcessCameraGate::Current() {
     Validate();return CurrentGameCameraStage(&state_->selection.gate);
 }
-void GameProcessCameraGate::Clear() {Validate();gateClear(&state_->backing);}
+void __fastcall ClearCameraGroups(NativeCameraGateBacking* gate) {
+    gate->selected = -1;
+    auto& groups = gate->groupRecords;
+    for (int i = 0; i < groups.count; ++i) {
+        if (groups.entries[i]) destroyCameraGroup(groups.entries[i]);
+    }
+    groups.release();
+    gate->current = nullptr;
+}
+void GameProcessCameraGate::Clear() {
+    Validate();
+    ClearCameraGroups(&state_->backing);
+}
 void GameProcessCameraGate::DestroyStaticMembers(NativeCameraGateBacking* backing,std::uint32_t flags) {
     auto& self=*state_;self.Require();
     if(backing!=&self.backing||flags)

@@ -16,6 +16,8 @@ struct GuiQuadPrimitiveState {
 void TransformAndSubmitGuiVertices(GuiQuadPrimitiveState,
     const GuiTextDrawingBindings&, GuiTextVertex*, std::int32_t vertexCount,
     std::int32_t* indices, std::int32_t triangleCount); // 005CDE78/595
+// Submit the four prepared vertices, projecting their coordinates in place.
+void SubmitGuiQuad(GuiQuadPrimitiveState, const GuiTextDrawingBindings&);
 void DrawGuiRectangle(GuiQuadPrimitiveState, const GuiTextDrawingBindings&,
     float left, float top, float right, float bottom); // 005CF094/1467
 void DrawGuiRectangleBorder(GuiQuadPrimitiveState, const GuiTextDrawingBindings&,

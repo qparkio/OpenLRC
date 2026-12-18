@@ -28,8 +28,4 @@ static void* physicalControlGlobal00931240;
 static void* physicalControlGlobal00931244;
 static void* physicalControlGlobal00931248;
 static void* physicalControlGlobal0093124c;
-static void* physicalControlGlobal009312a0;
-static void* physicalControlGlobal009312a4;
-static void* physicalControlGlobal009312a8;
-static void* physicalControlGlobal009312ac;
 static void* physicalControlGlobal00931300;

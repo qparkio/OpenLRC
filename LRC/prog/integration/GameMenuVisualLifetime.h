@@ -2,6 +2,7 @@
 #include "game/ScoreReplayServices.h"
 struct lua_State;
 namespace lrc::game {
+void OpenGameMenuVisual(const char* filename, void (*initializer)());
 struct NativeMenuVisualObject;
 struct NativeMenuVisualObjectMethods {
     void (__thiscall* destroy)(NativeMenuVisualObject*, std::uint32_t);

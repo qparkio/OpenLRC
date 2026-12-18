@@ -14,6 +14,9 @@ struct NativeModelSceneSubmitCounts {
 // Pure native data kernels used by0068A290/0068A7E8. Lighting starts at the
 // instance node's+30 and spans0x6c: twelve matrix words followed by fifteen
 // presentation words. It is not a single twelve-word affine matrix.
+bool BeginModelSceneBounds(NativeGarageSceneLod&, NativeActorSceneInstance&, const NativeScoreTransform&);
+void ReadNativeModelLighting(const NativeActorPresentationData&,
+    std::uint32_t (&harmonics)[9][4], std::uint32_t (&direction)[4]);
 void ReadNativeModelSceneLighting(const NativeActorSceneInstanceNode&,
     std::uint32_t (&harmonics)[9][4],std::uint32_t (&direction)[4]);
 NativeActorBoundsResult TransformNativeModelSceneBounds(

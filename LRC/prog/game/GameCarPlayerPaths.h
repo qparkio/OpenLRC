@@ -54,6 +54,14 @@ struct NativeCarPathCheckpoint { //441efc/468874, stride0x98
     float firstPlane, secondPlane, firstPlaneCopy, secondPlaneCopy;
     NativeScoreVector minimum, maximum; //+80/+8c
 };
+inline bool InsideCarCheckpoint(const NativeCarPathCheckpoint& gate, const NativeScoreVector& p) {
+    const double x = double(p.x)-gate.start.x, y = double(p.y)-gate.start.y, z = double(p.z)-gate.start.z;
+    const auto& n = gate.projection;
+    const double t = x*n.x + y*n.y + z*n.z;
+    const double u = t < 0 ? 0 : t > 1 ? 1 : t;
+    const double dx = x - u*gate.direction.x, dy = y - u*gate.direction.y, dz = z - u*gate.direction.z;
+    return !(dx*dx + dy*dy + dz*dz > gate.radiusSquared);
+}
 struct NativeCarPathWaypoint { //+68 registry Tab, stride0x1c
     ScoreNativeTable<std::int32_t> segments;
     NativeScoreVector position; //+10
@@ -89,7 +97,7 @@ void __fastcall WriteGameCarPathPosition(NativeScorePath*, void*, NativeScoreVec
     std::int32_t hint, float distance); //0043d020,RET0c
 void __fastcall WriteGameCarPathTangent(NativeScorePath*, void*, NativeScoreVector*,
     std::int32_t hint, float distance); //0043d11c,RET0c
-void __fastcall WriteGameCarPathWidth(NativeScorePath*, void*, NativeCarPathWidth*,
+NativeCarPathWidth* __fastcall WriteGameCarPathWidth(NativeScorePath*, void*, NativeCarPathWidth*,
     std::int32_t hint, float distance); //0043d218,RET0c
 std::int32_t __fastcall FindGameCarPathParameter(NativeScorePath*, void*,
     const NativeScoreVector*, NativeScoreVector*, float*); //0043d400,RET0c

@@ -3,6 +3,7 @@
 #include <cstdio>
 #include "GameProcessModelSceneRenderer.h"
 #include <cstring>
+#include <cmath>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -13,7 +14,7 @@ const char* const harmonicNames[9]={
     "light_sphharm_00","light_sphharm_1m1","light_sphharm_10",
     "light_sphharm_1p1","light_sphharm_2m2","light_sphharm_2m1",
     "light_sphharm_20","light_sphharm_2p1","light_sphharm_2p2"};
-const float redWeight=0.299f,greenWeight=0.587f,zero=0.0f;
+const float redWeight=0.299f,greenWeight=0.587f;
 const double blueWeight=0.114; //009040E8/F0 is double, not a rounded float
 struct GroupBounds {
     NativeScoreVector center;
@@ -72,7 +73,9 @@ void ValidateGeometry(const ScoreNativeTable<NativeGameShaderGeometry>& table) {
 NativeCarModelStaticNode* Node(const NativeGarageSceneEntry& entry) noexcept {
     return reinterpret_cast<NativeCarModelStaticNode*>(entry.node);
 }
-bool BeginBounds(NativeGarageSceneLod& group,NativeActorSceneInstance& instance,
+}
+
+bool BeginModelSceneBounds(NativeGarageSceneLod& group,NativeActorSceneInstance& instance,
     const NativeScoreTransform& world) {
     const auto computed=TransformNativeModelSceneBounds(world,group);
     //The original stack argument is20 bytes. The existing interface declares
@@ -81,141 +84,45 @@ bool BeginBounds(NativeGarageSceneLod& group,NativeActorSceneInstance& instance,
     if(static_cast<std::uint8_t>(instance.methods->dispatch00(&instance,&argument.sphere,0)))return false;
     MarkBounds(group);instance.methods->flag04(&instance,1);return true;
 }
+
+void ReadNativeModelLighting(const NativeActorPresentationData& lighting,
+    std::uint32_t (&harmonics)[9][4], std::uint32_t (&direction)[4]) {
+    for (int i = 0; i < 9; ++i) {
+        std::memcpy(harmonics[i], lighting.words + i*3, 12);
+        harmonics[i][3] = 0x3f800000u;
+    }
+    // First-order terms are stored in Y, Z, X order. The blue weight was
+    // stored as a double, the other two weights as floats.
+    auto luminance = [&](int row) {
+        float rgb[3];
+        std::memcpy(rgb, harmonics[row], sizeof rgb);
+        return -(double(rgb[0])*redWeight + double(rgb[1])*greenWeight + rgb[2]*blueWeight);
+    };
+    const double x = luminance(3), y = luminance(1), z = luminance(2);
+    const double length = std::sqrt(x*x + y*y + z*z);
+    NativeScoreVector axis{};
+    if (length > 0) axis = {float(x/length), float(y/length), float(z/length)};
+    std::memcpy(direction, &axis, sizeof axis);
+    direction[3] = 0;
 }
 
 void ReadNativeModelSceneLighting(const NativeActorSceneInstanceNode& node,
-    std::uint32_t (&harmonics)[9][4],std::uint32_t (&direction)[4]) {
-    //Avoid reading108 bytes beyond a48-byte C++ matrix subobject. The original
-    //contiguous native record is copied through its two typed POD members.
-    std::uint32_t coefficients[27];
-    std::memcpy(coefficients,node.world.columns,sizeof node.world.columns);
-    std::memcpy(coefficients+12,node.presentationWords,sizeof node.presentationWords);
-    for(std::size_t row=0;row<9;++row) {
-        std::memcpy(harmonics[row],coefficients+row*3,12);
-        harmonics[row][3]=0x3f800000u;
-    }
-    float output[3];const auto* values=coefficients;auto* result=output;
-    //Original0068A449..4E1 /0068A8B3..94B, including80-bit x87 intermediates
-    //and the unordered FCOM/JE zero branch. No different vector math backend.
-    __asm {
-        mov ecx, values
-        mov edx, result
-        fld redWeight
-        fld greenWeight
-        fld blueWeight
-        fld dword ptr [ecx+24h]
-        fmul st(0),st(3)
-        fld dword ptr [ecx+28h]
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld dword ptr [ecx+2ch]
-        fmul st(0),st(2)
-        faddp st(1),st(0)
-        fld dword ptr [ecx+0ch]
-        fmul st(0),st(4)
-        fxch st(1)
-        fchs
-        fld dword ptr [ecx+10h]
-        fmul st(0),st(4)
-        faddp st(2),st(0)
-        fld dword ptr [ecx+14h]
-        fmul st(0),st(3)
-        faddp st(2),st(0)
-        fld dword ptr [ecx+18h]
-        fmulp st(5),st(0)
-        fxch st(1)
-        fchs
-        fld dword ptr [ecx+1ch]
-        fmulp st(4),st(0)
-        fxch st(3)
-        faddp st(4),st(0)
-        fld dword ptr [ecx+20h]
-        fmulp st(2),st(0)
-        fxch st(1)
-        faddp st(3),st(0)
-        fxch st(2)
-        fchs
-        fld st(2)
-        fmul st(0),st(0)
-        fld st(2)
-        fmul st(0),st(0)
-        faddp st(1),st(0)
-        fld st(1)
-        fmul st(0),st(0)
-        faddp st(1),st(0)
-        fsqrt
-        fcom zero
-        fnstsw ax
-        sahf
-        je model_scene_zero_direction
-        fdiv st(3),st(0)
-        fdiv st(2),st(0)
-        fdivp st(1),st(0)
-        jmp model_scene_store_direction
-model_scene_zero_direction:
-        fstp st(1)
-        fstp st(1)
-        fstp st(0)
-        fstp st(0)
-        fld zero
-        fld zero
-        fld zero
-model_scene_store_direction:
-        fxch st(2)
-        fstp dword ptr [edx]
-        fstp dword ptr [edx+4]
-        fstp dword ptr [edx+8]
-    }
-    std::memcpy(direction,output,12);direction[3]=0;
+    std::uint32_t (&harmonics)[9][4], std::uint32_t (&direction)[4]) {
+    NativeActorPresentationData lighting;
+    std::memcpy(lighting.words, node.world.columns, sizeof node.world.columns);
+    std::memcpy(lighting.words+12, node.presentationWords, sizeof node.presentationWords);
+    ReadNativeModelLighting(lighting, harmonics, direction);
 }
 
 NativeActorBoundsResult TransformNativeModelSceneBounds(
-    const NativeScoreTransform& world,const NativeGarageSceneLod& group) {
-    const auto bounds=ReadBounds(group);NativeActorBoundsResult output;
-    const auto* matrix=&world;const auto* input=&bounds;auto* result=&output;
-    //0068A318..3AA /0068A981..AA13: translation is added before the
-    //second/third basis products; radius is copied and squared unscaled.
-    __asm {
-        mov eax, matrix
-        mov edx, input
-        mov ecx, result
-        fld dword ptr [eax]
-        fmul dword ptr [edx]
-        fadd dword ptr [eax+24h]
-        fld dword ptr [eax+0ch]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [eax+18h]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fstp dword ptr [ecx]
-        fld dword ptr [eax+4]
-        fmul dword ptr [edx]
-        fadd dword ptr [eax+28h]
-        fld dword ptr [eax+10h]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [eax+1ch]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fstp dword ptr [ecx+4]
-        fld dword ptr [eax+8]
-        fmul dword ptr [edx]
-        fadd dword ptr [eax+2ch]
-        fld dword ptr [eax+14h]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [eax+20h]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fstp dword ptr [ecx+8]
-        mov eax, dword ptr [edx+0ch]
-        mov dword ptr [ecx+0ch], eax
-        fld dword ptr [edx+0ch]
-        fmul st(0),st(0)
-        fstp dword ptr [ecx+10h]
-    }
-    return output;
+    const NativeScoreTransform& world, const NativeGarageSceneLod& group) {
+    const auto bounds = ReadBounds(group);
+    const auto& c = bounds.center;
+    const auto* m = world.columns;
+    auto component = [&](int i) {
+        return float(double(m[i])*c.x + m[i+9] + double(m[i+3])*c.y + double(m[i+6])*c.z);
+    };
+    return {{component(0), component(1), component(2)}, bounds.radius, bounds.radius*bounds.radius};
 }
 
 GameProcessModelSceneRenderer::GameProcessModelSceneRenderer(GameProcessCarModelVisual& visual,
@@ -336,7 +243,7 @@ void GameProcessModelSceneRenderer::SubmitFirst(NativeCarModelScene& scene,
     for(std::int32_t at=0;at<scene.groups.count;++at) {
         auto& group=scene.groups.entries[at];
         const auto* world=instance.methods->localMatrix(&instance,group.transformIndex);
-        if(!boundsActive)boundsActive=BeginBounds(group,instance,*world);
+        if(!boundsActive)boundsActive=BeginModelSceneBounds(group,instance,*world);
         //Canonical+14 returns node.world and following presentation storage.
         const auto* lighting=instance.methods->nodeMatrix(&instance,group.transformIndex);
         if(lighting!=&instance.nodes[group.transformIndex].world)
@@ -362,7 +269,7 @@ void GameProcessModelSceneRenderer::SubmitSecond(NativeCarModelScene& scene,
         if(lighting!=&instance.nodes[group.transformIndex].world)
             throw resources::ResourceError("Native scene presentation accessor returned another owner");
         SetLighting(instance.nodes[group.transformIndex]);SetWorld(*world);
-        if(transparent&&!boundsActive)boundsActive=BeginBounds(group,instance,*world);
+        if(transparent&&!boundsActive)boundsActive=BeginModelSceneBounds(group,instance,*world);
         for(std::int32_t nodeAt=0;nodeAt<group.nodes.count;++nodeAt) {
             auto& entry=group.nodes.entries[nodeAt];if(entry.excluded||!entry.node)continue;
             if(transparent)SubmitFirstGameShaderMesh(Node(entry)->mesh);

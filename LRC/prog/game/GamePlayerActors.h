@@ -42,12 +42,12 @@ struct NativeActorEngineChannelMethods;
 struct NativeActorAnimationDirectorMethods {
     void (__thiscall* destroy)(NativeActorAnimationDirector*); // +00, DLL deleting owner
     NativeActorAnimationDirector* (__thiscall* clone)(NativeActorAnimationDirector*, NativeActorAnimationState*); //+04,005baa3c RET4
-    std::uintptr_t unknown08;
+    std::int32_t (__thiscall* findState)(NativeActorAnimationDirector*, const char*); //+08
     std::int32_t (__thiscall* findNode)(NativeActorAnimationDirector*, const char*); // +0c
     std::uintptr_t unknown10[4];
     void (__thiscall* setEventHandler)(NativeActorAnimationDirector*, const NativeActorEngineChannelMethods**); // +20
     void (__thiscall* enable)(NativeActorAnimationDirector*, std::uint8_t); // +24
-    std::uintptr_t unknown28;
+    void (__thiscall* setState)(NativeActorAnimationDirector*, std::int32_t); //+28
     void (__thiscall* activate)(NativeActorAnimationDirector*, std::int32_t); // +2c
     void (__thiscall* deactivate)(NativeActorAnimationDirector*, std::int32_t); // +30
     std::uintptr_t unknown34[8];

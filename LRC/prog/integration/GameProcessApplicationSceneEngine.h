@@ -37,10 +37,7 @@ struct NativeGameSceneAdditionalGeometryState {
     std::int32_t& lensFlareCount; //009a156c,actual Tab009a1568+04
     void*& lensFlareRenderer; //009a1578,actual native batch renderer
 };
-//Exact006A6A34 zero-count/null-renderer early exit. The populated native
-//LensFlares pass still requires00722284/007220A4/0072215C/0072281C/
-//007221C8/00722C40 and its genuine dynamic shader buffers. No success for
-//that missing path is supplied; it fails BEFORE changing driver/buffer state.
+// The renderer and the light array are borrowed from the scene.
 void DrawNativeGameSceneAdditionalGeometryPrefix(
     const NativeGameSceneAdditionalGeometryState&);
 

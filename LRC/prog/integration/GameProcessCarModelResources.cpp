@@ -9,8 +9,6 @@
 #include <cstring>
 #include <unordered_map>
 
-extern "C" void lrcFn_0055c9d4();
-
 namespace lrc::game {
 namespace {
 struct Identity { std::uint32_t id; const char* name; };
@@ -154,14 +152,6 @@ void __fastcall InitializeResource(NativeCarModelResource* self, void*, const st
     if (found == definitions.end() || !found->second->data || !found->second->context.backend)
         throw resources::ResourceError("Native model initializer requires its real loaded visual definition");
     auto& held = *found->second;
-    if (held.context.identity.id == 0x9fdf60fbu) {
-        //009DC384 uses the same definition reader0055B5F0 and factory lifetime
-        //as WheelModel, but initializes its referenced textures with0055C9D4.
-        //Keep that native initializer and its real GRP reference order.
-        reinterpret_cast<void (__fastcall*)(NativeCarModelResource*, void*, const std::int32_t*, std::int32_t)>(
-            &lrcFn_0055c9d4)(self, nullptr, references, count);
-        return;
-    }
     auto* visual = self->definition->visual;
     if (!visual) throw resources::ResourceError("Native model definition has no real DynPaintResource");
     AddActorReference(Actor(visual));

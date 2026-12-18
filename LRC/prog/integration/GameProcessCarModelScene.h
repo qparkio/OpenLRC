@@ -10,6 +10,19 @@
 
 namespace lrc::game {
 
+inline std::vector<std::size_t> SelectCarModelLods(std::size_t count, std::uint32_t flags) {
+    if (!count) throw resources::ResourceError("Cannot select LOD of an empty original model");
+    if (flags & 0x40000000u) return {0};
+    auto skip = std::size_t((flags & 0x07000000u) >> 24);
+    if (skip >= count) skip = count - 1;
+    std::vector<std::size_t> result;
+    for (auto at = skip; at < count; ++at) {
+        if ((flags & 0x00100000u) && (at & 1) && at != count - 1) continue;
+        result.push_back(at);
+    }
+    return result;
+}
+
 // Owning serialized data, not overlays of the native DObject/ShaderMaterial
 // layouts. The original shared CarModel/WheelModel reader consumes these
 // records in 0068BAE8, 008933CC, 008937C8 and 006890D8. The native visual and

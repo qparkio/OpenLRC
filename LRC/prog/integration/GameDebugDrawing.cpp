@@ -1,4 +1,6 @@
 #include "GameDebugDrawing.h"
+#include "game/ScoreAffineTransform.h"
+#include "include/native_dx9_driver_dispatch.h"
 #include "game/GameAIDebug.h"
 #include "GameProcessVideo.h"
 #include "GameFoundationBridge.h"
@@ -12,12 +14,8 @@ namespace dx9 = dagor_native::dx9;
 GameDebugDrawingServices* active;
 dx9::InitializingDriver** debugDriverCell;
 std::uint8_t* debugSwapCell;
-std::uint8_t* debugBillboardInitializedCell;
 std::uint8_t* debugWireInitializedCell;
-NativeDebugBillboardVertex* debugBillboardBase;
 NativeScoreVector* debugWireBase;
-dx9::Texture2DRecord** debugTexturesBase;
-std::int32_t* debugDeclarationCell;
 std::uint8_t* debugBoxInitializedCell;
 NativeDebugColoredVertex* debugBoxBase;
 std::uint16_t* debugBoxIndicesBase;
@@ -39,12 +37,8 @@ void GameDebugDrawingServices::Activate() {
     active = this;
     debugDriverCell = &resources.images.driver;
     debugSwapCell = &state.swapRedBlue;
-    debugBillboardInitializedCell = &state.billboardInitialized;
     debugWireInitializedCell = &state.wireSphereInitialized;
-    debugBillboardBase = state.billboard;
     debugWireBase = state.wirePoints;
-    debugTexturesBase = resources.faces;
-    debugDeclarationCell = &resources.texturedDeclaration;
     debugBoxInitializedCell = &state.boxInitialized;
     debugBoxBase = state.boxVertices;
     debugBoxIndicesBase = state.boxIndices;
@@ -58,12 +52,8 @@ void GameDebugDrawingServices::Deactivate() noexcept {
         active = nullptr;
         debugDriverCell = nullptr;
         debugSwapCell = nullptr;
-        debugBillboardInitializedCell = nullptr;
         debugWireInitializedCell = nullptr;
-        debugBillboardBase = nullptr;
         debugWireBase = nullptr;
-        debugTexturesBase = nullptr;
-        debugDeclarationCell = nullptr;
         debugBoxInitializedCell = nullptr;
         debugBoxBase = nullptr;
         debugBoxIndicesBase = nullptr;
@@ -160,10 +150,58 @@ __declspec(naked) void __fastcall EngineDrawDebugBox0067f288(const NativeScoreBo
         jmp nativeDebugBox
     }
 }
+namespace {
+void drawDebugBillboard(GameDebugDrawingServices& drawing, unsigned face,
+                        float x, float y, float z, float radius, std::uint32_t color) {
+    auto& state = drawing.state;
+    auto& resources = drawing.resources;
+    auto* driver = resources.images.driver;
+    const auto& api = dx9::Methods(*driver);
+    dx9::AffineTransform view{};
+    api.GetWorldView(driver, &view);
+    NativeScoreTransform transform;
+    static_assert(sizeof(transform.columns) == sizeof(view.value));
+    std::memcpy(transform.columns, view.value, sizeof(view.value));
+    const auto inverse = inverseAxes(transform);
+    if (state.swapRedBlue)
+        color = (color & 0xff00ff00u) | ((color & 0xff) << 16) | ((color >> 16) & 0xff);
+
+    // Inverse view X and Y span the facing quad. The native strip starts at
+    // bottom left and alternates vertically. The right axis is stored first.
+    const double center[] = {x, y, z};
+    auto& quad = state.billboard;
+    state.billboardInitialized |= 1;
+    for (unsigned i = 0; i < 4; ++i) {
+        const bool right = (i & 2) != 0, top = (i & 1) != 0;
+        auto component = [&](int j) {
+            const float dx = float(float(inverse[j]) * double(radius));
+            double dy = float(inverse[j + 3]) * double(radius);
+            if (i == 1 && j == 2) dy = float(dy);
+            return float((center[j] + (right ? dx : -dx)) + (top ? dy : -dy));
+        };
+        quad[i] = {{component(0), component(1), component(2)}, color,
+                   right ? 1.f : 0.f, top ? 0.f : 1.f};
+    }
+    api.BindVertexDeclaration(driver, resources.texturedDeclaration);
+    api.BindTexture(driver, 0, resources.faces[face < 4 ? face : 0]);
+    api.SetAlphaTest(driver, 5, 0);
+    api.SetAlphaBlend(driver, 2, 6);
+    api.SetTextureColorOperation(driver, 0, 4);
+    api.SetTextureColorArgument1(driver, 0, 2);
+    api.SetTextureColorArgument2(driver, 0, 0);
+    api.SetTextureAlphaOperation(driver, 0, 4);
+    api.SetTextureAlphaArgument1(driver, 0, 2);
+    api.SetTextureAlphaArgument2(driver, 0, 0);
+    api.SetTextureColorOperation(driver, 1, 1);
+    api.SetTextureCoordinateIndex(driver, 0, 0);
+    api.SetTextureTransformFlags(driver, 0, 0);
+    api.EnableLighting(driver, 0);
+    api.DrawUP(driver, 5, 2, quad, sizeof(quad[0]));
+}
+} // namespace
 void EngineDrawDebugSphere0067eb70(float x, float y, float z, float radius,
     std::uint32_t color) {
-    (void)GameDebugDrawingServices::Required();
-    nativeDebugBillboard(0, nullptr, x, y, z, radius, color);
+    drawDebugBillboard(GameDebugDrawingServices::Required(), 0, x, y, z, radius, color);
 }
 void InitializeGameDebugRenderer() {
     dx9::InitializeDebugRenderer(GameDebugDrawingServices::Required().resources);

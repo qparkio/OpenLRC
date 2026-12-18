@@ -1,3 +1,4 @@
+#include "GameLensFlares.h"
 #include "GameProcessApplicationSceneEngine.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessShaderMaterials.h"
@@ -49,9 +50,7 @@ void __fastcall DrawNativeGameSceneDiagnosticEnvironment(
     }
 }
 void DrawNativeGameSceneAdditionalGeometryPrefix(const NativeGameSceneAdditionalGeometryState& state){
-    //006A6A38..4D uses TEST/JE, not a fabricated <=0 renderer result.
-    if(!state.lensFlareCount||!state.lensFlareRenderer)return;
-    Fail("populated LensFlares006A6A34 requires the genuine00722284/007220A4/0072215C/0072281C/007221C8/00722C40 batch/buffer owners");
+    flares::draw(state.lensFlareCount, state.lensFlareRenderer);
 }
 
 struct GameProcessApplicationSceneEngine::State {

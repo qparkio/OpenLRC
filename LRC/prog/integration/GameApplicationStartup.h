@@ -11,6 +11,8 @@
 
 namespace lrc::game {
 class GameIniFiles;
+void __fastcall deleteUid(NativeGameInitialization*, void*, std::uint32_t flags);
+void __fastcall initializeMainMenuUid(NativeGameInitialization*, void*);
 
 // The original 004380f8 entry receives WinMain's four values through the
 // Engine bootstrap, plus its input-mode byte. ECX/EDX are the first two values;

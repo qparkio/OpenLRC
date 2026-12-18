@@ -81,6 +81,10 @@ void DrawGuiRectangle(GuiQuadPrimitiveState state, const GuiTextDrawingBindings&
     state.quad[1].x = left;  state.quad[1].y = bottom;
     state.quad[2].x = right; state.quad[2].y = bottom;
     state.quad[3].x = right; state.quad[3].y = top;
+    SubmitGuiQuad(state, bindings);
+}
+
+void SubmitGuiQuad(GuiQuadPrimitiveState state, const GuiTextDrawingBindings& bindings) {
     if (EmptyClip(state)) {
         return;
     }

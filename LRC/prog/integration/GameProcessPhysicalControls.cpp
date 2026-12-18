@@ -170,14 +170,7 @@ struct GameProcessPhysicalControls::Storage {
         if(physicalScene.vehicleShortcuts) input::RemoveGuiShortcutSet(physicalScene.vehicleShortcuts,creation.runtime);
         physicalScene.vehicleShortcuts=nullptr;
         ReleaseClassIds(replayClasses,6);
-        ReleaseClassIds(physicalScene.vehicleClasses,35);
-        //Original scene exit004a9910/0048f0a0:35ClassIds, then+bc Tab,
-        //then+ac Tab, each using its ctor-captured allocator, then base token.
-        //Host clears the raw headers after release for idempotent shutdown.
-        for(auto* table : {&physicalScene.secondOwnedTable,&physicalScene.firstOwnedTable}) {
-            if(table->entries) table->allocator->methods->release(table->allocator,table->entries);
-            table->entries=nullptr;table->count=table->capacity=0;
-        }
+        physicalScene.releaseOwnedData([&](int id) { creation.runtime.names->Release(id); });
         physicalScene.originalTableToken=0x009c93d8u;
         physicalScene.initialized=replayInitialized=physicalScene.flag315cf=0;storageReady=false;
         LrcLog("[PHYSICAL_CONTROLS] Native35+6 ClassIds and shortcut sets released\n");

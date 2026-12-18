@@ -1001,11 +1001,14 @@ void GameProcessCarModelVisual::InitializeReferenceData(NativeGarageVisualResour
     auto& owner=state_->context;
     if(!owner.active||&Owner(Ref(&resource))!=&owner)
         throw resources::ResourceError("Original model initialization requires its live canonical visual owner");
-    const auto* dynpaint=data.Properties().GetBlockByName("dynpaint"); //009DC7EC
+    // TrafficWheel (0055C9D4) has the same numbered texture slots and
+    // PaintDiffuse as WheelModel, without paint masks or a trailing tuner.
+    const bool trafficWheel = data.classId == 0x9fdf60fbu;
+    const auto* dynpaint=trafficWheel ? nullptr : data.Properties().GetBlockByName("dynpaint"); //009DC7EC
     const auto* parts=dynpaint?dynpaint->GetBlockByName("parts"):nullptr; //009DC79C
     const auto partCount=parts?parts->BlockCount():0;
-    if(!references||referenceCount<=0||data.extraWord>std::uint32_t(referenceCount-1)||
-        std::uint64_t(data.extraWord)+std::uint32_t(partCount)>std::uint32_t(referenceCount-1))
+    const auto required = std::uint64_t(data.extraWord) + partCount + (trafficWheel ? 0u : 1u);
+    if(!references || referenceCount<=0 || required>std::uint32_t(referenceCount))
         throw resources::ResourceError("Original model GRP references do not cover texture/paint-mask/tuner slots");
     auto requireClass=[&](std::int32_t id,std::uint32_t cls,const char* role,bool optional){
         if(id==-1&&optional)return;
@@ -1015,7 +1018,7 @@ void GameProcessCarModelVisual::InitializeReferenceData(NativeGarageVisualResour
     //Typed ownership is checked before mutation; optional -1 entries are the
     //original missing resource sentinel, never manufactured mask objects.
     requireClass(references[0],0xcaacad1bu,"PaintDiffuse",false);
-    requireClass(references[referenceCount-1],0x13bc4dbeu,"PaintModelTuner",true);
+    if(!trafficWheel)requireClass(references[referenceCount-1],0x13bc4dbeu,"PaintModelTuner",true);
     for(std::int32_t at=0;at<partCount;++at)
         requireClass(references[data.extraWord+at],0x0e2ec768u,"PaintMask",true);
     auto* visual=reinterpret_cast<NativeCarModelVisual*>(&resource);
@@ -1038,8 +1041,9 @@ void GameProcessCarModelVisual::InitializeReferenceData(NativeGarageVisualResour
         ResourceIdLease lease(resources,references[0]);
         auto* diffuse=paints.ViewDiffuse(acquired);
         AttachPaint(resource,primary,diffuse);
-        lease.Release(); //0055BC04..0055BC09
+        lease.Release(); //0055BC04..0055BC09, 0055CBAE..0055CBB6
     }
+    if(trafficWheel)return;
     {
         const auto id=references[referenceCount-1];
         const auto acquired=resources.Acquire(id);

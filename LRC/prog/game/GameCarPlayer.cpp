@@ -24,10 +24,7 @@ std::int32_t __fastcall FindGameCarPlayerNearestRoad(NativeScoreRoadRegistry*, v
 
 namespace {
 GameCarPlayerServices* activeCarPlayer = nullptr;
-float* carPlayerBestLapWord = nullptr;
-float* carPlayerMaximumScoreWord = nullptr;
 float* carPlayerRoadIntervalWord = nullptr;
-float* carPlayerRaceElapsedWord = nullptr;
 
 void __fastcall carPlayerDestroy(NativeScoreModifierOwner* value, void*, std::uint32_t flags) {
     DestroyGameCarPlayer(GameCarPlayerStorage(value), flags);
@@ -171,16 +168,12 @@ GameCarPlayerServices::~GameCarPlayerServices() { Deactivate(); }
 void GameCarPlayerServices::Activate() {
     if (activeCarPlayer && activeCarPlayer != this) throw std::logic_error("CarPlayer owner already active");
     activeCarPlayer = this;
-    carPlayerBestLapWord = &state.bestLap;
-    carPlayerMaximumScoreWord = &state.maximumPlayerScore;
     carPlayerRoadIntervalWord = &state.roadPositionInterval;
-    carPlayerRaceElapsedWord = &state.raceElapsed;
 }
 void GameCarPlayerServices::Deactivate() noexcept {
     if (activeCarPlayer == this) {
         activeCarPlayer = nullptr;
-        carPlayerBestLapWord = carPlayerMaximumScoreWord = carPlayerRoadIntervalWord = nullptr;
-        carPlayerRaceElapsedWord = nullptr;
+        carPlayerRoadIntervalWord = nullptr;
     }
 }
 GameCarPlayerServices& GameCarPlayerServices::Required() {
@@ -199,7 +192,7 @@ NativeGameCarPlayer* ConstructGameCarPlayer(NativeGameCarPlayer* value, NativeSc
     value->table48.initialize(lrc_score_host::scoreAllocator);
     value->table58.initialize(lrc_score_host::scoreAllocator);
     try {
-        value->word6c = 0;
+        value->checkpointTime = 0;
         value->modifiers = nullptr;
         value->player = player;
         value->roadIndex = 0;
@@ -207,7 +200,7 @@ NativeGameCarPlayer* ConstructGameCarPlayer(NativeGameCarPlayer* value, NativeSc
         value->rating = nullptr;
         value->speedLimit = -1;
         value->fallSpeedTime = 5;
-        value->wordb4 = 0;
+        value->belowLimitTime = 0;
         value->speedLimitDelta = 0;
         value->speedLimitTries = 3;
         value->progressc4 = 0;
@@ -228,7 +221,7 @@ NativeGameCarPlayer* ConstructGameCarPlayer(NativeGameCarPlayer* value, NativeSc
             rating->events = rating->word14 = rating->word18 = 0;
         }
         value->rating = rating;
-        value->wordc0 = 0;
+        value->limitIncreaseTime = 0;
         value->knockoutCount = 0;
         value->resetElapsed = 100;
         value->raceModeScore = 0;
@@ -319,7 +312,7 @@ void DeactivateGameCarPlayer(NativeGameCarPlayer* value) { //0046a0c0
     auto& context = ScoreGameplayContext::Required();
     if (context.races.getCurrentRace() && context.races.getCurrentRace()->mode == 7) {
         auto* paths = GameCarPlayerServices::Required().state.paths;
-        std::memcpy(&value->word6c, reinterpret_cast<const std::uint8_t*>(paths) + 0x24, 4);
+        value->checkpointTime = paths->timeBonus;
     }
 }
 
@@ -369,7 +362,7 @@ std::uint32_t InitializeGameCarPlayer(NativeGameCarPlayer* value) { //0046a104
         std::memcpy(&value->speedLimit, &race->speedLimit, 4);
         std::memcpy(&value->speedLimitDelta, &race->speedLimitDelta, 4);
         std::memcpy(&value->fallSpeedTime, &race->fallSpeedTime, 4);
-        value->wordb4 = 0;
+        value->belowLimitTime = 0;
         value->speedLimitTries = race->speedLimitTries;
         //JA after comparing zero to the incoming float leaves unordered input
         //on the copy branch, as in0046a2e7..307.
@@ -423,9 +416,6 @@ namespace {
 NativeScoreRoadRegistry* carPlayerRoadRegistry() { //004566a0
     return &ScoreGameplayContext::Required().roads.Registry();
 }
-std::int32_t __fastcall carPlayerRoadCount(NativeScoreRoadRegistry* value, void*) { //004566d0
-    return value->roads.count;
-}
 NativeScoreRoad* __fastcall carPlayerGetRoad(NativeScoreRoadRegistry* value, void*, std::int32_t id) { //00456c8c
     return value->getRoad(id);
 }
@@ -438,24 +428,12 @@ float __fastcall carPlayerTrackLength(NativeScoreRoadRegistry* value, void*, std
 void __fastcall carPlayerModifiersAdvance(ScoreMods* value, void*, float delta) { //004d0648
     value->update(delta);
 }
-__declspec(naked) float carPlayerRaceClock() { //004daba4,liveST0
-    __asm {
-        mov eax, dword ptr [carPlayerRaceElapsedWord]
-        fld dword ptr [eax]
-        ret
-    }
-}
 NativeScorePlayer* __fastcall carPlayerActiveAt(std::int32_t index) { return lrc_score_players::getActivePlayer(index); }
 std::int32_t carPlayerActiveCount() { return lrc_score_players::getActivePlayerCount(); }
 NativeScoreRaceRegistry* carPlayerRaceRegistry() { return &ScoreGameplayContext::Required().races; }
-NativeScoreRaceGroup* __fastcall carPlayerRaceGroup(NativeScoreRaceRegistry* value, void*, std::int32_t index) { return value->getGroup(index); }
-NativeScoreRace* __fastcall carPlayerGroupRace(NativeScoreRaceGroup* value, void*, std::int32_t index) { return value->getRace(index); }
-NativeScoreRace* __fastcall carPlayerCurrentRace(NativeScoreRaceRegistry* value, void*) { return value->getCurrentRace(); }
 }
 
 // BEGIN CAR PLAYER SOURCE KERNELS
-const std::uint32_t carplayerLiteral_008fa894 = 0x00000000u;
-const std::uint32_t carplayerLiteral_008fa898 = 0x3f800000u;
 const std::uint64_t carplayerLiteral_008fa848 = 0x3ff8000000000000ull;
 const std::uint64_t carplayerLiteral_008fa840 = 0x3ff0000000000000ull;
 const std::uint32_t carplayerLiteral_008fa8a0 = 0x7f7fffffu;
@@ -467,816 +445,104 @@ const std::uint32_t carplayerLiteral_008fa8b0 = 0x3f000000u;
 const std::uint32_t carplayerLiteral_008fa8b4 = 0x00000000u;
 const std::uint32_t carplayerLiteral_008fa8b8 = 0x3f000000u;
 const std::uint32_t carplayerLiteral_008fa8bc = 0x3f800000u;
-const std::uint32_t carplayerLiteral_008fbcb0 = 0x00000000u;
 void __fastcall AdvanceGameCarPlayerBody(NativeGameCarPlayer*, void*, float);
 void __fastcall UpdateGameCarPlayerSplineProgress(NativeGameCarPlayer*, void*, float);
 void __fastcall UpdateGameCarPlayerPathProgress(NativeGameCarPlayer*, void*, float);
 void __fastcall UpdateGameCarPlayerRoad(NativeGameCarPlayer*, void*, float);
 void __fastcall AdvanceGameCarPlayerRating(NativeCarPlayerRating*, void*, float);
 void __fastcall UpdateGamePlayerMaximumScore(NativeScorePlayer*, void*, float);
-__declspec(naked) void __fastcall AdvanceGameCarPlayerBody(NativeGameCarPlayer*, void*, float) { //00468874
-    __asm {
-    AdvanceGameCarPlayerBody_00468874:
-        PUSH edi
-    AdvanceGameCarPlayerBody_00468875:
-        PUSH esi
-    AdvanceGameCarPlayerBody_00468876:
-        PUSH ebp
-    AdvanceGameCarPlayerBody_00468877:
-        PUSH ebx
-    AdvanceGameCarPlayerBody_00468878:
-        SUB esp, 8
-    AdvanceGameCarPlayerBody_0046887b:
-        MOV ebx, ecx
-    AdvanceGameCarPlayerBody_0046887d:
-        MOV eax, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468880:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468882:
-        JE AdvanceGameCarPlayerBody_0046888f
-    AdvanceGameCarPlayerBody_00468884:
-        MOVZX eax, byte ptr [eax + 0x90]
-    AdvanceGameCarPlayerBody_0046888b:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_0046888d:
-        JNE AdvanceGameCarPlayerBody_00468899
-    AdvanceGameCarPlayerBody_0046888f:
-        ADD esp, 8
-    AdvanceGameCarPlayerBody_00468892:
-        POP ebx
-    AdvanceGameCarPlayerBody_00468893:
-        POP ebp
-    AdvanceGameCarPlayerBody_00468894:
-        POP esi
-    AdvanceGameCarPlayerBody_00468895:
-        POP edi
-    AdvanceGameCarPlayerBody_00468896:
-        RET 4
-    AdvanceGameCarPlayerBody_00468899:
-        CALL carPlayerRoadRegistry
-    AdvanceGameCarPlayerBody_0046889e:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_004688a0:
-        CALL carPlayerRoadCount
-    AdvanceGameCarPlayerBody_004688a5:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004688a7:
-        JNE AdvanceGameCarPlayerBody_004688b3
-    AdvanceGameCarPlayerBody_004688a9:
-        CMP dword ptr [ebx + 0x24], 0
-    AdvanceGameCarPlayerBody_004688ad:
-        JE AdvanceGameCarPlayerBody_00468cb6
-    AdvanceGameCarPlayerBody_004688b3:
-        MOV eax, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_004688b9:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004688bb:
-        JE AdvanceGameCarPlayerBody_004688c9
-    AdvanceGameCarPlayerBody_004688bd:
-        MOVZX eax, byte ptr [eax + 0x7c]
-    AdvanceGameCarPlayerBody_004688c1:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004688c3:
-        JNE AdvanceGameCarPlayerBody_00468cb6
-    AdvanceGameCarPlayerBody_004688c9:
-        MOV ecx, dword ptr [ebx + 0x7c]
-    AdvanceGameCarPlayerBody_004688cc:
-        TEST ecx, ecx
-    AdvanceGameCarPlayerBody_004688ce:
-        JE AdvanceGameCarPlayerBody_004688da
-    AdvanceGameCarPlayerBody_004688d0:
-        MOV eax, dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_004688d4:
-        PUSH eax
-    AdvanceGameCarPlayerBody_004688d5:
-        CALL carPlayerModifiersAdvance
-    AdvanceGameCarPlayerBody_004688da:
-        MOV eax, dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_004688de:
-        MOV ecx, dword ptr [ebx + 0xa8]
-    AdvanceGameCarPlayerBody_004688e4:
-        PUSH eax
-    AdvanceGameCarPlayerBody_004688e5:
-        CALL AdvanceGameCarPlayerRating
-    AdvanceGameCarPlayerBody_004688ea:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_004688ee:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004688f0:
-        JNE AdvanceGameCarPlayerBody_00468945
-    AdvanceGameCarPlayerBody_004688f2:
-        CALL carPlayerRaceRegistry
-    AdvanceGameCarPlayerBody_004688f7:
-        PUSH dword ptr [eax + 0x18]
-    AdvanceGameCarPlayerBody_004688fa:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_004688fc:
-        CALL carPlayerRaceGroup
-    AdvanceGameCarPlayerBody_00468901:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468903:
-        JE AdvanceGameCarPlayerBody_00468941
-    AdvanceGameCarPlayerBody_00468905:
-        CALL carPlayerRaceRegistry
-    AdvanceGameCarPlayerBody_0046890a:
-        PUSH dword ptr [eax + 0x18]
-    AdvanceGameCarPlayerBody_0046890d:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_0046890f:
-        CALL carPlayerRaceGroup
-    AdvanceGameCarPlayerBody_00468914:
-        PUSH dword ptr [eax + 0x8c]
-    AdvanceGameCarPlayerBody_0046891a:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_0046891c:
-        CALL carPlayerGroupRace
-    AdvanceGameCarPlayerBody_00468921:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468923:
-        JE AdvanceGameCarPlayerBody_0046892d
-    AdvanceGameCarPlayerBody_00468925:
-        MOV eax, dword ptr [eax + 0xa4]
-    AdvanceGameCarPlayerBody_0046892b:
-        JMP AdvanceGameCarPlayerBody_00468932
-    AdvanceGameCarPlayerBody_0046892d:
-        MOV eax, 0xffffffff
-    AdvanceGameCarPlayerBody_00468932:
-        CMP eax, 2
-    AdvanceGameCarPlayerBody_00468935:
-        JE AdvanceGameCarPlayerBody_00468cc0
-    AdvanceGameCarPlayerBody_0046893b:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_0046893f:
-        JMP AdvanceGameCarPlayerBody_00468945
-    AdvanceGameCarPlayerBody_00468941:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_00468945:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468947:
-        JNE AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_0046894d:
-        MOV ecx, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468950:
-        TEST ecx, ecx
-    AdvanceGameCarPlayerBody_00468952:
-        JE AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_00468958:
-        FLD dword ptr [ebx + 0xac]
-    AdvanceGameCarPlayerBody_0046895e:
-        FCOMP dword ptr [carplayerLiteral_008fa894]
-    AdvanceGameCarPlayerBody_00468964:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468966:
-        SAHF
-    AdvanceGameCarPlayerBody_00468967:
-        JB AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_0046896d:
-        MOVZX eax, byte ptr [ebx + 0x44]
-    AdvanceGameCarPlayerBody_00468971:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468973:
-        JNE AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_00468979:
-        MOV eax, dword ptr [ecx]
-    AdvanceGameCarPlayerBody_0046897b:
-        CALL dword ptr [eax + 0x88]
-    AdvanceGameCarPlayerBody_00468981:
-        FCOMP dword ptr [ebx + 0xac]
-    AdvanceGameCarPlayerBody_00468987:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468989:
-        SAHF
-    AdvanceGameCarPlayerBody_0046898a:
-        JB AdvanceGameCarPlayerBody_0046899b
-    AdvanceGameCarPlayerBody_0046898c:
-        MOV dword ptr [ebx + 0xb4], 0
-    AdvanceGameCarPlayerBody_00468996:
-        JMP AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_0046899b:
-        FLD dword ptr [ebx + 0xb4]
-    AdvanceGameCarPlayerBody_004689a1:
-        FLD dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_004689a5:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_004689a7:
-        FCOM dword ptr [ebx + 0xb0]
-    AdvanceGameCarPlayerBody_004689ad:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_004689af:
-        SAHF
-    AdvanceGameCarPlayerBody_004689b0:
-        JBE AdvanceGameCarPlayerBody_00468a3f
-    AdvanceGameCarPlayerBody_004689b6:
-        MOV eax, dword ptr [ebx + 0xbc]
-    AdvanceGameCarPlayerBody_004689bc:
-        DEC eax
-    AdvanceGameCarPlayerBody_004689bd:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004689bf:
-        MOV dword ptr [ebx + 0xbc], eax
-    AdvanceGameCarPlayerBody_004689c5:
-        JLE AdvanceGameCarPlayerBody_004689df
-    AdvanceGameCarPlayerBody_004689c7:
-        FSTP st(0)
-    AdvanceGameCarPlayerBody_004689c9:
-        MOV eax, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_004689cc:
-        MOV byte ptr [eax + 0x390], 1
-    AdvanceGameCarPlayerBody_004689d3:
-        MOV dword ptr [ebx + 0xb4], 0
-    AdvanceGameCarPlayerBody_004689dd:
-        JMP AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_004689df:
-        FSTP dword ptr [ebx + 0xb4]
-    AdvanceGameCarPlayerBody_004689e5:
-        CALL carPlayerRaceClock
-    AdvanceGameCarPlayerBody_004689ea:
-        MOV eax, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_004689f0:
-        XOR esi, esi
-    AdvanceGameCarPlayerBody_004689f2:
-        XOR ebp, ebp
-    AdvanceGameCarPlayerBody_004689f4:
-        FSTP dword ptr [eax + 0x24]
-    AdvanceGameCarPlayerBody_004689f7:
-        CALL carPlayerActiveCount
-    AdvanceGameCarPlayerBody_004689fc:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_004689fe:
-        JLE AdvanceGameCarPlayerBody_00468a30
-    AdvanceGameCarPlayerBody_00468a00:
-        MOV ecx, ebp
-    AdvanceGameCarPlayerBody_00468a02:
-        CALL carPlayerActiveAt
-    AdvanceGameCarPlayerBody_00468a07:
-        CMP eax, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_00468a0d:
-        JE AdvanceGameCarPlayerBody_00468a22
-    AdvanceGameCarPlayerBody_00468a0f:
-        MOV eax, dword ptr [eax + 0x94]
-    AdvanceGameCarPlayerBody_00468a15:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468a17:
-        JE AdvanceGameCarPlayerBody_00468a22
-    AdvanceGameCarPlayerBody_00468a19:
-        MOVZX eax, byte ptr [eax + 0x11]
-    AdvanceGameCarPlayerBody_00468a1d:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468a1f:
-        JNE AdvanceGameCarPlayerBody_00468a22
-    AdvanceGameCarPlayerBody_00468a21:
-        INC esi
-    AdvanceGameCarPlayerBody_00468a22:
-        INC ebp
-    AdvanceGameCarPlayerBody_00468a23:
-        CALL carPlayerActiveCount
-    AdvanceGameCarPlayerBody_00468a28:
-        CMP ebp, eax
-    AdvanceGameCarPlayerBody_00468a2a:
-        JL AdvanceGameCarPlayerBody_00468a00
-    AdvanceGameCarPlayerBody_00468a2c:
-        TEST esi, esi
-    AdvanceGameCarPlayerBody_00468a2e:
-        JNE AdvanceGameCarPlayerBody_00468a36
-    AdvanceGameCarPlayerBody_00468a30:
-        MOV byte ptr [ebx + 0x11], 1
-    AdvanceGameCarPlayerBody_00468a34:
-        JMP AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_00468a36:
-        MOV eax, dword ptr [ebx]
-    AdvanceGameCarPlayerBody_00468a38:
-        MOV ecx, ebx
-    AdvanceGameCarPlayerBody_00468a3a:
-        CALL dword ptr [eax + 0x2c]
-    AdvanceGameCarPlayerBody_00468a3d:
-        JMP AdvanceGameCarPlayerBody_00468a45
-    AdvanceGameCarPlayerBody_00468a3f:
-        FSTP dword ptr [ebx + 0xb4]
-    AdvanceGameCarPlayerBody_00468a45:
-        MOV eax, dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_00468a49:
-        MOV ecx, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_00468a4f:
-        PUSH eax
-    AdvanceGameCarPlayerBody_00468a50:
-        CALL UpdateGamePlayerMaximumScore
-    AdvanceGameCarPlayerBody_00468a55:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_00468a59:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468a5b:
-        JE AdvanceGameCarPlayerBody_00468a67
-    AdvanceGameCarPlayerBody_00468a5d:
-        ADD esp, 8
-    AdvanceGameCarPlayerBody_00468a60:
-        POP ebx
-    AdvanceGameCarPlayerBody_00468a61:
-        POP ebp
-    AdvanceGameCarPlayerBody_00468a62:
-        POP esi
-    AdvanceGameCarPlayerBody_00468a63:
-        POP edi
-    AdvanceGameCarPlayerBody_00468a64:
-        RET 4
-    AdvanceGameCarPlayerBody_00468a67:
-        MOV eax, dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_00468a6b:
-        MOV ecx, ebx
-    AdvanceGameCarPlayerBody_00468a6d:
-        PUSH eax
-    AdvanceGameCarPlayerBody_00468a6e:
-        CALL UpdateGameCarPlayerRoad
-    AdvanceGameCarPlayerBody_00468a73:
-        MOV ebp, dword ptr [ebx + 0x14]
-    AdvanceGameCarPlayerBody_00468a76:
-        TEST ebp, ebp
-    AdvanceGameCarPlayerBody_00468a78:
-        JE AdvanceGameCarPlayerBody_00468a9f
-    AdvanceGameCarPlayerBody_00468a7a:
-        MOV eax, dword ptr [ebp]
-    AdvanceGameCarPlayerBody_00468a7d:
-        CMP eax, dword ptr [ebx + 0x84]
-    AdvanceGameCarPlayerBody_00468a83:
-        JNE AdvanceGameCarPlayerBody_00468a9f
-    AdvanceGameCarPlayerBody_00468a85:
-        FLD dword ptr [ebx + 0x90]
-    AdvanceGameCarPlayerBody_00468a8b:
-        FCOM dword ptr [ebp + 4]
-    AdvanceGameCarPlayerBody_00468a8e:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468a90:
-        SAHF
-    AdvanceGameCarPlayerBody_00468a91:
-        JB AdvanceGameCarPlayerBody_00468d87
-    AdvanceGameCarPlayerBody_00468a97:
-        FCOMP dword ptr [ebp + 8]
-    AdvanceGameCarPlayerBody_00468a9a:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468a9c:
-        SAHF
-    AdvanceGameCarPlayerBody_00468a9d:
-        JBE AdvanceGameCarPlayerBody_00468b16
-    AdvanceGameCarPlayerBody_00468a9f:
-        MOV dword ptr [ebx + 0x14], 0
-    AdvanceGameCarPlayerBody_00468aa6:
-        CALL carPlayerRoadRegistry
-    AdvanceGameCarPlayerBody_00468aab:
-        MOV edx, eax
-    AdvanceGameCarPlayerBody_00468aad:
-        XOR eax, eax
-    AdvanceGameCarPlayerBody_00468aaf:
-        MOV edi, dword ptr [edx + 0x28]
-    AdvanceGameCarPlayerBody_00468ab2:
-        TEST edi, edi
-    AdvanceGameCarPlayerBody_00468ab4:
-        JLE AdvanceGameCarPlayerBody_00468d7f
-    AdvanceGameCarPlayerBody_00468aba:
-        MOV esi, dword ptr [edx + 0x2c]
-    AdvanceGameCarPlayerBody_00468abd:
-        MOV ecx, dword ptr [ebx + 0x84]
-    AdvanceGameCarPlayerBody_00468ac3:
-        LEA edx, [eax + eax]
-    AdvanceGameCarPlayerBody_00468ac6:
-        ADD edx, edx
-    AdvanceGameCarPlayerBody_00468ac8:
-        LEA edx, [edx + edx*8]
-    AdvanceGameCarPlayerBody_00468acb:
-        MOV dword ptr [esp], ebp
-    AdvanceGameCarPlayerBody_00468ace:
-        MOV ebp, eax
-    AdvanceGameCarPlayerBody_00468ad0:
-        MOV dword ptr [esp + 4], ebx
-    AdvanceGameCarPlayerBody_00468ad4:
-        LEA ebx, [esi + edx]
-    AdvanceGameCarPlayerBody_00468ad7:
-        CMP ecx, dword ptr [ebx]
-    AdvanceGameCarPlayerBody_00468ad9:
-        JNE AdvanceGameCarPlayerBody_00468afd
-    AdvanceGameCarPlayerBody_00468adb:
-        MOV eax, dword ptr [esp + 4]
-    AdvanceGameCarPlayerBody_00468adf:
-        FLD dword ptr [eax + 0x90]
-    AdvanceGameCarPlayerBody_00468ae5:
-        FCOM dword ptr [ebx + 4]
-    AdvanceGameCarPlayerBody_00468ae8:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468aea:
-        SAHF
-    AdvanceGameCarPlayerBody_00468aeb:
-        JB AdvanceGameCarPlayerBody_00468d8e
-    AdvanceGameCarPlayerBody_00468af1:
-        FCOMP dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468af4:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468af6:
-        SAHF
-    AdvanceGameCarPlayerBody_00468af7:
-        JBE AdvanceGameCarPlayerBody_00468d2c
-    AdvanceGameCarPlayerBody_00468afd:
-        ADD edx, 0x24
-    AdvanceGameCarPlayerBody_00468b00:
-        INC ebp
-    AdvanceGameCarPlayerBody_00468b01:
-        CMP ebp, edi
-    AdvanceGameCarPlayerBody_00468b03:
-        JL AdvanceGameCarPlayerBody_00468ad4
-    AdvanceGameCarPlayerBody_00468b05:
-        MOV ebp, dword ptr [esp]
-    AdvanceGameCarPlayerBody_00468b08:
-        MOV ebx, dword ptr [esp + 4]
-    AdvanceGameCarPlayerBody_00468b0c:
-        MOV eax, dword ptr [ebx + 0x14]
-    AdvanceGameCarPlayerBody_00468b0f:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468b11:
-        JNE AdvanceGameCarPlayerBody_00468b16
-    AdvanceGameCarPlayerBody_00468b13:
-        MOV dword ptr [ebx + 0x14], ebp
-    AdvanceGameCarPlayerBody_00468b16:
-        CMP dword ptr [ebx + 0x4c], 0
-    AdvanceGameCarPlayerBody_00468b1a:
-        JE AdvanceGameCarPlayerBody_00468c5c
-    AdvanceGameCarPlayerBody_00468b20:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468b25:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468b27:
-        JE AdvanceGameCarPlayerBody_00468c5c
-    AdvanceGameCarPlayerBody_00468b2d:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468b32:
-        XOR esi, esi
-    AdvanceGameCarPlayerBody_00468b34:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468b39:
-        CMP dword ptr [eax + 0x14], 0
-    AdvanceGameCarPlayerBody_00468b3d:
-        JLE AdvanceGameCarPlayerBody_00468c5c
-    AdvanceGameCarPlayerBody_00468b43:
-        MOV eax, dword ptr [ebx + 0x50]
-    AdvanceGameCarPlayerBody_00468b46:
-        MOVZX edx, byte ptr [esi + eax]
-    AdvanceGameCarPlayerBody_00468b4a:
-        TEST edx, edx
-    AdvanceGameCarPlayerBody_00468b4c:
-        JNE AdvanceGameCarPlayerBody_00468c4d
-    AdvanceGameCarPlayerBody_00468b52:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468b57:
-        LEA edx, [esi + esi*4]
-    AdvanceGameCarPlayerBody_00468b5a:
-        ADD edx, edx
-    AdvanceGameCarPlayerBody_00468b5c:
-        ADD edx, edx
-    AdvanceGameCarPlayerBody_00468b5e:
-        SUB edx, esi
-    AdvanceGameCarPlayerBody_00468b60:
-        MOV edi, dword ptr [eax + 0x18]
-    AdvanceGameCarPlayerBody_00468b63:
-        MOV ebp, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468b66:
-        FLD dword ptr [ebp + 0x180]
-    AdvanceGameCarPlayerBody_00468b6c:
-        FSUB dword ptr [edi + edx*8 + 0x24]
-    AdvanceGameCarPlayerBody_00468b70:
-        FLD dword ptr [ebp + 0x184]
-    AdvanceGameCarPlayerBody_00468b76:
-        FSUB dword ptr [edi + edx*8 + 0x28]
-    AdvanceGameCarPlayerBody_00468b7a:
-        FLD dword ptr [ebp + 0x188]
-    AdvanceGameCarPlayerBody_00468b80:
-        FSUB dword ptr [edi + edx*8 + 0x2c]
-    AdvanceGameCarPlayerBody_00468b84:
-        FLD dword ptr [edi + edx*8 + 0x54]
-    AdvanceGameCarPlayerBody_00468b88:
-        FMUL st(0), st(3)
-    AdvanceGameCarPlayerBody_00468b8a:
-        FLD dword ptr [edi + edx*8 + 0x58]
-    AdvanceGameCarPlayerBody_00468b8e:
-        FMUL st(0), st(3)
-    AdvanceGameCarPlayerBody_00468b90:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468b92:
-        FLD dword ptr [edi + edx*8 + 0x5c]
-    AdvanceGameCarPlayerBody_00468b96:
-        FMUL st(0), st(2)
-    AdvanceGameCarPlayerBody_00468b98:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468b9a:
-        FLD dword ptr [carplayerLiteral_008fa894]
-    AdvanceGameCarPlayerBody_00468ba0:
-        FCOM st(1)
-    AdvanceGameCarPlayerBody_00468ba2:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468ba4:
-        SAHF
-    AdvanceGameCarPlayerBody_00468ba5:
-        JBE AdvanceGameCarPlayerBody_00468bab
-    AdvanceGameCarPlayerBody_00468ba7:
-        FSTP st(1)
-    AdvanceGameCarPlayerBody_00468ba9:
-        JMP AdvanceGameCarPlayerBody_00468bc0
-    AdvanceGameCarPlayerBody_00468bab:
-        FSTP st(0)
-    AdvanceGameCarPlayerBody_00468bad:
-        FLD dword ptr [carplayerLiteral_008fa898]
-    AdvanceGameCarPlayerBody_00468bb3:
-        FCOM st(1)
-    AdvanceGameCarPlayerBody_00468bb5:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468bb7:
-        SAHF
-    AdvanceGameCarPlayerBody_00468bb8:
-        FXCH st(1)
-    AdvanceGameCarPlayerBody_00468bba:
-        JB AdvanceGameCarPlayerBody_00468bbe
-    AdvanceGameCarPlayerBody_00468bbc:
-        FST st(1)
-    AdvanceGameCarPlayerBody_00468bbe:
-        FSTP st(0)
-    AdvanceGameCarPlayerBody_00468bc0:
-        FLD dword ptr [edi + edx*8 + 0x3c]
-    AdvanceGameCarPlayerBody_00468bc4:
-        FMUL st(0), st(1)
-    AdvanceGameCarPlayerBody_00468bc6:
-        FSUBP st(4), st(0)
-    AdvanceGameCarPlayerBody_00468bc8:
-        FLD dword ptr [edi + edx*8 + 0x40]
-    AdvanceGameCarPlayerBody_00468bcc:
-        FMUL st(0), st(1)
-    AdvanceGameCarPlayerBody_00468bce:
-        FSUBP st(3), st(0)
-    AdvanceGameCarPlayerBody_00468bd0:
-        FLD dword ptr [edi + edx*8 + 0x44]
-    AdvanceGameCarPlayerBody_00468bd4:
-        FMULP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468bd6:
-        FSUBP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468bd8:
-        FXCH st(2)
-    AdvanceGameCarPlayerBody_00468bda:
-        FMUL st(0), st(0)
-    AdvanceGameCarPlayerBody_00468bdc:
-        FXCH st(1)
-    AdvanceGameCarPlayerBody_00468bde:
-        FMUL st(0), st(0)
-    AdvanceGameCarPlayerBody_00468be0:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468be2:
-        FXCH st(1)
-    AdvanceGameCarPlayerBody_00468be4:
-        FMUL st(0), st(0)
-    AdvanceGameCarPlayerBody_00468be6:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468be8:
-        XOR ebp, ebp
-    AdvanceGameCarPlayerBody_00468bea:
-        FCOMP dword ptr [edi + edx*8 + 0x64]
-    AdvanceGameCarPlayerBody_00468bee:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468bf0:
-        SAHF
-    AdvanceGameCarPlayerBody_00468bf1:
-        MOV edx, 1
-    AdvanceGameCarPlayerBody_00468bf6:
-        JBE AdvanceGameCarPlayerBody_00468bfa
-    AdvanceGameCarPlayerBody_00468bf8:
-        MOV edx, ebp
-    AdvanceGameCarPlayerBody_00468bfa:
-        MOVZX edx, dl
-    AdvanceGameCarPlayerBody_00468bfd:
-        TEST edx, edx
-    AdvanceGameCarPlayerBody_00468bff:
-        JE AdvanceGameCarPlayerBody_00468c4d
-    AdvanceGameCarPlayerBody_00468c01:
-        CALL carPlayerRaceRegistry
-    AdvanceGameCarPlayerBody_00468c06:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_00468c08:
-        CALL carPlayerCurrentRace
-    AdvanceGameCarPlayerBody_00468c0d:
-        MOV ebp, 1
-    AdvanceGameCarPlayerBody_00468c12:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468c17:
-        MOVZX eax, byte ptr [eax + 0x20]
-    AdvanceGameCarPlayerBody_00468c1b:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468c1d:
-        JE AdvanceGameCarPlayerBody_00468c31
-    AdvanceGameCarPlayerBody_00468c1f:
-        TEST esi, esi
-    AdvanceGameCarPlayerBody_00468c21:
-        JLE AdvanceGameCarPlayerBody_00468c31
-    AdvanceGameCarPlayerBody_00468c23:
-        MOV eax, dword ptr [ebx + 0x50]
-    AdvanceGameCarPlayerBody_00468c26:
-        MOVZX edx, byte ptr [esi + eax - 1]
-    AdvanceGameCarPlayerBody_00468c2b:
-        TEST edx, edx
-    AdvanceGameCarPlayerBody_00468c2d:
-        JNE AdvanceGameCarPlayerBody_00468c31
-    AdvanceGameCarPlayerBody_00468c2f:
-        XOR ebp, ebp
-    AdvanceGameCarPlayerBody_00468c31:
-        TEST ebp, ebp
-    AdvanceGameCarPlayerBody_00468c33:
-        JE AdvanceGameCarPlayerBody_00468c4d
-    AdvanceGameCarPlayerBody_00468c35:
-        MOV eax, dword ptr [ebx + 0x50]
-    AdvanceGameCarPlayerBody_00468c38:
-        MOV byte ptr [esi + eax], 1
-    AdvanceGameCarPlayerBody_00468c3c:
-        INC dword ptr [ebx + 0x68]
-    AdvanceGameCarPlayerBody_00468c3f:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468c44:
-        FLD dword ptr [eax + 0x24]
-    AdvanceGameCarPlayerBody_00468c47:
-        FADD dword ptr [ebx + 0x6c]
-    AdvanceGameCarPlayerBody_00468c4a:
-        FSTP dword ptr [ebx + 0x6c]
-    AdvanceGameCarPlayerBody_00468c4d:
-        INC esi
-    AdvanceGameCarPlayerBody_00468c4e:
-        CALL CurrentGameCarPlayerPaths
-    AdvanceGameCarPlayerBody_00468c53:
-        CMP esi, dword ptr [eax + 0x14]
-    AdvanceGameCarPlayerBody_00468c56:
-        JL AdvanceGameCarPlayerBody_00468b43
-    AdvanceGameCarPlayerBody_00468c5c:
-        CALL carPlayerRaceRegistry
-    AdvanceGameCarPlayerBody_00468c61:
-        MOV ebp, eax
-    AdvanceGameCarPlayerBody_00468c63:
-        MOV ecx, ebp
-    AdvanceGameCarPlayerBody_00468c65:
-        CALL carPlayerCurrentRace
-    AdvanceGameCarPlayerBody_00468c6a:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468c6c:
-        JE AdvanceGameCarPlayerBody_00468c84
-    AdvanceGameCarPlayerBody_00468c6e:
-        MOV ecx, ebp
-    AdvanceGameCarPlayerBody_00468c70:
-        CALL carPlayerCurrentRace
-    AdvanceGameCarPlayerBody_00468c75:
-        MOV eax, dword ptr [eax + 0xa4]
-    AdvanceGameCarPlayerBody_00468c7b:
-        CMP eax, 7
-    AdvanceGameCarPlayerBody_00468c7e:
-        JE AdvanceGameCarPlayerBody_00468d3d
-    AdvanceGameCarPlayerBody_00468c84:
-        MOVZX eax, byte ptr [ebx + 0x40]
-    AdvanceGameCarPlayerBody_00468c88:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468c8a:
-        JE AdvanceGameCarPlayerBody_00468cb6
-    AdvanceGameCarPlayerBody_00468c8c:
-        MOV ecx, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468c8f:
-        TEST ecx, ecx
-    AdvanceGameCarPlayerBody_00468c91:
-        JE AdvanceGameCarPlayerBody_00468cb6
-    AdvanceGameCarPlayerBody_00468c93:
-        MOV eax, dword ptr [ecx]
-    AdvanceGameCarPlayerBody_00468c95:
-        PUSH 0x10000001
-    AdvanceGameCarPlayerBody_00468c9a:
-        CALL dword ptr [eax + 0x78]
-    AdvanceGameCarPlayerBody_00468c9d:
-        MOVZX eax, al
-    AdvanceGameCarPlayerBody_00468ca0:
-        TEST eax, eax
-    AdvanceGameCarPlayerBody_00468ca2:
-        JE AdvanceGameCarPlayerBody_00468cb6
-    AdvanceGameCarPlayerBody_00468ca4:
-        MOV eax, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_00468caa:
-        MOV ecx, dword ptr [ebx + 8]
-    AdvanceGameCarPlayerBody_00468cad:
-        MOV edx, dword ptr [eax + 0x48]
-    AdvanceGameCarPlayerBody_00468cb0:
-        MOV dword ptr [ecx + 0x610], edx
-    AdvanceGameCarPlayerBody_00468cb6:
-        ADD esp, 8
-    AdvanceGameCarPlayerBody_00468cb9:
-        POP ebx
-    AdvanceGameCarPlayerBody_00468cba:
-        POP ebp
-    AdvanceGameCarPlayerBody_00468cbb:
-        POP esi
-    AdvanceGameCarPlayerBody_00468cbc:
-        POP edi
-    AdvanceGameCarPlayerBody_00468cbd:
-        RET 4
-    AdvanceGameCarPlayerBody_00468cc0:
-        FLD dword ptr [ebx + 0xc0]
-    AdvanceGameCarPlayerBody_00468cc6:
-        FLD dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_00468cca:
-        FADDP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468ccc:
-        FSTP dword ptr [ebx + 0xc0]
-    AdvanceGameCarPlayerBody_00468cd2:
-        CALL carPlayerRaceRegistry
-    AdvanceGameCarPlayerBody_00468cd7:
-        PUSH dword ptr [eax + 0x18]
-    AdvanceGameCarPlayerBody_00468cda:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_00468cdc:
-        CALL carPlayerRaceGroup
-    AdvanceGameCarPlayerBody_00468ce1:
-        PUSH dword ptr [eax + 0x8c]
-    AdvanceGameCarPlayerBody_00468ce7:
-        MOV ecx, eax
-    AdvanceGameCarPlayerBody_00468ce9:
-        CALL carPlayerGroupRace
-    AdvanceGameCarPlayerBody_00468cee:
-        MOV edx, eax
-    AdvanceGameCarPlayerBody_00468cf0:
-        FLD dword ptr [ebx + 0xc0]
-    AdvanceGameCarPlayerBody_00468cf6:
-        FCOMP dword ptr [edx + 0x78]
-    AdvanceGameCarPlayerBody_00468cf9:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468cfb:
-        SAHF
-    AdvanceGameCarPlayerBody_00468cfc:
-        JBE AdvanceGameCarPlayerBody_00468d23
-    AdvanceGameCarPlayerBody_00468cfe:
-        MOV dword ptr [ebx + 0xc0], 0
-    AdvanceGameCarPlayerBody_00468d08:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_00468d0c:
-        FLD dword ptr [ebx + 0xac]
-    AdvanceGameCarPlayerBody_00468d12:
-        FADD dword ptr [ebx + 0xb8]
-    AdvanceGameCarPlayerBody_00468d18:
-        FSTP dword ptr [ebx + 0xac]
-    AdvanceGameCarPlayerBody_00468d1e:
-        JMP AdvanceGameCarPlayerBody_00468945
-    AdvanceGameCarPlayerBody_00468d23:
-        MOVZX eax, byte ptr [ebx + 0x10]
-    AdvanceGameCarPlayerBody_00468d27:
-        JMP AdvanceGameCarPlayerBody_00468945
-    AdvanceGameCarPlayerBody_00468d2c:
-        MOV eax, ebx
-    AdvanceGameCarPlayerBody_00468d2e:
-        MOV ebp, dword ptr [esp]
-    AdvanceGameCarPlayerBody_00468d31:
-        MOV ebx, dword ptr [esp + 4]
-    AdvanceGameCarPlayerBody_00468d35:
-        MOV dword ptr [ebx + 0x14], eax
-    AdvanceGameCarPlayerBody_00468d38:
-        JMP AdvanceGameCarPlayerBody_00468b0f
-    AdvanceGameCarPlayerBody_00468d3d:
-        FLD dword ptr [ebx + 0x6c]
-    AdvanceGameCarPlayerBody_00468d40:
-        FLD dword ptr [esp + 0x1c]
-    AdvanceGameCarPlayerBody_00468d44:
-        FSUBP st(1), st(0)
-    AdvanceGameCarPlayerBody_00468d46:
-        FST dword ptr [ebx + 0x6c]
-    AdvanceGameCarPlayerBody_00468d49:
-        FCOMP dword ptr [carplayerLiteral_008fa894]
-    AdvanceGameCarPlayerBody_00468d4f:
-        FNSTSW ax
-    AdvanceGameCarPlayerBody_00468d51:
-        SAHF
-    AdvanceGameCarPlayerBody_00468d52:
-        JAE AdvanceGameCarPlayerBody_00468c84
-    AdvanceGameCarPlayerBody_00468d58:
-        CALL carPlayerRaceClock
-    AdvanceGameCarPlayerBody_00468d5d:
-        MOV eax, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_00468d63:
-        MOV ecx, ebx
-    AdvanceGameCarPlayerBody_00468d65:
-        FSTP dword ptr [eax + 0x24]
-    AdvanceGameCarPlayerBody_00468d68:
-        MOV edx, dword ptr [ebx + 0x80]
-    AdvanceGameCarPlayerBody_00468d6e:
-        MOV dword ptr [edx + 0x2c], 4
-    AdvanceGameCarPlayerBody_00468d75:
-        MOV ebp, dword ptr [ebx]
-    AdvanceGameCarPlayerBody_00468d77:
-        CALL dword ptr [ebp + 0x2c]
-    AdvanceGameCarPlayerBody_00468d7a:
-        JMP AdvanceGameCarPlayerBody_00468c84
-    AdvanceGameCarPlayerBody_00468d7f:
-        MOV eax, dword ptr [ebx + 0x14]
-    AdvanceGameCarPlayerBody_00468d82:
-        JMP AdvanceGameCarPlayerBody_00468b0f
-    AdvanceGameCarPlayerBody_00468d87:
-        FSTP st(0)
-    AdvanceGameCarPlayerBody_00468d89:
-        JMP AdvanceGameCarPlayerBody_00468a9f
-    AdvanceGameCarPlayerBody_00468d8e:
-        FSTP st(0)
-    AdvanceGameCarPlayerBody_00468d90:
-        JMP AdvanceGameCarPlayerBody_00468afd
+static void updateRoadRange(NativeGameCarPlayer& car) {
+    const auto contains = [&](const NativeCarPlayerRoadRange& range) {
+        return range.roadIndex == car.roadIndex && range.mainStart <= car.roadPosition90 &&
+               car.roadPosition90 <= range.mainEnd;
+    };
+    if (car.roadRange && contains(*car.roadRange)) return;
+    const auto& ranges = carPlayerRoadRegistry()->field24;
+    for (int i = 0; i < ranges.count; ++i) {
+        if (contains(ranges.entries[i])) {
+            car.roadRange = &ranges.entries[i];
+            break;
+        }
     }
+    // A gap between road segments keeps the previous connection.
+}
+static void checkMinimumSpeed(NativeGameCarPlayer& car, float dt) {
+    auto* vehicle = car.vehicle;
+    if (!vehicle || car.speedLimit < 0 || (car.word44 & 0xff)) return;
+    if (vehicle->methods->speed(vehicle) >= car.speedLimit) {
+        car.belowLimitTime = 0;
+        return;
+    }
+    const double elapsed = double(car.belowLimitTime) + dt;
+    car.belowLimitTime = float(elapsed);
+    if (elapsed <= car.fallSpeedTime) return;
+    if (--car.speedLimitTries > 0) {
+        vehicle->speedLimitWarning = 1;
+        car.belowLimitTime = 0;
+        return;
+    }
+    car.player->finishTime = GameCarPlayerServices::Required().state.raceElapsed;
+    for (int i = 0; i < carPlayerActiveCount(); ++i) {
+        auto* rival = carPlayerActiveAt(i);
+        if (rival != car.player && rival->liveCar && !rival->liveCar->scorePaused) {
+            car.methods->finish(ScoreCarOwner(&car));
+            return;
+        }
+    }
+    car.scorePaused = 1;
+}
+static void advanceCheckpoints(NativeGameCarPlayer& car) {
+    if (!car.table48.count) return;
+    auto* paths = CurrentGameCarPlayerPaths();
+    if (!paths) return;
+    auto* visited = car.table48.entries;
+    for (int i = 0; i < paths->checkpoints.count && i < car.table48.count; ++i) {
+        if (visited[i] || (paths->orderedCheckpoints && i > 0 && !visited[i-1])) continue;
+        const auto& gate = paths->checkpoints.entries[i];
+        const auto& p = car.vehicle->position;
+        if (!InsideCarCheckpoint(gate, p)) continue;
+        visited[i] = 1;
+        ++car.rankingCounter;
+        car.checkpointTime += paths->timeBonus;
+    }
+}
+void __fastcall AdvanceGameCarPlayerBody(NativeGameCarPlayer* value, void*, float dt) { //00468874
+    auto& car = *value;
+    if (!car.vehicle || !car.vehicle->activeInRace || (!carPlayerRoadRegistry()->roads.count && !car.path) ||
+        (car.player && car.player->finished)) return;
+    if (car.modifiers) carPlayerModifiersAdvance(car.modifiers, nullptr, dt);
+    AdvanceGameCarPlayerRating(car.rating, nullptr, dt);
+    if (!car.resetRequested) {
+        auto* races = carPlayerRaceRegistry();
+        auto* group = races->getGroup(races->selectedGroupIndex);
+        const auto* race = group ? group->getRace(group->selectedRaceIndex) : nullptr;
+        if (race && race->mode == 2) {
+            car.limitIncreaseTime += dt;
+            if (car.limitIncreaseTime > race->speedLimitIncreaseTime) {
+                car.limitIncreaseTime = 0;
+                car.speedLimit += car.speedLimitDelta;
+            }
+        }
+        checkMinimumSpeed(car, dt);
+    }
+    UpdateGamePlayerMaximumScore(car.player, nullptr, dt);
+    if (car.resetRequested) return;
+    UpdateGameCarPlayerRoad(value, nullptr, dt);
+    updateRoadRange(car);
+    advanceCheckpoints(car);
+    const auto* race = carPlayerRaceRegistry()->getCurrentRace();
+    if (race && race->mode == 7) {
+        const double remaining = double(car.checkpointTime) - dt;
+        car.checkpointTime = float(remaining);
+        if (remaining < 0) {
+            car.player->finishTime = GameCarPlayerServices::Required().state.raceElapsed;
+            car.player->raceStatus = 4;
+            car.methods->finish(ScoreCarOwner(value));
+        }
+    }
+    auto* vehicle = car.vehicle;
+    if (car.featuredMode && vehicle && (vehicle->methods->command(vehicle, 0x10000001u) & 0xff))
+        vehicle->energy = car.player->energyLimit;
 }
 __declspec(naked) void __fastcall UpdateGameCarPlayerSplineProgress(NativeGameCarPlayer*, void*, float) { //00468dd4
     __asm {
@@ -3552,191 +2818,28 @@ __declspec(naked) void __fastcall UpdateGameCarPlayerPathProgress(NativeGameCarP
         RET 4
     }
 }
-__declspec(naked) void __fastcall UpdateGameCarPlayerRoad(NativeGameCarPlayer*, void*, float) { //00468d98
-    __asm {
-    UpdateGameCarPlayerRoad_00468d98:
-        PUSH esi
-    UpdateGameCarPlayerRoad_00468d99:
-        MOV esi, ecx
-    UpdateGameCarPlayerRoad_00468d9b:
-        CMP dword ptr [esi + 0x24], 0
-    UpdateGameCarPlayerRoad_00468d9f:
-        JE UpdateGameCarPlayerRoad_00468db1
-    UpdateGameCarPlayerRoad_00468da1:
-        MOV eax, dword ptr [esp + 8]
-    UpdateGameCarPlayerRoad_00468da5:
-        MOV ecx, esi
-    UpdateGameCarPlayerRoad_00468da7:
-        PUSH eax
-    UpdateGameCarPlayerRoad_00468da8:
-        CALL UpdateGameCarPlayerPathProgress
-    UpdateGameCarPlayerRoad_00468dad:
-        POP esi
-    UpdateGameCarPlayerRoad_00468dae:
-        RET 4
-    UpdateGameCarPlayerRoad_00468db1:
-        CALL carPlayerRoadRegistry
-    UpdateGameCarPlayerRoad_00468db6:
-        MOV ecx, eax
-    UpdateGameCarPlayerRoad_00468db8:
-        CALL carPlayerRoadCount
-    UpdateGameCarPlayerRoad_00468dbd:
-        TEST eax, eax
-    UpdateGameCarPlayerRoad_00468dbf:
-        JE UpdateGameCarPlayerRoad_00468dad
-    UpdateGameCarPlayerRoad_00468dc1:
-        MOV eax, dword ptr [esp + 8]
-    UpdateGameCarPlayerRoad_00468dc5:
-        MOV ecx, esi
-    UpdateGameCarPlayerRoad_00468dc7:
-        PUSH eax
-    UpdateGameCarPlayerRoad_00468dc8:
-        CALL UpdateGameCarPlayerSplineProgress
-    UpdateGameCarPlayerRoad_00468dcd:
-        POP esi
-    UpdateGameCarPlayerRoad_00468dce:
-        RET 4
-    }
+void __fastcall UpdateGameCarPlayerRoad(NativeGameCarPlayer* value, void*, float dt) {
+    if (value->path) UpdateGameCarPlayerPathProgress(value, nullptr, dt);
+    else if (carPlayerRoadRegistry()->roads.count) UpdateGameCarPlayerSplineProgress(value, nullptr, dt);
 }
-__declspec(naked) void __fastcall AdvanceGameCarPlayerRating(NativeCarPlayerRating*, void*, float) { //004dab18
-    __asm {
-    AdvanceGameCarPlayerRating_004dab18:
-        MOV eax, dword ptr [ecx + 0x10]
-    AdvanceGameCarPlayerRating_004dab1b:
-        AND eax, 0xfffffffc
-    AdvanceGameCarPlayerRating_004dab1e:
-        MOV edx, dword ptr [ecx]
-    AdvanceGameCarPlayerRating_004dab20:
-        MOV dword ptr [ecx + 0x10], eax
-    AdvanceGameCarPlayerRating_004dab23:
-        MOV eax, dword ptr [edx + 0x3c]
-    AdvanceGameCarPlayerRating_004dab26:
-        CMP eax, dword ptr [ecx + 4]
-    AdvanceGameCarPlayerRating_004dab29:
-        JNE AdvanceGameCarPlayerRating_004dab30
-    AdvanceGameCarPlayerRating_004dab2b:
-        FLD dword ptr [ecx + 8]
-    AdvanceGameCarPlayerRating_004dab2e:
-        JMP AdvanceGameCarPlayerRating_004dab7a
-    AdvanceGameCarPlayerRating_004dab30:
-        MOV dword ptr [ecx + 4], eax
-    AdvanceGameCarPlayerRating_004dab33:
-        FLD dword ptr [ecx + 0xc]
-    AdvanceGameCarPlayerRating_004dab36:
-        FLD dword ptr [carplayerLiteral_008fbcb0]
-    AdvanceGameCarPlayerRating_004dab3c:
-        FCOM st(1)
-    AdvanceGameCarPlayerRating_004dab3e:
-        FNSTSW ax
-    AdvanceGameCarPlayerRating_004dab40:
-        SAHF
-    AdvanceGameCarPlayerRating_004dab41:
-        JE AdvanceGameCarPlayerRating_004dab84
-    AdvanceGameCarPlayerRating_004dab43:
-        FLD dword ptr [ecx + 8]
-    AdvanceGameCarPlayerRating_004dab46:
-        FCOM st(2)
-    AdvanceGameCarPlayerRating_004dab48:
-        FNSTSW ax
-    AdvanceGameCarPlayerRating_004dab4a:
-        SAHF
-    AdvanceGameCarPlayerRating_004dab4b:
-        JAE AdvanceGameCarPlayerRating_004dab76
-    AdvanceGameCarPlayerRating_004dab4d:
-        FSTP st(2)
-    AdvanceGameCarPlayerRating_004dab4f:
-        FXCH st(1)
-    AdvanceGameCarPlayerRating_004dab51:
-        FST dword ptr [ecx + 0xc]
-    AdvanceGameCarPlayerRating_004dab54:
-        PUSH edx
-        MOV edx, dword ptr [carPlayerBestLapWord]
-        FLD dword ptr [edx]
-        POP edx
-    AdvanceGameCarPlayerRating_004dab5a:
-        FCOM st(2)
-    AdvanceGameCarPlayerRating_004dab5c:
-        FNSTSW ax
-    AdvanceGameCarPlayerRating_004dab5e:
-        SAHF
-    AdvanceGameCarPlayerRating_004dab5f:
-        FXCH st(2)
-    AdvanceGameCarPlayerRating_004dab61:
-        FXCH st(1)
-    AdvanceGameCarPlayerRating_004dab63:
-        JE AdvanceGameCarPlayerRating_004dab6c
-    AdvanceGameCarPlayerRating_004dab65:
-        FCOM st(2)
-    AdvanceGameCarPlayerRating_004dab67:
-        FNSTSW ax
-    AdvanceGameCarPlayerRating_004dab69:
-        SAHF
-    AdvanceGameCarPlayerRating_004dab6a:
-        JAE AdvanceGameCarPlayerRating_004dab76
-    AdvanceGameCarPlayerRating_004dab6c:
-        FXCH st(2)
-    AdvanceGameCarPlayerRating_004dab6e:
-        FXCH st(2)
-    AdvanceGameCarPlayerRating_004dab70:
-        PUSH edx
-        MOV edx, dword ptr [carPlayerBestLapWord]
-        FST dword ptr [edx]
-        POP edx
-    AdvanceGameCarPlayerRating_004dab76:
-        FSTP st(2)
-    AdvanceGameCarPlayerRating_004dab78:
-        FSTP st(1)
-    AdvanceGameCarPlayerRating_004dab7a:
-        FADD dword ptr [esp + 4]
-    AdvanceGameCarPlayerRating_004dab7e:
-        FSTP dword ptr [ecx + 8]
-    AdvanceGameCarPlayerRating_004dab81:
-        RET 4
-    AdvanceGameCarPlayerRating_004dab84:
-        FSTP st(1)
-    AdvanceGameCarPlayerRating_004dab86:
-        FLD dword ptr [ecx + 8]
-    AdvanceGameCarPlayerRating_004dab89:
-        FXCH st(1)
-    AdvanceGameCarPlayerRating_004dab8b:
-        JMP AdvanceGameCarPlayerRating_004dab4f
+void __fastcall AdvanceGameCarPlayerRating(NativeCarPlayerRating* rating, void*, float dt) {
+    rating->events &= ~3u;
+    if (rating->owner->lapCounter != rating->index) {
+        rating->index = rating->owner->lapCounter;
+        if (!rating->bestLap || rating->elapsed < rating->bestLap) {
+            rating->bestLap = rating->elapsed;
+            auto& record = GameCarPlayerServices::Required().state.bestLap;
+            if (!record || rating->elapsed < record) record = rating->elapsed;
+        }
+        rating->elapsed = 0;
     }
+    rating->elapsed += dt;
 }
-__declspec(naked) void __fastcall UpdateGamePlayerMaximumScore(NativeScorePlayer*, void*, float) { //004f5598
-    __asm {
-    UpdateGamePlayerMaximumScore_004f5598:
-        MOV edx, dword ptr [ecx + 0x90]
-    UpdateGamePlayerMaximumScore_004f559e:
-        FLD dword ptr [edx]
-    UpdateGamePlayerMaximumScore_004f55a0:
-        FADD dword ptr [edx + 4]
-    UpdateGamePlayerMaximumScore_004f55a3:
-        FADD dword ptr [edx + 8]
-    UpdateGamePlayerMaximumScore_004f55a6:
-        PUSH edx
-        MOV edx, dword ptr [carPlayerMaximumScoreWord]
-        FLD dword ptr [edx]
-        POP edx
-    UpdateGamePlayerMaximumScore_004f55ac:
-        FCOM st(1)
-    UpdateGamePlayerMaximumScore_004f55ae:
-        FNSTSW ax
-    UpdateGamePlayerMaximumScore_004f55b0:
-        SAHF
-    UpdateGamePlayerMaximumScore_004f55b1:
-        JB UpdateGamePlayerMaximumScore_004f55b5
-    UpdateGamePlayerMaximumScore_004f55b3:
-        FST st(1)
-    UpdateGamePlayerMaximumScore_004f55b5:
-        FSTP st(0)
-    UpdateGamePlayerMaximumScore_004f55b7:
-        PUSH edx
-        MOV edx, dword ptr [carPlayerMaximumScoreWord]
-        FSTP dword ptr [edx]
-        POP edx
-    UpdateGamePlayerMaximumScore_004f55bd:
-        RET 4
-    }
+void __fastcall UpdateGamePlayerMaximumScore(NativeScorePlayer* player, void*, float) {
+    const auto& points = player->score->pending;
+    const double total = double(points[0]) + points[1] + points[2];
+    auto& record = GameCarPlayerServices::Required().state.maximumPlayerScore;
+    if (total > record) record = float(total);
 }
 // END CAR PLAYER SOURCE KERNELS
 

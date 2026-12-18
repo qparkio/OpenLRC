@@ -5,12 +5,12 @@
 #include "GameState.h"
 #include "GameTrackCamera.h"
 #include "game/GameVehiclePhysicalRuntime.h"
+#include "lifted/Lifted_race.h"
 #include <cstring>
 #include <stdexcept>
 
 extern "C" void lrcFn_004c27d0();
 extern "C" void lrcFn_004b73b8();
-extern "C" void lrcFn_004afeb8();
 
 //These existing recovered bodies retain ECX/RET04 despite the generated
 //declaration spelling. Reuse their real gate/name lookup, not another registry.
@@ -111,7 +111,7 @@ void EvaluateNewlySelectedCarView(NativePhysicalSceneStorage& scene,NativeReplay
     // Chase2 and Fixed evaluate on activation. Chase3 already tracks its reset.
     // Publish the fresh pose before drawing, including the native countdown blend.
     if(advance==reinterpret_cast<std::uintptr_t>(&lrcFn_004b73b8) ||
-       advance==reinterpret_cast<std::uintptr_t>(&lrcFn_004afeb8) ||
+       advance==reinterpret_cast<std::uintptr_t>(&UpdateFixedRaceCamera) ||
        (advance==reinterpret_cast<std::uintptr_t>(&lrcFn_004c27d0) && HasPendingChase3Reset(*animation)))
         animation->methods->advance(animation,0.f);
 }

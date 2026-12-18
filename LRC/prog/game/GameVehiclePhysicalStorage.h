@@ -64,7 +64,8 @@ struct NativePhysicalObjectStorage {
     NativeScoreTransform initialTransform; //+1c,005602c0 writes basePart axes/position
     ScoreNativeTable<NativeScoreVector> initialBodyPositions; // +4c
     std::uint8_t field5c;
-    std::uint8_t unknown5d[0x33];
+    std::uint8_t unknown5d[3];
+    NativeScoreTransform currentTransform; //+60, facing and origin for traffic steering
     std::uint8_t field90;
     std::uint8_t unknown91[3];
     float field94;
@@ -139,7 +140,8 @@ struct NativePhysicalTurningParameters {
 struct NativePhysicalVehicleSounds {
     NativeVehicleObjectSound* horn; //+450
     NativeVehicleObjectSound* alarm; //+454
-    std::uint32_t unknown458, unknown45c;
+    NativeVehicleObjectSound* upshift; //+458
+    NativeVehicleObjectSound* downshift; //+45c
     NativeVehicleEngineSound* engine; //+460
     NativeVehicleEngineSound* exhaust; //+464
 };
@@ -159,7 +161,7 @@ struct NativePhysicalVehicleStorage {
     std::uint8_t unknown2f4[0x0c];
     std::uint8_t field300;
     std::uint8_t unknown301[3];
-    std::uint32_t field304;
+    float torqueBoost; // +304, fractional increase over the base torque
     float initialEnergy;
     float autoBalanceAcceleration, autoBalanceAngleCosine;
     float autoBalanceControlK, autoBalanceControlD, autoBalanceTurnK;
@@ -229,7 +231,7 @@ struct NativePhysicalVehicleStorage {
     float gearboxFrictionX, gearboxFrictionY;
     float fields570[6];
     float velocityFilterCoefficient; //+588
-    float engineTorqueCoefficients[7]; //+58c..5a4,004a9a70 x87 kernel
+    float engineTorqueCoefficients[7]; // +58c..5a4, engine torque curve
     float skidValue;
     std::uint8_t airborne;
     std::uint8_t field5ad;
@@ -268,6 +270,7 @@ static_assert(sizeof(NativePhysicalObjectStorage) == 0x2a4);
 static_assert(offsetof(NativePhysicalObjectStorage, scratchB4) == 0xb4);
 static_assert(offsetof(NativePhysicalObjectStorage, name) == 0xf4);
 static_assert(offsetof(NativePhysicalObjectStorage, collisionOwner) == 0x11c);
+static_assert(offsetof(NativePhysicalObjectStorage, currentTransform) == 0x60);
 static_assert(offsetof(NativePhysicalObjectStorage, initialTransform) == 0x1c);
 static_assert(offsetof(NativePhysicalObjectStorage, aerodynamicState08) == 0x08);
 static_assert(offsetof(NativePhysicalObjectStorage, objectSounds) == 0xa4);

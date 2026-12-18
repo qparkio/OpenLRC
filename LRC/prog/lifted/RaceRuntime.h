@@ -10,7 +10,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <direct.h>
 #include <float.h>
 #include <new>
 #include <stdexcept>
@@ -18,10 +17,6 @@
 #include <type_traits>
 
 namespace lrc::game { struct NativeLoadedGroundMesh; }
-extern "C" void raceGroundMeshElement();
-extern "C" void raceGroundNormalizedTrace();
-extern "C" lrc::game::NativeLoadedGroundMesh* __fastcall raceConstructMesh(lrc::game::NativeLoadedGroundMesh*);
-extern "C" bool __fastcall raceReadMesh(lrc::game::NativeLoadedGroundMesh*, void*, void*);
 
 namespace {
 // Prefix of the 0x1c-byte script-facing block wrapper. Only the wrapper
@@ -65,11 +60,8 @@ float __cdecl raceArcSine(float x) { return std::asin(x); }
 float __cdecl raceArcCosine(float x) { return std::acos(x); }
 float __cdecl raceSine(float x) { return std::sin(x); }
 int __cdecl raceIsSpace(int c) { return std::isspace(c); }
-int __cdecl raceIsAlnum(int c) { return std::isalnum(c); }
-int __cdecl raceMakeDirectory(const char* path) { return _mkdir(path); }
 char* __cdecl raceUppercase(char* text) { return _strupr(text); }
 
-std::size_t __fastcall raceAllocationSize(const void* p) { return LegacyAllocationSize(p); }
 unsigned __fastcall raceAllocationFlag(const void* p) { return LegacyAllocationFlag(p); }
 void __fastcall raceSetAllocationFlag(void* p, int value) { SetLegacyAllocationFlag(p, value); }
 void* __fastcall raceCreateSpace(std::size_t bytes) { return CreateLegacyMemorySpace(bytes); }
@@ -128,20 +120,12 @@ RaceLibraryError* __fastcall raceBeginError(RaceLibraryError* e) {
 }
 [[noreturn]] void __cdecl raceInvalidPosition() { throw std::out_of_range("invalid string position"); }
 [[noreturn]] void __cdecl raceStringTooLong() { throw std::length_error("string too long"); }
-void __cdecl raceStripWarning(const char* text) { std::fputs(text, stderr); }
-[[noreturn]] void __cdecl raceStripAssertion(const char* test, const char* file, int line) {
-    throw std::logic_error(std::string(file) + "(" + std::to_string(line) + ") " + test);
-}
-auto const raceCRT_atoi = &::atoi;
 auto const raceCRT_statusfp = &::_statusfp;
 auto const raceCRT_clearfp = &::_clearfp;
 auto const raceCRT_controlfp = &::_controlfp;
-auto const raceCRT_fprintf = &::fprintf;
-auto const raceCRT_vsnprintf = &::_vsnprintf;
 auto const raceCRT_strcoll = &::strcoll;
 auto const raceCRT_strcspn = &::strcspn;
 auto const raceCRT_strncat = &::strncat;
-auto const raceCRT_strtok = &::strtok;
 auto const raceCRT_itoa = &::_itoa;
 auto const raceCRT_i64toa = &::_i64toa;
 auto const raceCRT_ui64toa = &::_ui64toa;

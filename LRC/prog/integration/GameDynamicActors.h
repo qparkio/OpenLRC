@@ -21,6 +21,7 @@ public:
     static GameDynamicActorServices& Required();
     GameDynamicActorState state;
 };
+void InitializeCheckpointActors(); //004075b4
 void ClearCheckpointActors(); // 00407158
 void __stdcall AdvanceGameDynamicScene(float); //004071f8,RET4
 void __fastcall PrepareGameDynamicScene(std::int32_t); //00407350,ECX milliseconds

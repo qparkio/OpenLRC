@@ -8,10 +8,6 @@
 #include <stdexcept>
 
 namespace {
-[[noreturn]] void __cdecl raceVectorTooLong() {
-    throw std::length_error("vector<T> too long");
-}
-
 struct RaceBlock { int start, length; };
 struct RaceInput;
 struct RaceInputMethods {

@@ -1,4 +1,5 @@
 #include "GameVehiclePhysicsControls.h"
+#include "GameVehiclePhysicalStorage.h"
 #include "ScoreReplayServices.h"
 #include "GameVehicleFactory.h"
 #include "integration/GameFoundationBridge.h"
@@ -62,11 +63,6 @@ __declspec(naked) void __fastcall physicalActivate(NativeScoreVehicle*) {
 #include "GameVehiclePhysicalControl00487390.inc"
     }
 }
-__declspec(naked) void __fastcall physicalQueue(NativeScoreVehicle*) {
-    __asm {
-#include "GameVehiclePhysicalControl00487288.inc"
-    }
-}
 __declspec(naked) void __fastcall physicalResetValue(NativeScoreVehicle*, void*, float) {
     __asm {
 #include "GameVehiclePhysicalControl00492c24.inc"
@@ -104,11 +100,6 @@ __declspec(naked) void __fastcall physicalRefreshWheelState(NativeScoreVehicle*)
 #include "GameVehiclePhysicalControl0049feb0.inc"
     }
 }
-__declspec(naked) float __fastcall physicalTorque(NativeScoreVehicle*, void*, float) {
-    __asm {
-#include "GameVehiclePhysicalControl0049cf54.inc"
-    }
-}
 __declspec(naked) float __fastcall physicalSpeed(NativeScoreVehicle*) {
     __asm {
 #include "GameVehiclePhysicalControl00487be0.inc"
@@ -131,10 +122,6 @@ void GameVehiclePhysicsControls::Activate() {
     physicalControlGlobal00931244 = &state.activeVehicles.count;
     physicalControlGlobal00931248 = &state.activeVehicles.entries;
     physicalControlGlobal0093124c = &state.activeVehicles.allocator;
-    physicalControlGlobal009312a0 = &state.queuedVehicles.capacity;
-    physicalControlGlobal009312a4 = &state.queuedVehicles.count;
-    physicalControlGlobal009312a8 = &state.queuedVehicles.entries;
-    physicalControlGlobal009312ac = &state.queuedVehicles.allocator;
     physicalControlGlobal0092a74c = &state.cellSize;
     physicalControlGlobal0092a764 = &state.timestep;
     physicalControlGlobal0092a768 = &state.physicalMode;
@@ -170,8 +157,15 @@ void __fastcall SetPhysicalVehicleResetRate(NativeScoreVehicle* self, void*, std
     physicalResetRate(self, nullptr, index, value);
 }
 void __fastcall QueuePhysicalVehicleUpdate(NativeScoreVehicle* self) {
-    GameVehiclePhysicsControls::Required();
-    physicalQueue(self);
+    auto& queue = GameVehiclePhysicsControls::Required().state.queuedVehicles;
+    for (int i = 0; i < queue.count; ++i) {
+        if (queue.entries[i] == self) {
+            auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+            diagnostics.SetContext("../..\\LRC/prog/car\\physobj.cpp", 0xbae);
+            diagnostics.FatalWithShutdown("duplicate object dispose");
+        }
+    }
+    queue.append(self);
 }
 void __fastcall ActivatePhysicalVehicle(NativeScoreVehicle* self) {
     GameVehiclePhysicsControls::Required();
@@ -196,9 +190,15 @@ void __fastcall RefreshPhysicalVehicleWheelState(NativeScoreVehicle* self) {
     GameVehiclePhysicsControls::Required();
     physicalRefreshWheelState(self);
 }
-__declspec(naked) float __fastcall PhysicalVehicleTorque(NativeScoreVehicle*, void*, float) {
-    //Tail dispatch leaves the original return value in live ST0.
-    __asm JMP physicalTorque
+float __fastcall PhysicalVehicleTorque(NativeScoreVehicle* self, void*, float rpm) {
+    const auto& engine = *reinterpret_cast<const NativePhysicalVehicleStorage*>(self);
+    const auto& c = engine.engineTorqueCoefficients;
+    const double scale = 1.0 + engine.torqueBoost;
+    if (rpm <= 0) return 0;
+    if (rpm <= engine.engineMinimumRpm) return float((double(c[2]) * rpm + c[3]) * scale);
+    if (rpm <= engine.engineMaximumRpm) return float((double(c[0]) * rpm + c[1]) * scale);
+    if (rpm >= engine.engineRpmLimit) return 0;
+    return float(((double(c[4]) * rpm + c[5]) * rpm + c[6]) * scale);
 }
 __declspec(naked) float __fastcall PhysicalVehicleSpeed(NativeScoreVehicle*) {
     __asm JMP physicalSpeed

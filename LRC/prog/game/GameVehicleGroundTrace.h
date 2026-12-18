@@ -80,6 +80,13 @@ namespace lrc::game {
 std::int32_t TraceVehicleGroundMesh(NativeVehicleGroundMesh*,
     const NativeScoreVector*, const NativeScoreVector*, float*, std::int32_t excludedTriangle);
 
+// 006d4250 / 006d42b8. Preserve the full register result for physical contacts.
+std::uint32_t __fastcall TraceGroundElements(NativeVehicleGroundMeshes* meshes, void*,
+    const NativePhysicalSegmentElement* element, NativeScoreVector* elementContact,
+    NativeScoreVector* triangleContact, float* separation, const NativeScoreVector* direction);
+std::uint32_t __fastcall TraceGroundRay(NativeVehicleGroundMeshes* meshes, void*,
+    const NativeScoreVector* point, const NativeScoreVector* direction, float* distance);
+
 // 006d41d0, including the native live count/table reload after non-null meshes.
 std::uint8_t TraceVehicleGroundMeshes(NativeVehicleGroundMeshes&,
     const NativeScoreVector*, const NativeScoreVector*, float*, std::int32_t* material);

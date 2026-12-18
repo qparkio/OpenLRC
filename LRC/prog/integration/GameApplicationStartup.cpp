@@ -21,10 +21,6 @@ namespace lrc::game {
 namespace {
 GameApplicationStartupServices* activeStartup = nullptr;
 
-void __fastcall deleteUid(NativeGameInitialization* uid, void*, std::uint32_t flags);
-void __fastcall initializeMainMenuUid(NativeGameInitialization*, void*) {
-    GameApplicationStartupServices::Required().InitializeMainMenuUid();
-}
 void __fastcall initializeGameUid(NativeGameInitialization*, void*) {
     GameApplicationStartupServices::Required().InitializeGameUid();
 }
@@ -45,10 +41,6 @@ void releaseUid(void* object) {
     uid.methods = &baseUidMethods;
     track_storage::Release(uid.name);
 }
-void __fastcall deleteUid(NativeGameInitialization* uid, void*, std::uint32_t flags) {
-    releaseUid(uid); //0043772c/004377c0/00437854
-    if (flags & 1) GameApplicationStartupServices::Required().foundation.ReleaseAnyMemory(uid);
-}
 void constructUid(NativeGameInitialization& uid, const char* name,
     const NativeGameInitializationMethods& methods) {
     uid.methods = &baseUidMethods;
@@ -67,6 +59,14 @@ void constructModule(foundation::InitializationModule& module, std::uint32_t mas
     module.record.virtualTable = nativeTable; //identity only; callbacks are the existing typed sidecar
     exits.add(exits.context, &releaseModule, &module.record);
 }
+}
+
+void __fastcall initializeMainMenuUid(NativeGameInitialization*, void*) {
+    GameApplicationStartupServices::Required().InitializeMainMenuUid();
+}
+void __fastcall deleteUid(NativeGameInitialization* uid, void*, std::uint32_t flags) {
+    releaseUid(uid); //0043772c/004377c0/00437854
+    if (flags & 1) GameApplicationStartupServices::Required().foundation.ReleaseAnyMemory(uid);
 }
 
 GameApplicationStartupServices::GameApplicationStartupServices(NativeGameApplicationStartupState state,

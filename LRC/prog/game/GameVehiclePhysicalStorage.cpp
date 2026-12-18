@@ -203,7 +203,7 @@ NativePhysicalVehicleStorage* ConstructPhysicalVehicleStorage(
     std::fill_n(self->resetRates, 8, 1.0f);
     self->fields2a8[4] = self->fields2a8[2] = self->fields2a8[3] = 0;
     self->field300 = 0;
-    self->field304 = 0;
+    self->torqueBoost = 0;
     self->initialEnergy = 0;
     std::fill_n(self->fields2e8, 3, 0u);
     self->field4cc = self->field4d0 = -1;

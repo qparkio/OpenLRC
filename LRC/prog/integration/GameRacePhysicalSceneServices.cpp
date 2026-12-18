@@ -27,7 +27,6 @@ GameRacePhysicalSceneServices* activePhysicalRace;
 //The six existing native selection bodies are reused as private leaf code.
 //They contain no global storage or lifecycle registration. Their required
 //group/gate arguments always come from the same GameProcessCameraGate owner.
-#include "GameRacePhysicalSceneNative.inc"
 
 NativeReplaySceneStage* GroupCurrent(NativeReplaySceneGroup& group) noexcept {
     const auto selected=group.selected;
@@ -172,22 +171,22 @@ void GameRacePhysicalSceneServices::Initialize() { //0049D328
     SelectRaceSceneTiming(reinterpret_cast<NativeHudSceneTiming*>(network)); //006D127C
     auto& gate=gate_.Backing();
     BindRaceCameraController(&gate,nullptr,CurrentVehicle()?&CurrentVehicle()->controller:nullptr,1);
-    raceCameraValidateStage(&gate,nullptr,1); //006E074C
+    EnsureCameraStageMask(&gate_.Native(),1); //006E074C
     auto& scene=SceneStorage();
     if(scene.field174) scene.sceneContext=scene.field174;
     else {
         if(CurrentVehicle()&&CurrentVehicle()->gameOwner&&CurrentVehicle()->gameOwner->player) {
-            auto* group=raceCameraSelectedGroup(&gate); //006E085C
+            auto* group=SelectedCameraGroup(&gate_.Native()); //006E085C
             const auto camera=CurrentVehicle()->gameOwner->player->currentCamera;
-            scene.sceneContext=raceCameraGroupStage(group,nullptr,camera); //006DFD98
-            group=raceCameraSelectedGroup(&gate);
-            if(!raceCameraSelectStage(group,nullptr,static_cast<NativeReplaySceneStage*>(scene.sceneContext))) {
+            scene.sceneContext=GameCameraStageAt(group,nullptr,camera); //006DFD98
+            group=SelectedCameraGroup(&gate_.Native());
+            if(!ActivateCameraStage(group,nullptr,static_cast<NativeReplaySceneStage*>(scene.sceneContext))) {
                 const char* source="../..\\LRC/prog/car\\vehicle.cpp";
                 process_.Diagnostics().SetContext(source,0x10e8);
                 process_.Diagnostics().FatalWithShutdown("verify failed in %s:%i,%s() :\n\"%s\"\n",
                     source,0x10e8,"CMcarctrl::init_camera","tdCamPool.GetCur()->Activate(camera)");
             }
-        } else raceCameraValidateStage(&gate,nullptr,1);
+        } else EnsureCameraStageMask(&gate_.Native(),1);
         scene.sceneContext=&gate; //0049D526 unconditionally replaces the selected stage
     }
     if(scene.sceneContext) StartContext(scene.sceneContext);

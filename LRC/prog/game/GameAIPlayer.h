@@ -22,7 +22,13 @@ struct NativeAIPathPlanner { //00453998,allocation0xfd4
     std::int32_t positiveLimit, negativeLimit; //+00/+04
     NativeAIPathProbe forward[100]; //+08
     NativeAIPathProbe reverse[100]; //+7d8
-    std::uint32_t wordsfa8[10]; //+fa8..fcc, concrete planner kernels consume these words
+    NativeScoreVector velocity; // +fa8
+    float halfWidth;
+    std::uint32_t ownerWord;
+    NativeGameCarPlayer* owner;
+    float range, parameter;
+    std::int32_t roadId;
+    std::uint32_t directions; // +fcc, forward bit 0 and reverse bit 1
     NativeAIPathCallback* callback; //+fd0,owned
 };
 struct NativeAIHandbrakeTurn;
@@ -37,6 +43,7 @@ struct NativeAISharedState;
 namespace lrc::game { struct NativeReplaySceneGate; struct NativeReplaySceneStage; }
 using NativeReplaySceneGate = lrc::game::NativeReplaySceneGate;
 using NativeReplaySceneStage = lrc::game::NativeReplaySceneStage;
+namespace lrc::foundation { class IniReader; }
 namespace lrc::console { class CommandDispatcher; }
 struct NativeAITrafficBox {
     NativeScoreVector minimum, maximum; //native BBox3,0x18
@@ -44,14 +51,19 @@ struct NativeAITrafficBox {
     NativeScoreVector velocity; //+48
 };
 
+struct NativeAIJumpMarkupRecord;
 struct NativeAITargets {
     NativeScorePlayer* fallback;
     std::uint32_t other[3];
     NativeScorePlayer* blocking;
     NativeScorePlayer* attack;
-    std::uint32_t remaining[8];
+    float raceTimer;
+    const NativeAIJumpMarkupRecord* jump;
+    float jumpElapsed, jumpDelay, airborneTime;
+    std::uint32_t reserved[3];
 };
 static_assert(sizeof(NativeAITargets) == 0x38);
+static_assert(offsetof(NativeAITargets, jump) == 0x1c);
 
 struct NativeAIPlayer { //00451314 allocation0x18c
     NativeGameCarPlayer base;
@@ -116,11 +128,15 @@ NativeAIPlayer* CreateAIPlayer(NativeScoreVehicle*, NativeScorePlayer*, const ch
 void DestroyAIPlayer(NativeAIPlayer*, std::uint32_t); //00450bfc/00450c1c
 const NativeGameCarPlayerMethods& AIPlayerMethods(); //009c5b00,15slots
 std::uint32_t InitializeAIPlayer(NativeAIPlayer*); //00453160
+using BaseCarAdvance = void (__thiscall*)(NativeGameCarPlayer*, float);
+using PlannerAdvance = void (__thiscall*)(NativeAIPathPlanner*);
+void ReadAIPlayerParameters(NativeAIPlayer*, const foundation::IniReader*, std::uint32_t&);
+void AdvanceAIPlayerFrame(NativeAIPlayer*, float, const std::uint8_t&, BaseCarAdvance, PlannerAdvance);
 void __fastcall AdvanceAIPlayer(NativeAIPlayer*, void*, float); //00451688,RET4
 void __fastcall ApplyAIPlayerControls(NativeAIPlayer*, void*, float); //004517e4,RET4
 void __fastcall UpdateAIPlayerSteering(NativeAIPlayer*, void*, const NativeScoreTransform*, float); //004518e4,RET8
 NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*,
-    std::uint8_t trackingFlag, std::uint8_t reverse); //004519f8,RET0c
+    float distance, std::uint8_t reverse); //004519f8,RET0c
 void SelectAIPlayerOptionalRoad(NativeAIPlayer*); //004521ac,plainRET,no stack arguments
 NativeAISharedState* AcquireAISharedState(); //00453904
 void ReleaseAISharedState(); //00453954
@@ -139,6 +155,8 @@ static_assert(sizeof(NativeAITrafficBox) == 0x54);
 static_assert(sizeof(NativeAIPathCallback) == 8);
 static_assert(sizeof(NativeAIPathProbe) == 0x14);
 static_assert(sizeof(NativeAIPathPlanner) == 0xfd4);
+static_assert(offsetof(NativeAIPathPlanner, owner) == 0xfbc);
+static_assert(offsetof(NativeAIPathPlanner, directions) == 0xfcc);
 static_assert(offsetof(NativeAIPathPlanner, callback) == 0xfd0);
 static_assert(sizeof(NativeAIPlayer) == 0x18c);
 static_assert(offsetof(NativeAIPlayer, planner) == 0xd4);

@@ -196,6 +196,12 @@ public:
     static constexpr std::uint32_t DefaultSeed = 0x42c5ffb1;
     explicit MathTables(std::uint32_t seed = DefaultSeed);
     void Reseed(std::uint32_t seed); // 0067B044, sqrt table already initialized
+    // Camera effects use the same generator on their own state views.
+    using Mantissas = std::array<std::uint32_t, 65536>;
+    using PermutationTable = std::array<std::uint32_t, 1024>;
+    using GradientTable = std::array<std::array<float, 2>, 512>;
+    static void BuildNoise(std::uint32_t seed, const Mantissas& roots,
+                           PermutationTable& permutation, GradientTable& gradients);
     double Sample1D(float x) const; // 006795F8, floor cell, period 512
     const std::array<std::uint32_t, 65536>& SqrtMantissas() const { return sqrtMantissas_; }
     const std::array<std::uint32_t, 1024>& Permutation() const { return permutation_; }
@@ -205,7 +211,6 @@ public:
     const Matrix4x4& Identity4() const { return identity4_; }
     const Matrix4x4& Zero4() const { return zero4_; }
 private:
-    float ApproximateSqrt(float value) const;
     std::array<std::uint32_t, 65536> sqrtMantissas_;
     std::array<std::uint32_t, 1024> permutation_;
     std::array<std::array<float, 2>, 512> gradients_;

@@ -535,13 +535,19 @@ void GameGuiNodeList::ResetScroll() {
     {gui::WidgetGeometryExpression temporary;initializeExpression(temporary,4);ExpressionCleanup cleanup{temporary};copyExpression(r.spacing,temporary);}
     {gui::WidgetGeometryExpression temporary;initializeExpression(temporary,2);ExpressionCleanup cleanup{temporary};copyExpression(r.border,temporary);}
 }
+// Shared by the object wrapper and the Win32 widget dispatcher. The latter
+// owns only a draw record and has no GameGuiNodeList C++ object.
+void CalculateGameGuiNodeBounds(void* record, float y, float x) {
+    native_control_math::calculateBounds(static_cast<NativeGameGuiNodeListDrawRecord*>(record),
+        nullptr, word(y), word(x));
+}
 void GameGuiNodeList::ComputeBounds() {
-    auto& r=listRecord();const auto savedY=word(r.offsetY),savedX=word(r.offsetX);
+    auto& r=listRecord();const float savedY=r.offsetY,savedX=r.offsetX;
     r.baseY=0;r.baseX=0;r.offsetY=0;r.offsetX=0;
     storage_->self.Emit(record(),storage_->self.host.classes.coordinate,0,false);
     //Empty branch returns with both offsets zero and does not set1d0.
     if(r.node.children.count<=0)return;
-    native_control_math::calculateBounds(&r,nullptr,savedY,savedX);
+    CalculateGameGuiNodeBounds(&r,savedY,savedX);
     storage_->self.Emit(record(),storage_->self.host.classes.coordinate,0,false);
 }
 float GameGuiNodeList::Scroll(bool horizontal){auto& r=listRecord();if(!r.boundsCurrent)ComputeBounds();return horizontal?r.offsetX:r.offsetY;}

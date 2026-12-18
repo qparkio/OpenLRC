@@ -30,11 +30,7 @@ struct NativeCarPlayerRating { //004daae4 allocation0x1c
     std::uint32_t events, word14; //+10/+14, events bit2 is the004dabac cache flag
     union { std::uint32_t word18; float distanceTime; }; //+18,004dabac liveST0 result
 };
-struct NativeCarPlayerRoadRange { //registry+24 Tab, stride0x24
-    std::int32_t roadIndex;
-    float minimum, maximum;
-    std::uint32_t words0c[6];
-};
+using NativeCarPlayerRoadRange = NativeScoreRoadConnection;
 struct NativeCarPlayerPathRegistry;
 
 // Actual CarPlayer0xd0 constructed by004680bc. Its prefix is the same native
@@ -46,7 +42,7 @@ struct NativeGameCarPlayer {
     NativeScoreVehicle* vehicle; //+08
     std::uint32_t word0c;
     std::uint8_t resetRequested, scorePaused, preserved12[2];
-    struct NativeCarPlayerRoadRange* roadRange; //+14, borrowed registry record0x24
+    NativeCarPlayerRoadRange* roadRange; //+14, borrowed registry record0x24
     std::int32_t knockoutCount; //+18
     float resetElapsed, raceModeScore; //+1c/+20
     NativeScorePath* path; //+24
@@ -60,7 +56,7 @@ struct NativeGameCarPlayer {
     ScoreNativeTable<std::uint8_t> table48; //one checkpoint byte,00468874
     ScoreNativeTable<std::uint32_t> table58;
     std::int32_t rankingCounter; //+68
-    std::uint32_t word6c;
+    float checkpointTime;
     std::uint8_t recalculateRoadPosition, preserved71[3];
     float energyScoreCoefficient, energyTimeGrowth; //+74/+78
     ScoreMods* modifiers; //+7c
@@ -73,10 +69,10 @@ struct NativeGameCarPlayer {
     std::uint32_t worda4;
     NativeCarPlayerRating* rating; //+a8
     float speedLimit, fallSpeedTime; //+ac/+b0
-    std::uint32_t wordb4;
+    float belowLimitTime;
     float speedLimitDelta; //+b8
     std::int32_t speedLimitTries; //+bc
-    std::uint32_t wordc0;
+    float limitIncreaseTime;
     float progressc4;
     std::uint8_t flagc8, preservedc9[3];
     float recalcRoadPosRange; //+cc,0046a104

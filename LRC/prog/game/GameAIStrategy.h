@@ -21,16 +21,28 @@ struct NativeAIStateStack { //common0x20, constructors in00445044 etc
 };
 struct NativeAIBlockingState { NativeAIStateStack base; float maximumLateralVelocity; };
 struct NativeAIDriftState { NativeAIStateStack base; float minimumSpeedSquared; };
-struct NativeAINormalDriveState { NativeAIStateStack base; std::uint32_t words20[2]; float sportAccelerationDistance, turboUseInterval; };
-struct NativeAIAirAdjustState { NativeAIStateStack base; std::uint32_t word20; float minimumGroundRotationVelocity; };
+struct NativeAINormalDriveState {
+    NativeAIStateStack base;
+    std::uint8_t accelerating, padding[3];
+    float turboDelay, sportAccelerationDistance, turboUseInterval;
+};
+struct NativeAIAirAdjustState { NativeAIStateStack base; float elapsed; float minimumGroundRotationVelocity; };
 struct NativeAITurboAlignState { NativeAIStateStack base; std::uint32_t word20; float sideSpeed, lookupDistance; };
-struct NativeAITwoWheelState { NativeAIStateStack base; std::uint32_t words20[2]; };
-struct NativeAIDMRootState { NativeAIStateStack base; std::uint32_t word20; float maximumFarFromHumanTime; };
+struct NativeAITwoWheelState {
+    NativeAIStateStack base;
+    std::uint32_t side;
+    std::uint8_t reserved, padding[3];
+};
+struct NativeAIDMRootState { NativeAIStateStack base; float timeAway, maximumFarFromHumanTime; };
 struct NativeAIDMSeekState { NativeAIStateStack base; std::uint32_t words20[2]; float selectionRate; };
-struct NativeAIDMEvadeState { NativeAIStateStack base; float activeTime; std::uint32_t words24[2]; };
+struct NativeAIDMEvadeState {
+    NativeAIStateStack base;
+    float activeTime, remaining;
+    std::uint8_t jumping, padding[3];
+};
 struct NativeAIDMGatherState { NativeAIStateStack base; std::uint32_t word20; float neededDistance; };
 struct NativeAIDMAttackRootState { NativeAIStateStack base; float attackDistance; };
-struct NativeAIDMPushState { NativeAIStateStack base; float pushTime, releaseTime, accumulatedFallSpeed; std::uint32_t words2c[2]; };
+struct NativeAIDMPushState { NativeAIStateStack base; float pushTime, releaseTime, accumulatedFallSpeed, strength, elapsed; };
 struct NativeAIDMAdrAttackState { NativeAIStateStack base; float attackDistance, usageTimeout; std::uint32_t word28; };
 struct NativeAIDMAdrShockState { NativeAIStateStack base; float usageTimeout; };
 struct NativeAINoHurryState { NativeAIStateStack base; std::uint32_t word20; float bumpedResetWorldImpulse, minimumVelocityBeforeReset, resetInterval; };
@@ -75,6 +87,7 @@ void BuildAIPlayerStateStack(NativeAIPlayer*); //00452afc,all observed race-mode
 }
 static_assert(sizeof(NativeAIStateStackMethods) == 0x20);
 static_assert(sizeof(NativeAIStateStack) == 0x20);
+static_assert(sizeof(NativeAITwoWheelState) == 0x28 && sizeof(NativeAIDMEvadeState) == 0x2c);
 static_assert(sizeof(NativeAIBlockingState) == 0x24);
 static_assert(sizeof(NativeAINormalDriveState) == 0x30);
 static_assert(sizeof(NativeAIDMPushState) == 0x34);

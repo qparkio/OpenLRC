@@ -17,5 +17,6 @@ extern "C" void __fastcall ReplayOrdinaryActivate(NativeReplaySceneActivation*);
 extern "C" void __fastcall ReplayOrdinaryDeactivate(NativeReplaySceneActivation*);
 extern "C" std::uint8_t __fastcall ReplayOrdinaryKeyboard(NativeReplaySceneActivation*, void*,
     std::int32_t key, std::uint32_t down, events::EventRecord*);
-extern "C" void __fastcall EnableReplaySceneShortcuts(void*);
+void ResetReplayScene(NativeReplaySceneActivation&);
+void __fastcall StopGameReplayPlayback(std::uint8_t resume);
 }

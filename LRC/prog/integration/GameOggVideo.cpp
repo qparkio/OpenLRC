@@ -12,8 +12,6 @@
 namespace lrc::game {
 namespace {
 GameOggVideoServices* oggVideo;
-ScoreNativeTable<NativeOggVideo*>* videoPlayers;
-ScoreNativeTable<float>* videoWeights;
 #include "GameOggVideoKernels.inc"
 using Texture=dagor_native::dx9::Texture2DRecord;
 const dagor_native::dx9::CompleteTexture2DMethods& textureMethods(const Texture& texture) {
@@ -363,10 +361,10 @@ GameOggVideoServices::GameOggVideoServices(GameOggVideoState value,GameFoundatio
 GameOggVideoServices::~GameOggVideoServices() { Deactivate(); }
 void GameOggVideoServices::Activate() {
     if (oggVideo && oggVideo!=this) throw std::logic_error("The native Ogg video owner is already active");
-    oggVideo=this; videoPlayers=&state.players; videoWeights=&state.weights;
+    oggVideo=this;
 }
 void GameOggVideoServices::Deactivate() noexcept {
-    if (oggVideo==this) { oggVideo=nullptr; videoPlayers=nullptr; videoWeights=nullptr; }
+    if (oggVideo==this) oggVideo=nullptr;
 }
 GameOggVideoServices& GameOggVideoServices::Required() {
     if (!oggVideo) throw std::logic_error("The native Ogg video owner must be composed");
@@ -482,7 +480,34 @@ void DestroyGameOggVideo(NativeOggVideo* video,std::uint32_t flags) { //005826c8
     if (flags&1) services.foundation.ReleaseAnyMemory(video);
 }
 void __fastcall WaitVideoMicroseconds(std::int32_t budget) {
-    GameOggVideoServices::Required();
-    videoBudgetKernel(budget); //00583784 x87 weighted dispatch, no sleeping substitution
+    auto& state = GameOggVideoServices::Required().state;
+    auto& weights = state.weights;
+    auto& players = state.players;
+    const int count = players.count;
+    if (count <= 0) return;
+    if (count > weights.capacity) {
+        auto* heap = weights.allocator;
+        auto* data = heap->methods->reallocate(heap, weights.entries, count * sizeof(float));
+        if (!data) throw std::bad_alloc();
+        weights.entries = static_cast<float*>(data);
+        weights.capacity = heap->methods->blockSize(heap, data) / sizeof(float);
+    }
+    weights.count = count;
+    double pixels = 0;
+    for (int i = 0; i < count; ++i) {
+        const auto& player = *players.entries[i];
+        const int area = player.playing ? player.width * player.height : 0;
+        weights.entries[i] = float(area);
+        pixels += area;
+    }
+    if (pixels <= 0) return;
+    const float total = float(pixels);
+    // New players created during advance have no weight until the next frame.
+    for (int i = 0; i < count && i < players.count; ++i) {
+        if (weights.entries[i] <= 0) continue;
+        auto* player = players.entries[i];
+        const int share = int(double(weights.entries[i]) / total * budget);
+        player->methods->advance(player, share);
+    }
 }
 } //namespace lrc::game

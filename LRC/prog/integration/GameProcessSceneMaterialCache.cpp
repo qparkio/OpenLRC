@@ -224,6 +224,16 @@ GameProcessSceneMaterialCache& GameProcessSceneMaterialCache::Required() {
     if(!activeCache)throw std::logic_error("Native RSCN material cache is not active");
     activeCache->state_->RequireActive();return *activeCache;
 }
+NativeGameShaderMaterial* GameProcessSceneMaterialCache::LoadUncached(
+    sh::MaterialInput& input, sh::MaterialTextureResolver& resolver) {
+    auto& owner = *state_;
+    owner.RequireActive();
+    owner.RequireServices();
+    if (!owner.library.Loaded()) throw std::logic_error("Model material requires a loaded shader library");
+    TemporaryDescription description{owner.library.MaterialReader()};
+    if (!sh::LoadMaterialDescription(description.runtime, description.value, input, resolver)) return nullptr;
+    return owner.materials.Construct(description.value);
+}
 NativeGameShaderMaterial* GameProcessSceneMaterialCache::Load(sh::MaterialInput& input,
     sh::MaterialTextureResolver& resolver,std::uint32_t tag) { return state_->Load(input,resolver,tag); }
 std::int32_t GameProcessSceneMaterialCache::FindGroup(std::uint32_t tag,bool create) {

@@ -6,6 +6,7 @@
 #include "recovery/foundation_datablock.h"
 #include "recovery/foundation_global_names.h"
 #include "game/NativeNameString.h"
+#include "game/ScoreNativeStorage.h"
 #include "integration/GameState.h"
 #include "RaceConstants.h"
 #include <cstddef>
@@ -91,18 +92,16 @@ struct NamedSelection {
     NativeScoreAllocator* allocator;
     int selection;
 };
-struct Channels {
-    int capacity, count;
-    Action** entries;
-    NativeScoreAllocator* allocator;
-};
+using Channels = ScoreNativeTable<Action*>;
 struct ActorMethods {
     const int* (__thiscall* classId)(Actor*);
     const char* (__thiscall* className)(Actor*);
     void* matches;
     const char* (__thiscall* name)(Actor*);
     int (__thiscall* rename)(Actor*, const char*);
-    void* reserved[11];
+    void* beforeFactory[3];
+    Action* (__thiscall* createAction)(Actor*, const int*);
+    void* afterFactory[7];
     Vec3* (__thiscall* position)(Actor*, Vec3*);
     Quaternion* (__thiscall* orientation)(Actor*, Quaternion*);
     float (__thiscall* length)(Actor*);
@@ -121,13 +120,14 @@ struct Actor {
     CubicSegment segment;
 };
 struct ActionMethods {
-    void* destroy;
+    void (__thiscall* destroy)(Action*, unsigned);
     void (__thiscall* setStart)(Action*, float);
     void (__thiscall* setDuration)(Action*, float);
     const int* (__thiscall* classId)(Action*);
     void* unused[5];
     Access<Action>* (__thiscall* properties)(Action*);
     void (__thiscall* save)(Action*, DataBlock*);
+    void (__thiscall* load)(Action*, const DataBlock*);
 };
 struct Action {
     const ActionMethods* methods;
@@ -541,15 +541,6 @@ Point* __fastcall resolveTarget(Action* action) {
     if (!action->target) action->target = findTarget(action);
     return action->target;
 }
-// Drawing code also asks for these four coefficients as separate outputs.
-void __fastcall bezierCoefficients(const Vec3* a, const Vec3* b, const Vec3* c, const Vec3* d,
-                                    Vec3* cubic, Vec3* quadratic, Vec3* linear, Vec3* constant) {
-    const auto curve = CubicSegment::fromBezier(*a, *b, *c, *d);
-    *cubic = curve.cubic;
-    *quadratic = curve.quadratic;
-    *linear = curve.linear;
-    *constant = curve.constant;
-}
 int __fastcall beginMotion(Actor* actor, void*, Action* action) {
     if (!(action->duration >= 1e-10f)) return 1;
     Vec3 start, end;
@@ -586,7 +577,4 @@ int __fastcall finishMotion(Actor* actor, void*, const Action* action) {
     return 1;
 }
 } // namespace film
-// Unqualified names are required by the remaining inline assembly callers.
-using film::resolveTarget;
-using film::bezierCoefficients;
 } // namespace

@@ -1,19 +1,11 @@
-#include "GameAudioScene.h"
+#include "GamePauseFrame.h"
+#include "GameState.h"
 #include "game/GameSavedProfiles.h"
 #include <stdexcept>
 
 namespace lrc::game {
 namespace {
 GameAudioSceneServices* activeAudioScene = nullptr;
-void markAndReleaseSounds(ScoreNativeTable<NativeGameAudioHandle*>& sounds, std::uint32_t mask) {
-    const auto count = sounds.count;
-    auto* entries = sounds.entries;
-    for (std::int32_t index = 0; index < count; ++index)
-        if (auto* sound = entries[index]) sound->flags |= mask;
-    if (entries) sounds.allocator->methods->release(sounds.allocator, entries);
-    sounds.entries = nullptr;
-    sounds.count = sounds.capacity = 0;
-}
 void audioStopVerify(GameAudioSceneServices& owner, std::int32_t result,
     std::int32_t line, const char* expression) {
     if (!result) return;
@@ -41,31 +33,69 @@ GameAudioSceneServices& GameAudioSceneServices::Required() {
     if (!activeAudioScene) throw std::logic_error("Game audio scene is not composed");
     return *activeAudioScene;
 }
-void __fastcall StopGameAudio(std::uint8_t forceRadioRelease) {
+namespace {
+void setPauseMute(GameAudioSceneServices& owner, bool mute) {
+    auto* system = owner.mode.state.audioSystem;
+    if (!system) return;
+    NativeAudioChannelGroup* group;
+    audioStopVerify(owner, owner.imports.getMasterChannelGroup(system, &group), 0x123,
+        "fmod_sys->getMasterChannelGroup(&grp) == FMOD_OK");
+    audioStopVerify(owner, owner.imports.setChannelGroupVolume(group, mute ? 0.0f : 1.0f), 0x125,
+        "grp->setVolume(mute?0.0f:1.0f) == FMOD_OK");
+    NativeAudioEventCategory* category;
+    auto* events = owner.state.events;
+    audioStopVerify(owner, events->methods->getCategory(events, "master", &category), 0x128,
+        "fmod_eventsys->getCategory(\"master\", &cat) == FMOD_OK");
+    category->methods->setMute(category, mute);
+}
+bool skipLocalPause(GameAudioSceneServices& owner) {
+    if (!SavedProfileNetworkActive()) return false;
+    auto* mode = owner.mode.state.mode;
+    return mode->methods->current(mode) == 1;
+}
+void releaseFrame(NativePauseOverlay& overlay) {
+    if (!overlay.texture) return;
+    dagor_native::dx9::RecoveredTexture2DMethods().Release(overlay.texture);
+    overlay.texture = nullptr;
+}
+void captureFrame(GameAudioSceneServices& owner) {
+    namespace dx9 = dagor_native::dx9;
+    pause_frame::capture(owner.state.overlay, raceEditor.get<dx9::InitializingDriver*, 0x300c>(),
+        dx9::RecoveredTexture2DMethods(), raceCamera.get<dx9::AffineTransform, 0x0c>(),
+        raceWorldTransform.get<dx9::AffineTransform, 0xe8>(), [&] {
+            BeforeDrawGameRenderModules(owner.modules);
+            DrawGameRenderModulePass(owner.modules);
+        });
+}
+}
+
+void PauseGameScene() {
     auto& owner = GameAudioSceneServices::Required();
-    if (SavedProfileNetworkActive()) {
-        auto* mode = owner.mode.state.mode;
-        if (mode->methods->current(mode) == 1) return;
-    }
-    owner.state.channelState = 0;
-    markAndReleaseSounds(owner.state.firstSounds, 1);
-    markAndReleaseSounds(owner.state.secondSounds, 2);
-    if (auto* system = owner.mode.state.audioSystem) {
-        NativeAudioChannelGroup* group;
-        audioStopVerify(owner, owner.imports.getMasterChannelGroup(system, &group), 0x123,
-            "fmod_sys->getMasterChannelGroup(&grp) == FMOD_OK");
-        audioStopVerify(owner, owner.imports.setChannelGroupVolume(group, 1.0f), 0x125,
-            "grp->setVolume(mute?0.0f:1.0f) == FMOD_OK");
-        NativeAudioEventCategory* category;
-        auto* events = owner.state.events;
-        audioStopVerify(owner, events->methods->getCategory(events, "master", &category), 0x128,
-            "fmod_eventsys->getCategory(\"master\", &cat) == FMOD_OK");
-        category->methods->setMute(category, false);
-    }
-    if (forceRadioRelease && owner.state.radio) {
-        owner.state.radio->methods->release(owner.state.radio);
-        owner.state.radio = nullptr;
-    }
-    RemoveGameRenderModule(owner.modules, &owner.state.module);
+    if (skipLocalPause(owner)) return;
+    if (!owner.state.overlay.texture) captureFrame(owner);
+    owner.state.paused = 1;
+    pause_frame::suspend(owner.state, owner.modules);
+    setPauseMute(owner, true);
+}
+
+void RefreshGamePauseFrame() {
+    // Device reset can also run before the audio scene is composed.
+    if (!activeAudioScene) return;
+    auto& owner = *activeAudioScene;
+    pause_frame::refresh(owner.state, [&](NativePauseOverlay& overlay) {
+        releaseFrame(overlay);
+        captureFrame(owner);
+    });
+}
+
+void __fastcall StopGameAudio(std::uint8_t releaseTexture) {
+    auto& owner = GameAudioSceneServices::Required();
+    if (skipLocalPause(owner)) return;
+    owner.state.paused = 0;
+    pause_frame::resume(owner.state.updating, 1);
+    pause_frame::resume(owner.state.drawing, 2);
+    setPauseMute(owner, false);
+    if (releaseTexture) releaseFrame(owner.state.overlay);
+    RemoveGameRenderModule(owner.modules, &owner.state.overlay.module);
 }
 }

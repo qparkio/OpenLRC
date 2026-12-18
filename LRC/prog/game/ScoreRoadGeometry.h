@@ -73,6 +73,11 @@ struct NativeScoreRoadRegistry {
 };
 
 namespace lrc::game {
+float __fastcall RoadClosestParameter(const NativeScoreVector* point, const NativeScoreSpline* spline,
+    float lower, float upper, float step, NativeScoreVector* result);
+float __fastcall ClosestPointOnRoad(const NativeScoreVector* point, const NativeScoreSpline* spline,
+    NativeScoreVector* result);
+
 class ScoreRoadGeometry {
 public:
     explicit ScoreRoadGeometry(NativeScoreRoadRegistry& registry) noexcept : registry_(registry) {}

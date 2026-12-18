@@ -1,4 +1,5 @@
 #include "GameSkinnedMeshRuntime.h"
+#include "game/ScoreAffineTransform.h"
 #include "GameFoundationBridge.h"
 #include <cstring>
 #include <stdexcept>
@@ -28,12 +29,21 @@ template<class T> void Copy(ScoreNativeTable<T>& to,const ScoreNativeTable<T>& f
 void CopyInputRows(ScoreNativeTable<NativeGameShaderMeshDataEntry>& to,
     const ScoreNativeTable<NativeGameShaderMeshDataEntry>& from){
     Copy(to,from);
-    for(std::int32_t i=0;i<to.count;++i){AddActorReference(Ref(to.entries[i].material));AddActorReference(Ref(to.entries[i].source));}
+    for (int i = 0; i < to.count; ++i) {
+        const auto& row = to.entries[i];
+        if (row.material) AddActorReference(Ref(row.material));
+        if (row.source) AddActorReference(Ref(row.source));
+    }
 }
 void CopyGeometry(ScoreNativeTable<NativeGameShaderGeometry>& to,
     const ScoreNativeTable<NativeGameShaderGeometry>& from){
     Copy(to,from);
-    for(std::int32_t i=0;i<to.count;++i){auto& r=to.entries[i];AddActorReference(Ref(r.material));AddActorReference(Ref(r.element));AddActorReference(Ref(r.vertexData));}
+    for (int i = 0; i < to.count; ++i) {
+        const auto& row = to.entries[i];
+        if (row.element) AddActorReference(Ref(row.element));
+        if (row.material) AddActorReference(Ref(row.material));
+        if (row.vertexData) AddActorReference(Ref(row.vertexData));
+    }
 }
 void ReleaseInputContents(NativeSkinnedMeshData& p){
     for(std::int32_t i=0;i<p.palettes.count;++i){
@@ -62,7 +72,7 @@ void __fastcall DeleteInput(NativeSkinnedMeshData* p,void*,std::uint32_t flags){
     ReleaseInputContents(*p);
     if(flags&1u)GameFoundationBridge::Required().ReleaseAnyMemory(p);
 }
-NativeSkinnedMeshData* __fastcall CloneInput(NativeSkinnedMeshData* p,void*){return CloneGameSkinnedMeshData(*p);}
+
 [[noreturn]] void __fastcall UnsupportedAssetOperation(){
     throw resources::ResourceError("Skinned asset import/save requires its original authoring operation");
 }
@@ -71,7 +81,7 @@ void* __fastcall InputPalettes(NativeSkinnedMeshData* p,void*){return &p->palett
 void* __fastcall InputMesh(NativeSkinnedMeshData* p,void*){return &p->mesh;}
 std::uint32_t __fastcall InputFlags(NativeSkinnedMeshData* p,void*){return p->flags;}
 const std::uintptr_t inputMethods[]={
-    reinterpret_cast<std::uintptr_t>(&DeleteInput),reinterpret_cast<std::uintptr_t>(&CloneInput),
+    reinterpret_cast<std::uintptr_t>(&DeleteInput),reinterpret_cast<std::uintptr_t>(&CopySkinInput),
     reinterpret_cast<std::uintptr_t>(&UnsupportedAssetOperation),reinterpret_cast<std::uintptr_t>(&UnsupportedAssetOperation),
     reinterpret_cast<std::uintptr_t>(&UnsupportedAssetOperation),reinterpret_cast<std::uintptr_t>(&InputBones),
     reinterpret_cast<std::uintptr_t>(&InputPalettes),reinterpret_cast<std::uintptr_t>(&InputFlags),
@@ -80,8 +90,21 @@ void __fastcall DeleteMesh(NativeSkinnedShaderMesh* p,void*,std::uint32_t flags)
     ReleaseMeshContents(*p);
     if(flags&1u)GameFoundationBridge::Required().ReleaseAnyMemory(p);
 }
-NativeSkinnedShaderMesh* __fastcall CloneMesh(NativeSkinnedShaderMesh* p,void*){return CloneGameSkinnedShaderMesh(*p);}
-std::int32_t __fastcall RuntimeBuild(NativeSkinnedShaderMesh* p,void*,
+}
+
+// Keep the caller's full method table. The scene loader and the stand-alone
+// runtime share the same records, but expose different optional operations.
+NativeSkinnedMeshData* __fastcall CopySkinInput(NativeSkinnedMeshData* source, void*) {
+    auto* copy = CloneGameSkinnedMeshData(*source);
+    copy->methods = source->methods;
+    return copy;
+}
+NativeSkinnedShaderMesh* __fastcall CopySkinGeometry(NativeSkinnedShaderMesh* source, void*) {
+    auto* copy = CloneGameSkinnedShaderMesh(*source);
+    copy->methods = source->methods;
+    return copy;
+}
+std::int32_t __fastcall BuildSkinGeometry(NativeSkinnedShaderMesh* p, void*,
     const NativeSkinnedMeshData* source,NativeGameMeshVertexFactory* factory){
     //00898DF0 builds into this existing0x48 owner and returns EAX=1, RET8.
     //The allocation convenience entry below uses this same virtual method.
@@ -116,10 +139,11 @@ std::int32_t __fastcall RuntimeBuild(NativeSkinnedShaderMesh* p,void*,
     BuildGameShaderMeshWithFactory(&p->mesh,nullptr,&source->mesh,nullptr,nullptr,factory,nullptr);
     return 1;
 }
+namespace {
 void __fastcall DrawFirst(NativeSkinnedShaderMesh* p,void*){SubmitFirstGameSkinnedShaderMesh(*p);}
 void __fastcall DrawSecond(NativeSkinnedShaderMesh* p,void*){SubmitSecondGameSkinnedShaderMesh(*p);}
-const std::uintptr_t meshMethods[]={reinterpret_cast<std::uintptr_t>(&DeleteMesh),reinterpret_cast<std::uintptr_t>(&CloneMesh),
-    reinterpret_cast<std::uintptr_t>(&RuntimeBuild),reinterpret_cast<std::uintptr_t>(&DrawFirst),reinterpret_cast<std::uintptr_t>(&DrawSecond),
+const std::uintptr_t meshMethods[]={reinterpret_cast<std::uintptr_t>(&DeleteMesh),reinterpret_cast<std::uintptr_t>(&CopySkinGeometry),
+    reinterpret_cast<std::uintptr_t>(&BuildSkinGeometry),reinterpret_cast<std::uintptr_t>(&DrawFirst),reinterpret_cast<std::uintptr_t>(&DrawSecond),
     reinterpret_cast<std::uintptr_t>(&PrepareGameSkinnedShaderMesh)};
 void BindPalettes(NativeSkinnedShaderMesh& mesh){
     //008993CE: native ShaderMaterial+78 borrows the actual Tab<float4>, and
@@ -159,7 +183,7 @@ NativeSkinnedShaderMesh* BuildGameSkinnedShaderMesh(const NativeSkinnedMeshData&
     p->bones.initialize(arrays);p->palettes.initialize(arrays);
     p->mesh.first.initialize(arrays);p->mesh.second.initialize(arrays);
     try{
-        RuntimeBuild(p,nullptr,&source,factory);
+        BuildSkinGeometry(p,nullptr,&source,factory);
         return p;
     }catch(...){DestroyGameSkinnedShaderMesh(p);throw;}
 }
@@ -179,9 +203,19 @@ void DestroyGameSkinnedShaderMesh(NativeSkinnedShaderMesh* p){
     ReleaseMeshContents(*p);
     GameFoundationBridge::Required().ReleaseAnyMemory(p);
 }
-__declspec(naked) void __fastcall PrepareGameSkinnedShaderMesh(NativeSkinnedShaderMesh*,void*,NativeActorSceneInstance*){
-    __asm {
-#include "GameSkinnedMeshPoseNative.inc"
+void __fastcall PrepareGameSkinnedShaderMesh(NativeSkinnedShaderMesh* mesh, void*, NativeActorSceneInstance* instance) {
+    for (int i = 0; i < mesh->bones.count; ++i) {
+        auto& bone = mesh->bones.entries[i];
+        const auto* local = instance->methods->localMatrix(instance, bone.transformId);
+        bone.posed = ComposeLocalTransform(*local, bone.bind);
+    }
+    for (int i = 0; i < mesh->palettes.count; ++i) {
+        auto& palette = mesh->palettes.entries[i];
+        for (int j = 0; j < palette.bones.count; ++j) {
+            const auto* m = mesh->bones.entries[palette.bones.entries[j]].posed.columns;
+            for (int row = 0; row < 3; ++row)
+                palette.parameters.entries[3 * j + row] = {m[row], m[3 + row], m[6 + row], m[9 + row]};
+        }
     }
 }
 void SubmitFirstGameSkinnedShaderMesh(NativeSkinnedShaderMesh& p){BindPalettes(p);SubmitFirstGameShaderMesh(&p.mesh);}

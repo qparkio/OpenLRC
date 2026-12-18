@@ -46,6 +46,20 @@ struct NativePhysicalSceneStorage {
     std::uint8_t flag315cc,initialized,flag315ce,flag315cf; //+16c..16f,1/0/0/0
     void* sceneContext; //+170,009315d0,same canonical physical/runtime cell
     void* field174; //+174,activation release+0c interface remains unclassified
+
+    template<class ReleaseName>
+    void releaseOwnedData(ReleaseName releaseName) {
+        for (auto index = sizeof(vehicleClasses) / sizeof(vehicleClasses[0]); index > 0; --index) {
+            auto& id = vehicleClasses[index - 1];
+            if (id != -1) releaseName(id);
+            id = -1;
+        }
+        for (auto* table : {&secondOwnedTable, &firstOwnedTable}) {
+            if (table->entries) table->allocator->methods->release(table->allocator, table->entries);
+            table->entries = nullptr;
+            table->count = table->capacity = 0;
+        }
+    }
 };
 
 //004a9cc8 fills all eighty float cells of the real devices configuration.

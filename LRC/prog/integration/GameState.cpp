@@ -11,7 +11,6 @@ std::uint32_t raceSoundFlags[5] = {1, 1, 1, 1, 1};
 std::uint32_t raceSoundCreationMode = 64;
 float raceSoundScale = 1.0f;
 float raceMaxDistance = 3.402823466e+38f;
-std::uint8_t raceSoundActive = 1;
 const char* raceVinylDirectory = "resources/Vinyls";
 const char* raceVinylConfig = "resources/Vinyls/Vinyls.blk";
 const char* raceScoreTablePath = "resources/game/score_levels.tab";
@@ -141,8 +140,6 @@ void* raceWinEnterCriticalSection = reinterpret_cast<void*>(&::EnterCriticalSect
 void* raceWinLeaveCriticalSection = reinterpret_cast<void*>(&::LeaveCriticalSection);
 void* raceWinVirtualAlloc = reinterpret_cast<void*>(&::VirtualAlloc);
 void* raceWinVirtualFree = reinterpret_cast<void*>(&::VirtualFree);
-void* raceFmodgetMasterChannelGroup = nullptr;
-void* raceFmodsetVolume = nullptr;
 void* raceFmodPlaySound = nullptr;
 void* raceFmodSetPriority = nullptr;
 void* raceFmodSetChannelVolume = nullptr;
@@ -152,16 +149,11 @@ bool lrc::game::BindRaceAudio() noexcept {
     // Keep the module loaded for the lifetime of the FMOD dispatch entries.
     static HMODULE audio = LoadLibraryA("fmodex.dll");
     if (!audio) return false;
-    raceFmodgetMasterChannelGroup = reinterpret_cast<void*>(GetProcAddress(audio,
-        "?getMasterChannelGroup@System@FMOD@@QAG?AW4FMOD_RESULT@@PAPAVChannelGroup@2@@Z"));
-    raceFmodsetVolume = reinterpret_cast<void*>(GetProcAddress(audio,
-        "?setVolume@ChannelGroup@FMOD@@QAG?AW4FMOD_RESULT@@M@Z"));
     raceFmodPlaySound = reinterpret_cast<void*>(GetProcAddress(audio,
         "?playSound@System@FMOD@@QAG?AW4FMOD_RESULT@@W4FMOD_CHANNELINDEX@@PAVSound@2@_NPAPAVChannel@2@@Z"));
     raceFmodSetPriority = reinterpret_cast<void*>(GetProcAddress(audio,
         "?setPriority@Channel@FMOD@@QAG?AW4FMOD_RESULT@@H@Z"));
     raceFmodSetChannelVolume = reinterpret_cast<void*>(GetProcAddress(audio,
         "?setVolume@Channel@FMOD@@QAG?AW4FMOD_RESULT@@M@Z"));
-    return raceFmodgetMasterChannelGroup && raceFmodsetVolume &&
-           raceFmodPlaySound && raceFmodSetPriority && raceFmodSetChannelVolume;
+    return raceFmodPlaySound && raceFmodSetPriority && raceFmodSetChannelVolume;
 }

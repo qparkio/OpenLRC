@@ -1,3 +1,4 @@
+#include "GameRaceTraffic.h"
 #include "GameDynamicActors.h"
 #include "GameShopLua.h"
 #include "game/GameModeRoutines.h"
@@ -115,7 +116,7 @@ void ModeOwnerCall00407158() { lrc::game::ClearCheckpointActors(); }
 void ModeOwnerCall00510d50() { StopGameRaceReplayRecording(); }
 void ModeOwnerCall0050af98() { ClearGameRaceReplayStorage(); }
 void ModeOwnerCall005c05c4() { GameProcessScreenLog::ClearActive(); }
-void ModeOwnerCall00405af4() { __asm call lrcFn_00405af4 }
+void ModeOwnerCall00405af4() { traffic::clearActors(); }
 void ModeOwnerCall0049d574() {ReleaseGameRacePhysicalScene();}
 
 }

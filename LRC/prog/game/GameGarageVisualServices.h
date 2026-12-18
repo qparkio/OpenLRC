@@ -249,6 +249,7 @@ public:
     void Activate();
     void Deactivate() noexcept;
     static GameGarageVisualServices& Required();
+    void ApplyTrafficReflection(NativeGarageVisualResource&);
     void ApplyPaint(NativeScoreCar&, std::int32_t part, std::int32_t group, std::int32_t color); // 004f8c94
     void Tint(NativeGaragePaintableTexture&, const NativeScoreString&, std::uint32_t); // 0041f99c
     void Upload(NativeGaragePaintableTexture&); // 0041f8c4
@@ -260,7 +261,7 @@ public:
     void UnloadVinylTextures(NativeGarageVinylRegistry&); //00439cac
     void ReleaseProjectedVinylTextures(); //host teardown of0045f99c process-lifetime acquisitions
     NativeGarageSceneResource* SelectLod(NativeGarageVisualResource&, float); // 0068c7d4
-    NativeGarageSceneNode* FindNode(NativeGarageSceneResource&, std::int32_t); // 0068ae48
+    static NativeGarageSceneNode* FindNode(NativeGarageSceneResource&, std::int32_t); // 0068ae48
     void CollectNodes(NativeGarageSceneResource&, ScoreNativeTable<NativeGarageSceneNode*>&,
         ScoreNativeTable<std::int32_t>&, bool filtered); // 0068aedc
     void AddReference(NativeGarageSceneResource&); // 006880ec
@@ -271,6 +272,7 @@ public:
     NativeGarageVisualState state;
 
 private:
+    void SetNodeColor(NativeGarageVisualResource&, int nodeId, int parameter, const NativeGarageColor4&);
     void PaintResource(NativeGarageVisualResource&, const NativeScoreString&, const NativeGaragePaintPreset&); // 0049a748
     bool LoadVinylRegistry(NativeGarageVinylRegistry*); // 0043ab90
     void EnumerateVinyls(NativeGarageVinylRegistry&, const NativeGarageVinylDefinition (&defaults)[5]); // 00439d98

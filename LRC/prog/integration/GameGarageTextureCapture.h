@@ -104,6 +104,7 @@ void BeginGameRenderModuleTick(NativeGameRenderModules&); //00696d9c
 void ActGameRenderModules(NativeGameRenderModules&); //00696de0,flags&1/virtual+14
 void PrepareGameRenderModules(NativeGameRenderModules&,std::int32_t milliseconds); //00696b84
 void DrawGameRenderModules(NativeGameRenderModules&); //00696e24
+void VisitGameRenderModules(NativeGameRenderModules&, bool before);
 void BeforeDrawGameRenderModules(NativeGameRenderModules&); //00696ca4
 void DrawGameRenderModulePass(NativeGameRenderModules&); //00696d20
 static_assert(offsetof(NativeGameRenderModule, mask) == 0x0c);

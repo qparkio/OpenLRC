@@ -7,6 +7,10 @@ namespace lrc::game {
 struct NativeGameShaderScene;
 struct NativeSceneFlareTextureMap;
 struct NativeGameApplicationWorldIdentity;
+std::uint32_t __fastcall baseExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t,
+    std::uint32_t, foundation::ByteInput*, const NativeSceneFlareTextureMap*);
+std::uint32_t __fastcall derivedExtraBlock(NativeGameApplicationWorldIdentity*, void*, std::int32_t,
+    std::uint32_t, foundation::ByteInput*, const NativeSceneFlareTextureMap*);
 struct NativeGameApplicationWorldMethods {
     std::uint32_t (__thiscall* floatingPointTarget)(NativeGameApplicationWorldIdentity*); //+00,base7ef7e8/derived4354e0
     std::uint32_t (__thiscall* targetMode)(NativeGameApplicationWorldIdentity*); //+04,base806bbc/derived435500

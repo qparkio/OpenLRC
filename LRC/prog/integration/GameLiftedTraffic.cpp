@@ -1,6 +1,7 @@
 #include "GameLiftedTraffic.h"
 #include "GameState.h"
-#include "game/GameVehicleObjectSounds.h"
+#include "GameRaceHorn.h"
+#include "GameRaceTraffic.h"
 #include "game/GameVehiclePhysicalMethods.h"
 #include "lifted/Lifted_race.h"
 #include "../../../GameTraffic/TrafficHornHostApi.h"
@@ -11,25 +12,11 @@
 
 namespace lrc::game {
 namespace {
-struct TrafficCarHandle {
-    void** methods;
-    std::uint32_t field04;
-    NativePhysicalVehicleStorage* vehicle;
-};
-
-struct TrafficHostCars {
-    std::uint8_t prefix[0x24];
-    ScoreNativeTable<TrafficCarHandle*> cars;
-};
-
-static_assert(offsetof(TrafficCarHandle, vehicle) == 8);
-static_assert(offsetof(TrafficHostCars, cars) == 0x24);
-
 std::atomic<DWORD> trafficHornThread{};
 
 NativePhysicalVehicleStorage* FindTrafficCar(void* handle) noexcept {
     if (!handle || GetCurrentThreadId() != trafficHornThread.load()) return nullptr;
-    const auto* host = raceProcess.get<TrafficHostCars*, 0x1c>();
+    const auto* host = traffic::current();
     if (!host) return nullptr;
     const auto& cars = host->cars;
     if (!cars.entries || cars.count <= 0 || cars.count > cars.capacity) return nullptr;
@@ -64,9 +51,8 @@ extern "C" std::int32_t __cdecl LrcSetTrafficHornV1(void* handle, std::int32_t s
     if (state != 0 && state != 1) return 0;
     auto* car = FindTrafficCar(handle);
     if (!car || !car->sounds.horn) return 0;
-    using HornAction = void (__thiscall*)(NativePhysicalVehicleStorage*);
     if (state == 0) {
-        reinterpret_cast<HornAction>(&lrcFn_00492e38)(car);
+        stopRaceHorn(car);
         return 1;
     }
 
@@ -77,7 +63,7 @@ extern "C" std::int32_t __cdecl LrcSetTrafficHornV1(void* handle, std::int32_t s
         ModifierVehiclePosition(reinterpret_cast<NativeScoreVehicle*>(car), &position) != &position ||
         !Finite(position)) return 0;
 
-    reinterpret_cast<HornAction>(&lrcFn_00492e84)(car);
+    startRaceHorn(car);
     auto* horn = car->sounds.horn;
     if (!IsVehicleObjectSoundPlaying(horn)) return 0;
     SetVehicleObjectSoundPosition(horn, nullptr, &position);
@@ -89,19 +75,17 @@ static_assert(std::is_same_v<decltype(&LrcSetTrafficHornV1), lrc::traffic::SetHo
 
 void GameNativeMinimapTraffic::WriteVehicleTransforms(
     ScoreNativeTable<NativeMinimapTrafficRecord>& output) {
-    // Native ECX=Tab, no stack arguments. Reads the real traffic host0093015C,
-    // includes only visible cars with their native+0C marker flag enabled;
-    // their native+10 is the packed draw color, not an opponent selector.
-    reinterpret_cast<void (__fastcall*)(ScoreNativeTable<NativeMinimapTrafficRecord>*)>(
-        &lrcFn_00405d48)(&output);
+    traffic::writeMap(output);
 }
 void GameNativeAITraffic::QueryBoxes(const NativeScoreVector& position, float radius,
     ScoreNativeTable<NativeAITrafficBox>& output) {
     static_assert(sizeof(NativeAITrafficBox) == 0x54);
-    // Native ECX=position, EDX=Tab, stack float radius, RET4. The original
-    // producer preserves its distance test and the physical car BBox/velocity.
-    reinterpret_cast<void (__fastcall*)(const NativeScoreVector*,
-        ScoreNativeTable<NativeAITrafficBox>*, float)>(&lrcFn_00405b30)(
-            &position, &output, radius);
+    traffic::queryBoxes(position, radius, output);
 }
+}
+
+// Register ABI used by the remaining native path planners.
+void __fastcall queryRaceTraffic(const NativeScoreVector* position,
+        ScoreNativeTable<NativeAITrafficBox>* output, float radius) {
+    lrc::game::traffic::queryBoxes(*position, radius, *output);
 }

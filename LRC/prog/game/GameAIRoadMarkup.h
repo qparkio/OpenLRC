@@ -26,6 +26,8 @@ struct NativeAIJumpMarkupCache { //00930f58,0045ca2c
 namespace lrc::game {
 void BuildAIRoadMarkup(); //0045b26c,source producer
 void LoadAIJumpMarkup(lrc::foundation::IniReader&); //0045d088→0045ca4c
+void __fastcall DrawRoadSections(const NativeAIRoadMarkupCache*);
+void __fastcall DrawJumpSections(const NativeAIJumpMarkupCache*);
 void DrawAIRoadMarkup(); //0045bf38
 void DrawAIJumpMarkup(); //0045c310
 void InitializeAIBehaviorRoadCaches(); //0045c824

@@ -1,0 +1,74 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+LANGUAGE LANG_RUSSIAN, SUBLANG_DEFAULT
+
+IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 308, 250
+STYLE DS_SETFONT | DS_CENTER | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "OpenLRC — Настройки игры"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "", IDC_TAB_MAIN, "SysTabControl32", WS_TABSTOP | WS_CLIPSIBLINGS, 10, 10, 288, 202, WS_EX_CONTROLPARENT
+    LTEXT "OpenLRC  v2.2  /  Direct3D 9", IDC_STATIC, 11, 225, 133, 12
+    DEFPUSHBUTTON "Играть", IDOK, 149, 220, 72, 20
+    PUSHBUTTON "Отмена", IDCANCEL, 226, 220, 72, 20
+END
+
+IDD_VIDEO_DIALOG DIALOGEX 0, 0, 280, 178
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD | WS_CLIPSIBLINGS
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Разрешение экрана", IDC_STATIC, 11, 13, 121, 11
+    COMBOBOX IDC_COMBO_RESOLUTION, 137, 10, 131, 117, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "Анизотропная фильтрация", IDC_STATIC, 11, 36, 124, 11
+    COMBOBOX IDC_COMBO_ANISOTROPY, 137, 33, 131, 101, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX "Оконный режим", IDC_CHECK_WINDOWED, 11, 57, 123, 12
+    AUTOCHECKBOX "Освещение HDR", IDC_CHECK_HDR, 137, 57, 131, 12
+    CONTROL "", IDC_STATIC, "Static", SS_ETCHEDHORZ, 11, 77, 257, 1
+    LTEXT "Качество текстур", IDC_STATIC, 11, 88, 123, 11
+    CONTROL "", IDC_SLIDER_TEXTURE, "msctls_trackbar32", TBS_AUTOTICKS | WS_TABSTOP, 135, 85, 135, 18
+    LTEXT "Текстуры машин", IDC_STATIC, 11, 109, 123, 11
+    CONTROL "", IDC_SLIDER_CAR_TEXTURE, "msctls_trackbar32", TBS_AUTOTICKS | WS_TABSTOP, 135, 106, 135, 18
+    LTEXT "Детализация машин", IDC_STATIC, 11, 130, 123, 11
+    CONTROL "", IDC_SLIDER_CAR_DETAIL, "msctls_trackbar32", TBS_AUTOTICKS | WS_TABSTOP, 135, 127, 135, 18
+    PUSHBUTTON "Автонастройка графики", IDC_BTN_AUTODETECT, 137, 151, 131, 18
+END
+
+IDD_SOUND_DIALOG DIALOGEX 0, 0, 280, 178
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD | WS_CLIPSIBLINGS
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 9, "Segoe UI"
+BEGIN
+    AUTOCHECKBOX "Включить звук", IDC_CHECK_SOUND_ENABLE, 11, 12, 118, 12
+    AUTOCHECKBOX "Стерео", IDC_CHECK_STEREO, 137, 12, 131, 12
+    CONTROL "", IDC_STATIC, "Static", SS_ETCHEDHORZ, 11, 32, 257, 1
+    LTEXT "Звуковая система", IDC_STATIC, 11, 46, 120, 11
+    COMBOBOX IDC_COMBO_SOUND_DRIVER, 137, 43, 131, 65, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Частота, Гц", IDC_STATIC, 11, 69, 120, 11
+    COMBOBOX IDC_COMBO_RATE, 137, 66, 131, 90, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Разрядность, бит", IDC_STATIC, 11, 92, 120, 11
+    COMBOBOX IDC_COMBO_BITS, 137, 89, 131, 65, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT "Число каналов", IDC_STATIC, 11, 115, 120, 11
+    COMBOBOX IDC_COMBO_CHANNELS, 137, 112, 131, 105, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX "Аппаратное ускорение", IDC_CHECK_HARDWARE, 11, 148, 123, 12
+    AUTOCHECKBOX "Эффекты EAX", IDC_CHECK_EAX, 137, 148, 131, 12
+END
+
+STRINGTABLE
+BEGIN
+    IDS_AUTOMATIC          "Автоматически"
+    IDS_VIDEO_TAB          "Видео"
+    IDS_SOUND_TAB          "Звук"
+    IDC_COMBO_RESOLUTION   "Ширина и высота изображения в пикселях."
+    IDC_COMBO_ANISOTROPY   "Повышает чёткость текстур, видимых под углом."
+    IDC_SLIDER_TEXTURE     "Слева направо — низкое, среднее и высокое качество."
+    IDC_SLIDER_CAR_TEXTURE "Слева — низкое качество, справа — обычное."
+    IDC_SLIDER_CAR_DETAIL  "Переместите ползунок вправо для более детальных моделей."
+    IDC_BTN_AUTODETECT     "Подобрать настройки по возможностям видеокарты."
+    IDC_CHECK_SOUND_ENABLE "Включить или отключить звук в игре."
+    IDC_CHECK_HARDWARE     "Использовать аппаратную обработку звука."
+    IDC_COMBO_CHANNELS     "Максимальное число одновременно воспроизводимых звуков."
+END

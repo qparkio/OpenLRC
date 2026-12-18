@@ -14,12 +14,14 @@ struct NativeVehicleEffectEntityMethods {
         NativeVehicleEffectClassId*); //+0c,00739864
     std::uint8_t (__thiscall* isClass)(NativeVehicleEffectEntity*, std::uint32_t,
         std::uint32_t); //+10
-    std::uintptr_t unknown14[2];
+    NativeScoreString* (__thiscall* typeName)(NativeVehicleEffectEntity*, NativeScoreString*);
+    std::uintptr_t unknown18;
     std::uint8_t (__thiscall* load)(NativeVehicleEffectEntity*, NativeScoreFile*); //+1c
     std::uintptr_t unknown20[2];
     NativeVehicleEffectManager* (__thiscall* manager)(NativeVehicleEffectEntity*); //+28
     void (__thiscall* setManager)(NativeVehicleEffectEntity*, NativeVehicleEffectManager*); //+2c
-    std::uintptr_t unknown30[5];
+    std::uintptr_t unknown30[4];
+    NativeScoreString* (__thiscall* copyTexture)(NativeVehicleEffectEntity*, NativeScoreString*);
     void (__thiscall* setTexture)(NativeVehicleEffectEntity*, const NativeScoreString*); //+44
     std::uintptr_t unknown48;
     std::uint32_t (__thiscall* initialize)(NativeVehicleEffectEntity*); //+4c
@@ -28,9 +30,8 @@ struct NativeVehicleEffectEntityMethods {
     void (__thiscall* parametersChanged)(NativeVehicleEffectEntity*,
         lrc::game::NativeVehicleEffectPropertyBlockData*); //+54 RET4
     void (__thiscall* command)(NativeVehicleEffectEntity*,std::uint32_t,void*); //+58 RET8
-    std::uint32_t (__thiscall* query)(NativeVehicleEffectEntity*,std::uint32_t); //+5c RET4
-    void (__thiscall* unused60)(NativeVehicleEffectEntity*,std::uint32_t,
-        std::uint32_t,std::uint32_t); //+60 RET0c
+    std::uint8_t (__thiscall* applyTransform)(NativeVehicleEffectEntity*, const NativeScoreTransform*);
+    std::uint8_t (__thiscall* applyTranslation)(NativeVehicleEffectEntity*, float, float, float);
 };
 struct NativeVehicleEffectEntity { const NativeVehicleEffectEntityMethods* methods; };
 struct NativeVehicleEffectPrototype;
@@ -103,3 +104,6 @@ static_assert(sizeof(NativeVehicleEffectWorldRecord) == 0x13c);
 static_assert(offsetof(NativeVehicleEffectWorldRecord, transform) == 0x10c);
 static_assert(sizeof(NativeVehicleEffectManager) == 8);
 static_assert(offsetof(NativeVehicleEffectManagerMethods, add) == 0x24);
+
+static_assert(offsetof(NativeVehicleEffectEntityMethods, copyTexture) == 0x40);
+static_assert(offsetof(NativeVehicleEffectEntityMethods, applyTranslation) == 0x60);

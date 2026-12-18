@@ -96,7 +96,7 @@ void ReleaseGameMenuVisualResources() {
 void OpenGameMenuVisual(const char* filename,void (*initializer)()) { //005181e8, ECX/EDX
     auto& state=GameMenuVisualLifetimeServices::Required().state;
     state.audioEnabled=raceGameAudio.get<std::uint32_t>()==0;
-    if(state.audioEnabled) {__asm call lrcFn_004146d4}
+    if(state.audioEnabled) PauseGameScene();
     appendFile("scripts/luasys/gui.lua");
     appendFile(filename);
     state.returnScene=GameCurrentScene();

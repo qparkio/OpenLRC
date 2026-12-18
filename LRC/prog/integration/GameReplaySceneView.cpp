@@ -11,6 +11,7 @@
 #include "game/GameRendererRoutines.h"
 #include "gui/GameGuiTextureQuad.h"
 #include "lifted/Lifted_race.h"
+#include "GameTrackCameraSelection.h"
 
 #include <cfloat>
 #include <cmath>
@@ -64,19 +65,15 @@ bool ReadSmartReplayCatalogCamera(const NativeReplaySceneActivation& scene,
     if (!catalog || !player)
         throw std::logic_error("Smart replay requires the recorded camera player and track catalog");
 
-    using BindPlayer = void (__thiscall*)(NativeNewGamePreviewObject*, NativeScoreVehicleController*);
-    using SampleCatalog = std::uint8_t (__thiscall*)(NativeNewGamePreviewObject*,
-        NativeNewGamePreviewPosition*, float, const NativeScoreVector*, NativeScoreVector*, float*, float*);
-    using WriteCatalogTransform = void (__fastcall*)(const NativeScoreVector*, const float*, NativeScoreTransform*);
     NativeScoreVector reference;
     ReplayVehicleRoadPosition(&reference, player, static_cast<std::int32_t>(player->replayParameter));
-    reinterpret_cast<BindPlayer>(&lrcFn_006f1620)(catalog, &player->controller);
+    track_catalog::bindTrackCameraPlayer(catalog, nullptr, &player->controller);
     NativeScoreVector eye;
     float rotation[4], perspective;
-    if (!reinterpret_cast<SampleCatalog>(&lrcFn_006f0b2c)(
-            catalog, position, 0.0f, &reference, &eye, rotation, &perspective))
+    if (!track_catalog::sampleCatalogCamera(
+            catalog, nullptr, position, 0.0f, &reference, &eye, rotation, &perspective))
         return false;
-    reinterpret_cast<WriteCatalogTransform>(&lrcFn_006f0ff8)(&eye, rotation, output);
+    track_catalog::catalogTransform(&eye, rotation, output);
     racePerspectiveScale = perspective;
     raceProjection.get<float, 0x4>() = std::atan(1.0f / perspective);
     return true;
@@ -103,8 +100,7 @@ bool ReadSmartReplayCamera(const NativeReplaySceneActivation& scene,
 }
 
 void DrawReplayPlayerNames() {
-    using DrawPlayerNames = void (__fastcall*)(std::uint32_t);
-    reinterpret_cast<DrawPlayerNames>(&lrcFn_0049130c)(1);
+    DrawRaceDriverLabels(true);
 }
 
 void DrawEmptyReplay() {

@@ -4,6 +4,7 @@
 // paired with that registry while other users still enter it from assembly.
 #include "RaceCutscene.h"
 #include "RaceObjects.h"
+#include "integration/GameFoundationBridge.h"
 
 namespace {
 namespace film {
@@ -120,7 +121,27 @@ struct ActorList {
 Actor* __fastcall actorAt(const ActorList* list, void*, int index) {
     return index >= 0 && index < list->count ? list->entries[index] : nullptr;
 }
+const int* __fastcall listedActionClass(const void*, void*, int index) {
+    if (index != 0) {
+        auto& diagnostics = lrc::game::GameFoundationBridge::Required().Diagnostics();
+        diagnostics.SetContext(raceText_prog_engine_CutScenes_CutScenes_cpp, 0x5a1);
+        diagnostics.FatalWithShutdown(raceText_req_class_number_d_while_action_num_d, index, 1);
+        return nullptr;
+    }
+    return &raceEditor.get<int, 0x6350>();
+}
+Actor* __fastcall findSceneActor(const char* name) {
+    auto& list = raceEditor.get<ActorList*, 0x638c>();
+    if (!list) {
+        auto& diagnostics = lrc::game::GameFoundationBridge::Required().Diagnostics();
+        diagnostics.SetContext(raceText_prog_engine_CutScenes_CutSceneActorList_cpp, 69);
+        diagnostics.FatalWithShutdown(raceText_no_actor_list);
+        if (!list) return nullptr;
+    }
+    using Find = int (__thiscall*)(ActorList*, const char*);
+    // Name lookup can replace the active registry.
+    const int index = reinterpret_cast<Find>(list->methods[7])(list, name);
+    return list ? actorAt(list, nullptr, index) : nullptr;
+}
 } // namespace film
-using film::initializeAction;
-using film::actorAt;
 } // namespace

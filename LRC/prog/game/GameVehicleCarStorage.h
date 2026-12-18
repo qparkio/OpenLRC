@@ -96,7 +96,7 @@ struct NativePhysicalCarStorage {
     std::uint32_t fields934[3];
     std::uint8_t field940, field941;
     std::uint8_t unknown942[2];
-    NativeScoreString driverResourceName; //+944
+    NativeScoreString cameraConfig; //+944
     std::uint32_t driverFields954[6];
     std::int32_t gestureAnimation, crashAnimation, accelerateAnimation;
     std::uint8_t driverFlags[3];
@@ -169,7 +169,7 @@ static_assert(offsetof(NativePhysicalSteeringConfiguration, secondKeySamples) ==
 static_assert(offsetof(NativePhysicalCarStorage, resetBlock) == 0x80c);
 static_assert(offsetof(NativePhysicalCarStorage, scratchValues) == 0x900);
 static_assert(offsetof(NativePhysicalCarStorage, driftEnabled) == 0x910);
-static_assert(offsetof(NativePhysicalCarStorage, driverResourceName) == 0x944);
+static_assert(offsetof(NativePhysicalCarStorage, cameraConfig) == 0x944);
 static_assert(offsetof(NativePhysicalCarStorage, minimum9c4) == 0x9c4);
 static_assert(offsetof(NativePhysicalCarStorage, driverTransform) == 0x9d4);
 static_assert(offsetof(NativePhysicalCarStorage, transform9dc) == 0x9dc);

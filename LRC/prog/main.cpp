@@ -161,6 +161,7 @@
 #include "integration/GameLazyConfiguration.h"
 #include "game/GameVehicleEffectServices.h"
 #include "lifted/Lifted_race.h"
+#include "integration/GameRaceRenderState.h"
 #include "integration/GameJoystickProfiles.h"
 #include "integration/GameJoystickSetup.h"
 #include "integration/GameRadioProfiles.h"
@@ -287,7 +288,7 @@ namespace dx = dagor_native::dx9;
 void __fastcall BeforePresentationReset(dx::DeviceResetClient*, void*) {
     // Original reset client 009C1110 / BeforeReset 0042E620. In particular,
     // 00659584 releases water's D3D query before the device is reset.
-    lrcFn_006a7004();
+    lrc::game::resetRaceResources();
     ReloadGameParticlesConfiguration();
     if (auto* water = GamePostFXServices::Required().state.water) EndGameWater(water);
     GameProcessGui::Required().BeforeReset();
@@ -298,7 +299,7 @@ void __fastcall AfterPresentationReset(dx::DeviceResetClient*, void*) {
     // Original AfterReset 00437678 rebuilds PostFX and its water owner,
     // including the pending-query state, then restores native GUI textures.
     ResetGamePostFX();
-    lrcFn_00414eac();
+    lrc::game::RefreshGamePauseFrame();
     StartupSplashPainter().AfterReset();
     GameProcessMovies::Required().AfterReset();
     GameProcessGui::Required().AfterReset();
@@ -1271,10 +1272,9 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     InitializeGameRenderModules(s_renderModules, processFoundation.Bridge().RequiredScoreAllocator()); //00696f4c
     static GameAudioSceneServices s_audioScene(
         NativeGameAudioSceneState{raceGameAudio.get<std::uint32_t>(),
-            raceGameAudio.get<NativeGameRenderModule, 0x4>(),
-            raceGameAudio.get<NativeGameRadioStation*, 0x18>(),
-            raceGameAudio.get<ScoreNativeTable<NativeGameAudioHandle*>, 0x24>(),
-            raceGameAudio.get<ScoreNativeTable<NativeGameAudioHandle*>, 0x34>(),
+            raceGameAudio.get<NativePauseOverlay, 0x4>(),
+            raceGameAudio.get<ScoreNativeTable<NativeGameRenderModule*>, 0x24>(),
+            raceGameAudio.get<ScoreNativeTable<NativeGameRenderModule*>, 0x34>(),
             s_menuGame.AudioState().events},
         GameModeServices::Required(),processFoundation.Bridge(),s_renderModules,s_menuGame.AudioImports());
     s_audioScene.Activate();
@@ -1697,8 +1697,8 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static float s_sceneFogDensity=0; //00930A10
     static std::uint32_t s_appliedFogMode=0; //00979A34
     static float s_appliedFogDensity=0; //00979A40
-    static std::int32_t s_lensFlareCount=0; //009A156C
-    static void* s_lensFlareRenderer=nullptr; //009A1578
+    static auto& s_lensFlareCount = raceRenderModules.get<std::int32_t, 0xec>(); //009A156C
+    static auto& s_lensFlareRenderer = raceRenderModules.get<void*, 0xf8>(); //009A1578
     static NativeGameApplicationSceneState s_applicationSceneCells{
         s_adrenalinScene,s_sceneBackground,s_renderModules,s_menuGame.AudioState().events,
         s_worldEnvironment,s_worldController,s_diagnosticEnvironment,s_activeSceneContext,
@@ -2106,7 +2106,8 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static float s_aiBrakeLookupStart = 0, s_aiBrakeLookupEnd = 0;
     static float s_aiBrakeMaximumSpeed = 22.222223f;
     static float& s_aiCell9315e0 = raceControls.get<float>(); //canonical nitro_cost shared with physical controls
-    static float s_aiCell9315e4 = 0, s_aiCell931600 = 0, s_aiCell93166c = 0,
+    static float& s_aiCell93166c = raceControls.get<float, 0x8c>();
+    static float s_aiCell9315e4 = 0, s_aiCell931600 = 0,
         s_aiCell9316bc = 0, s_aiCell9316c8 = 0;
     static const char* s_aiTwoWheel = "two_wheel"; static const char* s_aiBrakedOverturn = "braked_overturn";
     static const char* s_aiFlyRotate = "fly_rotate"; static const char* s_aiTurbo = "turbo";

@@ -1,5 +1,10 @@
 #include "ReplaySampling.h"
 #include "ScoreReplayServices.h"
+#include "ReplayExport.h"
+#include "GamePlayerCar.h"
+#include "integration/GameState.h"
+#include <filesystem>
+#include <cstdio>
 #include "recovery/foundation.h"
 #include "recovery/foundation_datablock.h"
 #include "recovery/foundation_datablock_text.h"
@@ -1255,27 +1260,7 @@ __declspec(naked) void __fastcall replayBodyTransform(
 }
 
 // 0048acb8. Signed index check; no segment-count bounds check is present.
-__declspec(naked) NativeReplaySegment* __fastcall replaySelectedSegment(
-    NativeScoreVehicle*, void*) {
-    __asm {
-        MOV EAX,dword ptr [ECX + 022ch]
-        TEST EAX,EAX
-        JL replay_0048acdc
-        LEA EDX,[EAX + EAX*01h]
-        ADD EDX,EDX
-        SUB EDX,EAX
-        LEA EDX,[EAX + EDX*04h]
-        LEA EAX,[EAX + EDX*04h]
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,dword ptr [ECX + 01f4h]
-        RET
-    replay_0048acdc:
-        XOR EAX,EAX
-        RET
-    }
-}
+
 
 // 004a7784. The right recursion remains live in ST0; left is float32.
 __declspec(naked) float __fastcall replayTransferValue(
@@ -1395,7 +1380,7 @@ __declspec(naked) void __fastcall replayInitializePose(
         MOV ECX,EBP
         CALL replayWeightedState
         MOV ECX,EBP
-        CALL replaySelectedSegment
+        CALL VehicleSelectedSegment
         MOV EDI,dword ptr [EAX + 040h]
         LEA EBP,[ESI + ESI*01h]
         ADD EBP,EBP
@@ -2358,8 +2343,10 @@ __declspec(naked) void __fastcall replayCaptureMath(
 
 } // namespace
 // END replay x87 source transcription
-__declspec(naked) NativeReplaySegment* __fastcall VehicleSelectedSegment(NativeScoreVehicle*) {
-    __asm { JMP replaySelectedSegment }
+NativeReplaySegment* __fastcall VehicleSelectedSegment(NativeScoreVehicle* vehicle) {
+    if (!vehicle->segments || vehicle->segmentCount <= 0 ||
+        vehicle->replayParameter >= static_cast<std::uint32_t>(vehicle->segmentCount)) return nullptr;
+    return &vehicle->segments[vehicle->replayParameter];
 }
 __declspec(naked) float __fastcall VehicleTransferValue(NativeScoreVehicle*, void*, std::int32_t) {
     __asm { JMP replayTransferValue }
@@ -2688,8 +2675,7 @@ T ReadReplayValue(foundation::ByteInput& input) {
     return value;
 }
 
-ReplayPayloadCounts ReadReplayCounts(foundation::ByteInput& input) {
-    const auto counts = ReadReplayValue<ReplayPayloadCounts>(input);
+void ValidateReplayCounts(const ReplayPayloadCounts& counts) {
     if (counts.frames <= 0 || counts.events < 0 || counts.vehicleSamples <= 0 ||
         counts.players <= 0 || counts.players > replayPlayerLimit ||
         counts.vehicleSamples > replayWriterLimits[0] / sizeof(NativeReplaySample) ||
@@ -2698,12 +2684,9 @@ ReplayPayloadCounts ReadReplayCounts(foundation::ByteInput& input) {
         counts.events > replayWriterLimits[2] / 8) {
         throw foundation::StreamError("Invalid replay payload counts");
     }
-    return counts;
 }
 
-std::int32_t ReadReplayBufferLength(foundation::ByteInput& input, std::int32_t buffer,
-                                   const ReplayPayloadCounts& counts) {
-    const auto bytes = ReadReplayValue<std::int32_t>(input);
+void ValidateReplayBufferLength(std::int32_t bytes, int buffer, const ReplayPayloadCounts& counts) {
     if (bytes < 0 || bytes > replayWriterLimits[buffer])
         throw foundation::StreamError("Invalid replay buffer length");
     const auto vehicleBytes = static_cast<std::int64_t>(counts.frames) * counts.vehicleSamples * sizeof(NativeReplaySample);
@@ -2711,6 +2694,18 @@ std::int32_t ReadReplayBufferLength(foundation::ByteInput& input, std::int32_t b
     if ((buffer == 0 && bytes != vehicleBytes) || (buffer == 1 && bytes != playerBytes) ||
         (buffer == 2 && bytes < counts.events * 8))
         throw foundation::StreamError("Replay buffer length does not match its record count");
+}
+
+ReplayPayloadCounts ReadReplayCounts(foundation::ByteInput& input) {
+    const auto counts = ReadReplayValue<ReplayPayloadCounts>(input);
+    ValidateReplayCounts(counts);
+    return counts;
+}
+
+std::int32_t ReadReplayBufferLength(foundation::ByteInput& input, std::int32_t buffer,
+                                   const ReplayPayloadCounts& counts) {
+    const auto bytes = ReadReplayValue<std::int32_t>(input);
+    ValidateReplayBufferLength(bytes, buffer, counts);
     return bytes;
 }
 
@@ -2846,6 +2841,84 @@ bool ScoreReplayServices::LoadDescription(foundation::DataBlock& block,
     return foundation::LoadDataBlockText(block,
         std::string_view(reinterpret_cast<const char*>(data.table.entries),
                          static_cast<std::uint32_t>(data.table.count)), sourceName, &includes);
+}
+
+namespace {
+void WriteReplayPayload(foundation::ByteOutput& output, const NativeReplayStorage& storage,
+                        const ReplayPayloadCounts& counts) {
+    output.Write(&counts, sizeof(counts));
+    for (auto* writer : {storage.vehicleWriter, storage.playerWriter, storage.eventWriter}) {
+        output.Write(&writer->length, sizeof(writer->length));
+        if (writer->length) output.Write(writer->data, writer->length);
+    }
+    output.Write(storage.frameIndex.entries, counts.frames * sizeof(NativeReplayIndex));
+    if (counts.events) output.Write(storage.eventIndex.entries, counts.events * sizeof(NativeReplayIndex));
+}
+
+bool DescribeReplayCars(foundation::DataBlock& description, const NativeReplayStorage& storage) {
+    auto& cars = description.AddBlock("cars");
+    const auto& vehicles = raceVehiclePhysics.get<ScoreNativeTable<NativeScoreVehicle*>, 0xc>();
+    const auto& recorded = storage.registeredVehicles;
+    int index = 0;
+    for (int i = 0; i < vehicles.count; ++i) {
+        auto* vehicle = vehicles.entries[i];
+        if (!vehicle || !(vehicle->methods->command(vehicle, 0x10000001u) & 0xff)) continue;
+        for (int j = 0; j < recorded.count && j < lrc_score_players::getActivePlayerCount(); ++j) {
+            if (recorded.entries[j] != vehicle) continue;
+            auto* player = lrc_score_players::getActivePlayer(j);
+            auto* car = player ? player->getSelectedCar() : nullptr;
+            if (!car || !car->equipment || !car->upgrades) return false;
+            ReplayPlayerName name;
+            auto& block = cars.AddBlock(name.format(index++));
+            block.SetInt("animCharId", player->characterIndex);
+            block.SetBool("isCurrent", player == lrc_score_players::getLocalPlayer());
+            if (!SaveCarConfiguration(car, &block)) return false;
+        }
+    }
+    return index == storage.playerCount;
+}
+bool SaveRecordedRace(const NativeReplayStorage& storage, const char* path) {
+    const ReplayPayloadCounts counts{storage.frameCount, storage.eventCount, storage.vehicleSampleCount, storage.playerCount};
+    ValidateReplayCounts(counts);
+    int index = 0;
+    for (auto* writer : {storage.vehicleWriter, storage.playerWriter, storage.eventWriter}) {
+        if (!writer || (writer->length && !writer->data)) return false;
+        ValidateReplayBufferLength(writer->length, index++, counts);
+    }
+    if (!storage.frameIndex.entries || storage.frameIndex.count < counts.frames ||
+        (counts.events && !storage.eventIndex.entries) || storage.eventIndex.count < counts.events) return false;
+    foundation::DataBlock description;
+    if (!DescribeReplayCars(description, storage)) return false;
+    auto& files = GameFoundationBridge::Required().Files();
+    auto* handle = files.Open(path, 0x16u);
+    if (!handle) return false;
+    ReplayFileLease lease{files, handle};
+    foundation::FileOutput stream(handle);
+    description.SaveBinary(stream);
+    WriteReplayPayload(stream, storage, counts);
+    lease.handle = nullptr;
+    return files.Close(handle);
+}
+}
+std::string SaveNextReplay() {
+    constexpr char error[] = "<Error: replay not saved!>";
+    const auto* storage = raceReplay.get<NativeReplayStorage*, 0x94>();
+    if (!storage) return error;
+    std::error_code ec;
+    std::filesystem::create_directory("Replay", ec);
+    if (ec) return error;
+    for (int i = 1; i < INT_MAX; ++i) {
+        char path[40];
+        std::snprintf(path, sizeof(path), "Replay/%04d.rpl", i);
+        if (std::filesystem::exists(path, ec)) continue;
+        if (ec) return error;
+        try {
+            return SaveRecordedRace(*storage, path) ? path : error;
+        } catch (const foundation::StreamError&) {
+            return error;
+        }
+    }
+    return error;
 }
 
 void ScoreReplayServices::LoadPayload(NativeReplayStorage& storage, foundation::ByteInput& stream) {

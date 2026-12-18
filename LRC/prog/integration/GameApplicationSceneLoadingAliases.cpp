@@ -5,6 +5,9 @@
 #include "game/GameGarageVisualServices.h"
 #include "game/GamePlayerActors.h"
 #include "GameProcessRoadGeometry.h"
+#include "GameState.h"
+#include "GameGarageTextureCapture.h"
+#include "GameNativeConsoleProcessors.h"
 #include "GameActorEngine.h"
 #include "GameIniFiles.h"
 #include "game/GameVehiclePhysicalRuntime.h"
@@ -28,14 +31,26 @@ void __cdecl Native0042c734();
 
 namespace lrc::game {
 
+namespace {
+void __cdecl registerRaceFactories() {
+    RegisterGameRenderModule(raceRenderModules.get<NativeGameRenderModules, 8>(),
+        &raceFactories.get<NativeGameRenderModule, 0x200>());
+    RegisterGameNativeConsoleProcessor(
+        &raceFactories.get<NativeGameConsoleProcessor, 0x218>());
+}
+}
+
 void __fastcall LoadScenePhysicalPoints0046edd8(const foundation::IniSection& section) {
-    //The original takes the selected INI section in ECX and forwards that
-    //same section to the road loader; registration/configuration stay ordered.
-    const auto* nativeSection=&section;
-    __asm {
-        mov ecx,nativeSection
-        call lrcFn_0046edd8
-    }
+    ClearGamePhysicalPoints0046ed40();
+    RegisterGameCarPlayerClass(&GameCarPlayerClassServices::Required().state.ai);
+
+    // The remaining BLK reader takes the road registry in ECX and pops the
+    // selected INI section from the stack. It may return without a road file.
+    using ReadRoads = void (__thiscall*)(NativeScoreRoadRegistry*, const foundation::IniSection*);
+    auto& roads = GameProcessRoadGeometry::Required().Registry();
+    reinterpret_cast<ReadRoads>(&lrcFn_00459f0c)(&roads, &section);
+    registerRaceFactories();
+    BuildAIRoadMarkup();
 }
 
 void ClearGamePhysicalPoints0046ed40() {

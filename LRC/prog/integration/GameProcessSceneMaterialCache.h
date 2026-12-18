@@ -38,6 +38,11 @@ public:
     bool Initialized() const noexcept;
     static GameProcessSceneMaterialCache& Required();
 
+    // 0065136C creates a distinct mutable material for a dynamic model.
+    // The returned object starts at zero references. The model loader retains it.
+    NativeGameShaderMaterial* LoadUncached(dagor_native::shaders::MaterialInput&,
+        dagor_native::shaders::MaterialTextureResolver&);
+
     //006750b8: the typed input and resolver explicitly adapt IGenLoad/custom
     //resolution; their C++ vtables are never cast to the old native tables.
     //A successful return is BORROWED with one cache reference. Retain with

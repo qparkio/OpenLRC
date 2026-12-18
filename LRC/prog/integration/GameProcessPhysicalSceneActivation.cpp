@@ -154,7 +154,7 @@ void GameProcessPhysicalSceneActivation::CheckCameraBeforeMutation()const {
             throw std::logic_error("PhysicalScene owned stage requires its actual release+0C method");
     }
     if(auto* player=currentPlayer(controls_.CurrentVehicle())) {
-        auto* group=activationSelectedGroup(&gate_.Backing());
+        auto* group=SelectedCameraGroup(&gate_.Native());
         if(!group||group->count<=0||player->currentCamera<0)
             throw std::logic_error("PhysicalScene player camera selection requires a real nonempty selected gate group and nonnegative camera index");
     }
@@ -182,12 +182,12 @@ PhysicalSceneInputPrefixResult GameProcessPhysicalSceneActivation::PrepareCamera
         scene.field174=nullptr;
     }
     if(auto* player=currentPlayer(controls_.CurrentVehicle())) {
-        auto* group=activationSelectedGroup(&gate_.Backing());
-        auto* stage=activationGroupStage(group,nullptr,player->currentCamera);
+        auto* group=SelectedCameraGroup(&gate_.Native());
+        auto* stage=GameCameraStageAt(group,nullptr,player->currentCamera);
         scene.sceneContext=stage;
-        if(!activationSelectStage(activationSelectedGroup(&gate_.Backing()),nullptr,stage))
+        if(!ActivateCameraStage(SelectedCameraGroup(&gate_.Native()),nullptr,stage))
             throw std::runtime_error("PhysicalScene native camera group selection failed (original line0x10E8)");
-    } else activationValidateStage(&gate_.Backing(),nullptr,1);
+    } else EnsureCameraStageMask(&gate_.Native(),1);
     auto& gate=gate_.Backing();
     scene.sceneContext=&gate;
     gate.methods->start(&gate);

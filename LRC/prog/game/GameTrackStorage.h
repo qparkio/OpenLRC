@@ -1,11 +1,35 @@
 #pragma once
 #include "ScoreNativeStorage.h"
 #include <cstring>
+#include <new>
 
 namespace lrc::game::track_storage {
 inline const char* Text(const NativeScoreString& text) noexcept {
     return text.characters && text.count > 0 ? text.characters : "";
 }
+// Resource names can use ':' for a mount as well as either directory separator.
+// The directory excludes its last separator, even for "C:" and a leading '/'.
+inline void __fastcall splitResourcePath(const char* path, NativeScoreString* directory,
+                                        NativeScoreString* file) {
+    if (!path) path = "";
+    const char* leaf = path;
+    for (const char* p = path; *p; ++p)
+        if (*p == '/' || *p == '\\' || *p == ':') leaf = p + 1;
+    const auto length = static_cast<std::int32_t>(leaf == path ? 0 : leaf - path - 1);
+    auto* allocator = directory->allocator;
+    if (length + 1 > directory->capacity) {
+        auto* buffer = static_cast<char*>(allocator->methods->reallocate(
+            allocator, directory->characters, length + 1));
+        if (!buffer) throw std::bad_alloc();
+        directory->characters = buffer;
+        directory->capacity = allocator->methods->blockSize(allocator, buffer);
+    }
+    directory->count = length + 1;
+    std::memcpy(directory->characters, path, length);
+    directory->characters[length] = '\0';
+    lrc_score_host::assignString(file, leaf);
+}
+
 inline void Initialize(NativeScoreString& text, bool requireAllocator) {
     text = {0, 0, nullptr, lrc_score_host::stringAllocator};
     if (requireAllocator && !text.allocator)

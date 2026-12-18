@@ -6,7 +6,6 @@ namespace lrc::game {
 
 namespace {
 void refreshPose(NativeScoreVehicle* vehicle, const NativeScoreVector* velocity = nullptr) {
-    using Refresh = void (__thiscall*)(NativeScoreVehicle*);
     NativeScoreTransform current;
     vehicle->methods->writeTransform(vehicle, &current);
     if (velocity) {
@@ -14,8 +13,7 @@ void refreshPose(NativeScoreVehicle* vehicle, const NativeScoreVector* velocity 
         physical.velocity = *velocity;
         physical.angularVelocity = {};
     }
-    const auto refresh = reinterpret_cast<Refresh>(vehicle->methods->unknown14[3]); // +20
-    refresh(vehicle);
+    vehicle->methods->refreshPose(vehicle);
 }
 }
 
@@ -43,9 +41,7 @@ void __fastcall SetSceneVehicleTransform00486438(
         body.position = body.previous = initial.entries[i];
     }
 
-    using ApplyTransform = void (__thiscall*)(NativeScoreVehicle*, const NativeScoreTransform*);
-    const auto apply = reinterpret_cast<ApplyTransform>(vehicle->methods->unknown14[14]); // +4c
-    apply(vehicle, transform);
+    vehicle->methods->applyTransform(vehicle, transform);
     refreshPose(vehicle);
 }
 

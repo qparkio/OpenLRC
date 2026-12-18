@@ -1,9 +1,12 @@
 #include "GameDynamicActors.h"
 #include "GameRaceComposition.h"
 #include "GameLiftedTraffic.h"
+#include "GameRaceTraffic.h"
 
 #include "GameApplicationWorld.h"
 #include "GameState.h"
+#include "GameRaceModuleState.h"
+#include "GameReplayEffects.h"
 #include "GameProcessCameraGate.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessPhysicalConsole.h"
@@ -50,24 +53,24 @@ class LiftedRaceBackend final : public GameRaceSessionBackend {
 public:
     void RebuildPlayerVehicles(std::uint8_t mode) override { RebuildNativePlayerVehicles(mode); }
     void ReloadTrafficDefinitions() override { __asm call lrcFn_004061fc }
-    void PrepareTrafficActors() override { __asm call lrcFn_00406084 }
-    void ClearTrafficActors() override { __asm call lrcFn_00405af4 }
-    void InitializeCheckpointActors() override { __asm call lrcFn_004075b4 }
+    void PrepareTrafficActors() override { traffic::prepareActors(); }
+    void ClearTrafficActors() override { traffic::clearActors(); }
+    void InitializeCheckpointActors() override { lrc::game::InitializeCheckpointActors(); }
     void ClearCheckpointActors() override { lrc::game::ClearCheckpointActors(); }
-    void BeginNetworkRace() override { __asm call lrcFn_00543d94 }
+    void BeginNetworkRace() override { BeginNetworkRaceSession(); }
     void StopReplayPlayback(std::uint8_t resumeGame) override { //00510b34, native CL
-        __asm { movzx ecx, resumeGame
-                call lrcFn_00510b34 }
+        StopGameReplayPlayback(resumeGame);
     }
 };
 
-NativeRaceReplayHandler Handler(void (*body)()) { return reinterpret_cast<NativeRaceReplayHandler>(body); }
+template<class T>
+NativeRaceReplayHandler Handler(T body) { return reinterpret_cast<NativeRaceReplayHandler>(body); }
 
 const NativeDefaultRaceReplayHandlers& DefaultReplayHandlers() {
     static const NativeDefaultRaceReplayHandlers handlers{
-        Handler(lrcFn_004c80fc), Handler(lrcFn_004c7468), Handler(lrcFn_0046125c), Handler(lrcFn_00461540),
-        Handler(lrcFn_0050d1bc), Handler(lrcFn_0050d388), Handler(lrcFn_0049da88), Handler(lrcFn_00461584),
-        Handler(lrcFn_0050d210), Handler(lrcFn_0050d9e8), Handler(lrcFn_0050d3a4)};
+        Handler(race_events::damage), Handler(race_events::window), Handler(race_events::particle), Handler(race_events::flare),
+        Handler(race_events::reset), Handler(race_events::zeroDamage), Handler(race_events::driver), Handler(race_events::trash),
+        Handler(race_events::explosion), Handler(race_events::trick), Handler(race_events::adrenaline)};
     return handlers;
 }
 
@@ -100,7 +103,7 @@ bool HasVehicleEventOwner(const NativeScoreVehicle& vehicle, FileEventOwner owne
     return false;
 }
 
-template<void (*Body)(), std::int32_t MinimumSize, std::size_t VehicleOffset = 0,
+template<auto Body, std::int32_t MinimumSize, std::size_t VehicleOffset = 0,
     FileEventOwner Owner = FileEventOwner::Vehicle>
 void __fastcall GuardFileReplayVehicleEvent(const void* payload, std::int32_t size, std::uint32_t auxiliary) {
     const auto& replay = ScoreReplayServices::Required();
@@ -122,17 +125,17 @@ void __fastcall GuardFileReplayVehicleEvent(const void* payload, std::int32_t si
 
 const NativeDefaultRaceReplayHandlers& FileReplayHandlers() {
     static const NativeDefaultRaceReplayHandlers handlers{
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_004c80fc, 12, 0, FileEventOwner::Damage>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_004c7468, 12, 0, FileEventOwner::WheelEffects>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0046125c, 8, 0, FileEventOwner::Particle>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_00461540, 8, 0, FileEventOwner::Transient>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0050d1bc, 4>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0050d388, 4>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0049da88, 6>),
-        Handler(lrcFn_00461584),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0050d210, 8, 4>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0050d9e8, 8, 4>),
-        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<lrcFn_0050d3a4, 8, 4>)};
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::damage, 12, 0, FileEventOwner::Damage>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::window, 12, 0, FileEventOwner::WheelEffects>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::particle, 8, 0, FileEventOwner::Particle>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::flare, 8, 0, FileEventOwner::Transient>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::reset, 4>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::zeroDamage, 4>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::driver, 6>),
+        Handler(race_events::trash),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::explosion, 8, 4>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::trick, 8, 4>),
+        reinterpret_cast<NativeRaceReplayHandler>(&GuardFileReplayVehicleEvent<race_events::adrenaline, 8, 4>)};
     return handlers;
 }
 
@@ -178,15 +181,15 @@ ScoreReplayWorldServices& GameCommandLineReplayWorld() {
     return world;
 }
 
-//Original CRT static initializers (the .CRT$XCU entries) that construct globals used only by lifted code.
-void RunLiftedStaticInitializers() {
-    static bool initialized = false;
-    if (initialized) return;
-    __asm call lrcFn_0041e6d8 //CRT initializer of the Tab at 0093058c: captured allocator and guard
-    __asm call lrcFn_00539520 //race dialog stack00932744, script name00932754 and captured allocators
-    __asm call lrcFn_00415188 //pause module00930284 and both saved module Tabs, allocator009b6a30
-    __asm call lrcFn_005146f0 //EndRace scene00932240, random state009322a0 and original exit callback
-    initialized = true;
+void InitializeRaceModules() {
+    static const bool ready = [] {
+        race_modules::initScene();
+        race_modules::initDialogs();
+        race_modules::initPause();
+        race_modules::initEndRace();
+        return true;
+    }();
+    (void)ready;
 }
 
 void ModeOwnerCall0050dde4() {
@@ -194,7 +197,7 @@ void ModeOwnerCall0050dde4() {
 }
 
 void ComposeRaceSession(GameRaceCompositionInputs& in) {
-    RunLiftedStaticInitializers();
+    InitializeRaceModules();
     static GameRaceFinishServices finish(GameRaceFinishState{
         raceReplay.get<NativeReplaySceneActivation, 0x1a0>(),
         raceReplay.get<std::uint8_t, 0x1f8>(),

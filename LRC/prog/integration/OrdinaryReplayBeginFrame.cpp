@@ -15,12 +15,6 @@
 #include <cstring>
 #include <stdexcept>
 
-extern "C" {
-void __cdecl lrcFn_00505ec0();
-void __cdecl lrcFn_00510b34();
-void __cdecl lrcFn_006e0a38();
-}
-
 namespace lrc::game {
 namespace {
 constexpr float replayStep = 0.01f;
@@ -28,17 +22,13 @@ constexpr std::uint32_t invisibleReplayVehicle = 0x10000u;
 
 void StopReplay(ScoreReplayServices& replay) {
     const auto fromCommandLine = static_cast<std::uint8_t>(replay.PlaybackSceneActive());
-    __asm {
-        mov cl, fromCommandLine
-        call lrcFn_00510b34
-    }
+    StopGameReplayPlayback(fromCommandLine);
 }
 
 void ResetRecordedRace(NativeReplaySceneActivation& scene) {
     raceReplay.get<float, 0x58>() = -1.0f;
     raceReplay.get<float, 0x5c>() = -1.0f;
-    using Reset=void (__thiscall*)(NativeReplaySceneActivation*);
-    reinterpret_cast<Reset>(&lrcFn_00505ec0)(&scene);
+    ResetReplayScene(scene);
 }
 
 void RewindRecordedRace(NativeReplaySceneActivation& scene, NativeReplayStorage& storage,
@@ -65,8 +55,7 @@ void ApplySmartReplayStep(NativeReplayStorage& storage, const NativeReplaySmartS
     auto* vehicle = step.playerIndex < 0 ? storage.negativeVehicle : players.entries[step.playerIndex];
     auto& gate = GameProcessCameraGate::Required().Backing();
     BindRaceCameraController(&gate,nullptr,vehicle ? &vehicle->controller : nullptr,0);
-    using SelectNextStage=void (__thiscall*)(NativeCameraGateBacking*,std::uint32_t);
-    reinterpret_cast<SelectNextStage>(&lrcFn_006e0a38)(&gate,4);
+    NextCameraStage(&GameProcessCameraGate::Required().Native(), nullptr, 4);
     gate.methods->start(&gate);
 }
 

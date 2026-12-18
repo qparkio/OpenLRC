@@ -222,9 +222,11 @@ float GameProcessApplicationWorldEngine::EnvironmentScalar(void* value,std::uint
 void GameProcessApplicationWorldEngine::DestroySky(void* value){
     if(!value)return;auto& s=*state_;auto* scene=static_cast<NativeGameShaderScene*>(value);
     if(!s.provider.OwnsScene(*scene))Fail("sky storage is not owned by the full native scene provider");
+    // 0042df98 also retires resident scenes when a streaming slot is erased.
+    const bool wasSky = s.semanticSky && s.host.FindIdentity(scene) == s.semanticSky;
     s.provider.DestroyScene(scene,0); //BODY only; transfers actual0xDC reservation
     if(s.provider.OwnsScene(*scene)||s.host.FindIdentity(scene))Fail("scene body did not retire its owned members/identity");
-    s.semanticSky=nullptr;
+    if(wasSky)s.semanticSky=nullptr;
 }
 void GameProcessApplicationWorldEngine::ReleaseBinaryDump(void* value,std::uint32_t flags){
     state_->dumps.Release(value,static_cast<std::uint8_t>(flags));

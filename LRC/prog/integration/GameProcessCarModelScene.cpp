@@ -242,16 +242,7 @@ CarModelVertexData::CreateSource(dagor_native::shaders::ShaderVertexDataRuntime&
     return result;
 }
 std::vector<std::size_t> CarModelSceneData::SelectedLods(std::uint32_t flags) const {
-    if (lods.empty()) throw resources::ResourceError("Cannot select LOD of an empty original model");
-    if (flags & 0x40000000u) return {0};
-    auto skip = std::size_t((flags & 0x07000000u) >> 24);
-    if (skip >= lods.size()) skip = lods.size() - 1;
-    std::vector<std::size_t> result;
-    for (auto at = skip; at < lods.size(); ++at) {
-        if ((flags & 0x00100000u) && (at & 1) && at != lods.size() - 1) continue;
-        result.push_back(at);
-    }
-    return result;
+    return SelectCarModelLods(lods.size(), flags);
 }
 float CarModelSceneData::SelectedDistance(std::size_t at, std::uint32_t flags) const {
     if (at >= lods.size()) throw resources::ResourceError("Original model LOD index is invalid");

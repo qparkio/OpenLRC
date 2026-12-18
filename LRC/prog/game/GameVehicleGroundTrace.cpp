@@ -98,13 +98,6 @@ __declspec(naked) static std::int32_t __fastcall groundMeshElement(NativeVehicle
 #include "GameVehicleGround007dbc5c.inc"
     }
 }
-__declspec(naked) static std::uint8_t __fastcall groundElements(NativeVehicleGroundMeshes*,
-    void*, const lrc::game::NativePhysicalSegmentElement*, NativeScoreVector*, NativeScoreVector*,
-    float*, const NativeScoreVector*) {
-    __asm {
-#include "GameVehicleGround006d4250.inc"
-    }
-}
 }
 }
 
@@ -119,11 +112,38 @@ std::int32_t TraceVehicleGroundElement(NativeVehicleGroundMesh* mesh,
     NativeScoreVector* triangleContact, float* separation, const NativeScoreVector* direction) {
     return groundMeshElement(mesh, nullptr, element, elementContact, triangleContact, separation, direction);
 }
+// A hit narrows the next search. Keep visiting later meshes with the updated
+// distance, even when the first mesh already reported a contact.
+template<class Trace>
+static std::uint32_t traceGroundEntries(NativeVehicleGroundMeshes& meshes, Trace trace) {
+    std::uint32_t hit = 0;
+    for (std::int32_t i = 0; i < meshes.count; ++i) {
+        auto* mesh = meshes.entries[i].mesh;
+        if (mesh && trace(mesh) != -1) hit = 1;
+    }
+    return hit;
+}
+
+std::uint32_t __fastcall TraceGroundElements(NativeVehicleGroundMeshes* meshes, void*,
+    const NativePhysicalSegmentElement* element, NativeScoreVector* elementContact,
+    NativeScoreVector* triangleContact, float* separation, const NativeScoreVector* direction) {
+    return traceGroundEntries(*meshes, [&](NativeVehicleGroundMesh* mesh) {
+        return TraceVehicleGroundElement(mesh, element, elementContact, triangleContact, separation, direction);
+    });
+}
+
+std::uint32_t __fastcall TraceGroundRay(NativeVehicleGroundMeshes* meshes, void*,
+    const NativeScoreVector* point, const NativeScoreVector* direction, float* distance) {
+    return traceGroundEntries(*meshes, [&](NativeVehicleGroundMesh* mesh) {
+        return TraceVehicleGroundMesh(mesh, point, direction, distance, -1);
+    });
+}
+
 std::uint8_t TracePhysicalGroundElement(const NativePhysicalSegmentElement* element,
     NativeScoreVector* elementContact, NativeScoreVector* triangleContact,
     float* separation, const NativeScoreVector* direction) {
-    return groundElements(&GameVehicleFactory::Required().state.groundMeshes,
-        nullptr, element, elementContact, triangleContact, separation, direction);
+    return static_cast<std::uint8_t>(TraceGroundElements(&GameVehicleFactory::Required().state.groundMeshes,
+        nullptr, element, elementContact, triangleContact, separation, direction));
 }
 
 std::uint8_t __fastcall TracePhysicalGroundDistance(const NativeScoreVector* point,
@@ -199,12 +219,4 @@ std::uint8_t __fastcall TracePhysicalGroundNormal(const NativeScoreVector* point
     return hit;
 }
 
-}
-
-// Native register and stack conventions match the two trace kernels.
-extern "C" __declspec(naked) void raceGroundMeshElement() {
-    __asm { jmp groundMeshElement }
-}
-extern "C" __declspec(naked) void raceGroundNormalizedTrace() {
-    __asm { jmp groundNormalizedTrace }
 }

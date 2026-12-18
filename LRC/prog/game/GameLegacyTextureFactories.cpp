@@ -203,11 +203,7 @@ __declspec(naked) std::int32_t __fastcall textureAppendBytes(NativeScoreString*,
 #include "GameLegacyTexture00795968.inc"
     }
 }
-__declspec(naked) void __fastcall textureSplitPath(const char*, NativeScoreString*, NativeScoreString*) {
-    __asm {
-#include "GameLegacyTexture006931b4.inc"
-    }
-}
+using lrc::game::track_storage::splitResourcePath;
 __declspec(naked) dx9::Image8Header* __fastcall textureLoadGrayImage(const char*, NativeScoreAllocator*) {
     __asm {
 #include "GameLegacyTexture006997d8.inc"
