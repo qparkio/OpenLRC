@@ -338,54 +338,6 @@ const char* __fastcall nameOfCutScenePoint(const void*) {
 }
 
 
-// 0080774a
-const char* __fastcall nameOfselected(const void*, void*, int) {
-    return raceText_selected;
-}
-
-
-// 00807752
-const char* __fastcall nameOfpos(const void*, void*, int) {
-    return raceText_pos;
-}
-
-
-// 0080775a
-const char* __fastcall nameOfangleFlag(const void*, void*, int) {
-    return raceText_angleFlag;
-}
-
-
-// 00807762
-const char* __fastcall nameOfoutTangentLength(const void*, void*, int) {
-    return raceText_outTangentLength;
-}
-
-
-// 0080776a
-const char* __fastcall nameOfinTangentLength(const void*, void*, int) {
-    return raceText_inTangentLength;
-}
-
-
-// 00807772
-const char* __fastcall nameOfoutOrientEulerAngles(const void*, void*, int) {
-    return raceText_outOrientEulerAngles;
-}
-
-
-// 0080777a
-const char* __fastcall nameOfinOrientEulerAngles(const void*, void*, int) {
-    return raceText_inOrientEulerAngles;
-}
-
-
-// 00807782
-const char* __fastcall nameOfname_2(const void*, void*, int) {
-    return raceText_name_2;
-}
-
-
 // 0083d8c8
 const char* __fastcall nameOfGuiTilerVisual(const void*) {
     return raceText_GuiTilerVisual;
@@ -1181,66 +1133,6 @@ Word __fastcall compareKeys(const Word* left, const Word* right) {
 // 004db3c4
 Word __fastcall compareNetworkId(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
     return static_cast<Word>((*right)->networkId) - static_cast<Word>((*left)->networkId);
-}
-
-
-// 004dc884
-Word __fastcall compareTotalScoreRank(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->totalScoreRank) - static_cast<Word>((*right)->totalScoreRank);
-}
-
-
-// 004dc890
-Word __fastcall comparePendingScoreRank(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->pendingScoreRank) - static_cast<Word>((*right)->pendingScoreRank);
-}
-
-
-// 004dc89c
-Word __fastcall compareProgressRank(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->progressRank) - static_cast<Word>((*right)->progressRank);
-}
-
-
-// 004dc8a8
-Word __fastcall compareCounterRank(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->counterRank) - static_cast<Word>((*right)->counterRank);
-}
-
-
-// 004dc8b4
-Word __fastcall compareRankingField(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->rankingField) - static_cast<Word>((*right)->rankingField);
-}
-
-
-// 004dc8c0
-Word __fastcall compareChannelRank0(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->channelRank[0]) - static_cast<Word>((*right)->channelRank[0]);
-}
-
-
-// 004dc8cc
-Word __fastcall compareChannelRank1(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->channelRank[1]) - static_cast<Word>((*right)->channelRank[1]);
-}
-
-
-// 004dc8d8
-Word __fastcall compareChannelRank2(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    return static_cast<Word>((*left)->channelRank[2]) - static_cast<Word>((*right)->channelRank[2]);
-}
-
-
-// 004dc8e4
-int __fastcall compareTotalScore(const NativeScorePlayer* const* left, const NativeScorePlayer* const* right) {
-    const auto score = [](const NativeScorePlayer* player) {
-        const auto& s = *player->score;
-        return (double(s.saved[0]) + s.saved[1] + s.saved[2]) +
-               (double(s.pending[0]) + s.pending[1] + s.pending[2]);
-    };
-    const auto delta = score(*left) - score(*right);
-    return delta < 0 ? 1 : (delta == 0 ? 0 : -1);
 }
 
 

@@ -446,6 +446,10 @@ void NativeReplayStorage::destroy(std::uint32_t flags) {
     if (flags & 1u) lrc_score_host::releaseAnyMemory(this);
 }
 
+const NativeReplayWriterMethods& BoundedReplayWriterMethods() {
+    return boundedMethods();
+}
+
 ScoreReplayServices::ScoreReplayServices(NativeReplayState state, NativeVehicleResetState network,
     const LegacyHeapPlatform& memory,
     NativeScoreAllocator& writerBlockAllocator, foundation::EngineDiagnostics& diagnostics) noexcept

@@ -1,4 +1,6 @@
 #include "GameAIPlayer.h"
+#include "ScoreRoadGeometry.h"
+#include <limits>
 #include "integration/GameCameraSelection.h"
 #include "GameAIBehavior.h"
 #include "GameAIPathPlanner.h"
@@ -3658,139 +3660,16 @@ __declspec(naked) NativeAIRoadCurveSample* __fastcall aiRoadCurve(NativeScoreRoa
         RET 8
     }
 }
-__declspec(naked) std::int32_t __fastcall aiFindOptionalRoad(NativeScoreRoadRegistry*, void*, float) { //00456cbc
-    __asm {
-    aiFindOptionalRoad_00456cbc:
-        SUB esp, 0x30
-    aiFindOptionalRoad_00456cbf:
-        MOV eax, ecx
-    aiFindOptionalRoad_00456cc1:
-        MOV edx, 1
-    aiFindOptionalRoad_00456cc6:
-        MOV ecx, dword ptr [eax + 0x14]
-    aiFindOptionalRoad_00456cc9:
-        CMP ecx, 1
-    aiFindOptionalRoad_00456ccc:
-        JLE aiFindOptionalRoad_00456d64
-    aiFindOptionalRoad_00456cd2:
-        MOV eax, dword ptr [eax + 0x18]
-    aiFindOptionalRoad_00456cd5:
-        MOV dword ptr [esp + 0x2c], eax
-    aiFindOptionalRoad_00456cd9:
-        FLD dword ptr [esp + 0x34]
-    aiFindOptionalRoad_00456cdd:
-        FNSTCW word ptr [esp]
-    aiFindOptionalRoad_00456ce0:
-        MOVZX eax, word ptr [esp]
-    aiFindOptionalRoad_00456ce4:
-        OR eax, 0xc00
-    aiFindOptionalRoad_00456ce9:
-        MOV dword ptr [esp + 8], eax
-    aiFindOptionalRoad_00456ced:
-        FLDCW word ptr [esp + 8]
-    aiFindOptionalRoad_00456cf1:
-        FISTP dword ptr [esp + 0x10]
-    aiFindOptionalRoad_00456cf5:
-        FLDCW word ptr [esp]
-    aiFindOptionalRoad_00456cf8:
-        MOV eax, dword ptr [esp + 0x10]
-    aiFindOptionalRoad_00456cfc:
-        MOV dword ptr [esp + 0x24], ebx
-    aiFindOptionalRoad_00456d00:
-        MOV dword ptr [esp + 0x20], esi
-    aiFindOptionalRoad_00456d04:
-        MOV dword ptr [esp + 0x1c], edi
-    aiFindOptionalRoad_00456d08:
-        MOV dword ptr [esp + 0x18], ebp
-    aiFindOptionalRoad_00456d0c:
-        MOV ebx, dword ptr [esp + 0x2c]
-    aiFindOptionalRoad_00456d10:
-        MOV esi, dword ptr [ebx + edx*4]
-    aiFindOptionalRoad_00456d13:
-        LEA ebx, [esi + 0x10]
-    aiFindOptionalRoad_00456d16:
-        ADD esi, 0x14
-    aiFindOptionalRoad_00456d19:
-        MOV edi, dword ptr [ebx]
-    aiFindOptionalRoad_00456d1b:
-        MOV ebp, dword ptr [ebx + 4]
-    aiFindOptionalRoad_00456d1e:
-        MOV dword ptr [esp + 0x28], edi
-    aiFindOptionalRoad_00456d22:
-        CMP edi, ebp
-    aiFindOptionalRoad_00456d24:
-        JGE aiFindOptionalRoad_00456d2a
-    aiFindOptionalRoad_00456d26:
-        MOV edi, ebx
-    aiFindOptionalRoad_00456d28:
-        JMP aiFindOptionalRoad_00456d2c
-    aiFindOptionalRoad_00456d2a:
-        MOV edi, esi
-    aiFindOptionalRoad_00456d2c:
-        CMP eax, dword ptr [edi]
-    aiFindOptionalRoad_00456d2e:
-        JGE aiFindOptionalRoad_00456d34
-    aiFindOptionalRoad_00456d30:
-        XOR ebx, ebx
-    aiFindOptionalRoad_00456d32:
-        JMP aiFindOptionalRoad_00456d4b
-    aiFindOptionalRoad_00456d34:
-        MOV edi, dword ptr [esp + 0x28]
-    aiFindOptionalRoad_00456d38:
-        CMP edi, ebp
-    aiFindOptionalRoad_00456d3a:
-        JG aiFindOptionalRoad_00456d3e
-    aiFindOptionalRoad_00456d3c:
-        MOV ebx, esi
-    aiFindOptionalRoad_00456d3e:
-        CMP eax, dword ptr [ebx]
-    aiFindOptionalRoad_00456d40:
-        JG aiFindOptionalRoad_00456d49
-    aiFindOptionalRoad_00456d42:
-        MOV ebx, 1
-    aiFindOptionalRoad_00456d47:
-        JMP aiFindOptionalRoad_00456d4b
-    aiFindOptionalRoad_00456d49:
-        XOR ebx, ebx
-    aiFindOptionalRoad_00456d4b:
-        TEST ebx, ebx
-    aiFindOptionalRoad_00456d4d:
-        JNE aiFindOptionalRoad_00456d6f
-    aiFindOptionalRoad_00456d4f:
-        INC edx
-    aiFindOptionalRoad_00456d50:
-        CMP edx, ecx
-    aiFindOptionalRoad_00456d52:
-        JL aiFindOptionalRoad_00456d0c
-    aiFindOptionalRoad_00456d54:
-        MOV ebx, dword ptr [esp + 0x24]
-    aiFindOptionalRoad_00456d58:
-        MOV esi, dword ptr [esp + 0x20]
-    aiFindOptionalRoad_00456d5c:
-        MOV edi, dword ptr [esp + 0x1c]
-    aiFindOptionalRoad_00456d60:
-        MOV ebp, dword ptr [esp + 0x18]
-    aiFindOptionalRoad_00456d64:
-        MOV eax, 0xffffffff
-    aiFindOptionalRoad_00456d69:
-        ADD esp, 0x30
-    aiFindOptionalRoad_00456d6c:
-        RET 4
-    aiFindOptionalRoad_00456d6f:
-        MOV ebx, dword ptr [esp + 0x24]
-    aiFindOptionalRoad_00456d73:
-        MOV esi, dword ptr [esp + 0x20]
-    aiFindOptionalRoad_00456d77:
-        MOV edi, dword ptr [esp + 0x1c]
-    aiFindOptionalRoad_00456d7b:
-        MOV ebp, dword ptr [esp + 0x18]
-    aiFindOptionalRoad_00456d7f:
-        MOV eax, edx
-    aiFindOptionalRoad_00456d81:
-        ADD esp, 0x30
-    aiFindOptionalRoad_00456d84:
-        RET 4
+std::int32_t __fastcall aiFindOptionalRoad(NativeScoreRoadRegistry* registry, void*, float position) {
+    // Road zero is the main route. Side roads can run in either direction.
+    const auto index = position >= -2147483648.0f && position < 2147483648.0f
+        ? static_cast<int>(position) : (std::numeric_limits<int>::min)();
+    for (int i = 1; i < registry->roads.count; ++i) {
+        const auto& road = *registry->roads.entries[i];
+        const int start = road.selectAreaStart, end = road.selectAreaEnd;
+        if ((index >= start && index <= end) || (index >= end && index <= start)) return i;
     }
+    return -1;
 }
 // END AI PLAYER SOURCE KERNELS
 }

@@ -30,6 +30,8 @@ struct NativeReplayReservation {
     std::uint32_t committed;           // +08, last successful commit
 };
 
+const NativeReplayWriterMethods& BoundedReplayWriterMethods();
+
 struct NativeReplayWriter {
     const NativeReplayWriterMethods* methods;
     ScoreNativeTable<std::int32_t> blocks; // +04; allocator 009b6a28

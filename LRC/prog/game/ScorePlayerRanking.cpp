@@ -39,6 +39,11 @@ void copyActive(ScoreNativeTable<NativeScorePlayer*>& output) {
 
 void __fastcall SortActivePlayers(std::int32_t mode, ScoreNativeTable<NativeScorePlayer*>* output) {
     copyActive(*output);
+    RankPlayerTable(mode, output, mode == 4 ? lrc::game::ScoreGameplayContext::Required().races.getCurrentRace() : nullptr);
+}
+
+void RankPlayerTable(std::int32_t mode, ScoreNativeTable<NativeScorePlayer*>* output,
+                     const NativeScoreRace* race) {
     PlayerCompare comparison = nullptr;
     std::int32_t NativeScorePlayer::* rank = nullptr;
     switch (mode) {
@@ -47,7 +52,6 @@ void __fastcall SortActivePlayers(std::int32_t mode, ScoreNativeTable<NativeScor
     case 2: comparison = CompareProgress; rank = &NativeScorePlayer::progressRank; break;
     case 3: comparison = CompareCounter; rank = &NativeScorePlayer::counterRank; break;
     case 4: {
-        const auto* race = lrc::game::ScoreGameplayContext::Required().races.getCurrentRace();
         comparison = CompareProgress;
         if (race) {
             if (race->mode == 3 || race->mode == 6) comparison = CompareRaceModeScore;
@@ -104,43 +108,7 @@ void __fastcall SortRegisteredPlayers(std::int32_t mode,
     }
     for (std::int32_t i = 0; i < allPlayers.count; ++i)
         if (allPlayers.entries[i]) output->append(allPlayers.entries[i]);
-    PlayerCompare comparison = nullptr;
-    std::int32_t NativeScorePlayer::* rank = nullptr;
-    switch (mode) {
-    case 0: comparison = CompareAllScores; rank = &NativeScorePlayer::totalScoreRank; break;
-    case 1: comparison = ComparePendingScores; rank = &NativeScorePlayer::pendingScoreRank; break;
-    case 2: comparison = CompareProgress; rank = &NativeScorePlayer::progressRank; break;
-    case 3: comparison = CompareCounter; rank = &NativeScorePlayer::counterRank; break;
-    case 4: {
-        const auto* race = lrc::game::NativeTrackCatalog().getCurrentRace();
-        comparison = CompareProgress;
-        if (race) {
-            if (race->mode == 3 || race->mode == 6) comparison = CompareRaceModeScore;
-            else if (race->mode == 4) comparison = ComparePendingScores;
-            else if (race->mode == 1) comparison = CompareKnockouts;
-            else if (race->mode == 7) comparison = CompareCounter;
-        }
-        rank = &NativeScorePlayer::rankingField;
-        break;
-    }
-    case 5: comparison = CompareSportScore; rank = &NativeScorePlayer::pendingScoreRank; break;
-    case 6: comparison = CompareAggressiveScore; rank = &NativeScorePlayer::pendingScoreRank; break;
-    case 7: comparison = CompareExtremeScore; rank = &NativeScorePlayer::pendingScoreRank; break;
-    case 8: comparison = CompareTotalRank; break;
-    case 9: comparison = ComparePendingRank; break;
-    case 10: comparison = CompareProgressRank; break;
-    case 11: comparison = CompareCounterRank; break;
-    case 12: comparison = CompareRaceRank; break;
-    case 13: comparison = CompareSportRank; break;
-    case 14: comparison = CompareAggressiveRank; break;
-    case 15: comparison = CompareExtremeRank; break;
-    default:
-        lrc_score_host::setDiagnosticLocation("../..\\LRC/prog/game\\PlayerTab.cpp", 0x315);
-        lrc_score_host::reportDiagnostic("unknown sortmode %d", mode);
-        return;
-    }
-    lrc::foundation::SortRecords(output->entries, output->count, 4, compareAdapter, &comparison);
-    if (rank) for (std::int32_t i = 0; i < output->count; ++i) output->entries[i]->*rank = i + 1;
+    RankPlayerTable(mode, output, mode == 4 ? lrc::game::NativeTrackCatalog().getCurrentRace() : nullptr);
 }
 void __fastcall RefreshRegisteredRanking(std::int32_t mode) {
     ScoreNativeTable<NativeScorePlayer*> players;

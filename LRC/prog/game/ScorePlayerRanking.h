@@ -4,8 +4,7 @@
 namespace lrc_score_players {
 using PlayerCompare = std::int32_t (__fastcall*)(NativeScorePlayer* const*, NativeScorePlayer* const*);
 
-// 004dc884..004dcc11: typed native ECX/EDX comparator bodies. The x87
-// sequences preserve unordered outcomes and the original live/store boundaries.
+// Shared comparators for the active roster, registered players and starting grid.
 std::int32_t __fastcall CompareTotalRank(NativeScorePlayer* const*, NativeScorePlayer* const*);
 std::int32_t __fastcall ComparePendingRank(NativeScorePlayer* const*, NativeScorePlayer* const*);
 std::int32_t __fastcall CompareProgressRank(NativeScorePlayer* const*, NativeScorePlayer* const*);
@@ -24,6 +23,9 @@ std::int32_t __fastcall CompareSportScore(NativeScorePlayer* const*, NativeScore
 std::int32_t __fastcall CompareAggressiveScore(NativeScorePlayer* const*, NativeScorePlayer* const*);
 std::int32_t __fastcall CompareExtremeScore(NativeScorePlayer* const*, NativeScorePlayer* const*);
 
+// Sort an already populated table without copying the active roster.
+void RankPlayerTable(std::int32_t mode, ScoreNativeTable<NativeScorePlayer*>* output,
+                     const NativeScoreRace* race);
 void __fastcall SortActivePlayers(std::int32_t mode, ScoreNativeTable<NativeScorePlayer*>* output); // 004de2dc
 void __fastcall RefreshRanking(std::int32_t mode); // 004de268
 void __fastcall SortRegisteredPlayers(std::int32_t mode,

@@ -419,6 +419,10 @@ const NativeActorSceneInstanceMethods& ActorSceneInstanceMethods(); //canonical 
 void UpdateActorFrustum(); //005a35a0, native driver+104/+114 and borrowed renderer state
 void BindGameEngineCharacterMethods(NativeGamePlayerActorMethods&);
 const NativeGamePlayerActorMethods& BaseGameActorMethods(); //009bf820, actual CRT purecall/base lifetime
+void RegisterActorReference(ScoreNativeTable<NativeActorReferenceObject*>&,
+    NativeActorReferenceObject&, NativeScoreAllocator*);
+void UnregisterActorReference(ScoreNativeTable<NativeActorReferenceObject*>&,
+    NativeActorReferenceObject&);
 void ConstructActorReference(NativeActorReferenceObject&); //00687ed4, canonical registry
 const NativeActorReferenceMethods& ActorReferenceMethods(); //canonical source table,00688090/00687ed4
 void DestroyActorReference(NativeActorReferenceObject&); //00688090, unregister and diagnose live refs

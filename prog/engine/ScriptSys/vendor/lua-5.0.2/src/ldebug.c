@@ -435,12 +435,6 @@ static Instruction luaG_symbexec (const Proto *pt, int lastpc, int reg) {
 /* }====================================================== */
 
 
-/* Win32 caller passes the prototype and PC in ECX/EDX and the register
-   on the stack. Share the VM's symbolic executor and opcode definitions. */
-unsigned int __fastcall raceLuaSymbExec (const Proto *pt, int lastpc, int reg) {
-  return luaG_symbexec(pt, lastpc, reg);
-}
-
 int luaG_checkcode (const Proto *pt) {
   return luaG_symbexec(pt, pt->sizecode, NO_REG);
 }

@@ -1,4 +1,5 @@
 #include "GameAIStrategy.h"
+#include "GameAIStateCallbacks.h"
 #include "GameAIRoadMarkup.h"
 #include "GameAIBehavior.h"
 #include "GameAISourceBindings.h"
@@ -47,22 +48,9 @@ enum class StateKind {
 };
 const NativeAIStateStackMethods& stateMethods(StateKind);
 void __fastcall strategyPushDispatch(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
-void __fastcall strategyDispatchChildren(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
-__declspec(naked) void __fastcall strategyEmptyLoad(NativeAIStateStack*, void*, const foundation::DataBlock*) { //004010c4
-    __asm RET 4
-}
-__declspec(naked) std::uint32_t __fastcall strategyZeroArgument(NativeAIStateStack*, void*, std::uint32_t) { //0048fda8
-    __asm {
-        xor eax, eax
-        ret 4
-    }
-}
-__declspec(naked) std::uint32_t __fastcall strategyZeroResult(NativeAIStateStack*, void*) { //007ef7e8
-    __asm {
-        xor eax, eax
-        ret
-    }
-}
+void __fastcall strategyEmptyLoad(NativeAIStateStack*, void*, const foundation::DataBlock*) {}
+std::uint32_t __fastcall strategyZeroArgument(NativeAIStateStack*, void*, std::uint32_t) { return 0; }
+std::uint32_t __fastcall strategyZeroResult(NativeAIStateStack*, void*) { return 0; }
 float __cdecl strategyCosFloat(float value) { //007abc50 dispatch to actual read-only Engine math kernels
     auto& classification = UserPreferenceServices::Required().mathCpuClassification;
     auto backend = math::SelectMathBackend(classification);
@@ -116,32 +104,9 @@ NativeAIStateStack* createState(NativeAIPlayer* owner, StateKind kind, std::uint
     if (value) constructState(value, owner, kind);
     return value;
 }
-void __fastcall destroyState(NativeAIStateStack* value, void*, std::uint32_t flags) {
-    // The derived body first writes its own table, then enters the common
-    // abstract destructor. Every child deleting destructor uses the same owner.
-    value->methods = &stateMethods(StateKind::Abstract); //009c4640
-    {
-        struct TabLifetime {
-            ScoreNativeTable<NativeAIStateStack*>& table;
-            ~TabLifetime() noexcept(false) {
-                if (table.entries) table.allocator->methods->release(table.allocator, table.entries);
-            }
-        } lifetime{value->children};
-        auto count = value->children.count;
-        auto** entries = value->children.entries;
-        for (std::int32_t index = 0; index < count; ++index) {
-            if (auto* child = entries[index]) {
-                child->methods->destroy(child, 1);
-                entries = value->children.entries;
-                entries[index] = nullptr;
-                count = value->children.count; //native reloads only after an actual child callback
-            }
-        }
-        if (entries) value->children.allocator->methods->release(value->children.allocator, entries);
-        value->children.entries = nullptr;
-        value->children.count = value->children.capacity = 0;
-    }
-    if (flags & 1u) lrc_score_host::releaseAnyMemory(value);
+void __fastcall destroyState(NativeAIStateStack* state, void*, std::uint32_t flags) {
+    state->methods = &stateMethods(StateKind::Abstract);
+    ai_strategy::destroyChildren(state, flags);
 }
 
 void appendChild(NativeAIStateStack* value, StateKind kind, std::uint32_t size) {
@@ -228,6 +193,95 @@ float randomizedTime(float base, float scale, std::int32_t sample) {
     return result;
 }
 
+} // namespace
+
+namespace ai_strategy {
+void destroyChildren(NativeAIStateStack* value, std::uint32_t flags) {
+    {
+        struct TabLifetime {
+            ScoreNativeTable<NativeAIStateStack*>& table;
+            ~TabLifetime() noexcept(false) {
+                if (table.entries) table.allocator->methods->release(table.allocator, table.entries);
+            }
+        } lifetime{value->children};
+        auto count = value->children.count;
+        auto** entries = value->children.entries;
+        for (std::int32_t index = 0; index < count; ++index) {
+            if (auto* child = entries[index]) {
+                child->methods->destroy(child, 1);
+                entries = value->children.entries;
+                entries[index] = nullptr;
+                count = value->children.count; //native reloads only after an actual child callback
+            }
+        }
+        if (entries) value->children.allocator->methods->release(value->children.allocator, entries);
+        value->children.entries = nullptr;
+        value->children.count = value->children.capacity = 0;
+    }
+    if (flags & 1u) lrc_score_host::releaseAnyMemory(value);
+}
+
+// Common state transitions for both the AI player and the race method tables.
+void __fastcall strategyDeactivateChild(NativeAIStateStack* state, void*) {
+    if (auto* child = state->activeChild) {
+        child->methods->deactivate(child);
+        state->activeChild = nullptr;
+    }
+}
+
+void __fastcall strategyDispatchChildren(NativeAIStateStack* state, void*,
+        std::uint32_t first, std::uint32_t second, std::uint32_t third) {
+    using Handler = void (__thiscall*)(NativeAIStateStack*, std::uint32_t, std::uint32_t, std::uint32_t);
+    for (int i = 0; i < state->children.count; ++i) {
+        auto* child = state->children.entries[i];
+        if (auto handler = reinterpret_cast<Handler>(child->stateWord))
+            handler(child, first, second, third);
+    }
+}
+
+void __fastcall strategySelectChild(NativeAIStateStack* state, void*) {
+    float best = -1000.0f;
+    NativeAIStateStack* next = nullptr;
+    for (int i = 0; i < state->children.count; ++i) {
+        auto* child = state->children.entries[i];
+        const float priority = child->methods->priority(child);
+        // Strict comparison preserves the first winner on ties and skips NaN.
+        if (priority > best) {
+            best = priority;
+            next = state->children.entries[i];
+        }
+    }
+    auto* previous = state->activeChild;
+    if (previous == next) return;
+    if (previous) previous->methods->deactivate(previous);
+    if (next) next->methods->activate(next);
+    state->activeChild = next;
+}
+
+void __fastcall advanceSelectedAIState(NativeAIStateStack* state, void*, float dt) {
+    strategySelectChild(state, nullptr);
+    if (auto* child = state->activeChild) child->methods->advance(child, dt);
+}
+
+void __fastcall advanceStandardRaceAI(NativeAIStateStack* state, void*, float dt) {
+    auto& timerWord = state->owner->targets.remaining[0]; // +16c
+    float timer;
+    std::memcpy(&timer, &timerWord, sizeof(timer));
+    if (timer > 0 || timer < 0) {
+        timer -= dt;
+        std::memcpy(&timerWord, &timer, sizeof(timer));
+    }
+    advanceSelectedAIState(state, nullptr, dt);
+}
+
+void __fastcall advanceDeathMatchAI(NativeAIStateStack* state, void*, float dt) {
+    if (auto* target = state->owner->targets.fallback) {
+        if (aiPlayerVehicle(target, nullptr)->resetting)
+            state->owner->targets.fallback = nullptr;
+    }
+    advanceSelectedAIState(state, nullptr, dt);
+}
+
 void __fastcall loadBlocking(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //00444f6c
     stateView<NativeAIBlockingState>(value).maximumLateralVelocity = namedBlock(value, block).GetReal("maxLateralVel", 5);
 }
@@ -296,7 +350,6 @@ void __fastcall loadPush(NativeAIStateStack* value, void*, const foundation::Dat
     state.accumulatedFallSpeed = selected.GetReal("accumFallSpeed", 0.5f);
     state.words2c[0] = state.words2c[1] = 0;
     // Set by the source-kernel declaration below, not a pointer into the EXE.
-    void __fastcall strategyPushDispatch(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
     value->stateWord = reinterpret_cast<std::uint32_t>(&strategyPushDispatch); //00449ab0
 }
 void __fastcall loadAdrAttack(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044b05c
@@ -404,7 +457,6 @@ void __fastcall loadDeathMatch(NativeAIStateStack* value, void*, const foundatio
     if (hasEitherDevice(value->owner->base.player, names.airAutoAdjust, names.flyRotate))
         appendChild(value, StateKind::AirAutoAdjust, 0x28);
     loadChildren(value, block);
-    void __fastcall strategyDispatchChildren(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
     value->stateWord = reinterpret_cast<std::uint32_t>(&strategyDispatchChildren); //004443cc
 }
 void __fastcall loadAttackRoot(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044b4d8
@@ -416,7 +468,6 @@ void __fastcall loadAttackRoot(NativeAIStateStack* value, void*, const foundatio
     if (hasDevice(value->owner->base.player, names.shockWave))
         appendChild(value, StateKind::DMAdrShockWave, 0x24);
     loadChildren(value, block);
-    void __fastcall strategyDispatchChildren(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
     value->stateWord = reinterpret_cast<std::uint32_t>(&strategyDispatchChildren);
 }
 void __fastcall loadMaximumSpeed(NativeAIStateStack* value, void*, const foundation::DataBlock* block) { //0044d5c0
@@ -428,32 +479,91 @@ void __fastcall loadMaximumSpeed(NativeAIStateStack* value, void*, const foundat
     loadChildren(value, block);
 }
 
+void resetTracking(NativeAIPathTracking* path) {
+    path->resetValue = 1;
+    path->resetRate = 0;
+    path->flag08 = path->flag09 = path->flag10 = 0;
+    path->mode2c = 0;
+}
+void __fastcall strategyTrackingPoint(NativeAIPathTracking* path, void*, const NativeScoreVector* target) {
+    resetTracking(path);
+    path->target = *target;
+    path->targetMode = 0;
+}
+void __fastcall strategyTrackingRoad(NativeAIPathTracking* path, void*, float distance, std::uint8_t flag) {
+    resetTracking(path);
+    std::memcpy(path->words24, &distance, sizeof(distance));
+    std::memcpy(path->words24 + 1, &flag, sizeof(flag));
+    path->targetMode = 1;
+}
+void __fastcall strategyTrackingTurn(NativeAIPathTracking* path, void*, float turn) {
+    path->flag09 = 1;
+    path->turn = turn;
+    path->flag08 = 0;
+    path->resetValue = 0;
+}
+
+float __fastcall blockingPriority(NativeAIStateStack* state, void*) {
+    return state->owner->targets.blocking ? 0.3f : 0.0f;
+}
+float __fastcall attackPriority(NativeAIStateStack* state, void*) {
+    return state->owner->targets.attack ? 0.7f : 0.0f;
+}
+float __fastcall driftDrivePriority(NativeAIStateStack* state, void*) {
+    return state->owner->driveBack->reversing ? 0.95f : 0.2f;
+}
+float __fastcall normalDrivePriority(NativeAIStateStack* state, void*) {
+    if (!(state->owner->base.progressc4 >= 50.0f)) return 0.99f;
+    return driftDrivePriority(state, nullptr);
+}
+void __fastcall activateNormalDrive(NativeAIStateStack* state, void*) {
+    ResetAIHandbrakeSamples(state->owner->handbrakeTurn);
+    auto& data = stateView<NativeAINormalDriveState>(state);
+    const std::uint8_t clear = 0;
+    std::memcpy(&data.words20[0], &clear, sizeof(clear));
+    data.words20[1] = 0;
+}
+void __fastcall deactivateNormalDrive(NativeAIStateStack* state, void*) {
+    if (PhysicalVehicleDirectionNegative(state->owner->specialVehicle, nullptr))
+        ReversePhysicalVehicleDirection(state->owner->specialVehicle, nullptr);
+}
+void __fastcall advanceSpringboardJump(NativeAIStateStack* state, void*, float) {
+    const auto clearance = AIPlayerPathClearance(state->owner, nullptr);
+    strategyTrackingRoad(state->owner->pathTracking, nullptr, clearance, 0);
+    state->owner->pathTracking->mode2c = 3;
+}
+void __fastcall advanceTurboAlign(NativeAIStateStack* state, void*, float) {
+    const auto clearance = AIPlayerPathClearance(state->owner, nullptr);
+    strategyTrackingRoad(state->owner->pathTracking, nullptr, clearance, 0);
+    state->owner->pathTracking->mode2c = 5;
+}
+void __fastcall advanceGatherSpeed(NativeAIStateStack* state, void*, float) {
+    auto& data = stateView<NativeAIDMGatherState>(state);
+    auto* target = state->owner->targets.fallback->liveCar;
+    float distance;
+    std::memcpy(&distance, target->unknown0c, sizeof(distance));
+    const auto flag = static_cast<std::uint8_t>(data.word20 >> 8);
+    strategyTrackingRoad(state->owner->pathTracking, nullptr, distance, flag);
+}
+
+} // namespace ai_strategy
+
+namespace {
+using namespace ai_strategy;
 // BEGIN AI STRATEGY SOURCE KERNELS
-void __fastcall strategyDeactivateChild(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00444928(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_0044c9ec(NativeAIStateStack*, void*);
 float __fastcall stateKernel_00444968(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00444970(NativeAIStateStack*, void*, float);
-float __fastcall stateKernel_00444af8(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00444b14(NativeAIStateStack*, void*, float);
-float __fastcall stateKernel_00444e18(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044dda8(NativeAIStateStack*, void*, float);
-void __fastcall stateKernel_0044e2e8(NativeAIStateStack*, void*);
-void __fastcall stateKernel_0044e304(NativeAIStateStack*, void*);
-float __fastcall stateKernel_0044e32c(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044e364(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_0044e684(NativeAIStateStack*, void*);
 float __fastcall stateKernel_0044e68c(NativeAIStateStack*, void*);
-void __fastcall stateKernel_0044e730(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_0044e768(NativeAIStateStack*, void*);
-void __fastcall stateKernel_0044e85c(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_0044e894(NativeAIStateStack*, void*);
 void __fastcall stateKernel_004492a0(NativeAIStateStack*, void*);
 float __fastcall stateKernel_0044e89c(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00445cb0(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00445ca8(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00445afc(NativeAIStateStack*, void*, float);
-float __fastcall stateKernel_00445b54(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00446398(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00446908(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00446910(NativeAIStateStack*, void*, float);
@@ -476,10 +586,8 @@ void __fastcall stateKernel_00448e00(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_00448ef0(NativeAIStateStack*, void*);
 void __fastcall stateKernel_00448efc(NativeAIStateStack*, void*);
 float __fastcall stateKernel_00448f18(NativeAIStateStack*, void*);
-void __fastcall stateKernel_004491e0(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_00449208(NativeAIStateStack*, void*);
 float __fastcall stateKernel_004492a8(NativeAIStateStack*, void*);
-void __fastcall stateKernel_00449840(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_00449888(NativeAIStateStack*, void*);
 void __fastcall stateKernel_004499bc(NativeAIStateStack*, void*, float);
 void __fastcall stateKernel_00449a9c(NativeAIStateStack*, void*);
@@ -495,12 +603,7 @@ void __fastcall stateKernel_0044cf48(NativeAIStateStack*, void*);
 float __fastcall stateKernel_0044cf64(NativeAIStateStack*, void*);
 void __fastcall stateKernel_0044cf84(NativeAIStateStack*, void*, float);
 float __fastcall stateKernel_0044d234(NativeAIStateStack*, void*);
-void __fastcall strategyDispatchChildren(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
 void __fastcall strategyPushDispatch(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t);
-void __fastcall strategySelectChild(NativeAIStateStack*, void*);
-void __fastcall strategyTrackingPoint(NativeAIPathTracking*, void*, const NativeScoreVector*);
-void __fastcall strategyTrackingRoad(NativeAIPathTracking*, void*, float, std::uint8_t);
-void __fastcall strategyTrackingTurn(NativeAIPathTracking*, void*, float);
 std::uint32_t __fastcall strategyClaimSharedFlag(std::uint32_t, void*, NativeAISharedState*);
 void __fastcall strategyReleaseSharedFlag(std::uint32_t, void*, NativeAISharedState*);
 std::uint32_t __fastcall strategySharedFlagFree(std::uint32_t, void*, NativeAISharedState*);
@@ -636,7 +739,6 @@ const std::uint32_t strategyLiteral_008f9fe0 = 0x3e4ccccdu;
 const std::uint32_t strategyLiteral_008f9fe4 = 0x3f000000u;
 const std::uint32_t strategyLiteral_008f9fe8 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9fec = 0x3f800000u;
-const std::uint32_t strategyLiteral_008f9da0 = 0xc47a0000u;
 const std::uint32_t strategyLiteral_008f9fc4 = 0x00000000u;
 const std::uint32_t strategyLiteral_008f9fc8 = 0x3e99999au;
 const std::uint32_t strategyLiteral_008f9fcc = 0x3dcccccdu;
@@ -646,86 +748,6 @@ const char strategyString_009c50a4[] = "\x65\x76\x61\x73\x69\x6f\x6e\x3a\x20\x6a
 const char strategyString_009c5324[] = "\x67\x6f\x20\x62\x61\x63\x6b\x20\x72\x65\x73\x65\x74";
 const char strategyString_009c5334[] = "\x62\x75\x6d\x70\x65\x64\x20\x72\x65\x73\x65\x74";
 const char strategyString_009c5344[] = "\x6f\x76\x65\x72\x74\x75\x72\x6e\x20\x72\x65\x73\x65\x74";
-__declspec(naked) void __fastcall strategyDeactivateChild(NativeAIStateStack*, void*) { //004443b4
-    __asm {
-    strategyDeactivateChild_004443b4:
-        PUSH ebx
-    strategyDeactivateChild_004443b5:
-        MOV ebx, ecx
-    strategyDeactivateChild_004443b7:
-        MOV ecx, dword ptr [ebx + 0x1c]
-    strategyDeactivateChild_004443ba:
-        TEST ecx, ecx
-    strategyDeactivateChild_004443bc:
-        JE strategyDeactivateChild_004443ca
-    strategyDeactivateChild_004443be:
-        MOV eax, dword ptr [ecx]
-    strategyDeactivateChild_004443c0:
-        CALL dword ptr [eax + 0x14]
-    strategyDeactivateChild_004443c3:
-        MOV dword ptr [ebx + 0x1c], 0
-    strategyDeactivateChild_004443ca:
-        POP ebx
-    strategyDeactivateChild_004443cb:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00444928(NativeAIStateStack*, void*, float) { //00444928
-    __asm {
-    stateKernel_00444928_00444928:
-        PUSH ebp
-    stateKernel_00444928_00444929:
-        MOV ebp, ecx
-    stateKernel_00444928_0044492b:
-        MOV edx, dword ptr [ebp + 4]
-    stateKernel_00444928_0044492e:
-        FLD dword ptr [edx + 0x16c]
-    stateKernel_00444928_00444934:
-        FCOM dword ptr [strategyLiteral_008f9da4]
-    stateKernel_00444928_0044493a:
-        FNSTSW ax
-    stateKernel_00444928_0044493c:
-        SAHF
-    stateKernel_00444928_0044493d:
-        JE stateKernel_00444928_0044494b
-    stateKernel_00444928_0044493f:
-        FLD dword ptr [esp + 8]
-    stateKernel_00444928_00444943:
-        FSUBP st(1), st(0)
-    stateKernel_00444928_00444945:
-        FST dword ptr [edx + 0x16c]
-    stateKernel_00444928_0044494b:
-        FSTP st(0)
-    stateKernel_00444928_0044494d:
-        MOV ecx, ebp
-    stateKernel_00444928_0044494f:
-        CALL strategySelectChild
-    stateKernel_00444928_00444954:
-        MOV ecx, dword ptr [ebp + 0x1c]
-    stateKernel_00444928_00444957:
-        TEST ecx, ecx
-    stateKernel_00444928_00444959:
-        JE stateKernel_00444928_00444964
-    stateKernel_00444928_0044495b:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00444928_0044495d:
-        PUSH dword ptr [esp + 8]
-    stateKernel_00444928_00444961:
-        CALL dword ptr [eax + 0xc]
-    stateKernel_00444928_00444964:
-        POP ebp
-    stateKernel_00444928_00444965:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044c9ec(NativeAIStateStack*, void*) { //0044c9ec
-    __asm {
-    stateKernel_0044c9ec_0044c9ec:
-        CALL strategyDeactivateChild
-    stateKernel_0044c9ec_0044c9f1:
-        RET
-    }
-}
 __declspec(naked) float __fastcall stateKernel_00444968(NativeAIStateStack*, void*) { //00444968
     __asm {
     stateKernel_00444968_00444968:
@@ -1008,24 +1030,6 @@ __declspec(naked) void __fastcall stateKernel_00444970(NativeAIStateStack*, void
         FSTP st(0)
     stateKernel_00444970_00444af2:
         JMP stateKernel_00444970_00444a1a
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00444af8(NativeAIStateStack*, void*) { //00444af8
-    __asm {
-    stateKernel_00444af8_00444af8:
-        MOV eax, dword ptr [ecx + 4]
-    stateKernel_00444af8_00444afb:
-        CMP dword ptr [eax + 0x164], 0
-    stateKernel_00444af8_00444b02:
-        JE stateKernel_00444af8_00444b0b
-    stateKernel_00444af8_00444b04:
-        FLD dword ptr [strategyLiteral_008f9db8]
-    stateKernel_00444af8_00444b0a:
-        RET
-    stateKernel_00444af8_00444b0b:
-        FLD dword ptr [strategyLiteral_008f9db4]
-    stateKernel_00444af8_00444b11:
-        RET
     }
 }
 __declspec(naked) void __fastcall stateKernel_00444b14(NativeAIStateStack*, void*, float) { //00444b14
@@ -1514,24 +1518,6 @@ __declspec(naked) void __fastcall stateKernel_00444b14(NativeAIStateStack*, void
         FXCH st(2)
     stateKernel_00444b14_00444e11:
         JMP stateKernel_00444b14_00444cc6
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00444e18(NativeAIStateStack*, void*) { //00444e18
-    __asm {
-    stateKernel_00444e18_00444e18:
-        MOV eax, dword ptr [ecx + 4]
-    stateKernel_00444e18_00444e1b:
-        CMP dword ptr [eax + 0x168], 0
-    stateKernel_00444e18_00444e22:
-        JE stateKernel_00444e18_00444e2b
-    stateKernel_00444e18_00444e24:
-        FLD dword ptr [strategyLiteral_008f9dd0]
-    stateKernel_00444e18_00444e2a:
-        RET
-    stateKernel_00444e18_00444e2b:
-        FLD dword ptr [strategyLiteral_008f9dcc]
-    stateKernel_00444e18_00444e31:
-        RET
     }
 }
 __declspec(naked) void __fastcall stateKernel_0044dda8(NativeAIStateStack*, void*, float) { //0044dda8
@@ -2432,96 +2418,6 @@ __declspec(naked) void __fastcall stateKernel_0044dda8(NativeAIStateStack*, void
         RET 4
     }
 }
-__declspec(naked) void __fastcall stateKernel_0044e2e8(NativeAIStateStack*, void*) { //0044e2e8
-    __asm {
-    stateKernel_0044e2e8_0044e2e8:
-        PUSH ebx
-    stateKernel_0044e2e8_0044e2e9:
-        MOV ebx, ecx
-    stateKernel_0044e2e8_0044e2eb:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_0044e2e8_0044e2ee:
-        MOV ecx, dword ptr [eax + 0x13c]
-    stateKernel_0044e2e8_0044e2f4:
-        CALL ResetAIHandbrakeSamples
-    stateKernel_0044e2e8_0044e2f9:
-        XOR eax, eax
-    stateKernel_0044e2e8_0044e2fb:
-        MOV byte ptr [ebx + 0x20], al
-    stateKernel_0044e2e8_0044e2fe:
-        MOV dword ptr [ebx + 0x24], eax
-    stateKernel_0044e2e8_0044e301:
-        POP ebx
-    stateKernel_0044e2e8_0044e302:
-        RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044e304(NativeAIStateStack*, void*) { //0044e304
-    __asm {
-    stateKernel_0044e304_0044e304:
-        PUSH ebp
-    stateKernel_0044e304_0044e305:
-        MOV ebp, ecx
-    stateKernel_0044e304_0044e307:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e304_0044e30a:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_0044e304_0044e310:
-        CALL PhysicalVehicleDirectionNegative
-    stateKernel_0044e304_0044e315:
-        MOVZX eax, al
-    stateKernel_0044e304_0044e318:
-        TEST eax, eax
-    stateKernel_0044e304_0044e31a:
-        JE stateKernel_0044e304_0044e32a
-    stateKernel_0044e304_0044e31c:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e304_0044e31f:
-        MOV ecx, dword ptr [eax + 0xd0]
-    stateKernel_0044e304_0044e325:
-        CALL ReversePhysicalVehicleDirection
-    stateKernel_0044e304_0044e32a:
-        POP ebp
-    stateKernel_0044e304_0044e32b:
-        RET
-    }
-}
-__declspec(naked) float __fastcall stateKernel_0044e32c(NativeAIStateStack*, void*) { //0044e32c
-    __asm {
-    stateKernel_0044e32c_0044e32c:
-        MOV edx, dword ptr [ecx + 4]
-    stateKernel_0044e32c_0044e32f:
-        FLD dword ptr [edx + 0xc4]
-    stateKernel_0044e32c_0044e335:
-        FCOMP dword ptr [strategyLiteral_008fa018]
-    stateKernel_0044e32c_0044e33b:
-        FNSTSW ax
-    stateKernel_0044e32c_0044e33d:
-        SAHF
-    stateKernel_0044e32c_0044e33e:
-        JAE stateKernel_0044e32c_0044e347
-    stateKernel_0044e32c_0044e340:
-        FLD dword ptr [strategyLiteral_008fa024]
-    stateKernel_0044e32c_0044e346:
-        RET
-    stateKernel_0044e32c_0044e347:
-        MOV eax, dword ptr [edx + 0x140]
-    stateKernel_0044e32c_0044e34d:
-        MOVZX edx, byte ptr [eax]
-    stateKernel_0044e32c_0044e350:
-        TEST edx, edx
-    stateKernel_0044e32c_0044e352:
-        JE stateKernel_0044e32c_0044e35b
-    stateKernel_0044e32c_0044e354:
-        FLD dword ptr [strategyLiteral_008fa020]
-    stateKernel_0044e32c_0044e35a:
-        RET
-    stateKernel_0044e32c_0044e35b:
-        FLD dword ptr [strategyLiteral_008fa01c]
-    stateKernel_0044e32c_0044e361:
-        RET
-    }
-}
 __declspec(naked) void __fastcall stateKernel_0044e364(NativeAIStateStack*, void*, float) { //0044e364
     __asm {
     stateKernel_0044e364_0044e364:
@@ -3208,40 +3104,6 @@ __declspec(naked) float __fastcall stateKernel_0044e68c(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall stateKernel_0044e730(NativeAIStateStack*, void*, float) { //0044e730
-    __asm {
-    stateKernel_0044e730_0044e730:
-        PUSH ebp
-    stateKernel_0044e730_0044e731:
-        MOV ebp, ecx
-    stateKernel_0044e730_0044e733:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044e730_0044e736:
-        CALL AIPlayerPathClearance
-    stateKernel_0044e730_0044e73b:
-        ADD esp, -8
-    stateKernel_0044e730_0044e73e:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e730_0044e741:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_0044e730_0044e747:
-        FSTP dword ptr [esp]
-    stateKernel_0044e730_0044e74a:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_0044e730_0044e74f:
-        CALL strategyTrackingRoad
-    stateKernel_0044e730_0044e754:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e730_0044e757:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_0044e730_0044e75d:
-        MOV dword ptr [edx + 0x2c], 3
-    stateKernel_0044e730_0044e764:
-        POP ebp
-    stateKernel_0044e730_0044e765:
-        RET 4
-    }
-}
 __declspec(naked) float __fastcall stateKernel_0044e768(NativeAIStateStack*, void*) { //0044e768
     __asm {
     stateKernel_0044e768_0044e768:
@@ -3435,40 +3297,6 @@ __declspec(naked) float __fastcall stateKernel_0044e768(NativeAIStateStack*, voi
         FSTP st(0)
     stateKernel_0044e768_0044e85a:
         JMP stateKernel_0044e768_0044e81b
-    }
-}
-__declspec(naked) void __fastcall stateKernel_0044e85c(NativeAIStateStack*, void*, float) { //0044e85c
-    __asm {
-    stateKernel_0044e85c_0044e85c:
-        PUSH ebp
-    stateKernel_0044e85c_0044e85d:
-        MOV ebp, ecx
-    stateKernel_0044e85c_0044e85f:
-        MOV ecx, dword ptr [ebp + 4]
-    stateKernel_0044e85c_0044e862:
-        CALL AIPlayerPathClearance
-    stateKernel_0044e85c_0044e867:
-        ADD esp, -8
-    stateKernel_0044e85c_0044e86a:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e85c_0044e86d:
-        MOV ecx, dword ptr [eax + 0x134]
-    stateKernel_0044e85c_0044e873:
-        FSTP dword ptr [esp]
-    stateKernel_0044e85c_0044e876:
-        MOV byte ptr [esp + 4], 0
-    stateKernel_0044e85c_0044e87b:
-        CALL strategyTrackingRoad
-    stateKernel_0044e85c_0044e880:
-        MOV eax, dword ptr [ebp + 4]
-    stateKernel_0044e85c_0044e883:
-        MOV edx, dword ptr [eax + 0x134]
-    stateKernel_0044e85c_0044e889:
-        MOV dword ptr [edx + 0x2c], 5
-    stateKernel_0044e85c_0044e890:
-        POP ebp
-    stateKernel_0044e85c_0044e891:
-        RET 4
     }
 }
 __declspec(naked) void __fastcall stateKernel_0044e894(NativeAIStateStack*, void*) { //0044e894
@@ -3782,34 +3610,6 @@ __declspec(naked) float __fastcall stateKernel_0044e89c(NativeAIStateStack*, voi
         JMP stateKernel_0044e89c_0044e957
     }
 }
-__declspec(naked) void __fastcall stateKernel_00445cb0(NativeAIStateStack*, void*, float) { //00445cb0
-    __asm {
-    stateKernel_00445cb0_00445cb0:
-        PUSH edi
-    stateKernel_00445cb0_00445cb1:
-        MOV edi, ecx
-    stateKernel_00445cb0_00445cb3:
-        MOV ecx, edi
-    stateKernel_00445cb0_00445cb5:
-        CALL strategySelectChild
-    stateKernel_00445cb0_00445cba:
-        MOV ecx, dword ptr [edi + 0x1c]
-    stateKernel_00445cb0_00445cbd:
-        TEST ecx, ecx
-    stateKernel_00445cb0_00445cbf:
-        JE stateKernel_00445cb0_00445cca
-    stateKernel_00445cb0_00445cc1:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00445cb0_00445cc3:
-        PUSH dword ptr [esp + 8]
-    stateKernel_00445cb0_00445cc7:
-        CALL dword ptr [eax + 0xc]
-    stateKernel_00445cb0_00445cca:
-        POP edi
-    stateKernel_00445cb0_00445ccb:
-        RET 4
-    }
-}
 __declspec(naked) float __fastcall stateKernel_00445ca8(NativeAIStateStack*, void*) { //00445ca8
     __asm {
     stateKernel_00445ca8_00445ca8:
@@ -3870,28 +3670,6 @@ __declspec(naked) void __fastcall stateKernel_00445afc(NativeAIStateStack*, void
         POP edi
     stateKernel_00445afc_00445b4f:
         RET 4
-    }
-}
-__declspec(naked) float __fastcall stateKernel_00445b54(NativeAIStateStack*, void*) { //00445b54
-    __asm {
-    stateKernel_00445b54_00445b54:
-        MOV eax, dword ptr [ecx + 4]
-    stateKernel_00445b54_00445b57:
-        MOV edx, dword ptr [eax + 0x140]
-    stateKernel_00445b54_00445b5d:
-        MOVZX eax, byte ptr [edx]
-    stateKernel_00445b54_00445b60:
-        TEST eax, eax
-    stateKernel_00445b54_00445b62:
-        JE stateKernel_00445b54_00445b6b
-    stateKernel_00445b54_00445b64:
-        FLD dword ptr [strategyLiteral_008f9de4]
-    stateKernel_00445b54_00445b6a:
-        RET
-    stateKernel_00445b54_00445b6b:
-        FLD dword ptr [strategyLiteral_008f9de0]
-    stateKernel_00445b54_00445b71:
-        RET
     }
 }
 __declspec(naked) void __fastcall stateKernel_00446398(NativeAIStateStack*, void*, float) { //00446398
@@ -8514,28 +8292,6 @@ __declspec(naked) float __fastcall stateKernel_00448f18(NativeAIStateStack*, voi
         JMP stateKernel_00448f18_00449018
     }
 }
-__declspec(naked) void __fastcall stateKernel_004491e0(NativeAIStateStack*, void*, float) { //004491e0
-    __asm {
-    stateKernel_004491e0_004491e0:
-        MOV edx, dword ptr [ecx + 4]
-    stateKernel_004491e0_004491e3:
-        MOV eax, dword ptr [edx + 0x154]
-    stateKernel_004491e0_004491e9:
-        MOV eax, dword ptr [eax + 0x94]
-    stateKernel_004491e0_004491ef:
-        MOVZX ecx, byte ptr [ecx + 0x21]
-    stateKernel_004491e0_004491f3:
-        PUSH ecx
-    stateKernel_004491e0_004491f4:
-        PUSH dword ptr [eax + 0xc]
-    stateKernel_004491e0_004491f7:
-        MOV ecx, dword ptr [edx + 0x134]
-    stateKernel_004491e0_004491fd:
-        CALL strategyTrackingRoad
-    stateKernel_004491e0_00449202:
-        RET 4
-    }
-}
 __declspec(naked) void __fastcall stateKernel_00449208(NativeAIStateStack*, void*) { //00449208
     __asm {
     stateKernel_00449208_00449208:
@@ -9590,54 +9346,6 @@ __declspec(naked) float __fastcall stateKernel_004492a8(NativeAIStateStack*, voi
         POP edi
     stateKernel_004492a8_0044983f:
         RET
-    }
-}
-__declspec(naked) void __fastcall stateKernel_00449840(NativeAIStateStack*, void*, float) { //00449840
-    __asm {
-    stateKernel_00449840_00449840:
-        PUSH ebx
-    stateKernel_00449840_00449841:
-        MOV ebx, ecx
-    stateKernel_00449840_00449843:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_00449840_00449846:
-        MOV ecx, dword ptr [eax + 0x154]
-    stateKernel_00449840_0044984c:
-        TEST ecx, ecx
-    stateKernel_00449840_0044984e:
-        JE stateKernel_00449840_0044986d
-    stateKernel_00449840_00449850:
-        CALL aiPlayerVehicle
-    stateKernel_00449840_00449855:
-        MOVZX eax, byte ptr [eax + 0x800]
-    stateKernel_00449840_0044985c:
-        TEST eax, eax
-    stateKernel_00449840_0044985e:
-        JE stateKernel_00449840_0044986d
-    stateKernel_00449840_00449860:
-        MOV eax, dword ptr [ebx + 4]
-    stateKernel_00449840_00449863:
-        MOV dword ptr [eax + 0x154], 0
-    stateKernel_00449840_0044986d:
-        MOV ecx, ebx
-    stateKernel_00449840_0044986f:
-        CALL strategySelectChild
-    stateKernel_00449840_00449874:
-        MOV ecx, dword ptr [ebx + 0x1c]
-    stateKernel_00449840_00449877:
-        TEST ecx, ecx
-    stateKernel_00449840_00449879:
-        JE stateKernel_00449840_00449884
-    stateKernel_00449840_0044987b:
-        MOV eax, dword ptr [ecx]
-    stateKernel_00449840_0044987d:
-        PUSH dword ptr [esp + 8]
-    stateKernel_00449840_00449881:
-        CALL dword ptr [eax + 0xc]
-    stateKernel_00449840_00449884:
-        POP ebx
-    stateKernel_00449840_00449885:
-        RET 4
     }
 }
 __declspec(naked) float __fastcall stateKernel_00449888(NativeAIStateStack*, void*) { //00449888
@@ -14033,254 +13741,12 @@ __declspec(naked) float __fastcall stateKernel_0044d234(NativeAIStateStack*, voi
         RET
     }
 }
-__declspec(naked) void __fastcall strategyDispatchChildren(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t) { //004443cc
-    __asm {
-    strategyDispatchChildren_004443cc:
-        SUB esp, 8
-    strategyDispatchChildren_004443cf:
-        XOR edx, edx
-    strategyDispatchChildren_004443d1:
-        MOV eax, dword ptr [ecx + 0x10]
-    strategyDispatchChildren_004443d4:
-        TEST eax, eax
-    strategyDispatchChildren_004443d6:
-        JLE strategyDispatchChildren_0044440d
-    strategyDispatchChildren_004443d8:
-        MOV dword ptr [esp + 4], ebx
-    strategyDispatchChildren_004443dc:
-        MOV ebx, edx
-    strategyDispatchChildren_004443de:
-        MOV dword ptr [esp], esi
-    strategyDispatchChildren_004443e1:
-        MOV esi, ecx
-    strategyDispatchChildren_004443e3:
-        MOV edx, dword ptr [esi + 0x14]
-    strategyDispatchChildren_004443e6:
-        MOV ecx, dword ptr [edx + ebx*4]
-    strategyDispatchChildren_004443e9:
-        MOV edx, dword ptr [ecx + 8]
-    strategyDispatchChildren_004443ec:
-        TEST edx, edx
-    strategyDispatchChildren_004443ee:
-        JE strategyDispatchChildren_00444401
-    strategyDispatchChildren_004443f0:
-        PUSH dword ptr [esp + 0x14]
-    strategyDispatchChildren_004443f4:
-        PUSH dword ptr [esp + 0x14]
-    strategyDispatchChildren_004443f8:
-        PUSH dword ptr [esp + 0x14]
-    strategyDispatchChildren_004443fc:
-        CALL edx
-    strategyDispatchChildren_004443fe:
-        MOV eax, dword ptr [esi + 0x10]
-    strategyDispatchChildren_00444401:
-        INC ebx
-    strategyDispatchChildren_00444402:
-        CMP ebx, eax
-    strategyDispatchChildren_00444404:
-        JL strategyDispatchChildren_004443e3
-    strategyDispatchChildren_00444406:
-        MOV ebx, dword ptr [esp + 4]
-    strategyDispatchChildren_0044440a:
-        MOV esi, dword ptr [esp]
-    strategyDispatchChildren_0044440d:
-        ADD esp, 8
-    strategyDispatchChildren_00444410:
-        RET 0xc
-    }
-}
 __declspec(naked) void __fastcall strategyPushDispatch(NativeAIStateStack*, void*, std::uint32_t, std::uint32_t, std::uint32_t) { //00449ab0
     __asm {
     strategyPushDispatch_00449ab0:
         MOV dword ptr [ecx + 0x2c], 0x3f800000
     strategyPushDispatch_00449ab7:
         RET 0xc
-    }
-}
-__declspec(naked) void __fastcall strategySelectChild(NativeAIStateStack*, void*) { //00444414
-    __asm {
-    strategySelectChild_00444414:
-        PUSH esi
-    strategySelectChild_00444415:
-        PUSH ebx
-    strategySelectChild_00444416:
-        SUB esp, 8
-    strategySelectChild_00444419:
-        MOV esi, ecx
-    strategySelectChild_0044441b:
-        FLD dword ptr [strategyLiteral_008f9da0]
-    strategySelectChild_00444421:
-        XOR ebx, ebx
-    strategySelectChild_00444423:
-        XOR eax, eax
-    strategySelectChild_00444425:
-        CMP dword ptr [esi + 0x10], 0
-    strategySelectChild_00444429:
-        JLE strategySelectChild_00444481
-    strategySelectChild_0044442b:
-        MOV dword ptr [esp], edi
-    strategySelectChild_0044442e:
-        MOV edi, eax
-    strategySelectChild_00444430:
-        FSTP dword ptr [esp + 4]
-    strategySelectChild_00444434:
-        MOV edx, dword ptr [esi + 0x14]
-    strategySelectChild_00444437:
-        MOV ecx, dword ptr [edx + edi*4]
-    strategySelectChild_0044443a:
-        MOV edx, dword ptr [ecx]
-    strategySelectChild_0044443c:
-        CALL dword ptr [edx + 0x18]
-    strategySelectChild_0044443f:
-        FCOM dword ptr [esp + 4]
-    strategySelectChild_00444443:
-        FNSTSW ax
-    strategySelectChild_00444445:
-        SAHF
-    strategySelectChild_00444446:
-        JBE strategySelectChild_00444452
-    strategySelectChild_00444448:
-        FST dword ptr [esp + 4]
-    strategySelectChild_0044444c:
-        MOV edx, dword ptr [esi + 0x14]
-    strategySelectChild_0044444f:
-        MOV ebx, dword ptr [edx + edi*4]
-    strategySelectChild_00444452:
-        FSTP st(0)
-    strategySelectChild_00444454:
-        INC edi
-    strategySelectChild_00444455:
-        CMP edi, dword ptr [esi + 0x10]
-    strategySelectChild_00444458:
-        JL strategySelectChild_00444434
-    strategySelectChild_0044445a:
-        MOV edi, dword ptr [esp]
-    strategySelectChild_0044445d:
-        MOV ecx, dword ptr [esi + 0x1c]
-    strategySelectChild_00444460:
-        CMP ebx, ecx
-    strategySelectChild_00444462:
-        JE strategySelectChild_0044447b
-    strategySelectChild_00444464:
-        TEST ecx, ecx
-    strategySelectChild_00444466:
-        JE strategySelectChild_0044446d
-    strategySelectChild_00444468:
-        MOV eax, dword ptr [ecx]
-    strategySelectChild_0044446a:
-        CALL dword ptr [eax + 0x14]
-    strategySelectChild_0044446d:
-        TEST ebx, ebx
-    strategySelectChild_0044446f:
-        JE strategySelectChild_00444478
-    strategySelectChild_00444471:
-        MOV eax, dword ptr [ebx]
-    strategySelectChild_00444473:
-        MOV ecx, ebx
-    strategySelectChild_00444475:
-        CALL dword ptr [eax + 0x10]
-    strategySelectChild_00444478:
-        MOV dword ptr [esi + 0x1c], ebx
-    strategySelectChild_0044447b:
-        ADD esp, 8
-    strategySelectChild_0044447e:
-        POP ebx
-    strategySelectChild_0044447f:
-        POP esi
-    strategySelectChild_00444480:
-        RET
-    strategySelectChild_00444481:
-        FSTP st(0)
-    strategySelectChild_00444483:
-        JMP strategySelectChild_0044445d
-    }
-}
-__declspec(naked) void __fastcall strategyTrackingPoint(NativeAIPathTracking*, void*, const NativeScoreVector*) { //0044f034
-    __asm {
-    strategyTrackingPoint_0044f034:
-        PUSH edi
-    strategyTrackingPoint_0044f035:
-        MOV eax, dword ptr [esp + 8]
-    strategyTrackingPoint_0044f039:
-        MOV dword ptr [ecx], 0x3f800000
-    strategyTrackingPoint_0044f03f:
-        XOR edx, edx
-    strategyTrackingPoint_0044f041:
-        MOV dword ptr [ecx + 4], edx
-    strategyTrackingPoint_0044f044:
-        MOV byte ptr [ecx + 8], dl
-    strategyTrackingPoint_0044f047:
-        MOV byte ptr [ecx + 9], dl
-    strategyTrackingPoint_0044f04a:
-        MOV dword ptr [ecx + 0x2c], edx
-    strategyTrackingPoint_0044f04d:
-        MOV byte ptr [ecx + 0x10], dl
-    strategyTrackingPoint_0044f050:
-        MOV edi, dword ptr [eax]
-    strategyTrackingPoint_0044f052:
-        MOV dword ptr [ecx + 0x18], edi
-    strategyTrackingPoint_0044f055:
-        MOV edi, dword ptr [eax + 4]
-    strategyTrackingPoint_0044f058:
-        MOV dword ptr [ecx + 0x1c], edi
-    strategyTrackingPoint_0044f05b:
-        MOV eax, dword ptr [eax + 8]
-    strategyTrackingPoint_0044f05e:
-        MOV dword ptr [ecx + 0x20], eax
-    strategyTrackingPoint_0044f061:
-        MOV dword ptr [ecx + 0x14], edx
-    strategyTrackingPoint_0044f064:
-        POP edi
-    strategyTrackingPoint_0044f065:
-        RET 4
-    }
-}
-__declspec(naked) void __fastcall strategyTrackingRoad(NativeAIPathTracking*, void*, float, std::uint8_t) { //0044f068
-    __asm {
-    strategyTrackingRoad_0044f068:
-        MOV edx, dword ptr [esp + 4]
-    strategyTrackingRoad_0044f06c:
-        XOR eax, eax
-    strategyTrackingRoad_0044f06e:
-        MOV dword ptr [ecx], 0x3f800000
-    strategyTrackingRoad_0044f074:
-        MOV dword ptr [ecx + 4], eax
-    strategyTrackingRoad_0044f077:
-        MOV byte ptr [ecx + 8], al
-    strategyTrackingRoad_0044f07a:
-        MOV byte ptr [ecx + 9], al
-    strategyTrackingRoad_0044f07d:
-        MOV dword ptr [ecx + 0x2c], eax
-    strategyTrackingRoad_0044f080:
-        MOV byte ptr [ecx + 0x10], al
-    strategyTrackingRoad_0044f083:
-        MOV dword ptr [ecx + 0x24], edx
-    strategyTrackingRoad_0044f086:
-        MOVZX eax, byte ptr [esp + 8]
-    strategyTrackingRoad_0044f08b:
-        MOV byte ptr [ecx + 0x28], al
-    strategyTrackingRoad_0044f08e:
-        MOV dword ptr [ecx + 0x14], 1
-    strategyTrackingRoad_0044f095:
-        RET 8
-    }
-}
-__declspec(naked) void __fastcall strategyTrackingTurn(NativeAIPathTracking*, void*, float) { //0044f098
-    __asm {
-    strategyTrackingTurn_0044f098:
-        MOV eax, dword ptr [esp + 4]
-    strategyTrackingTurn_0044f09c:
-        XOR edx, edx
-    strategyTrackingTurn_0044f09e:
-        MOV byte ptr [ecx + 9], 1
-    strategyTrackingTurn_0044f0a2:
-        MOV dword ptr [ecx + 0xc], eax
-    strategyTrackingTurn_0044f0a5:
-        MOV byte ptr [ecx + 8], dl
-    strategyTrackingTurn_0044f0a8:
-        MOV dword ptr [ecx], edx
-    strategyTrackingTurn_0044f0aa:
-        RET 4
     }
 }
 __declspec(naked) std::uint32_t __fastcall strategyClaimSharedFlag(std::uint32_t, void*, NativeAISharedState*) { //004538c0
@@ -14769,9 +14235,9 @@ const NativeAIStateStackMethods stateTableStandardRaceRoot{ //009c4660
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyStandardRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameStandardRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadStandardRace),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00444928),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceStandardRaceAI),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00444968),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -14784,7 +14250,7 @@ const NativeAIStateStackMethods stateTableBlocking{ //009c4680
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00444970),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00444af8),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&blockingPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameRaceAttack(NativeAIStateStack*, void*) { return "RaceAttack"; } //00444824,MOV EAX literal
@@ -14796,7 +14262,7 @@ const NativeAIStateStackMethods stateTableRaceAttack{ //009c46a0
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00444b14),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00444e18),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&attackPriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameNormalDrive(NativeAIStateStack*, void*) { return "NormalDrive"; } //0044482c,MOV EAX literal
@@ -14806,9 +14272,9 @@ const NativeAIStateStackMethods stateTableNormalDrive{ //009c46c0
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044dda8),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_0044e2e8),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044e304),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e32c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&activateNormalDrive),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateNormalDrive),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&normalDrivePriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameAirAutoAdjust(NativeAIStateStack*, void*) { return "AirAutoAdjust"; } //00444834,MOV EAX literal
@@ -14829,7 +14295,7 @@ const NativeAIStateStackMethods stateTableSpringboardJump{ //009c4700
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroySpringboardJump),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameSpringboardJump),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&strategyEmptyLoad),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044e730),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceSpringboardJump),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&aiChoiceExit),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e768),
@@ -14841,7 +14307,7 @@ const NativeAIStateStackMethods stateTableTurboSkidAlign{ //009c4720
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyTurboSkidAlign),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameTurboSkidAlign),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadTurboAlign),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044e85c),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceTurboAlign),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_0044e894),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_004492a0),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044e89c),
@@ -14853,9 +14319,9 @@ const NativeAIStateStackMethods stateTableDriftRaceRoot{ //009c4870
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDriftRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDriftRaceRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadDriftRace),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00445cb0),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceSelectedAIState),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00445ca8),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -14867,8 +14333,8 @@ const NativeAIStateStackMethods stateTableDriftDrive{ //009c4890
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadDriftDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00445afc),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044e304),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00445b54),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateNormalDrive),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&driftDrivePriority),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
 const char* __fastcall stateNameJumpRaceRoot(NativeAIStateStack*, void*) { return "JumpRaceRoot"; } //00446378,MOV EAX literal
@@ -14879,7 +14345,7 @@ const NativeAIStateStackMethods stateTableJumpRaceRoot{ //009c49f0
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadJumpRace),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00446398),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00446908),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -14891,7 +14357,7 @@ const NativeAIStateStackMethods stateTableJumpDrive{ //009c4a10
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&strategyEmptyLoad),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00446910),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044e304),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&deactivateNormalDrive),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00446cc0),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -14939,7 +14405,7 @@ const NativeAIStateStackMethods stateTableDMRoot{ //009c4f00
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadDeathMatch),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_004485b8),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_004486cc),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -14973,7 +14439,7 @@ const NativeAIStateStackMethods stateTableDMGatherSpeed{ //009c4f60
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadGatherSpeed),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_004491e0),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceGatherSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&stateKernel_00449208),
     reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_004492a0),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_004492a8),
@@ -14985,9 +14451,9 @@ const NativeAIStateStackMethods stateTableDMAttackRoot{ //009c4f80
     reinterpret_cast<decltype(NativeAIStateStackMethods::destroy)>(&stateDestroyDMAttackRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::name)>(&stateNameDMAttackRoot),
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadAttackRoot),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00449840),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&advanceDeathMatchAI),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00449888),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -15035,7 +14501,7 @@ const NativeAIStateStackMethods stateTableMaxSpeedRoot{ //009c5250
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadMaximumSpeed),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_0044c924),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_0044c9f4),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };
@@ -15071,7 +14537,7 @@ const NativeAIStateStackMethods stateTableMaxTricksRoot{ //009c5b54
     reinterpret_cast<decltype(NativeAIStateStackMethods::load)>(&loadMaxTricks),
     reinterpret_cast<decltype(NativeAIStateStackMethods::advance)>(&stateKernel_00446398),
     reinterpret_cast<decltype(NativeAIStateStackMethods::activate)>(&aiChoiceExit),
-    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&stateKernel_0044c9ec),
+    reinterpret_cast<decltype(NativeAIStateStackMethods::deactivate)>(&strategyDeactivateChild),
     reinterpret_cast<decltype(NativeAIStateStackMethods::priority)>(&stateKernel_00446908),
     reinterpret_cast<decltype(NativeAIStateStackMethods::emptyResult)>(&strategyZeroResult)
 };

@@ -5,8 +5,6 @@
 #include "integration/GamePreferenceMethods.h"
 #include <cstdio>
 #include <cstdlib>
-struct Proto;
-extern "C" unsigned int __fastcall raceLuaSymbExec(const Proto*, int, int);
 namespace lrc::foundation { class DataBlock; }
 extern "C" void __fastcall raceCopyParams(lrc::foundation::DataBlock*, void*, const lrc::foundation::DataBlock*);
 namespace {
@@ -124,7 +122,6 @@ alignas(4) const char raceText_angle[] = "angle";
 alignas(4) const char raceText_paint[] = "paint";
 alignas(4) const char raceText_LRC_prog_VinylList_cpp[] = "../..\\LRC/prog\\VinylList.cpp";
 alignas(4) const char raceText_punctuation_2[] = "/";
-alignas(4) const char raceText_punctuation_3[] = "\n";
 alignas(4) const char raceText_Default[] = "Default";
 alignas(4) const char raceText_Vinyl[] = "Vinyl";
 alignas(4) const char raceText_iconTexCoord[] = "iconTexCoord";
@@ -174,7 +171,6 @@ alignas(4) const char raceText_featured_mode[] = "featured_mode";
 alignas(4) const char raceText_resources_game_score_params_cfg[] = "resources/game/score_params.cfg";
 alignas(4) const char raceText_updateHudOnPlayerOut[] = "updateHudOnPlayerOut";
 alignas(4) const char raceText_adr_popup_knockout[] = "adr_popup_knockout";
-alignas(4) const char raceText_freeRideMaxRoadDist[] = "freeRideMaxRoadDist";
 alignas(4) const char raceText_deathdrive[] = "deathdrive";
 alignas(4) const char raceText_carai[] = "carai";
 alignas(4) const char raceText_ai_show_helpers[] = "ai_show_helpers";
@@ -424,7 +420,6 @@ alignas(4) const char raceText_overtake2[] = "overtake2";
 alignas(4) const char raceText_clean_turn[] = "clean_turn";
 alignas(4) const char raceText_score_mod_list[] = "score_mod_list";
 alignas(4) const char raceText_num[] = "num";
-alignas(4) const char raceText_C[] = "C";
 alignas(4) const char raceText_LRC_prog_game_PlayerTab_cpp[] = "../..\\LRC/prog/game\\PlayerTab.cpp";
 alignas(4) const char raceText_GamePlayer[] = "GamePlayer";
 alignas(4) const char raceText_ERROR_Racers_createPhysCars_cannot_read_file_s[] = "[ERROR] Racers::createPhysCars(): cannot read file: '%s'";
@@ -654,7 +649,6 @@ alignas(4) const char raceText_Player_d_lag_usec[] = "Player%d lag(usec)";
 alignas(4) const char raceText_pl_d[] = "pl%d";
 alignas(4) const char raceText_client_last[] = "client_last";
 alignas(4) const char raceText_AdrenalinNet_pending[] = "AdrenalinNet pending";
-alignas(4) const char raceText_stack_overflow[] = "stack overflow";
 alignas(4) const char raceText_d_3[] = "#%d";
 alignas(4) const char raceText_LRC_prog_resFactory_TrafficWheel_h[] = "../..\\LRC/prog/resFactory\\TrafficWheel.h";
 alignas(4) const char raceText_LRC_prog_resFactory_Car_cpp[] = "../..\\LRC/prog/resFactory\\Car.cpp";
@@ -702,51 +696,7 @@ alignas(4) const char raceText_text[] = "text";
 alignas(4) const char raceText_font[] = "font";
 alignas(4) const char raceText_GuiVisualList[] = "GuiVisualList";
 alignas(4) const char raceText_ButtonClick[] = "ButtonClick";
-alignas(4) const char raceText_no_value[] = "no value";
-alignas(4) const char raceText_punctuation_8[] = "?";
-alignas(4) const char raceText_n[] = "n";
-alignas(4) const char raceText_calling_s_on_bad_self_s[] = "calling `%s' on bad self (%s)";
-alignas(4) const char raceText_method[] = "method";
-alignas(4) const char raceText_bad_argument_d_to_s_s[] = "bad argument #%d to `%s' (%s)";
-alignas(4) const char raceText_s_expected_got_s[] = "%s expected, got %s";
-alignas(4) const char raceText_Snl[] = "Snl";
-alignas(4) const char raceText_s_d[] = "%s:%d: ";
-alignas(4) const char raceText_Color[] = "Color";
-alignas(4) const char raceText_Vector3[] = "Vector3";
 alignas(4) const char raceText_include[] = "include";
-alignas(4) const char raceText_main[] = "main";
-alignas(4) const char raceText_call_2[] = "call";
-alignas(4) const char raceText_C_stack_overflow[] = "C stack overflow";
-alignas(4) const char raceText_14g[] = "%.14g";
-alignas(4) const char raceText_loop_in_gettable[] = "loop in gettable";
-alignas(4) const char raceText_loop_in_settable[] = "loop in settable";
-alignas(4) const char raceText_string_size_overflow[] = "string size overflow";
-alignas(4) const char raceText_pow_operator_is_not_a_function[] = "`__pow' (`^' operator) is not a function";
-alignas(4) const char raceText_for_initial_value_must_be_a_number[] = "`for' initial value must be a number";
-alignas(4) const char raceText_for_limit_must_be_a_number[] = "`for' limit must be a number";
-alignas(4) const char raceText_for_step_must_be_a_number[] = "`for' step must be a number";
-alignas(4) const char raceText_next[] = "next";
-alignas(4) const char raceText_punctuation_9[] = "%";
-alignas(4) const char raceText_punctuation_10[] = "...";
-alignas(4) const char raceText_string[] = "[string \"";
-alignas(4) const char raceText_punctuation_11[] = "\"]";
-alignas(4) const char raceText_table_overflow[] = "table overflow";
-alignas(4) const char raceText_table_index_is_nil[] = "table index is nil";
-alignas(4) const char raceText_C_2[] = "=[C]";
-alignas(4) const char raceText_Lua[] = "Lua";
-alignas(4) const char raceText_tail[] = "tail";
-alignas(4) const char raceText_tail_call[] = "=(tail call)";
-alignas(4) const char raceText_global[] = "global";
-alignas(4) const char raceText_value_for_lua_getinfo_is_not_a_function[] = "value for `lua_getinfo' is not a function";
-alignas(4) const char raceText_field[] = "field";
-alignas(4) const char raceText_attempt_to_s_s_s_a_s_value[] = "attempt to %s %s `%s' (a %s value)";
-alignas(4) const char raceText_attempt_to_s_a_s_value[] = "attempt to %s a %s value";
-alignas(4) const char raceText_concatenate[] = "concatenate";
-alignas(4) const char raceText_perform_arithmetic_on[] = "perform arithmetic on";
-alignas(4) const char raceText_attempt_to_compare_two_s_values[] = "attempt to compare two %s values";
-alignas(4) const char raceText_attempt_to_compare_s_with_s[] = "attempt to compare %s with %s";
-alignas(4) const char raceText_s_d_s[] = "%s:%d: %s";
-alignas(4) const char raceText_memory_allocation_error_block_too_big[] = "memory allocation error: block too big";
 alignas(4) const char raceText_syntax_error[] = "syntax error";
 alignas(4) const char raceText_prog_engine_Shaders_ShaderMesh_cpp[] = "../..\\prog/engine/Shaders\\ShaderMesh.cpp";
 alignas(4) const char raceText_GlobalVertexDataSrc_iData_and_GlobalVertexDataSrc_iD[] = "GlobalVertexDataSrc::iData and GlobalVertexDataSrc::iData32 are empty";
@@ -773,9 +723,6 @@ alignas(4) const char raceText_unknown_type[] = "unknown type";
 alignas(4) const char raceText_expected[] = "expected '='";
 alignas(4) const char raceText_can_t_open_include_file[] = "can't open include file";
 alignas(4) const char raceText_error_loading_include_file[] = "error loading include file";
-alignas(4) const char raceText_Attempt_to_destroy_DObject_X_with_ref_count_d[] = "Attempt to destroy DObject(%X) with ref_count=%d";
-alignas(4) const char raceText_prog_engine_core_dobject_cpp[] = "../..\\prog/engine/core\\dobject.cpp";
-alignas(4) const char raceText_ref_count_already_0_s_X[] = "ref_count already 0 %s %X";
 alignas(4) const char raceText_DObject[] = "DObject";
 alignas(4) const char raceText_prog_engine_core_font_cpp[] = "../..\\prog/engine/core\\font.cpp";
 alignas(4) const char raceText_prog_engine_core_namemap_cpp[] = "../..\\prog/engine/core\\namemap.cpp";
@@ -792,8 +739,6 @@ alignas(4) const char raceText_deviceId[] = "deviceId";
 alignas(4) const char raceText_button[] = "button";
 alignas(4) const char raceText_prog_engine_core_shortcuts_cpp[] = "../..\\prog/engine/core\\shortcuts.cpp";
 alignas(4) const char raceText_Shortcut_group_s_is_already_registered[] = "Shortcut group '%s' is already registered!";
-alignas(4) const char raceText_prog_engine_core_GlobNameMap_cpp[] = "../..\\prog/engine/core\\GlobNameMap.cpp";
-alignas(4) const char raceText_attempt_to_decrement_refcount_d_of_name_s_id_d_in_gl[] = "attempt to decrement refcount %d of name='%s', id=%d in global name map %s";
 alignas(4) const char raceText_className[] = "className";
 alignas(4) const char raceText_classId[] = "classId";
 alignas(4) const char raceText_array_index_d_out_of_bounds_empty_array[] = "array index '%d' out of bounds <empty array>!";
@@ -812,12 +757,8 @@ alignas(4) const char raceText_tm_s_refcount_d_texture_is_not_released_correctly
 alignas(4) const char raceText_tm_s_refcount_d_but_baseTexture_is_NULL[] = "(tm=%s) refcount == %d, but baseTexture is NULL!";
 alignas(4) const char raceText_texManager_ID_d_name_s_mtt_d_ref_d_s[] = "texManager: <ID=%d name='%s' mtt=%d ref=%d> - %s";
 alignas(4) const char raceText_prog_engine_core_texmanagerclasses_cpp[] = "../..\\prog/engine/core\\texmanagerclasses.cpp";
-alignas(4) const char raceText_prog_engine_minicore_saveload_cpp[] = "../..\\prog/engine/minicore\\saveload.cpp";
-alignas(4) const char raceText_can_t_alloc_d_Mbytes_even_d_Mbytes_cannot_be_allocat[] = "can't alloc %d Mbytes (even %d Mbytes cannot be allocated)";
 alignas(4) const char raceText_prog_engine_minicore_critsec_cpp[] = "../..\\prog/engine/minicore\\critsec.cpp";
 alignas(4) const char raceText_critical_section_is_NULL[] = "critical section is NULL!";
-alignas(4) const char raceText_prog_engine_memory_lazy_alloc_cpp[] = "../..\\prog/engine/memory\\lazy_alloc.cpp";
-alignas(4) const char raceText_size_d_reserved_d[] = "size=%d > reserved=%d";
 alignas(4) const char raceText_CutSceneAction[] = "CutSceneAction";
 alignas(4) const char raceText_CutSceneActor[] = "CutSceneActor";
 alignas(4) const char raceText_req_class_number_d_while_action_num_d[] = "req class_number=%d while action num=%d";
@@ -927,12 +868,6 @@ alignas(4) const char raceText_table[] = "table";
 alignas(4) const char raceText_function[] = "function";
 alignas(4) const char raceText_thread[] = "thread";
 
-const char* const raceLuaTypes[] = {
-    raceText_nil, raceText_boolean, raceText_userdata, raceText_number,
-    raceText_string_2, raceText_table, raceText_function, raceText_userdata,
-    raceText_thread,
-};
-
 struct ViewFlag { const char* name; unsigned mask; };
 const ViewFlag raceViewFlags[] = {{"control", 1}, {"tv", 2}, {"replay", 4}};
 static_assert(sizeof(ViewFlag) == 8);
@@ -952,18 +887,8 @@ static_assert(sizeof(ChannelFormat) == 12);
 const char raceEmptyPath[260] = {};
 const std::uint32_t raceEmptyDdsHeader[32] = {};
 const std::uint32_t raceQuadIndices[] = {0, 2, 1, 2, 0, 3};
-const std::uint32_t raceNilValue[4] = {};
 const char raceWhitespace[] = " \t\r\n";
 const char raceBase64Alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-struct BitWidths {
-    unsigned char width[256]{};
-    constexpr BitWidths() {
-        for (unsigned i = 2; i < 256; ++i)
-            width[i] = static_cast<unsigned char>(1 + width[i / 2]);
-    }
-};
-constexpr BitWidths raceBitWidths{};
 
 // The standalone game has no editor Lua runtime. Keep the descriptor
 // terminator shared by the two optional registration loops.

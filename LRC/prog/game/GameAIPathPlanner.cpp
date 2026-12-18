@@ -28,22 +28,10 @@ NativeAIPathPlanner* ConstructAIPathPlanner(NativeAIPathPlanner* value, NativeAI
     for (std::int32_t i = 0; i < 100; ++i) {
         auto& positive = value->forward[i];
         auto& negative = value->reverse[i];
-        const auto first = value->positiveLimit;
-        const auto second = -value->negativeLimit;
-        __asm {
-            fild first
-            mov eax, value
-        }
-        float positiveCost, negativeCost;
-        __asm {
-            fstp positiveCost
-            fild second
-            fstp negativeCost
-        }
-        positive.cost = positiveCost;
+        positive.cost = static_cast<float>(value->positiveLimit);
         positive.coefficient = 0;
         positive.active = 0;
-        negative.cost = negativeCost;
+        negative.cost = -static_cast<float>(value->negativeLimit);
         negative.coefficient = 0;
         negative.active = 0;
         //linkedIndex and interval are not initialized by00453998.

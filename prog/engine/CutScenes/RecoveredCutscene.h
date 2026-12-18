@@ -147,6 +147,11 @@ public:
     bool finish(CameraAction&);                          // 0080B198
 };
 
+// Shared by the owning editor model and the Win32 cutscene callbacks.
+Vec3 offsetAlongLocalZ(Vec3 position, Quaternion orientation, float distance);
+void setTangentLength(float& current, float& opposite, bool independent, float value);
+void linkTangentOrientations(Quaternion& incoming, Quaternion& outgoing);
+
 struct CubicSegment {
     Vec3 cubic, quadratic, linear, constant;
     static CubicSegment fromBezier(Vec3 a, Vec3 b, Vec3 c, Vec3 d); // 00808410

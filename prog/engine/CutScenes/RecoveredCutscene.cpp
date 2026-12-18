@@ -81,6 +81,8 @@ float largeTangent(float argument) {
 
 Vec3 subtract(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 
+} // namespace
+
 Vec3 offsetAlongLocalZ(Vec3 position, Quaternion q, float distance) {
     // Original builds and rounds a quaternion matrix before transforming a
     // (0, 0, distance) vector. It does not normalize the quaternion.
@@ -91,8 +93,6 @@ Vec3 offsetAlongLocalZ(Vec3 position, Quaternion q, float distance) {
             static_cast<float>(double(position.y) + double(y) * distance),
             static_cast<float>(double(position.z) + double(z) * distance)};
 }
-} // namespace
-
 DataBlockParameters::DataBlockParameters(foundation::DataBlock& b) : input_(b), output_(&b) {}
 DataBlockParameters::DataBlockParameters(const foundation::DataBlock& b) : input_(b), output_(nullptr) {}
 foundation::DataBlock& DataBlockParameters::output() {
@@ -314,42 +314,42 @@ void PointKey::setOutgoingOrientation(Quaternion q, bool deferEuler) {
     outgoingOrientation = q;
     if (!deferEuler) refreshEuler();
 }
+void setTangentLength(float& current, float& opposite, bool independent, float value) {
+    if (!independent)
+        opposite = current > 1e-10f ? static_cast<float>(double(value) / current * opposite) : value;
+    current = value;
+}
 void PointKey::setIncomingLength(float value) {
-    if (!independentTangents) {
-        outgoingTangentLength = incomingTangentLength > 1.000000013351432e-10f
-            ? static_cast<float>(double(value) / incomingTangentLength * outgoingTangentLength) : value;
-    }
-    incomingTangentLength = value;
+    setTangentLength(incomingTangentLength, outgoingTangentLength, independentTangents, value);
 }
 void PointKey::setOutgoingLength(float value) {
-    if (!independentTangents) {
-        incomingTangentLength = outgoingTangentLength > 1.000000013351432e-10f
-            ? static_cast<float>(double(value) / outgoingTangentLength * incomingTangentLength) : value;
+    setTangentLength(outgoingTangentLength, incomingTangentLength, independentTangents, value);
+}
+void linkTangentOrientations(Quaternion& incomingOrientation, Quaternion& outgoingOrientation) {
+    const Quaternion a = incomingOrientation;
+    Quaternion b = {-outgoingOrientation.x,-outgoingOrientation.y,-outgoingOrientation.z,-outgoingOrientation.w};
+    double dot = double(a.x)*b.x + double(a.y)*b.y + double(a.z)*b.z + double(a.w)*b.w;
+    if (dot < 0) { dot = -dot; b = {-b.x,-b.y,-b.z,-b.w}; }
+    // Original fast quaternion blend polynomial at t=0.5, followed by its
+    // approximate inverse-square-root refinement, not std::sqrt normalization.
+    const double correction = (1.0 + dot * -0.8227968811988831f);
+    const double k = correction * correction * 0.5854921936988831f;
+    const double blend = ((0.5 * k * -2.0 + 1.0) + k) * 0.5;
+    const double x = (double(b.x)-a.x)*blend+a.x, y = (double(b.y)-a.y)*blend+a.y;
+    const double z = (double(b.z)-a.z)*blend+a.z, w = (double(b.w)-a.w)*blend+a.w;
+    const double lengthSquared = x*x+y*y+z*z+w*w;
+    const auto estimate = [](double v) { return 1.0214351415634155f + (v - 0.9590659737586975f) * -0.5325155854225159f; };
+    double inverse = estimate(lengthSquared);
+    if (lengthSquared <= 0.91521198) {
+        inverse *= estimate(inverse*inverse*lengthSquared);
+        if (lengthSquared <= 0.6521197) inverse *= estimate(inverse*inverse*lengthSquared);
     }
-    outgoingTangentLength = value;
+    incomingOrientation = {static_cast<float>(x*inverse),static_cast<float>(y*inverse),static_cast<float>(z*inverse),static_cast<float>(w*inverse)};
+    outgoingOrientation = {-incomingOrientation.x,-incomingOrientation.y,-incomingOrientation.z,-incomingOrientation.w};
 }
 void PointKey::setIndependentTangents(bool value) {
     if (independentTangents != value && !value) {
-        const Quaternion a = incomingOrientation;
-        Quaternion b = {-outgoingOrientation.x,-outgoingOrientation.y,-outgoingOrientation.z,-outgoingOrientation.w};
-        double dot = double(a.x)*b.x + double(a.y)*b.y + double(a.z)*b.z + double(a.w)*b.w;
-        if (dot < 0) { dot = -dot; b = {-b.x,-b.y,-b.z,-b.w}; }
-        // Original fast quaternion blend polynomial at t=0.5, followed by its
-        // approximate inverse-square-root refinement, not std::sqrt normalization.
-        const double correction = (1.0 + dot * -0.8227968811988831f);
-        const double k = correction * correction * 0.5854921936988831f;
-        const double blend = ((0.5 * k * -2.0 + 1.0) + k) * 0.5;
-        const double x = (double(b.x)-a.x)*blend+a.x, y = (double(b.y)-a.y)*blend+a.y;
-        const double z = (double(b.z)-a.z)*blend+a.z, w = (double(b.w)-a.w)*blend+a.w;
-        const double lengthSquared = x*x+y*y+z*z+w*w;
-        const auto estimate = [](double v) { return 1.0214351415634155f + (v - 0.9590659737586975f) * -0.5325155854225159f; };
-        double inverse = estimate(lengthSquared);
-        if (lengthSquared <= 0.91521198) {
-            inverse *= estimate(inverse*inverse*lengthSquared);
-            if (lengthSquared <= 0.6521197) inverse *= estimate(inverse*inverse*lengthSquared);
-        }
-        incomingOrientation = {static_cast<float>(x*inverse),static_cast<float>(y*inverse),static_cast<float>(z*inverse),static_cast<float>(w*inverse)};
-        outgoingOrientation = {-incomingOrientation.x,-incomingOrientation.y,-incomingOrientation.z,-incomingOrientation.w};
+        linkTangentOrientations(incomingOrientation, outgoingOrientation);
         refreshEuler();
     }
     independentTangents = value;

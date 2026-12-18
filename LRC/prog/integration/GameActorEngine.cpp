@@ -7256,6 +7256,13 @@ void ConstructActorReference(NativeActorReferenceObject& value) {
     value.flags = 0;
     auto& table = GameActorEngineServices::Required().state.objects;
     auto* allocator = GameFoundationBridge::Required().RequiredManager2Allocator();
+    RegisterActorReference(table, value, allocator);
+}
+
+// Race callbacks use a separate table in raceScene. Keep its allocator and
+// vacant slots local while sharing the native allocation and lifetime rules.
+void RegisterActorReference(ScoreNativeTable<NativeActorReferenceObject*>& table,
+        NativeActorReferenceObject& value, NativeScoreAllocator* allocator) {
     if (allocator != table.allocator) {
         if (!table.entries) table.allocator = allocator;
         else {
@@ -7281,6 +7288,10 @@ void DestroyActorReference(NativeActorReferenceObject& value) {
     //00688090 sets the base table before unregistering and any fatal callback.
     value.methods = &actorReferenceMethods;
     auto& table = GameActorEngineServices::Required().state.objects;
+    UnregisterActorReference(table, value);
+}
+void UnregisterActorReference(ScoreNativeTable<NativeActorReferenceObject*>& table,
+        NativeActorReferenceObject& value) {
     const auto capturedCount = table.count;
     auto* capturedEntries = table.entries;
     for (std::int32_t at = 0; at < capturedCount; ++at) {
