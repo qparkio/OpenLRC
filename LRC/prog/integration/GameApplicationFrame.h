@@ -84,7 +84,4 @@ void AdvanceGameLegacyVideo(); //71bb54
 void DrawGameDebugGeometry(); //67f9d0
 void CaptureGameScreenshot(); //68f204
 void CaptureGameCubeScreenshot(); //68f950
-//Binding only: these reference the frame owner's cells; they own no storage.
-void BindGameFrameCapture(GameApplicationFrameServices&) noexcept;
-void UnbindGameFrameCapture(GameApplicationFrameServices&) noexcept;
 }

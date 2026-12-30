@@ -28,7 +28,7 @@ struct NativeCarPlayerRating { //004daae4 allocation0x1c
     std::int32_t index;
     float elapsed, bestLap; //+08/+0c,004dab18
     std::uint32_t events, word14; //+10/+14, events bit2 is the004dabac cache flag
-    union { std::uint32_t word18; float distanceTime; }; //+18,004dabac liveST0 result
+    float distanceTime; // +18, cached HUD gap to the leading opponent
 };
 using NativeCarPlayerRoadRange = NativeScoreRoadConnection;
 struct NativeCarPlayerPathRegistry;
@@ -40,21 +40,21 @@ struct NativeGameCarPlayer {
     const NativeGameCarPlayerMethods* methods; //+00,009c72f8
     std::uint32_t classWord; //+04,004680bc third input
     NativeScoreVehicle* vehicle; //+08
-    std::uint32_t word0c;
+    float lateralOffset;
     std::uint8_t resetRequested, scorePaused, preserved12[2];
     NativeCarPlayerRoadRange* roadRange; //+14, borrowed registry record0x24
     std::int32_t knockoutCount; //+18
-    float resetElapsed, raceModeScore; //+1c/+20
+    float durability, raceModeScore; //+1c/+20
     NativeScorePath* path; //+24
     std::int32_t roadSegment; //+28
     float pathParameter; //+2c
-    std::uint32_t words30[2];
-    std::int32_t mode38;
+    float furthestPathDistance, pathDistance; //+30/+34
+    std::int32_t currentLap;
     std::int32_t lapCounter; //+3c
     std::uint8_t featuredMode, allDevicesAvailable, damageDisabled, preserved43;
     std::uint32_t word44;
-    ScoreNativeTable<std::uint8_t> table48; //one checkpoint byte,00468874
-    ScoreNativeTable<std::uint32_t> table58;
+    ScoreNativeTable<std::uint8_t> visitedCheckpoints; //one checkpoint byte,00468874
+    ScoreNativeTable<float> checkpointParameters;
     std::int32_t rankingCounter; //+68
     float checkpointTime;
     std::uint8_t recalculateRoadPosition, preserved71[3];
@@ -63,10 +63,10 @@ struct NativeGameCarPlayer {
     NativeScorePlayer* player; //+80
     std::int32_t roadIndex; //+84
     float roadPosition; //+88
-    std::uint32_t word8c;
-    float roadPosition90, progress94;
-    NativeScoreVector position98;
-    std::uint32_t worda4;
+    float reverseDistance;
+    float mainRoadPosition, progress94;
+    NativeScoreVector roadScanOrigin;
+    float roadScanElapsed;
     NativeCarPlayerRating* rating; //+a8
     float speedLimit, fallSpeedTime; //+ac/+b0
     float belowLimitTime;
@@ -74,7 +74,7 @@ struct NativeGameCarPlayer {
     std::int32_t speedLimitTries; //+bc
     float limitIncreaseTime;
     float progressc4;
-    std::uint8_t flagc8, preservedc9[3];
+    std::uint8_t startAfterMidpoint, preservedc9[3];
     float recalcRoadPosRange; //+cc,0046a104
 };
 
@@ -96,6 +96,12 @@ public:
     static GameCarPlayerServices& Required();
     NativeGameCarPlayerState state;
 };
+
+inline NativeScoreVector CarPlayerPosition(NativeScoreVehicle* vehicle) {
+    NativeScoreTransform pose;
+    vehicle->methods->writeTransform(vehicle, &pose);
+    return {pose.columns[9], pose.columns[10], pose.columns[11]};
+}
 
 inline NativeScoreModifierOwner* ScoreCarOwner(NativeGameCarPlayer* value) noexcept {
     return reinterpret_cast<NativeScoreModifierOwner*>(value); //same observed native prefix
@@ -130,6 +136,10 @@ static_assert(offsetof(NativeGameCarPlayerMethods, roadParameter) == 0x34);
 static_assert(sizeof(NativeCarPlayerRating) == 0x1c);
 static_assert(sizeof(NativeCarPlayerRoadRange) == 0x24);
 static_assert(sizeof(NativeGameCarPlayer) == 0xd0);
+static_assert(offsetof(NativeGameCarPlayer, lateralOffset) == 0x0c);
+static_assert(offsetof(NativeGameCarPlayer, pathDistance) == 0x34);
+static_assert(offsetof(NativeGameCarPlayer, reverseDistance) == 0x8c);
+static_assert(offsetof(NativeGameCarPlayer, roadScanElapsed) == 0xa4);
 static_assert(offsetof(NativeGameCarPlayer, player) == 0x80);
 static_assert(offsetof(NativeGameCarPlayer, roadIndex) == 0x84);
 static_assert(offsetof(NativeGameCarPlayer, progressc4) == 0xc4);

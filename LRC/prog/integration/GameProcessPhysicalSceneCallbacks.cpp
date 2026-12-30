@@ -4,6 +4,7 @@
 #include "GameTrackCamera.h"
 #include "gui/GameNewGamePreview.h"
 #include "game/ScoreReplayServices.h"
+#include <cmath>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -12,19 +13,47 @@ GameProcessPhysicalSceneCallbacks* activePhysicalSceneCallbacks;
 NativeGameEditorEnvironment** physicalSceneEnvironmentCell;
 NativeScoreVector* physicalSceneDefaultPosition;
 input::GuiShortcutRegistry* physicalSceneShortcutRegistry;
-//Exact original float data words; retaining x87 instructions below preserves
-//the native angle evaluation and full matrix-inverse evaluation order.
-const std::uint32_t physicalSceneFloatZero=0x00000000u; //008fadb8
-const std::uint32_t physicalSceneFloatOne=0x3f800000u; //008fadbc
-const std::uint32_t physicalSceneAngleOffset=0xbfc90fdbu; //008fadc0
+void setEnvironmentAngles(float horizontal, float vertical) {
+    if (auto* controller = *physicalSceneEnvironmentCell) {
+        controller->horizontalAngle = horizontal;
+        controller->verticalAngle = vertical;
+    }
+}
 
-void __fastcall physicalSceneDisableShortcuts(input::GuiShortcutSet* set,void*) {
-    input::DisableGuiShortcutSet(set,*physicalSceneShortcutRegistry); //006db9e0,existing sole registry
+void setEnvironmentPosition(float x, float y, float z) {
+    NativePhysicalSceneEnvironmentState environment{*physicalSceneEnvironmentCell, *physicalSceneDefaultPosition};
+    environment.SetPositionAndInverse({x, y, z});
 }
-void __fastcall physicalSceneDeletePosition(NativeNewGamePreviewPosition* position,void*) {
-    if(position) DeleteNewGamePreviewPosition(position,1); //006f15cc->006e7398,actual allocator/lifetime
+
+void deactivateScene(NativePhysicalSceneStorage& scene) {
+    NativeScoreTransform pose{{1,0,0, 0,1,0, 0,0,1, 0,0,0}};
+    if (auto* animation = static_cast<NativeTrackCameraAnimation*>(scene.sceneContext)) {
+        alignas(4) std::uint8_t result[0x28];
+        animation->methods->transform(animation, result, &pose);
+    }
+    const double x = pose.columns[6], y = pose.columns[7], z = pose.columns[8];
+    const auto horizontal = float(std::atan2(z, x) - 1.57079637f);
+    const auto vertical = float(std::atan2(y, std::sqrt(x * x + z * z)));
+    setEnvironmentPosition(pose.columns[9], pose.columns[10], pose.columns[11]);
+    setEnvironmentAngles(horizontal, vertical);
+    input::DisableGuiShortcutSet(scene.vehicleShortcuts, *physicalSceneShortcutRegistry);
+    if (scene.cameraPosition && scene.cameraCatalog)
+        DeleteNewGamePreviewPosition(scene.cameraPosition, 1);
+    scene.cameraCatalog = nullptr;
+    scene.cameraPosition = nullptr;
+    scene.sceneContext = nullptr;
+    if (auto* stage = static_cast<NativeReplaySceneStage*>(scene.field174)) {
+        stage->methods->release(stage);
+        scene.field174 = nullptr;
+    }
+    for (auto* effect : scene.inputObjects) if (effect) effect->destroy();
+    for (auto& raw : scene.inputObjects) raw = nullptr;
+    scene.joystick = nullptr;
+    auto& table = scene.firstOwnedTable;
+    if (table.entries) table.allocator->methods->release(table.allocator, table.entries);
+    table.entries = nullptr;
+    table.count = table.capacity = 0;
 }
-#include "GamePhysicalSceneCallbacksNative.inc"
 }
 GameProcessPhysicalSceneCallbacks::GameProcessPhysicalSceneCallbacks(GameProcessFoundation& foundation,
     GameProcessPhysicalControls& controls,input::GuiShortcutRuntime& shortcuts,
@@ -83,11 +112,10 @@ void GameProcessPhysicalSceneCallbacks::CheckDeactivation() const {
         if(!stage->methods || !stage->methods->release)
             throw std::logic_error("PhysicalScene deactivation requires actual stage+0c release");
     }
-    for(const auto* raw:scene.inputObjects) if(raw) {
-        const auto* object=static_cast<const NativePhysicalSceneInputObject*>(raw);
-        if(!object->methods || !object->methods->destroy)
-            throw std::logic_error("PhysicalScene deactivation requires five actual input+00 destroy interfaces");
-    }
+    for (int i = 0; i < 5; ++i)
+        for (int j = 0; j < i; ++j)
+            if (scene.inputObjects[i] && scene.inputObjects[i] == scene.inputObjects[j])
+                throw std::logic_error("Duplicate joystick effect during scene shutdown");
     if(scene.firstOwnedTable.entries && (!scene.firstOwnedTable.allocator ||
        !scene.firstOwnedTable.allocator->methods || !scene.firstOwnedTable.allocator->methods->release))
         throw std::logic_error("PhysicalScene deactivation requires the first Tab captured allocator+24");
@@ -103,14 +131,14 @@ void __fastcall DeactivatePhysicalScene00490F4C(NativePhysicalSceneStorage* scen
     if(scene!=&callbacks.SceneStorage())
         throw std::logic_error("PhysicalScene deactivation cannot consume a copied or foreign scene backing");
     callbacks.CheckDeactivation();
-    physicalSceneDeactivateNative(scene,nullptr); //original no FH/unwind frame
+    deactivateScene(*scene);
 }
 void __stdcall SetPhysicalSceneEnvironmentAngles006F48C4(float horizontal,float vertical) {
     GameProcessPhysicalSceneCallbacks::Required().CheckBindings();
-    physicalSceneSetAnglesNative(horizontal,vertical);
+    setEnvironmentAngles(horizontal, vertical);
 }
 void __stdcall SetPhysicalSceneEnvironmentPosition006F48E0(float x,float y,float z) {
     GameProcessPhysicalSceneCallbacks::Required().CheckBindings();
-    physicalSceneSetPositionNative(x,y,z);
+    setEnvironmentPosition(x, y, z);
 }
 }

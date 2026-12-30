@@ -1,4 +1,5 @@
 #include "GuiVisualListLua.h"
+#include "../include/NumericConversion.h"
 #include "GuiDistanceLua.h"
 #include "GuiVisualListInstantSelection.h"
 #include "GuiVisualListControl.h"
@@ -40,20 +41,9 @@ int SelectedItem(lua_State* s) {
     pushGuiVisualLua(s, list.core().Item(list.core().SelectedIndex()));
     return 1;
 }
-// Native getItem adds -1 in x87 BEFORE truncating, with the caller's control
-// word restored. This differs from truncating first for fractional arguments.
+// getItem decrements the Lua number before truncation, unlike selection.
 std::int32_t ItemIndex(lua_State* s) {
-    const double value = luaL_checknumber(s, 1), delta = -1.0;
-    std::uint16_t saved, truncated;
-    std::int32_t index;
-    __asm fnstcw saved
-    truncated = static_cast<std::uint16_t>(saved | 0x0c00);
-    __asm fld value
-    __asm fadd delta
-    __asm fldcw truncated
-    __asm fistp index
-    __asm fldcw saved
-    return index;
+    return TruncateToInt(luaL_checknumber(s, 1) - 1.0);
 }
 int GetItem(lua_State* s) {
     auto& list = Self(s);
@@ -62,16 +52,7 @@ int GetItem(lua_State* s) {
     return 1;
 }
 std::int32_t Truncate(lua_State* s, int argument) {
-    const double value = luaL_checknumber(s, argument);
-    std::uint16_t saved, truncated;
-    std::int32_t index;
-    __asm fnstcw saved
-    truncated = static_cast<std::uint16_t>(saved | 0x0c00);
-    __asm fld value
-    __asm fldcw truncated
-    __asm fistp index
-    __asm fldcw saved
-    return index;
+    return TruncateToInt(luaL_checknumber(s, argument));
 }
 std::int32_t SelectionArgument(lua_State* s, GuiVisualList& list) {
     // The native selection/removal wrappers truncate THEN decrement, unlike

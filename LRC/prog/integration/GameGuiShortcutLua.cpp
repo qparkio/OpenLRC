@@ -1,3 +1,4 @@
+#include "GameLuaNumbers.h"
 #include "GameGuiShortcutLua.h"
 #include "GameInputShortcuts.h"
 #include "GameGuiHotkeys.h"
@@ -18,24 +19,15 @@ extern "C" {
 
 namespace lrc::game {
 namespace {
-int integer(lua_State* lua,int index) {
-    const double value=lua_tonumber(lua,index);unsigned short old,truncated;std::int32_t result;
-    __asm fnstcw old
-    truncated=old|0x0c00;
-    __asm fld value
-    __asm fldcw truncated
-    __asm fistp result
-    __asm fldcw old
-    return result;
-}
+
 input::GuiShortcutRuntime& runtime(){return GameInputShortcutServices::Required().runtime;}
 input::GuiShortcutSet& group(lua_State* lua,int argument=1) {
-    auto& registry=runtime().registry;auto at=integer(lua,argument);
+    auto& registry=runtime().registry;auto at=lua_numbers::Truncate(lua,argument);
     if(at<0||at>=registry.sets.count){luaL_argerror(lua,argument,"shortcut group index out of range");throw std::out_of_range("Lua error returned");}
     return *reinterpret_cast<input::GuiShortcutSet**>(registry.sets.data)[at];
 }
 std::int32_t classId(lua_State* lua) {
-    auto& set=group(lua);const auto at=integer(lua,2);
+    auto& set=group(lua);const auto at=lua_numbers::Truncate(lua,2);
     if(at<0||at>=set.classes.count){luaL_argerror(lua,2,"shortcut index out of range");throw std::out_of_range("Lua error returned");}
     return reinterpret_cast<std::int32_t*>(set.classes.data)[at];
 }
@@ -52,8 +44,8 @@ input::GuiShortcutChord chord(lua_State* lua,int argument) {
     lua_pushnil(lua);int count=0;
     while(lua_next(lua,table)) {
         if(count<3) {
-            lua_pushliteral(lua,"devId");lua_rawget(lua,-2);result.buttons[count].device=integer(lua,-1);lua_pop(lua,1);
-            lua_pushliteral(lua,"butId");lua_rawget(lua,-2);result.buttons[count].code=integer(lua,-1);lua_pop(lua,1);++count;
+            lua_pushliteral(lua,"devId");lua_rawget(lua,-2);result.buttons[count].device=lua_numbers::Truncate(lua,-1);lua_pop(lua,1);
+            lua_pushliteral(lua,"butId");lua_rawget(lua,-2);result.buttons[count].code=lua_numbers::Truncate(lua,-1);lua_pop(lua,1);++count;
         }
         lua_pop(lua,1);
     }
@@ -96,15 +88,15 @@ int buttonName(lua_State* lua) {
     std::string text;
     if(lua_gettop(lua)==2) {
         Name name(lua);
-        appendButtonNames(text,selectedChord(lua,name.id,integer(lua,2),2));
+        appendButtonNames(text,selectedChord(lua,name.id,lua_numbers::Truncate(lua,2),2));
     } else {
         const auto id=classId(lua);
-        appendButtonNames(text,selectedChord(lua,id,integer(lua,3),3));
+        appendButtonNames(text,selectedChord(lua,id,lua_numbers::Truncate(lua,3),3));
     }
     lua_pushlstring(lua,text.data(),text.size());return 1;
 }
 int removeButton(lua_State* lua) { //0085A568 ->006DBFB4: erase exactly one indexed chord.
-    const auto at=integer(lua,3);
+    const auto at=lua_numbers::Truncate(lua,3);
     if(at==-1)return 0; //No selected button: native returns before group/class dereference.
     auto* value=definition(classId(lua));
     if(!value||at<0||at>=value->chords.count) {
@@ -117,9 +109,9 @@ int removeButton(lua_State* lua) { //0085A568 ->006DBFB4: erase exactly one inde
         static_cast<std::size_t>(trailing)*sizeof(*chords));
     --value->chords.count;return 0;
 }
-int buttonNameById(lua_State* lua){lua_pushstring(lua,input::GetInputButtonName(runtime().devices,integer(lua,1),integer(lua,2)));return 1;}
+int buttonNameById(lua_State* lua){lua_pushstring(lua,input::GetInputButtonName(runtime().devices,lua_numbers::Truncate(lua,1),lua_numbers::Truncate(lua,2)));return 1;}
 int getButtons(lua_State* lua) {
-    Name name(lua);auto* value=definition(name.id);const auto at=integer(lua,2);
+    Name name(lua);auto* value=definition(name.id);const auto at=lua_numbers::Truncate(lua,2);
     const auto* selected=value&&at>=0&&at<value->chords.count?reinterpret_cast<input::GuiShortcutChord*>(value->chords.data)+at:nullptr;
     pushChord(lua,selected);return 1;
 }

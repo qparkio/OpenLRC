@@ -73,15 +73,29 @@ struct NativeVehicleImpactEffectData {
     NativeTrashParameters windows; //+150
     std::uint32_t windowsUnknown1b8[2];
 };
+namespace lrc::game { struct NativeGameSectorNode; }
+struct NativeDriverTransformOwner;
+namespace dagor_native::dx9 { struct TextureResourceRecord; }
 struct NativeVehicleImpactEffect;
 struct NativeVehicleImpactEffectMethods {
     void (__thiscall* destroy)(NativeVehicleImpactEffect*, std::uint32_t); // 00460ff0
 };
 struct NativeVehicleImpactEffect {
     const NativeVehicleImpactEffectMethods* methods;
-    std::uint8_t unknown04[0x34];
-    std::uint32_t transientWord38; // zeroed by garage placement 004fb24c
-    std::uint8_t unknown3c[0x34]; // native allocation0x70, 00462e1c
+    NativeDriverTransformOwner* helper; //+04, borrowed
+    NativeScoreVector offset, direction; //+08,+14
+    NativeScoreVector worldPosition, worldDirection; //+20,+2c
+    float intensity, decay; //+38,+3c
+    float minimumAngleCosine, maximumAngleCosine;
+    float size, farSize, depthOffset, range, rangeSquared, farRange;
+    std::uint32_t color;
+    dagor_native::dx9::TextureResourceRecord* textureOwner;
+    std::int16_t textureId, reflectionTextureId;
+    std::int32_t type; // 0 brake, 1 reverse, 2 headlight, 3 sidelight, 4 hit
+};
+struct NativePhysicalShadowHelper {
+    NativeScoreTransform transform;
+    NativeDriverTransformOwner* helper; //+30, borrowed from vehicle.helpers
 };
 struct NativeVehicleEffectReference;
 struct NativeVehicleEffectReferenceMethods {
@@ -108,11 +122,12 @@ struct NativeVehicleImpactEffects {
     const NativeVehicleImpactEffectsMethods* methods;
     NativeScoreVehicle* vehicle; // +04
     std::uint8_t enabled08, enabled09;
-    std::uint8_t unknown0a[6];
+    std::uint8_t flareFlags[4]; //+0a, replay payload order 0,3,2,1
+    std::uint8_t unknown0e[2];
     ScoreNativeTable<NativeVehicleImpactEffect*> effects; // +10
-    std::uint32_t projectorNode; // +20
+    NativeDriverTransformOwner* projectorNode; // +20
     float projectorParameters[5]; // +24..34
-    NativeVehicleEffectStorage shadows; // +38, native element stride0x34
+    ScoreNativeTable<NativePhysicalShadowHelper> shadows; // +38, native element stride0x34
     ScoreNativeTable<NativeScoreTransform> exhaustTransforms; // +48
     NativeVehicleImpactEffectData* data; // +58
     NativeTrashSource* source; // +5c
@@ -125,8 +140,8 @@ struct NativeVehicleImpactEffects {
     NativeVehicleEffectReference* activeBurnSmoke;
     NativeVehicleEffectReference* activeSplash;
     NativeVehicleEffectReference* activeSource6c;
-    std::uint32_t unknown84[5];
-    ScoreNativeTable<std::int32_t> wheelFlameCounters; // +98
+    float slideRemainder, elapsed, fireRemainder, turboRemainder, regenRemainder; // +84..94
+    ScoreNativeTable<float> wheelFlameCounters; // +98
     std::uint8_t exhaustEnabled; // +a8
     std::uint8_t unknowna9[3];
     std::int32_t exhaustMinimumParticles, exhaustMaximumParticles; // +ac/b0
@@ -137,7 +152,7 @@ struct NativeVehicleImpactEffects {
     std::uint8_t unknowne4[0x0c];
     float exhaustMinimumLength, exhaustMaximumLength; // +f0/f4
     std::uint32_t exhaustFieldf8;
-    std::uint32_t exhaustFieldfc;
+    float smokeRemainder; // +fc
     float smokeParticlesPerSecond; // +100
     float smokeMinimumDamage; // +104
     float smokeMinimumColor[4]; // +108
@@ -212,7 +227,7 @@ struct NativeVehicleDamagePropertiesMethods {
 struct NativeVehicleDamageProperties {
     const NativeVehicleDamagePropertiesMethods* methods;
     std::uint8_t unknown04[0x154];
-    NativeScoreVector angularVelocity; // +158
+    NativeScoreVector lightColor; // +158
     std::uint8_t unknown164[4];
     NativeScoreVector velocity; // +168
     std::uint8_t unknown174[0x44];
@@ -276,7 +291,7 @@ public:
                          std::int32_t firstMaterial, std::int32_t secondMaterial); // 00465070
     void EmitTrash(NativeTrashParameters*, NativeTrashSource*, float,
                    const NativeScoreVector* point, const NativeScoreVector* normal,
-                   const NativeScoreVector* velocity, const NativeScoreVector* angularVelocity); // 00463bb4
+                   const NativeScoreVector* velocity, const NativeScoreVector* lightColor); // 00463bb4
     void LogText(const char*); // 0067c9cc/0067c0f0
     VehicleScoreDamageState state;
     physics::PhysicalMaterials& materials;
@@ -360,18 +375,6 @@ void __fastcall ProcessVehicleScoreCollision(NativeScoreVehicle* first,
     NativeScoreVector* firstOutput, NativeScoreVector* secondOutput,
     const NativeScoreVector* point, const NativeScoreVector* normal); // 00482cd4
 
-// Native dispatch bridges preserve ECX, the original stack, and the live ST0
-// return. They jump to the single source owner and introduce no float spill.
-float __fastcall ProcessNativeVehicleScoreDamage(VehicleScoreDamage*, void*,
-    NativeScoreVehicle* other, std::int32_t contactNode, float opponentMass,
-    float projectedVelocitySquared, std::int32_t firstMaterial, std::int32_t secondMaterial,
-    const NativeScoreVector* orientedOtherProjection, const NativeScoreVector* contactImpulse,
-    std::uint32_t staticWorldWord, std::uint8_t* destroyed,
-    const NativeScoreVector* point, const NativeScoreVector* normal); //004c76f4, RET30
-void __fastcall EmitNativeVehicleTrash(NativeTrashParameters*, void*, NativeTrashSource*,
-    float amount, const NativeScoreVector* point, const NativeScoreVector* normal,
-    const NativeScoreVector* velocity, const NativeScoreVector* angularVelocity); //00463bb4,RET18
-
 static_assert(sizeof(NativeVehicleDamageNode) == 8);
 static_assert(sizeof(NativeVehicleDamageNodes) == 8);
 static_assert(sizeof(NativeVehicleCollisionPart) == 12);
@@ -392,7 +395,10 @@ static_assert(offsetof(NativeTrashParameters, remainder) == 0x64);
 static_assert(offsetof(NativeVehicleImpactEffects, data) == 0x58);
 static_assert(offsetof(NativeVehicleImpactEffects, source) == 0x5c);
 static_assert(sizeof(NativeVehicleImpactEffect) == 0x70);
-static_assert(offsetof(NativeVehicleImpactEffect, transientWord38) == 0x38);
+static_assert(offsetof(NativeVehicleImpactEffects, elapsed) == 0x88);
+static_assert(offsetof(NativeVehicleImpactEffects, turboRemainder) == 0x90);
+static_assert(offsetof(NativeVehicleImpactEffects, smokeRemainder) == 0xfc);
+static_assert(offsetof(NativeVehicleImpactEffect, intensity) == 0x38);
 static_assert(sizeof(NativeVehicleEffectStorage) == 0x10);
 static_assert(sizeof(NativeVehicleImpactEffectsMethods) == 0x10);
 static_assert(offsetof(NativeVehicleImpactEffects, effects) == 0x10);
@@ -414,7 +420,7 @@ static_assert(offsetof(NativeVehicleDamageParameterSourceMethods, selectUpgrade)
 static_assert(offsetof(NativeVehicleDamageParameterSourceMethods, apply) == 0x28);
 static_assert(offsetof(NativeVehicleDamagePropertiesMethods, prepare) == 0xc0);
 static_assert(offsetof(NativeVehicleDamagePropertiesMethods, commit) == 0xc4);
-static_assert(offsetof(NativeVehicleDamageProperties, angularVelocity) == 0x158);
+static_assert(offsetof(NativeVehicleDamageProperties, lightColor) == 0x158);
 static_assert(offsetof(NativeVehicleDamageProperties, massScale) == 0x1b8);
 static_assert(offsetof(NativeVehicleDamageProperties, mass) == 0x220);
 static_assert(offsetof(NativeVehicleDamageProperties, setup) == 0x230);

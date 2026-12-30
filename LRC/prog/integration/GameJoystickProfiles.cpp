@@ -8,25 +8,9 @@ namespace lrc::game {
 namespace {
 GameJoystickProfileServices* activeJoystick = nullptr;
 std::int32_t truncateId(float value) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
-}
-float storedId(std::int32_t value) {
-    float result;
-    __asm {
-        fild value
-        fstp result
-    }
-    return result;
+    // x87 FISTP returns the integer indefinite for NaN and overflow.
+    if (!(value >= -2147483648.f && value < 2147483648.f)) return INT32_MIN;
+    return static_cast<std::int32_t>(value);
 }
 void __fastcall pushJoystick(NativeJoystickConfig* config, void*, lua_State* state) {
     if (config) config->PushLua(state); else lua_pushnil(state);
@@ -73,17 +57,25 @@ GameJoystickProfileServices& GameJoystickProfileServices::Required() {
     if (!activeJoystick) throw std::logic_error("Joystick profiles are not composed");
     return *activeJoystick;
 }
+void NativeJoystickParameters::apply(NativeJoystickDevice& device) const {
+    device.setAxisRange(steerId, steerMin, steerMax);
+    if (singleBrakeThrottle) device.setAxisRange(brakeId, btMin, btMax);
+    else {
+        device.setAxisRange(brakeId, brakeMin, brakeMax);
+        device.setAxisRange(throttleId, throttleMin, throttleMax);
+    }
+}
 void NativeJoystickParameters::Load(const foundation::DataBlock& block, NativeJoystickDevice* device) {
     steerId = brakeId = throttleId = -1;
     if (device) {
-        steerId = device->methods->axisId(device, "X Axis");
-        brakeId = device->methods->axisId(device, "Y Axis");
-        throttleId = device->methods->axisId(device, "Throttle");
-        if (throttleId < 0) throttleId = device->methods->axisId(device, "Z Axis");
+        steerId = device->axisId("X Axis");
+        brakeId = device->axisId("Y Axis");
+        throttleId = device->axisId("Throttle");
+        if (throttleId < 0) throttleId = device->axisId("Z Axis");
     }
-    steerId = truncateId(block.GetReal("steerId", storedId(steerId)));
-    brakeId = truncateId(block.GetReal("brakeId", storedId(brakeId)));
-    throttleId = truncateId(block.GetReal("throttleId", storedId(throttleId)));
+    steerId = truncateId(block.GetReal("steerId", static_cast<float>(steerId)));
+    brakeId = truncateId(block.GetReal("brakeId", static_cast<float>(brakeId)));
+    throttleId = truncateId(block.GetReal("throttleId", static_cast<float>(throttleId)));
     singleBrakeThrottle = block.GetBool("singleBrakeThrottle", throttleId == brakeId);
     steerMin = block.GetReal("steerMin", -1.0f);
     steerMax = block.GetReal("steerMax", 1.0f);
@@ -151,9 +143,9 @@ void SaveSavedJoystick(foundation::DataBlock& block) {
         auto& result = block.AddBlock("joystick");
         const auto& config = services.configs.entries[i];
         const auto& params = config.parameters;
-        result.SetReal("steerId", storedId(params.steerId));
-        result.SetReal("brakeId", storedId(params.brakeId));
-        result.SetReal("throttleId", storedId(params.throttleId));
+        result.SetReal("steerId", static_cast<float>(params.steerId));
+        result.SetReal("brakeId", static_cast<float>(params.brakeId));
+        result.SetReal("throttleId", static_cast<float>(params.throttleId));
         result.SetReal("steerDeadzone", params.steerDeadzone);
         if (params.singleBrakeThrottle) {
             result.SetReal("btCenter", params.btCenter);

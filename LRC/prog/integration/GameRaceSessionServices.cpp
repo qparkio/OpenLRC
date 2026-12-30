@@ -99,9 +99,8 @@ void GameRaceSessionServices::PreloadRacePositions(NativeCarPlayerPathRegistry* 
         throw std::logic_error("Race preload was given a different canonical streaming Environment");
     if (paths->selectedIndex >= 0) {
         auto* segment = paths->paths.entries[paths->selectedIndex];
-        const auto* methods = reinterpret_cast<const NativeCarPathSegmentMethods*>(segment->methods);
         NativeScoreVector position;
-        methods->position(segment, &position, 50.0f); //004e112d
+        segment->position(&position, 50.0f); //004e112d
         environment_.PreloadAt({position.x, position.y, position.z}, -50.0f); //004e113e
     }
     NativeScoreTransform placement;
@@ -168,11 +167,11 @@ void GameRaceSessionServices::ContinueEnterGame(NativeLadaGameMode& owner,
     PreloadRacePositions(paths);
     backend_.RebuildPlayerVehicles(0); //004e1219, native CL0
     LrcLog("[RACE_ENTRY] Player vehicles rebuilt\n");
-    if (paths && paths->table38.count != 0 && !mode_.state.quickRace) {
+    if (paths && paths->resources.count != 0 && !mode_.state.quickRace) {
         for (std::int32_t i = 0; i < lrc_score_players::getActivePlayerCount(); ++i) {
             auto* player = lrc_score_players::getActivePlayer(i);
             AssignGameRacePlayerPath(GameCarPlayerStorage(player->liveCar), nullptr,
-                &paths->table38.entries[i % paths->table38.count]->path); //004e125b
+                &paths->resources.entries[i % paths->resources.count]->path); //004e125b
         }
     }
     physicalLifecycle_.Initialize(); //004e126a/0049d328; FIRST selectedVehicle write

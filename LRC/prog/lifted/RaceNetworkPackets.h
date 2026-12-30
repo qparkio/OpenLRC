@@ -15,8 +15,7 @@ RaceDeviceState& raceDevicesOf(NativeScoreVehicle* car) {
     return *reinterpret_cast<RaceDeviceState*>(reinterpret_cast<Byte*>(car) + 0x5ec);
 }
 
-void __fastcall sendRaceDevices(NativeScoreVehicle* car, void*, void* stream) {
-    RacePacketOutput output(stream);
+void sendRaceDevices(NativeScoreVehicle* car, lrc::foundation::ByteOutput& output) {
     const auto& devices = raceDevicesOf(car);
     std::uint16_t mask = 0;
     for (unsigned i = 0; i < 12; ++i) mask |= (devices.flags[i] & 1u) << i;
@@ -77,8 +76,7 @@ void __fastcall receiveRaceDevices(NativeScoreVehicle* car, void*, RaceInput* in
 std::uint16_t packNodeDamage(float damage) {
     return damage >= 200.f ? 32000 : static_cast<std::uint16_t>(static_cast<std::int64_t>(double(damage) * 160));
 }
-void __fastcall sendNodeDamage(VehicleScoreDamage* damage, void*, void* stream) {
-    RacePacketOutput output(stream);
+void sendNodeDamage(VehicleScoreDamage* damage, lrc::foundation::ByteOutput& output) {
     for (int i = 0; i < damage->mesh->methods->beginUpdate(damage->mesh); ++i) {
         if (damage->nodeDamage[i] >= 200.f) {
             auto* mesh = damage->mesh;

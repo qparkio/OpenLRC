@@ -152,17 +152,14 @@ void LoadAIAdjustToHuman(NativeAIAdjustToHuman* value, NativeAIPlayer* owner,
 void __fastcall ResetAIPathTracking(NativeAIPathTracking* track, void*) { // 0044f104
     track->resetValue = 0;
     track->resetRate = 1;
-    track->flag08 = track->flag09 = track->flag10 = 0;
-    track->mode2c = 0;
+    track->boost = track->handbrake = track->directionAssist = 0;
+    track->device = 0;
     const auto* car = track->owner ? track->owner->base.vehicle : nullptr;
     if (!car) return;
     // These two vectors belong to the cached pose at +60. A path reset
     // targets the point ten units ahead without requesting a physics update.
-    struct { NativeScoreVector forward, position; } pose;
-    std::memcpy(&pose, reinterpret_cast<const std::uint8_t*>(car) + 0x78, sizeof pose);
-    const auto& p = pose.position;
-    const auto& f = pose.forward;
-    track->target = {p.x + 10 * f.x, p.y + 10 * f.y, p.z + 10 * f.z};
+    const auto* f = car->currentTransform.columns + 6;
+    track->target = {f[3] + 10 * f[0], f[4] + 10 * f[1], f[5] + 10 * f[2]};
     track->targetMode = 0;
 }
 
@@ -261,8 +258,7 @@ void __fastcall AdvanceAIHandbrakeTurn(NativeAIHandbrakeTurn* state, void*, floa
     const auto bend = upcomingBend(*state, *car, speed);
     const auto curvature = addSample(state->curvatureSamples, state->curvatureCapacity,
         state->curvatureIndex, state->curvatureSum, bend.curvature);
-    float yaw;
-    std::memcpy(&yaw, reinterpret_cast<const std::uint8_t*>(car) + 0x178, sizeof yaw);
+    const float yaw = car->angularVelocity.y;
     const auto averageYaw = addSample(state->yawSamples, state->yawCapacity,
         state->yawIndex, state->yawSum, yaw);
 

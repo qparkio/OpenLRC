@@ -42,7 +42,7 @@ float BinaryFloat(void*,std::uint32_t target,float x,float y) {
 }
 double BinaryDouble(void* context,std::uint32_t target,double x,double y) {
     if(Is(target,MathOperation::FmodDouble)) return std::fmod(x,y);
-    return math::PowDoubleDispatch(context,target,x,y); //restored original algorithm
+    return math::PowDoubleDispatch(context,target,x,y);
 }
 double FrexpDouble(void*,std::uint32_t,double x,int* exponent) {return std::frexp(x,exponent);}
 double LdexpDouble(void*,std::uint32_t,double x,int exponent) {return std::ldexp(x,exponent);}

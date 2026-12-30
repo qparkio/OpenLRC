@@ -21,12 +21,13 @@ struct NativeGameEditorEnvironment {
     float horizontalAngle; //+6c,006f48c4
     float verticalAngle; //+70,006f48c4
     float zoom; //+74,ctor1.0
-    std::uint32_t words78[2];
+    float markerPhase; //+78
+    float rollAngle; //+7c
     NativeScoreTransform identityAffine; //+80,ctor writes identity
     NativeScoreVector position; //+b0,same006f48e0 producer
-    NativeScoreVector vectorBc; //+bc,ctorzero
+    NativeScoreVector flyVelocity; //+bc,ctorzero
     NativeScoreVector previousPosition; //+c8,ctor copies009a1ec8/cc/d0
-    std::uint8_t flagsD4[9]; //+d4..dc,ctorzero
+    std::uint8_t flyKeys[9]; // turbo, then the eight directions
     std::uint8_t paddingDd[3];
     void* fieldE0; //+e0,ctorzero
     NativeGameEditorRenderCallback* renderCallback; //+e4,owns8 bytes captured from current009b6a38
@@ -37,6 +38,7 @@ struct NativeGameEditorEnvironment {
 struct NativePhysicalSceneEnvironmentState {
     NativeGameEditorEnvironment*& controller; //009a1ed4
     NativeScoreVector& defaultPosition; //009a1ec8/cc/d0
+    void SetPositionAndInverse(NativeScoreVector position) const;
 };
 }
 static_assert(sizeof(lrc::game::NativeGameEditorRenderCallback)==8);
@@ -48,6 +50,8 @@ static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,verticalAngle)==0x
 static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,identityAffine)==0x80);
 static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,position)==0xb0);
 static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,previousPosition)==0xc8);
-static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,flagsD4)==0xd4);
+static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,markerPhase)==0x78);
+static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,flyVelocity)==0xbc);
+static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,flyKeys)==0xd4);
 static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,fieldE0)==0xe0);
 static_assert(offsetof(lrc::game::NativeGameEditorEnvironment,renderCallback)==0xe4);

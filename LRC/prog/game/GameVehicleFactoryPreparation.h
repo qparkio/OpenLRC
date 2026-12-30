@@ -5,7 +5,15 @@
 
 namespace lrc::game {
 
+struct NativeGameSectorNode;
+int __fastcall AddPhysicalScenePart(NativePhysicalObjectStorage*, void*,
+    const NativeGameSectorNode*); //004881f0
+
+NativeScoreTransform RelativePhysicalTransform(const NativeScoreTransform& parent,
+    const NativeScoreTransform& world, bool configuredPart = false);
 NativeReplaySegment* ConstructPhysicalSegment(NativeReplaySegment*); //0046eeec
+NativeReplaySegment* AddPhysicalBodyPart(NativePhysicalObjectStorage&,
+    const NativeScoreTransform&, const NativeScoreString&);
 NativeReplaySegment* AddPhysicalFactoryPart(NativePhysicalFactoryCar*,
     const NativeScoreTransform*, const NativeScoreString*); //00563a40
 NativeDriverTransformOwner* CreatePhysicalFactoryHelper(NativePhysicalFactoryCar*,
@@ -20,6 +28,7 @@ std::int32_t __fastcall InsertPhysicalBodyConstraint(
     const NativePhysicalBodyConstraint*); //005618b8,RET04
 void __fastcall InitializePhysicalSegment(NativeReplaySegment*, void*,
     const NativeReplayBody*); //004710bc,RET04
+void CalculatePhysicalConstraintLengths(const NativePhysicalObjectStorage&);
 void CalculatePhysicalConstraintLengths(NativePhysicalFactoryCar*); //005600bd..0056012d
 void __fastcall BindPhysicalIndicator(NativeVehicleParameterBinding*, void*, const char*,
     NativeActorSceneInstance*, const foundation::DataBlock*); //00471000,RET0c

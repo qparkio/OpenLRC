@@ -6,6 +6,7 @@
 #include "GameHudState.h"
 
 namespace lrc::game {
+void RebuildRaceVehicles(std::uint8_t mode);
 
 // These are native race-entry operations over the existing owners. They do
 // not create a second car-player registry, vehicle factory or timing cell.

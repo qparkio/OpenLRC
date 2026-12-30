@@ -170,7 +170,7 @@ struct Direct {
     float time, duration, cameraEnd, secondaryEnd;
     Byte loop, reserved121[3];
     float scale;
-    Byte reserved128[0x10];
+    lrc::foundation::Vector4 rotation;
     Byte boundToWorld, reserved139[3];
     CameraTracks tracks;
 };

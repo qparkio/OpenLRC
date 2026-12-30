@@ -170,7 +170,7 @@ struct CapturedPostGeometryData {
         }
         for (auto** slot:{&vehicle.sounds.engine,&vehicle.sounds.exhaust}) {
             auto* sound=*slot;*slot=nullptr;
-            if (sound) sound->methods->release(sound); //0045D394 ->0045D094, actual FMOD stop
+            if (sound) sound->release(); //0045D394 ->0045D094, actual FMOD stop
         }
         for (auto** slot:{&vehicle.sounds.horn,&vehicle.sounds.alarm}) {
             auto* sound=*slot;*slot=nullptr;
@@ -236,7 +236,7 @@ void CheckPreparedData(NativePhysicalFactoryCar& car,GameProcessScenePreparation
         for (auto body:wheel.bodyIndices)
             if (body<0 || body>=p.bodies.count)
                 throw std::logic_error("PostGeometry rejects an invalid native wheel body index before mutation");
-        if (wheel.flag115) ++driven;
+        if (wheel.powered) ++driven;
     }
     if (driven!=2 && driven!=4)
         throw std::logic_error("Original0056A408 supports the actual two/four driven-wheel differential configuration");

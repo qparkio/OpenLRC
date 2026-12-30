@@ -52,8 +52,7 @@ struct NativePlacementObjectRegistryState {
 //Sole process composition of the original generic placement registry and the
 //physical definition factory00931860. Other original factories (spectator,
 //etc.) borrow Registry() through RegisterFactory; they do not own another Tab.
-//No vehicle is constructed and Instantiate has an explicit missing-owner
-//boundary until real Car/model/scene resource consumers are composed.
+// Shared objects use the definition's visual resource and the placement pose.
 class GameProcessPhysicalObjects final {
 public:
     GameProcessPhysicalObjects(GameProcessFoundation&,GameProcessPhysics&);

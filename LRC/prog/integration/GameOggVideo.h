@@ -42,12 +42,6 @@ struct GameOggVideoState {
     ScoreNativeTable<NativeOggVideo*>& players; //00932bd4
     ScoreNativeTable<float>& weights; //00932be4
     std::int32_t& textureSerial; //00932bf4
-    std::uint32_t& conversionTablesInitialized; //00932bf8
-    std::array<std::int32_t,256>& blue; //009b8ba0
-    std::array<std::int32_t,256>& greenU; //009b8fa0
-    std::array<std::int32_t,256>& greenV; //009b93a0
-    std::array<std::int32_t,256>& red; //009b97a0
-    std::array<std::int32_t,256>& luminance; //009b9ba0
 };
 class GameOggVideoServices {
 public:

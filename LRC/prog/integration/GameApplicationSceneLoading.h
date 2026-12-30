@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace dagor_native::shaders { struct ShaderMeshInputFace; }
 struct NativeActorSceneRenderOwner;
 
 namespace lrc::game {
@@ -45,10 +46,16 @@ struct NativeGameSectorTreeMethods {
 };
 // Borrowed prefixes used by43702c. These are the scene-file node/geometry,
 // distinct from ActorGeometryNode, whose transform is at a different offset.
-struct NativeGameSectorGeometry { ScoreNativeTable<NativeScoreVector> positions; };
+// Shared prefix of the mesh view supplied by the DAG scene loader.
+struct NativeGameSectorGeometry {
+    ScoreNativeTable<NativeScoreVector> positions;
+    ScoreNativeTable<dagor_native::shaders::ShaderMeshInputFace> faces;
+};
+static_assert(offsetof(NativeGameSectorGeometry, faces) == 0x10);
 struct NativeGameSectorObject;
 struct NativeGameSectorObjectMethods {
-    std::uintptr_t unknown00[2];
+    void (__thiscall* destroy)(NativeGameSectorObject*, std::uint32_t);
+    std::uintptr_t unknown04;
     std::uint8_t (__thiscall* isClass)(NativeGameSectorObject*, std::uint32_t); //+08
     std::uintptr_t unknown0c;
 };

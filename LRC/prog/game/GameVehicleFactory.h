@@ -87,6 +87,7 @@ void PreparePhysicalFactoryBodyWheelStorage(NativePhysicalFactoryCar*);
 void PreparePhysicalFactoryCar(NativePhysicalFactoryCar*); // 0055fb58
 void SetPhysicalVehicleParameterMode(NativeScoreVehicle*, std::uint8_t); // 004a23dc
 void DestroyPhysicalCarProperty(NativePhysicalCarPropertyStorage*, std::uint32_t); //0048dff0
+void BindFactoryDamageVisual(VehicleScoreDamage*, NativeGarageVisualResource*); //0055ee50
 VehicleScoreDamage* ConstructFactoryVehicleDamage(VehicleScoreDamage*,
     NativeScoreProfileBlock*, NativeGarageVisualResource*); //0055f78c
 void ConfigureFactoryVehicleDamage(VehicleScoreDamage*, const foundation::DataBlock&); //0055f90c

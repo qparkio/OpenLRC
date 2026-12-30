@@ -2,6 +2,7 @@
 #include "GamePlayerParameters.h"
 #include "ScoreGameplayContext.h"
 #include "scoremods.h"
+#include "GamePhysicalVector.h"
 #include <cstring>
 
 NativeScoreRace* NativeScoreRaceGroup::getRace(std::int32_t index) const noexcept {
@@ -35,58 +36,13 @@ std::int32_t NativeScoreRaceRegistry::currentRaceMode() const noexcept {
 }
 
 namespace lrc::game {
-namespace {
-// Compare the live x87 subtraction, not a prematurely stored float. JBE in
-// the original makes an unordered result return false as well.
-bool differenceAbove(float a, float b, float threshold) {
-    unsigned char above;
-    __asm {
-        fld a
-        fsub b
-        fcomp threshold
-        fnstsw ax
-        sahf
-        seta above
-    }
-    return above != 0;
-}
-
-float displayProduct32(float combo, float raw, float coefficient) {
-    float result;
-    __asm {
-        fld combo
-        fmul raw
-        fmul coefficient
-        fstp result
-    }
-    return result;
-}
-}
-
 bool PlayerWentBack(const NativeScoreModifierOwner& car,
                    const NativeScoreRaceRegistry& races, const ScoreParameters& params) {
     if (!params.check_for_player_went_back) return false;
     const auto* race = races.getCurrentRace();
     if (race && race->mode == 1) return false;
-    const auto* group = races.getGroup(races.selectedGroupIndex);
-    if (group) {
-        if (group->directionBypass) return false;
-        race = group->getRace(group->selectedRaceIndex);
-        if (race && race->directionBypass) return false;
-    }
-    const float reference = car.progressc4;
-    const float current = car.progress94;
-    constexpr float backwardsMargin = -5.0f; // 008fba90
-    unsigned char wentBack;
-    __asm {
-        fld backwardsMargin
-        fadd reference
-        fcomp current
-        fnstsw ax
-        sahf
-        seta wentBack
-    }
-    return wentBack != 0;
+    if (races.directionBypassed()) return false;
+    return double(car.progressc4) - 5 > car.progress94;
 }
 
 bool PlayerCanScore(const NativeScoreModifierOwner& car,
@@ -105,8 +61,7 @@ bool PlayerCanScore(const NativeScoreModifierOwner& car,
         const auto* player = lrc_score_players::getActivePlayer(index);
         if (!player || !player->liveCar || player->liveCar == &car) continue;
         if (player->rankingField == previous &&
-            differenceAbove(player->liveCar->progressc4, car.progressc4,
-                            params.lastPlaceRatingDistance)) return false;
+            double(player->liveCar->progressc4) - car.progressc4 > params.lastPlaceRatingDistance) return false;
     }
     return true;
 }
@@ -136,33 +91,12 @@ bool ModifierScoreSuppressed(const ScoreModifier& modifier, const NativeScoreRac
            !PlayerCanScore(*modifier.owner, races, playerParams);
 }
 
-__declspec(naked) float __fastcall ModifierSpeed(const ScoreModifier*) noexcept {
-    __asm {
-        sub esp, 0ch
-        mov eax, dword ptr [ecx + 44h]
-        mov ecx, dword ptr [eax + 8]
-        test ecx, ecx
-        jz noVehicle
-        mov eax, dword ptr [ecx]
-        lea edx, [esp]
-        push edx
-        call dword ptr [eax + 4]
-        fld dword ptr [esp]
-        fmul st(0), st(0)
-        fld dword ptr [esp + 4]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld dword ptr [esp + 8]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        add esp, 0ch
-        ret
-    noVehicle:
-        fldz
-        add esp, 0ch
-        ret
-    }
+double __fastcall ModifierSpeed(const ScoreModifier* modifier) noexcept {
+    auto* vehicle = modifier->owner->vehicle;
+    if (!vehicle) return 0;
+    NativeScoreVector velocity;
+    vehicle->methods->writeVelocity(vehicle, &velocity);
+    return vehicle_math::Vector(velocity).length();
 }
 
 bool ModifierComboActive(const ScoreModifier& modifier, std::int32_t channel,
@@ -174,39 +108,11 @@ NativeScoreVector* ModifierVehiclePosition(NativeScoreVehicle* vehicle, NativeSc
     return ScoreGameplayContext::Required().telemetry.VehiclePosition(vehicle, output);
 }
 
-ScoreHolder* __cdecl prepareDisplayScore(const ScoreModifier& modifier, std::int32_t channel,
-    float raw, const NativeScoreRaceRegistry& races, const ScoreParameters& params, float* value) {
+float ModifierDisplayScore(const ScoreModifier& modifier, std::int32_t channel, float raw,
+                           const NativeScoreRaceRegistry& races, const ScoreParameters& params) {
     auto* holder = modifier.owner->player->score;
-    const float combo = ModifierComboActive(modifier, channel, params) ? 2.0f : 1.0f;
-    *value = displayProduct32(combo, raw,
-        modifier.raceModeCoefficients[races.currentRaceMode()]);
-    return holder;
-}
-
-__declspec(naked) float ModifierDisplayScore(const ScoreModifier&, std::int32_t, float,
-    const NativeScoreRaceRegistry&, const ScoreParameters&) {
-    // Preserve the live scaledScore result across the C++ context lookup.
-    // A C++ float return expression may otherwise insert a rounding store.
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 4
-        lea eax, [ebp - 4]
-        push eax
-        push dword ptr [ebp + 18h]
-        push dword ptr [ebp + 14h]
-        push dword ptr [ebp + 10h]
-        push dword ptr [ebp + 0ch]
-        push dword ptr [ebp + 8]
-        call prepareDisplayScore
-        add esp, 18h
-        push dword ptr [ebp - 4]
-        push dword ptr [ebp + 0ch]
-        mov ecx, eax
-        call ScoreHolder::scaledScore
-        mov esp, ebp
-        pop ebp
-        ret
-    }
+    const double combo = ModifierComboActive(modifier, channel, params) ? 2 : 1;
+    const auto coefficient = modifier.raceModeCoefficients[races.currentRaceMode()];
+    return float(holder->scaledScore(channel, float(combo * raw * coefficient)));
 }
 }

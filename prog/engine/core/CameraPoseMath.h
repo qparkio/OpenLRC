@@ -3,7 +3,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include "../gui/GuiTextArithmetic.h"
 
 namespace lrc::core {
 
@@ -23,6 +22,27 @@ static_assert(sizeof(CameraPoseKey) == 0x34);
 static_assert(offsetof(CameraPoseKey, distancePosition) == 0x1C);
 static_assert(offsetof(CameraPoseKey, unspecified28) == 0x28);
 
+// Shared by the camera and A2D. A2D rounds the dot product term at
+// selected key boundaries before evaluating the same cubic curve.
+constexpr double QuaternionDotCoefficient = -0.8227968811988831;
+inline double QuaternionCurveWeight(double product, double fraction) {
+    const double factor = product + 1.0;
+    const double correction = factor * factor * 0.5854921936988831;
+    const double t = fraction > 0.5 ? 1.0 - fraction : fraction;
+    const double cubic = t * correction * ((t - 3.0) + t);
+    const double weight = t * ((cubic + 1.0) + correction);
+    return fraction > 0.5 ? 1.0 - weight : weight;
+}
+
+inline double QuaternionScaleStep(double value) {
+    return (value - 0.9590659737586975) * -0.5325155854225159 + 1.0214351415634155;
+}
+
+// Cubic interpolation and normalization shared by keyed poses, weighted
+// controllers and the look-at adjustment. Pass the hemisphere-corrected dot.
+double CameraQuaternionBlend(double dot, double fraction);
+double CameraQuaternionScale(double squaredLength);
+
 // 006EAC28: clamps distance / separation of distancePosition to [0, 1]
 // using the original x87 unordered branch rules.
 void InterpolateCameraPoseByDistance(const CameraPoseKey& first,
@@ -38,22 +58,7 @@ struct CameraSegmentDistance {
     std::uint8_t inside;
 };
 
-// Canonical numerical result preserves native ST0 until its caller chooses
-// the original float or double store. This adapter has no separate entry claim.
-struct CameraSegmentDistanceExtended {
-    lrc::gui::text_arithmetic::Extended squaredDistance;
-    float projection;
-    std::uint8_t inside;
-};
-
-CameraSegmentDistanceExtended MeasureCameraSegmentDistanceExtended(
-    const std::array<float, 3>& point,
-    const std::array<float, 3>& start,
-    const std::array<float, 3>& end);
-
-// 006EB384 returns ST0; the semantic API stores that result explicitly in a
-// double. The original projection output is separately rounded before the
-// interior distance subtraction. The endpoint arguments are start/end.
+// Round the projection to float before computing the interior squared distance.
 CameraSegmentDistance MeasureCameraSegmentDistance(
     const std::array<float, 3>& point,
     const std::array<float, 3>& start,

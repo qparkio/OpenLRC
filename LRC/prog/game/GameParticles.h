@@ -16,7 +16,7 @@ struct NativeGameParticleFlamePreset {
 };
 struct NativeGameParticleEmissionPreset {
     float positionRange,objectVelocityScale,amount,normalOffset;
-    float velocity[2],normalVelocity[2],life[2],radius[2];
+    float velocity[2],life[2],radius[2],normalVelocity[2];
 };
 //Actual continuous storage009302e4..00930427, separate from SparkTrails.
 struct NativeGameParticleStorage {
@@ -91,6 +91,7 @@ static_assert(sizeof(lrc::game::NativeGameParticle)==0x2c);
 static_assert(offsetof(lrc::game::NativeGameParticle,life)==0x18);
 static_assert(sizeof(lrc::game::NativeGameParticleFlamePreset)==0x24);
 static_assert(sizeof(lrc::game::NativeGameParticleEmissionPreset)==0x30);
+static_assert(offsetof(lrc::game::NativeGameParticleEmissionPreset,normalVelocity)==0x28);
 static_assert(sizeof(lrc::game::NativeGameParticleStorage)==0x144);
 static_assert(offsetof(lrc::game::NativeGameParticleStorage,unused)==0x24);
 static_assert(offsetof(lrc::game::NativeGameParticleStorage,particles)==0x34);

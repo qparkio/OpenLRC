@@ -6,9 +6,7 @@
 #include "recovery/physical_materials.h"
 
 namespace lrc::game {
-// Particle-system module lifecycle. Missing engine entries are explicitly
-// disabled in GameApplicationParticleStubs.cpp. Input events drained at
-// restart belong to GameModeServices::input.
+// Particle-system module lifecycle in GameProcessVehicleEffectComposition.
 void InitializeEngineParticles(); //006c9364
 void ReleaseEngineParticles(); //006c79f8
 

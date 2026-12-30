@@ -29,10 +29,15 @@ struct Scene {
 static_assert(offsetof(Scene, world) == 0x28 && offsetof(Scene, pending) == 0x58 &&
               offsetof(Scene, requested) == 0x5c);
 
-void __fastcall release(Scene* scene, void*, Word flags) {
-    scene->methods = lrcVt_009d32f8;
+void __fastcall releaseCamera(Scene* scene, void*) {
     if (scene->camera)
         guiMethod<void (__thiscall*)(void*)>(scene->camera, 0x0c)(scene->camera);
+    scene->camera = nullptr;
+}
+
+void __fastcall release(Scene* scene, void*, Word flags) {
+    scene->methods = lrcVt_009d32f8;
+    releaseCamera(scene, nullptr);
     scene->methods = lrcVt_009c93d8;
     if (flags & 1) lrc_score_host::releaseAnyMemory(scene);
 }
@@ -81,7 +86,7 @@ void advancePage(Scene& scene) {
         guiMethod<int (__thiscall*)(Scene*, Transform*)>(&scene, 0x28)(&scene, &scene.world);
         scene.frozen = 1;
         raceCamera.get<Transform, 0x3c>() = scene.world;
-        raceCamera.get<Transform, 0x0c>() = camera_state::inverseOf(scene.world);
+        raceCamera.get<Transform, 0x0c>() = lrc::game::InverseCameraTransform(scene.world);
         std::copy_n(scene.world.columns + 9, 3, raceCamera.get<float[3], 0>());
         lrc::game::PauseGameScene();
         break;

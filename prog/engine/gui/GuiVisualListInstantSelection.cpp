@@ -1,21 +1,16 @@
 #include "GuiVisualListInstantSelection.h"
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
+#include <cmath>
 #include "GuiVisualListLayout.h"
-#include "WidgetGeometryExtended.h"
 #include <cstring>
 #include <limits>
 #include <stdexcept>
 namespace lrc::gui {
 namespace {
 using namespace text_arithmetic;
-// Tiny shared-arithmetic-style primitive; no endpoint assembly/control flow.
-Extended Absolute(Extended value){
-    Extended result;
-    __asm fld tbyte ptr value
-    __asm fabs
-    __asm fstp tbyte ptr result
-    return result;
-}
-float Eval(GuiVisualListRecord& r,const WidgetGeometryExpression& e){return Store(EvaluateWidgetVerticalExtended(e,r.node.metrics,&r.node.geometry.rectangle));}
+
+float Eval(GuiVisualListRecord& r,const WidgetGeometryExpression& e){return Store(EvaluateWidgetVertical(e,r.node.metrics,&r.node.geometry.rectangle));}
 void ResetActivation(GuiVisualListCore& core){
     auto& r=core.record();auto& a=r.activation.storage;const auto count=r.items.storage.count;
     if(count<0||static_cast<std::uint32_t>(count)>UINT32_MAX/sizeof(float))throw std::logic_error("invalid activation array extent");
@@ -67,7 +62,7 @@ void Tail(GuiVisualListCore& core){
     if(EqualOrUnordered(r.scrollSpeed,0)){r.currentScroll=target;return;}
     const auto delta=Subtract(Load(target),current);
     // Double literal 00901DA8 = 999.0; exactly representable via float load.
-    const auto allowance=Multiply(AddMemory(Multiply(Absolute(delta),Load(r.scrollSpeedRangeFactor)),r.scrollSpeed),Load(999.0f));
+    const auto allowance=Multiply(AddMemory(Multiply(std::abs(delta),Load(r.scrollSpeedRangeFactor)),r.scrollSpeed),Load(999.0f));
     if(Greater(Subtract(Load(0),allowance),delta))r.currentScroll=Store(Subtract(current,allowance));
     else if(Greater(delta,allowance))r.currentScroll=Store(Add(current,allowance));
     else r.currentScroll=target;

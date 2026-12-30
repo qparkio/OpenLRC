@@ -1,13 +1,18 @@
 #include "GameVehicleFactoryPreparation.h"
 #include "GameVehicleGroundClone.h"
+#include "integration/GameApplicationSceneLoading.h"
+#include "ScoreAffineTransform.h"
 #include "GameVehicleSceneServices.h"
 #include "GamePlayerActors.h"
 #include "integration/GameActorEngine.h"
 #include "integration/GameFoundationBridge.h"
 #include "recovery/foundation_datablock.h"
-#include <cstdarg>
+#include "GamePhysicalVector.h"
+#include <algorithm>
+#include <cfloat>
 #include <cstring>
 #include <new>
+#include <stdexcept>
 
 namespace lrc::game {
 // Canonical scene owner is reconstructed in GameActorEngine.cpp.
@@ -16,8 +21,6 @@ std::int32_t FindActorSceneNode(NativeActorSceneInstance*, const char*);
 
 namespace {
 using namespace lrc::game;
-#include "GameVehiclePreparationConstants.inc"
-std::uint32_t* lrcFactoryIndicatorRandom;
 
 struct NativeFactoryHelperTransforms {
     NativeScoreTransform relative;
@@ -26,97 +29,24 @@ struct NativeFactoryHelperTransforms {
 static_assert(sizeof(NativeFactoryHelperTransforms) == 0x60);
 static_assert(offsetof(NativeFactoryHelperTransforms, configured) == 0x30);
 
-float wordFloat(std::uint32_t word) {
-    float value;
-    std::memcpy(&value, &word, 4);
-    return value;
+void helperRelativeTransform(const NativePhysicalFactoryCar* car,
+        const NativeReplaySegment* segment, NativeDriverTransformOwner* helper,
+        const NativeScoreVector* position) {
+    auto& transforms = *reinterpret_cast<NativeFactoryHelperTransforms*>(helper);
+    auto* p = transforms.configured.columns + 9;
+    p[0] = position->x - car->modelOrigin.x;
+    p[1] = position->y - car->modelOrigin.y;
+    p[2] = position->z - car->modelOrigin.z;
+    transforms.relative = RelativePhysicalTransform(segment->referenceTransform, transforms.configured);
 }
 
-static std::int32_t __fastcall factoryInsertArray(void** entries, std::int32_t* capacity,
-    std::int32_t* count, NativeScoreAllocator* allocator, std::int32_t at,
-    std::int32_t added, std::int32_t stride, const void* source, std::int32_t growth) {
-    return lrc_score_host::insertArray(entries, capacity, count, allocator,
-        at, added, stride, source, growth);
-}
-static void __fastcall factoryDiagnosticContext(const char* path, std::int32_t line) {
-    GameFoundationBridge::Required().Diagnostics().SetContext(path, line);
-}
-static void __cdecl factoryDiagnosticFatal(const char* text, ...) {
-    va_list arguments;
-    va_start(arguments, text);
-    GameFoundationBridge::Required().Diagnostics().VFatal(1, text,
-        reinterpret_cast<const unsigned char*>(arguments));
-    va_end(arguments);
-}
-static void __fastcall factoryBindIndicator(NativeVehicleParameterBinding* self,
-    void* unused, const char* name, NativeActorSceneInstance* setup,
-    const lrc::foundation::DataBlock* block) {
-    BindPhysicalIndicator(self, unused, name, setup, block);
-}
-
-// The two source regions preserve all original x87 register destinations,
-// live intermediate values and stores. The original SEH scaffolding is not
-// copied; these arithmetic-only regions cannot call an exception handler.
-__declspec(naked) void __cdecl helperRelativeTransform(NativePhysicalFactoryCar*,
-    NativeReplaySegment*, NativeDriverTransformOwner*, const NativeScoreVector*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x100
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV EAX,dword ptr [EBP+8]
-        MOV dword ptr [EBP-0x40],EAX
-        MOV EAX,dword ptr [EBP+0xc]
-        MOV dword ptr [EBP-0x44],EAX
-        MOV EAX,dword ptr [EBP+0x10]
-        MOV dword ptr [EBP-0x54],EAX
-        MOV EAX,dword ptr [EBP+0x14]
-        MOV ECX,dword ptr [EAX]
-        MOV dword ptr [EBP-0xcc],ECX
-        MOV ECX,dword ptr [EAX+4]
-        MOV dword ptr [EBP-0xc8],ECX
-        MOV ECX,dword ptr [EAX+8]
-        MOV dword ptr [EBP-0xc4],ECX
-#include "GameVehiclePreparationhelper_relative.inc"
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
-}
-__declspec(naked) void __cdecl partRelativeTransform(const NativeScoreTransform*,
-    NativePhysicalFactoryCar*, NativeReplaySegment*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x90
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV EAX,dword ptr [EBP+0xc]
-        MOV dword ptr [EBP-0x40],EAX
-        MOV EBX,dword ptr [EBP+0x10]
-        MOV dword ptr [EBP-0x48],EBX
-        MOV dword ptr [EBP-0x5c],0
-        XOR ESI,ESI
-#include "GameVehiclePreparationpart_relative.inc"
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
-}
-__declspec(naked) void __fastcall configureIndicators(NativePhysicalFactoryCar*, void*,
-    NativeActorSceneInstance*, const lrc::foundation::DataBlock*) {
-    __asm {
-#include "GameVehiclePreparation005663b8.inc"
-    }
+void partRelativeTransform(const NativeScoreTransform* transform, NativePhysicalObjectStorage& body,
+        NativeReplaySegment* segment) {
+    segment->referenceTransform = *transform;
+    segment->localTransform = RelativePhysicalTransform(body.initialTransform, *transform, true);
+    segment->independentTransform = 1;
+    segment->collisionMask = &body.collisionMask;
+    segment->capsule.radius = 0;
 }
 
 void appendHelper(ScoreNativeTable<NativeDriverTransformOwner*>& table,
@@ -144,6 +74,35 @@ void appendHelper(ScoreNativeTable<NativeDriverTransformOwner*>& table,
 
 namespace lrc::game {
 
+// Express a world transform in the frame of a physical parent. Projecting
+// a configured part uses the opposite accumulation order from a scene node.
+// Keep that order for the last bits of the local translation.
+NativeScoreTransform RelativePhysicalTransform(const NativeScoreTransform& parent,
+        const NativeScoreTransform& world, bool configuredPart) {
+    const auto axes = inverseAxes(parent);
+    const auto* t = parent.columns + 9;
+    NativeScoreTransform result;
+    for (int row = 0; row < 3; ++row) {
+        const double a = float(axes[row]);
+        const double b = row == 1 ? axes[4] : float(axes[row + 3]);
+        const double c = axes[row + 6];
+        double shift = -(c * t[2] + b * t[1]) - a * t[0];
+        if (row != 0) shift = float(shift);
+        for (int k = 0; k < 12; k += 3) {
+            const auto* v = world.columns + k;
+            const double x = float(a) * double(v[0]);
+            const double y = float(b) * double(v[1]);
+            const double z = float(c) * double(v[2]);
+            double value = configuredPart ? z : x;
+            if (k == 9) value += shift;
+            value += y;
+            value += configuredPart ? x : z;
+            result.columns[k + row] = float(value);
+        }
+    }
+    return result;
+}
+
 NativeReplaySegment* ConstructPhysicalSegment(NativeReplaySegment* self) {
     self->name.capacity = self->name.count = 0;
     self->name.characters = nullptr;
@@ -162,23 +121,21 @@ NativeReplaySegment* ConstructPhysicalSegment(NativeReplaySegment* self) {
     self->storage = nullptr;
     self->storageAllocator = lrc_score_host::scoreAllocator;
     self->wheelIndex = -1;
-    const auto positive = wordFloat(0x7f7fffffu);
-    const auto negative = wordFloat(0xff7fffffu);
+    const auto positive = FLT_MAX;
+    const auto negative = -FLT_MAX;
     self->minimum = {positive, positive, positive};
     self->maximum = {negative, negative, negative};
-    self->minimum180 = {positive, positive, positive};
-    self->maximum18c = {negative, negative, negative};
-    self->link198 = nullptr;
-    self->coefficient19c = wordFloat(0x3f800000u);
-    self->flag1a0 = 0;
+    self->capsule.minimum = {positive, positive, positive};
+    self->capsule.maximum = {negative, negative, negative};
+    self->collisionMask = nullptr;
+    self->remainingLife = 1.f;
+    self->skipContacts = 0;
     self->visualNode = -1;
     //0046eeec leaves all three transforms, mass and opaque fields unwritten.
     return self;
 }
 
-NativeReplaySegment* AddPhysicalFactoryPart(NativePhysicalFactoryCar* self,
-    const NativeScoreTransform* transform, const NativeScoreString* name) {
-    auto& table = self->base.base.base.segments;
+static int appendSegment(ScoreNativeTable<NativeReplaySegment>& table) {
     auto at = table.count;
     const auto required = at + 1;
     bool construct = true;
@@ -186,19 +143,19 @@ NativeReplaySegment* AddPhysicalFactoryPart(NativePhysicalFactoryCar* self,
         const auto requested = required <= table.capacity + 8 ? table.capacity + 8 : required;
         auto* allocator = table.allocator;
         auto* oldEntries = table.entries;
-        const auto capacity = allocator->methods->hasCapacity(allocator, oldEntries, requested * 0x1a8);
+        const auto capacity = allocator->methods->hasCapacity(allocator, oldEntries, requested * sizeof(NativeReplaySegment));
         const auto bytes = allocator->methods->blockSize(allocator, oldEntries);
         if (capacity) {
             //Allocator+1c (007a8814) returns bool. The original00563adf/
             //00563b09 byte-to-pointer store cannot represent its retained
             //allocation; the host's true capacity branch keeps that address.
             table.entries = oldEntries;
-            table.capacity = bytes / 0x1a8;
+            table.capacity = bytes / sizeof(NativeReplaySegment);
             at = table.count;
             table.count = at + 1;
         } else {
             at = lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries),
-                &table.capacity, &table.count, allocator, table.count, 1, 0x1a8, nullptr, 8);
+                &table.capacity, &table.count, allocator, table.count, 1, sizeof(NativeReplaySegment), nullptr, 8);
             construct = at >= 0;
         }
     } else table.count = required;
@@ -206,18 +163,62 @@ NativeReplaySegment* AddPhysicalFactoryPart(NativePhysicalFactoryCar* self,
         auto* address = table.entries + at;
         if (address) ConstructPhysicalSegment(address);
     }
+    return at;
+}
+
+NativeReplaySegment* AddPhysicalFactoryPart(NativePhysicalFactoryCar* self,
+    const NativeScoreTransform* transform, const NativeScoreString* name) {
+    return AddPhysicalBodyPart(self->base.base.base, *transform, *name);
+}
+
+NativeReplaySegment* AddPhysicalBodyPart(NativePhysicalObjectStorage& object,
+        const NativeScoreTransform& transform, const NativeScoreString& name) {
+    auto& table = object.segments;
+    const int at = appendSegment(table);
     if (at < 0) {
         auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
-        diagnostics.SetContext(preparationString009dc8a0, 0x289);
-        diagnostics.FatalWithShutdown(preparationString009bdd44,
-            preparationString009dc8a0, 0x289, preparationString009dd2c4, preparationString009c7f0c);
+        diagnostics.SetContext("../..\\LRC/prog/resFactory\\Car.cpp", 0x289);
+        diagnostics.FatalWithShutdown("verify failed in %s:%i,%s() :\n\"%s\"\n",
+            "../..\\LRC/prog/resFactory\\Car.cpp", 0x289, "Car::Loader::add_part", "pi>=0");
     }
-    auto* segment = table.entries + at; //native continues after a returning fatal callback
-    segment->transformOwner = reinterpret_cast<NativeReplaySegmentTransformOwner*>(self);
-    const auto* text = name->characters && name->count > 0 ? name->characters : preparationString009bc520;
+    if (at < 0) throw std::bad_alloc();
+    auto* segment = table.entries + at;
+    segment->transformOwner = reinterpret_cast<NativeReplaySegmentTransformOwner*>(&object);
+    const auto* text = name.characters && name.count > 0 ? name.characters : "";
     lrc_score_host::assignString(&segment->name, text);
-    partRelativeTransform(transform, self, segment);
+    partRelativeTransform(&transform, object, segment);
     return segment;
+}
+
+int __fastcall AddPhysicalScenePart(NativePhysicalObjectStorage* body, void*,
+        const NativeGameSectorNode* node) {
+    auto& parts = body->segments;
+    const char* text = node->name ? node->name : "";
+    for (int i = 0; i < parts.count; ++i) {
+        const auto& name = parts.entries[i].name;
+        const char* current = name.characters && name.count > 0 ? name.characters : "";
+        if (std::strcmp(current, text) == 0) return i;
+    }
+    const int index = appendSegment(parts);
+    if (index < 0) {
+        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+        constexpr auto* file = "../../\\LRC/prog/car\\physobj.cpp";
+        diagnostics.SetContext(file, 562);
+        diagnostics.FatalWithShutdown("verify failed in %s:%i,%s() :\n\"%s\"\n", file, 562,
+            "BasePhysObj::add_part", "pi>=0");
+        return index;
+    }
+    auto& segment = parts.entries[index];
+    segment.transformOwner = reinterpret_cast<NativeReplaySegmentTransformOwner*>(body);
+    segment.referenceTransform = node->world;
+    segment.localTransform = RelativePhysicalTransform(body->initialTransform, node->world);
+    lrc_score_host::assignString(&segment.name, text);
+    segment.independentTransform = node->flags & 1;
+    segment.collisionMask = &body->collisionMask;
+    segment.capsule.radius = 0;
+    if (std::strcmp(text, "car") == 0 || std::strcmp(text, "@root") == 0)
+        body->replayParameter = index;
+    return index;
 }
 
 NativeDriverTransformOwner* CreatePhysicalFactoryHelper(NativePhysicalFactoryCar* self,
@@ -225,8 +226,8 @@ NativeDriverTransformOwner* CreatePhysicalFactoryHelper(NativePhysicalFactoryCar
     auto* vehicle = reinterpret_cast<NativeScoreVehicle*>(self);
     if (!VehicleSelectedSegment(vehicle)) {
         auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
-        diagnostics.SetContext(preparationString009dc8a0, 0x5c8);
-        diagnostics.FatalWithShutdown(preparationString009ca538, block.BlockName());
+        diagnostics.SetContext("../..\\LRC/prog/resFactory\\Car.cpp", 0x5c8);
+        diagnostics.FatalWithShutdown("can't create helper %s - no object base part", block.BlockName());
     }
     auto* segment = VehicleSelectedSegment(vehicle); //second native selection after fatal/query
     auto* allocator = lrc_score_host::temporaryAllocator;
@@ -236,13 +237,13 @@ NativeDriverTransformOwner* CreatePhysicalFactoryHelper(NativePhysicalFactoryCar
     const auto previousCount = table.count;
     try {
         auto& transforms = *reinterpret_cast<NativeFactoryHelperTransforms*>(helper);
-        auto first = block.GetPoint3(preparationString009d953c, {1, 0, 0});
+        auto first = block.GetPoint3("wtm0", {1, 0, 0});
         std::memcpy(transforms.configured.columns, &first, 12);
-        auto second = block.GetPoint3(preparationString009d9544, {0, 1, 0});
+        auto second = block.GetPoint3("wtm1", {0, 1, 0});
         std::memcpy(transforms.configured.columns + 3, &second, 12);
-        auto third = block.GetPoint3(preparationString009d954c, {0, 0, 1});
+        auto third = block.GetPoint3("wtm2", {0, 0, 1});
         std::memcpy(transforms.configured.columns + 6, &third, 12);
-        auto point = block.GetPoint3(preparationString009cdc48, {0, 0, 0});
+        auto point = block.GetPoint3("pos", {0, 0, 0});
         NativeScoreVector position;
         std::memcpy(&position, &point, 12);
         helperRelativeTransform(self, segment, helper, &position);
@@ -264,50 +265,110 @@ NativeDriverTransformOwner* CreatePhysicalFactoryHelper(NativePhysicalFactoryCar
     return helper;
 }
 
-__declspec(naked) void __fastcall SetPhysicalBodyData(NativeScoreVehicle*, void*,
-    std::int32_t, float, const NativeScoreVector*) {
-    __asm {
-#include "GameVehiclePreparation0055edcc.inc"
+void __fastcall SetPhysicalBodyData(NativeScoreVehicle* vehicle, void*,
+        std::int32_t index, float weight, const NativeScoreVector* point) {
+    auto& body = vehicle->bodies[index];
+    body.previous = *point;
+    body.position = body.previous;
+    body.weight = weight;
+    body.inverseWeight = weight == 0 ? 0 : 1.0f / weight;
+}
+
+NativePhysicalBodyConstraint* __fastcall SortPhysicalBodyConstraint(
+        NativePhysicalBodyConstraint* constraint, void*, std::int32_t a, std::int32_t b) {
+    constraint->first = (std::min)(a, b);
+    constraint->second = (std::max)(a, b);
+    return constraint;
+}
+
+std::int32_t __fastcall InsertPhysicalBodyConstraint(
+        ScoreNativeTable<NativePhysicalBodyConstraint>* constraints, void*,
+        const NativePhysicalBodyConstraint* item) {
+    const auto first = (std::min)(item->first, item->second);
+    const auto second = (std::max)(item->first, item->second);
+    for (int i = 0; i < constraints->count; ++i) {
+        const auto& edge = constraints->entries[i];
+        if (edge.first == first && edge.second == second) return i;
+    }
+    return constraints->append(*item);
+}
+
+void __fastcall InitializePhysicalSegment(NativeReplaySegment* segment, void*,
+        const NativeReplayBody* bodies) {
+    using vehicle_math::Vector;
+    const int count = segment->bodyIndexCount;
+    if (count < 3) {
+        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+        diagnostics.SetContext("../..\\LRC/prog/car\\part.cpp", 138);
+        const auto& name = segment->name;
+        diagnostics.FatalWithShutdown("not enough mass-points (%d) for \"%s\"", count,
+            name.characters && name.count > 0 ? name.characters : "");
+        return;
+    }
+    auto* indices = segment->bodyIndices;
+    double mass = 0;
+    for (int i = 0; i < count; ++i) mass += bodies[indices[i]].weight;
+    segment->weight = float(mass);
+    segment->inverseWeight = mass == 0 ? 0 : float(1 / mass);
+
+    // Keep the first edge fixed. The most distant third point gives the
+    // best-conditioned frame for reconstructing the pose on each step.
+    const Vector origin = bodies[indices[0]].position;
+    Vector axis = (Vector(bodies[indices[1]].position) - origin).unit();
+    const auto squaredDistance = [&](int i) {
+        const Vector delta = Vector(bodies[indices[i]].position) - origin;
+        const double projected = delta.dot(axis);
+        return delta.squared() - projected * projected;
+    };
+    int farthest = 2;
+    double best = squaredDistance(2);
+    axis.x = float(axis.x);
+    for (int i = 3; i < count; ++i) {
+        const double distance = squaredDistance(i);
+        if (distance > best) {
+            farthest = i;
+            best = distance;
+        }
+    }
+    std::swap(indices[2], indices[farthest]);
+    NativeScoreTransform frame;
+    VehicleBodyTransform(segment, nullptr, &frame, bodies);
+    segment->captureTransform = RelativePhysicalTransform(frame, segment->referenceTransform, true);
+
+    auto& lo = segment->minimum;
+    auto& hi = segment->maximum;
+    lo = {FLT_MAX, FLT_MAX, FLT_MAX};
+    hi = {-FLT_MAX, -FLT_MAX, -FLT_MAX};
+    for (int i = 0; i < segment->elementCount; ++i) {
+        const auto& element = segment->elements[i];
+        for (const auto& point : {element.first, element.second}) {
+            const float r = element.radius;
+            const NativeScoreVector a{point.x - r, point.y - r, point.z - r};
+            const NativeScoreVector b{point.x + r, point.y + r, point.z + r};
+            if (a.x > b.x || a.y > b.y || a.z > b.z) continue;
+            lo = {(std::min)(lo.x, a.x), (std::min)(lo.y, a.y), (std::min)(lo.z, a.z)};
+            hi = {(std::max)(hi.x, b.x), (std::max)(hi.y, b.y), (std::max)(hi.z, b.z)};
+        }
     }
 }
-__declspec(naked) NativePhysicalBodyConstraint* __fastcall SortPhysicalBodyConstraint(
-    NativePhysicalBodyConstraint*, void*, std::int32_t, std::int32_t) {
-    __asm {
-#include "GameVehiclePreparation00561898.inc"
+
+void CalculatePhysicalConstraintLengths(NativePhysicalFactoryCar* car) {
+    CalculatePhysicalConstraintLengths(car->base.base.base);
+}
+
+void CalculatePhysicalConstraintLengths(const NativePhysicalObjectStorage& object) {
+    const auto* bodies = object.bodies.entries;
+    for (int i = 0; i < object.constraints.count; ++i) {
+        auto& edge = object.constraints.entries[i];
+        if (unsigned(edge.first) >= unsigned(object.bodies.count) ||
+            unsigned(edge.second) >= unsigned(object.bodies.count))
+            throw std::out_of_range("Vehicle constraint references an unknown mass point");
+        const vehicle_math::Vector delta = vehicle_math::Vector(bodies[edge.second].position)
+            - bodies[edge.first].position;
+        edge.length = float(delta.length());
     }
 }
-__declspec(naked) std::int32_t __fastcall InsertPhysicalBodyConstraint(
-    ScoreNativeTable<NativePhysicalBodyConstraint>*, void*, const NativePhysicalBodyConstraint*) {
-    __asm {
-#include "GameVehiclePreparation005618b8.inc"
-    }
-}
-__declspec(naked) void __fastcall InitializePhysicalSegment(NativeReplaySegment*, void*,
-    const NativeReplayBody*) {
-    __asm {
-#include "GameVehiclePreparation004710bc.inc"
-    }
-}
-__declspec(naked) void CalculatePhysicalConstraintLengths(NativePhysicalFactoryCar*) {
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        SUB ESP,0x20
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV EAX,dword ptr [EBP+8]
-        MOV dword ptr [EBP-0x1c],EAX
-#include "GameVehiclePreparationconstraint_lengths.inc"
-    preparation_kernel_done:
-        POP EDI
-        POP ESI
-        POP EBX
-        MOV ESP,EBP
-        POP EBP
-        RET
-    }
-}
+
 void __fastcall BindPhysicalIndicator(NativeVehicleParameterBinding* self, void*, const char* name,
     NativeActorSceneInstance* setup, const foundation::DataBlock* range) {
     auto* source = reinterpret_cast<NativeActorReferenceObject*>(setup->resource);
@@ -318,12 +379,41 @@ void __fastcall BindPhysicalIndicator(NativeVehicleParameterBinding* self, void*
     if (old) ReleaseActorReference(old);
     if (source) ReleaseActorReference(source);
     self->handle = FindActorSceneNode(setup, name);
-    self->scale = range->GetReal(name, wordFloat(0x3f800000u));
+    self->scale = range->GetReal(name, 1.f);
 }
 void ConfigurePhysicalIndicators(NativePhysicalFactoryCar* self, NativeActorSceneInstance* setup,
-    const foundation::DataBlock& range) {
-    lrcFactoryIndicatorRandom = &GameVehicleFactory::Required().state.indicatorRandom;
-    configureIndicators(self, nullptr, setup, &range);
+        const foundation::DataBlock& range) {
+    // Bind in the scene's lookup order, including the shared tachometer node.
+    struct Indicator { int index; const char* name; };
+    static constexpr Indicator indicators[] = {
+        {0, "speedometer"}, {1, "tachometer"}, {2, "turbine_press"}, {3, "oil_press"},
+        {4, "fuel"}, {5, "steering_wheel"}, {6, "wiper_r"}, {7, "wiper_l"},
+        {8, "gear_arm"}, {9, "handbrake"}, {10, "aramatizator"}, {11, "door_r"},
+        {12, "door_l"}, {21, "wheel_left"}, {22, "wheel_right"},
+        {13, "def__arrow_fuel"}, {14, "dev_tachometer"}, {15, "def__arrow_spidometr"},
+        {16, "def__arrow_water"}, {17, "dev_tachometer"}, {18, "dev_turbine_press"},
+        {19, "dev_oil_press"}, {20, "dev_water"}
+    };
+    auto& bindings = self->base.bindings;
+    for (const auto& item : indicators)
+        BindPhysicalIndicator(&bindings[item.index], nullptr, item.name, setup, &range);
+
+    auto& seed = GameVehicleFactory::Required().state.indicatorRandom;
+    auto random = [&] {
+        seed = 0x41c64e6du * seed + 12345u;
+        return double((seed >> 16) & 0x7fff) / 32768;
+    };
+    auto update = [&](int index, double value) {
+        const auto& binding = bindings[index];
+        UpdateVehicleSceneParameter(binding.owner, nullptr, binding.handle, float(value / binding.scale));
+    };
+    const float oil = float(random() * 0.3f + 0.3f);
+    const double fuel = 1 - random() * 0.2f;
+    update(4, fuel);
+    update(13, float(fuel));
+    update(3, oil);
+    update(19, oil);
+    update(20, random() * 0.3f + 0.3f);
 }
 
-}
+} // namespace lrc::game

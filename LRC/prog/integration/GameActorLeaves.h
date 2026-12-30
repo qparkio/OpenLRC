@@ -5,7 +5,7 @@
 struct NativeActorAnimationLeafMethods {
     NativeActorAnimationNodeMethods node; //+00..43
     const char* (__thiscall* leafKind)(NativeActorReferenceObject*); //+44,005a49f4 literal name, not resource getter
-    float (__thiscall* currentPhase)(NativeActorReferenceObject*); //+48, unrounded x87 return
+    double (__thiscall* currentPhase)(NativeActorReferenceObject*); //+48, consumed before rounding to float
 };
 struct NativeActorLeafTag { std::int32_t first, last, tag; };
 struct NativeActorBlendLeaf {

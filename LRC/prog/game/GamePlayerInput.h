@@ -6,7 +6,7 @@ namespace lrc::game {
 
 struct NativeGamePlayerInputState {
     std::uint8_t& suspended; //009322e8
-    std::uint32_t& pendingWord; //009322ec,cleared even when input byte is unchanged
+    float& idleTime; //009322ec,cleared even when input byte is unchanged
     NativeScoreModifierOwner*& savedController; //009322f0
 };
 class GamePlayerInputServices {

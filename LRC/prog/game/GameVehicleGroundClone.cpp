@@ -38,34 +38,11 @@ void __fastcall meshReset(NativeVehicleGroundClone* prefix, void*) {
     resetBounds(self->base);
     self->ratioDenominator = -1;
 }
-//007da5fc. The ratio comparison uses live x87 integer conversions and treats
-//unordered like the original JNC branch. Do not replace it with float C++ math.
-__declspec(naked) std::uint8_t __fastcall meshExceedsRatio(NativeVehicleGroundClone*, void*, float) {
-    __asm {
-        SUB ESP,0x10
-        MOV EDX,dword ptr [ECX + 0x40]
-        TEST EDX,EDX
-        JL ratioFalse
-        MOV EAX,dword ptr [ECX + 0x24]
-        CMP EAX,0xa
-        JLE ratioFalse
-        MOV dword ptr [ESP],EAX
-        FILD dword ptr [ESP]
-        MOV dword ptr [ESP + 0x8],EDX
-        FILD dword ptr [ESP + 0x8]
-        FMUL dword ptr [ESP + 0x14]
-        FCOMPP
-        FNSTSW AX
-        SAHF
-        JNC ratioFalse
-        MOV EAX,1
-        ADD ESP,0x10
-        RET 4
-    ratioFalse:
-        XOR EAX,EAX
-        ADD ESP,0x10
-        RET 4
-    }
+// The original comparison also returns true for an unordered product.
+std::uint8_t __fastcall meshExceedsRatio(NativeVehicleGroundClone* prefix, void*, float ratio) {
+    const auto& mesh = *reinterpret_cast<NativeVehicleGroundMeshClone*>(prefix);
+    return mesh.ratioDenominator >= 0 && mesh.records.count > 10 &&
+        !(double(mesh.ratioDenominator) * ratio >= mesh.records.count);
 }
 std::int32_t __fastcall meshRecordCount(NativeVehicleGroundClone* self, void*) {
     return reinterpret_cast<NativeVehicleGroundMeshClone*>(self)->records.count; //0077c2bc
@@ -180,6 +157,12 @@ NativeVehicleGroundCollectionClone* CreateVehicleGroundCollectionClone(
     }
     //006d47d5 dereferences even a failed0x34 allocation. Keep the original
     //allocation contract instead of inventing a successful empty collection.
+    RefreshVehicleGroundCollection(*self, source, revision);
+    return self;
+}
+void RefreshVehicleGroundCollection(NativeVehicleGroundCollectionClone& collection,
+    NativeVehicleGroundMeshes& source, std::int32_t revision) {
+    auto* self = &collection;
     if (self->revision != revision) {
         destroyChildren(*self);
         auto count = source.count;
@@ -193,7 +176,6 @@ NativeVehicleGroundCollectionClone* CreateVehicleGroundCollectionClone(
         }
         self->revision = revision;
     }
-    return self;
 }
 void DestroyVehicleGroundMeshClone(NativeVehicleGroundMeshClone* self, std::uint32_t flags) {
     if (self->visited.words) self->visited.allocator->methods->release(self->visited.allocator, self->visited.words);

@@ -16,13 +16,6 @@ struct NativeLocalGameCarPlayer {
     float previousRoadDistanceSquared; //ec, ctor-1
     std::int32_t warningId; //f0, ctor untouched; initialize sets-1
 };
-struct NativeLocalCarPhysicalView {
-    std::uint8_t unknown00[0x84];
-    NativeScoreVector position84; //literal84/88/8c in00469b10, NOT vehicle.position180
-    std::uint8_t gate90;
-    std::uint8_t unknown91[0x2ff];
-    std::uint8_t outsideRoad390; //00469c24 sets1
-};
 NativeLocalGameCarPlayer* ConstructLocalCarPlayer(NativeLocalGameCarPlayer*,NativeScoreVehicle*,
     NativeScorePlayer*); //00467e84, two stack arguments/RET8
 NativeLocalGameCarPlayer* CreateLocalCarPlayer(NativeScoreVehicle*,NativeScorePlayer*); //00467e54
@@ -38,6 +31,3 @@ static_assert(sizeof(lrc::game::NativeLocalGameCarPlayer)==0xf4);
 static_assert(offsetof(lrc::game::NativeLocalGameCarPlayer,initialized)==0xd0);
 static_assert(offsetof(lrc::game::NativeLocalGameCarPlayer,maximumRoadDistance)==0xe8);
 static_assert(offsetof(lrc::game::NativeLocalGameCarPlayer,warningId)==0xf0);
-static_assert(offsetof(lrc::game::NativeLocalCarPhysicalView,position84)==0x84);
-static_assert(offsetof(lrc::game::NativeLocalCarPhysicalView,gate90)==0x90);
-static_assert(offsetof(lrc::game::NativeLocalCarPhysicalView,outsideRoad390)==0x390);

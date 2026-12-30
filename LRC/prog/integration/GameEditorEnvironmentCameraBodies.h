@@ -7,7 +7,13 @@
 namespace lrc::game {
 struct NativeEditorCameraSource;
 struct NativeEditorCameraSourceMethods {
-    std::uintptr_t unknown00[14];
+    std::uintptr_t unknown00;
+    const char* (__thiscall* name)(NativeEditorCameraSource*);
+    std::uintptr_t unknown08[6];
+    void (__thiscall* beforeFrame)(NativeEditorCameraSource*);
+    using Draw = void (__thiscall*)(NativeEditorCameraSource*, const NativeScoreTransform*, const NativeScoreTransform*);
+    Draw beforeDraw, draw;
+    std::uintptr_t unknown2c[3];
     std::uint8_t (__thiscall* writeTransform)(NativeEditorCameraSource*,NativeScoreTransform*); //+38,RET4,AL
 };
 struct NativeEditorCameraSource {const NativeEditorCameraSourceMethods* methods;};
@@ -17,6 +23,7 @@ struct NativeEditorViewportCameraContext {
     std::uint8_t unknown00[0x6c];
     NativeEditorCameraSource* primary; //+6c,0075b8c4
     NativeEditorCameraSource* overrideSource; //+70,0075b8d4
+    NativeEditorCameraSource* source() const { return overrideSource ? overrideSource : primary; }
 };
 using NativeEditorPreparationOverride=std::uint32_t (__cdecl*)(); //0092d348,AL consumed
 struct NativeEditorEnvironmentCameraState {
@@ -34,6 +41,9 @@ struct NativeEditorEnvironmentCameraState {
     //Borrowed menu identity retained by existing composition. The original
     //MenuScene has14 slots, including getCamera+28; it is a valid camera source.
     const NativeReplaySceneActivation* legacyMenuScene;
+
+    void ResolvePose(NativeGameEditorEnvironment&) const;
+    void SetView(const NativeGameEditorEnvironment&, bool publishPose) const;
 };
 //Cold binding for only the original006f1b74/006f6398 bodies. There is no
 //controller construction,7-slot table,environment initialization/publication,
@@ -61,6 +71,9 @@ void __fastcall BindGameEditorEnvironmentCamera(NativeGameEditorEnvironment*,voi
 void __fastcall PrepareGameEditorEnvironmentCamera(NativeGameEditorEnvironment*,void*,std::int32_t milliseconds);
 }
 static_assert(sizeof(lrc::game::NativeEditorCameraSourceMethods)==0x3c);
+static_assert(offsetof(lrc::game::NativeEditorCameraSourceMethods,beforeFrame)==0x20);
+static_assert(offsetof(lrc::game::NativeEditorCameraSourceMethods,beforeDraw)==0x24);
+static_assert(offsetof(lrc::game::NativeEditorCameraSourceMethods,draw)==0x28);
 static_assert(offsetof(lrc::game::NativeEditorCameraSourceMethods,writeTransform)==0x38);
 static_assert(sizeof(lrc::game::NativeEditorViewportCameraContext)==0x74);
 static_assert(offsetof(lrc::game::NativeEditorViewportCameraContext,primary)==0x6c);

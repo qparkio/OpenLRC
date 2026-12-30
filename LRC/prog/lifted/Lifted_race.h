@@ -2,31 +2,10 @@
 struct lua_State;
 int RegisterRaceTiler(lua_State*);
 void BeginNetworkRaceSession();
+void ReleaseRaceModelExclusions();
 void DrawRaceDriverLabels(bool includeCurrent);
 void __fastcall UpdateFixedRaceCamera(void*, void*, float);
 extern "C" {
-void lrcFn_004db3d4(); // original 004db3d4
-void lrcFn_004061fc(); // original 004061fc
-void lrcFn_00557598(); // original 00557598
-void lrcFn_0055833c(); // original 0055833c
-void lrcFn_0040442c(); // original 0040442c
-void lrcFn_00459f0c(); // original 00459f0c
-void lrcFn_00537df4(); // original 00537df4
-void lrcFn_00422220(); // original 00422220
-void lrcFn_004571bc(); // original 004571bc
-void lrcFn_0045754c(); // original 0045754c
-void lrcFn_00457950(); // original 00457950
-void lrcFn_00459128(); // original 00459128
-void lrcFn_00458398(); // original 00458398
-void lrcFn_0046af44(); // original 0046af44
-void lrcFn_00492ed8(); // original 00492ed8
-void lrcFn_00491630(); // original 00491630
-void lrcFn_004b5888(); // original 004b5888
-void lrcFn_004b73b8(); // original 004b73b8
-void lrcFn_004c27d0(); // original 004c27d0
-void lrcFn_00474448(); // original 00474448
-void lrcFn_00454e00(); // original 00454e00
-void lrcFn_0046ca38(); // original 0046ca38
 extern void* lrcVt_00901a00[];
 extern void* lrcVt_00901a2c[];
 extern void* lrcVt_00901a58[];
@@ -87,7 +66,6 @@ extern void* lrcVt_009cb644[];
 extern void* lrcVt_009d08a0[];
 extern void* lrcVt_009d11b0[];
 extern void* lrcVt_009d11b4[];
-extern void* lrcVt_009d28c8[];
 extern void* lrcVt_009d32f8[];
 extern void* lrcVt_009d3330[];
 extern void* lrcVt_009d3338[];
@@ -136,8 +114,6 @@ extern void* lrcVt_00a02ddc[];
 extern void* lrcVt_00a0fabc[];
 extern void* lrcVt_00a0faec[];
 extern void* lrcVt_00a0fb1c[];
-extern void* lrcVt_00a0fb4c[];
-extern void* lrcVt_00a0fb94[];
 extern void* lrcVt_00a13208[];
 extern void* lrcVt_00a13220[];
 extern void* lrcVt_00a132e8[];

@@ -17,7 +17,7 @@ struct NativeCarDynamicsStorage {
     std::uint32_t flags; //+04, low byte is the requested turning measurement
     float accumulatedY; //+08
     std::int32_t sampleCount, previousGear; //+0c/+10
-    float turnAngle; //+14
+    float turnSpeed; //+14
     std::int32_t turnSteps, turnTrials; //+18/+1c
     std::uint32_t turnStarted; //+20, low-byte accesses are intentional
     float turnDirection[2]; //+24
@@ -36,7 +36,7 @@ struct NativeCarDynamicsStorage {
     std::uint32_t unknown88;
     std::uint32_t active; //+8c, native setter writes only the low byte
     ScoreNativeTable<NativeReplayBody>* snapshot; //+90
-    ScoreNativeTable<float>* graphs[3]; //+94, RPM/speed/torque
+    ScoreNativeTable<float>* graphs[3]; //+94, RPM/torque/speed
     ScoreNativeTable<NativeDynamicsGearChange>* gearChanges; //+a0
     std::int32_t savedMode; //+a4
     std::uint32_t savedActiveDistance; //+a8, original vehicle+12c bits

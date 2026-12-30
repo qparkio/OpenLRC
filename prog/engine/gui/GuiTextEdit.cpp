@@ -1,4 +1,5 @@
 #include "GuiTextEdit.h"
+#include <cmath>
 #include "GuiTextArithmetic.h"
 #include <cstring>
 #include <limits>
@@ -186,15 +187,15 @@ std::int32_t GuiTextEdit::Repeat(float delta,std::int32_t eventClass) {
     record_->repeat234=a::Store(sum);return 0;
 }
 std::int32_t GuiTextEdit::Blink(float delta) {
-    RequireLive();namespace a=text_arithmetic;auto sum=a::AddMemory(a::Load(delta),record_->blink208);
-    const auto threshold=a::Load(0.25f);
-    // Native JA(threshold,sum) skips toggle on strictly smaller ordered sum;
-    // unordered toggles but exits its JAE remainder loop after one subtraction.
-    if(!a::Greater(threshold,sum)) {
-        record_->cursorVisible1B0=record_->cursorVisible1B0?0:1;
-        do {sum=a::AddMemory(sum,-0.25f);}while((a::Compare(sum,threshold)&0x0100)==0);
+    RequireLive();
+    double elapsed = double(delta) + record_->blink208;
+    // At most one toggle per frame even if multiple periods elapsed.
+    if (!(elapsed < 0.25)) {
+        record_->cursorVisible1B0 = !record_->cursorVisible1B0;
+        elapsed = std::fmod(elapsed, 0.25);
     }
-    record_->blink208=a::Store(sum);return 0;
+    record_->blink208 = float(elapsed);
+    return 0;
 }
 std::int32_t GuiTextEdit::Dispatch(events::EventRecord& event) {
     RequireLive();auto runtime=Runtime();return events::DispatchEvent(

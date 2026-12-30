@@ -115,7 +115,7 @@ struct NativePhysicalSceneWheel {
     std::uint8_t unknown7c[0x14];
     std::int32_t segmentIndex;
     std::uint8_t unknown94[0x81];
-    std::uint8_t flag115, flag116;
+    std::uint8_t powered, positiveOrientation;
     std::uint8_t unknown117;
     std::int32_t effectIndex; //+118,0056af9c writes the one-based wheel index
     std::uint8_t unknown11c[0x0c];
@@ -152,7 +152,7 @@ private:
     dagor_native::shaders::ShaderGlobalRuntime& shaders_;
 };
 
-// Direct source thunks use the original ECX receiver and stack cleanup.
+// Scene entry points shared by live vehicles, replay and the garage.
 void __fastcall UpdatePhysicalVehicleScene(NativeScoreVehicle*); //004a73f0,+54
 void __fastcall UpdatePhysicalVehicleTransforms(NativeScoreVehicle*); //004a7868
 void __fastcall UpdatePhysicalObjectTransforms(NativeScoreVehicle*); //004844fc
@@ -162,7 +162,7 @@ std::uint32_t __fastcall QueryVehicleSceneLighting(const NativeScoreVector*,
     NativeVehicleSceneLightOutput*); //00422220
 void __fastcall UpdateVehicleAttachedProjector(NativeVehicleImpactEffects*); //00462598
 void __fastcall SetupGameVehicleProjector(const NativeScoreTransform*, void*,
-    float fovX, float fovY, float nearPlane, float farPlane, float fade); //00420CEC,RET14
+    float scaleX, float scaleY, float nearPlane, float brightness, float farPlane); //00420CEC,RET14
 void __fastcall ComposePhysicalSegmentTransform(NativeReplaySegment*, void*,
     std::uint32_t); //0046f6b0,RET04
 void __fastcall InvalidatePhysicalSegmentTransform(NativeReplaySegment*); //00471aa0
@@ -190,6 +190,6 @@ static_assert(offsetof(NativePhysicalVisualSetupMethods, setNodeTransform) == 0x
 static_assert(offsetof(NativePhysicalVisualSetup, rootNode) == 0x7c);
 static_assert(sizeof(NativePhysicalSceneWheel) == 0x12c);
 static_assert(offsetof(NativePhysicalSceneWheel, segmentIndex) == 0x90);
-static_assert(offsetof(NativePhysicalSceneWheel, flag115) == 0x115);
+static_assert(offsetof(NativePhysicalSceneWheel, powered) == 0x115);
 static_assert(offsetof(NativePhysicalSceneWheel, effectIndex) == 0x118);
 static_assert(offsetof(NativePhysicalSceneWheel, scene) == 0x128);

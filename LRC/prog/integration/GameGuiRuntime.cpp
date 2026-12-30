@@ -1,3 +1,4 @@
+#include "GameLuaNumbers.h"
 #include "GameGuiRuntime.h"
 #include "ScriptSys/ScriptRuntime.h"
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
@@ -40,22 +41,13 @@ void destroyEntry(GameGuiRuntimeServices& self,gui::WidgetHookFactoryEntry& entr
     if(entry.name!=-1)self.names->Release(entry.name);
     //FactoryCleanup clears before Release, including the name-release unwind.
 }
-std::int32_t truncateNumber(double value) { //005d3e7c,not nearbyint
-    unsigned short previous,truncating;std::int32_t result;
-    __asm fnstcw previous
-    truncating=static_cast<unsigned short>(previous|0x0c00);
-    __asm fldcw truncating
-    __asm fld qword ptr value
-    __asm fistp result
-    __asm fldcw previous
-    return result;
-}
+
 struct LuaName {
     foundation::GlobalNameMap*& names;std::int32_t id=-1;
     explicit LuaName(lua_State* lua):names(GameGuiRuntimeServices::Required().names) {
         const auto type=lua_type(lua,1);
         if(type==LUA_TNUMBER) {
-            const auto candidate=truncateNumber(lua_tonumber(lua,1));
+            const auto candidate=TruncateToInt(lua_tonumber(lua,1));
             if(names->ReferenceCount(candidate)>0){id=candidate;names->AddRef(id);}
         } else if(type==LUA_TSTRING)id=names->Acquire(lua_tostring(lua,1));
     }

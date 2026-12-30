@@ -1,4 +1,5 @@
 #include "StdGuiSimpleTextVisualLua.h"
+#include <cmath>
 #include "GuiTextArithmetic.h"
 #include <cstring>
 #include <limits>
@@ -62,17 +63,7 @@ int New(lua_State* L) {
     return 1;
 }
 // Native FRNDINT changes RC bits only, restores CW before the float store.
-float FloorStore(text_arithmetic::Extended value) {
-    std::uint16_t saved,down;float result;
-    __asm fnstcw saved
-    down=static_cast<std::uint16_t>((saved&0xf3ffu)|0x0400u);
-    __asm fld tbyte ptr value
-    __asm fldcw down
-    __asm frndint
-    __asm fldcw saved
-    __asm fstp result
-    return result;
-}
+float FloorStore(double value) { return float(std::floor(value)); }
 float Aligned(float origin,float size,float measured,float align,bool baseline) {
     using namespace text_arithmetic;
     auto result=Multiply(Subtract(Load(size),Load(measured)),Multiply(AddMemory(Load(align),1.0f),Load(0.5f)));

@@ -6,6 +6,9 @@
 #include "gui/ScreenLog.h"
 
 namespace lrc::game {
+inline constexpr float carViewerPi = 3.1415927410125732421875f;
+inline double CarViewerRadians(double degrees) { return degrees * carViewerPi / 180.0; }
+
 struct NativeCarViewerState {
     NativeCarViewerOrbit*& owner; //009325e0, same cell as new-game preview
     float& psiMinimumSentinel; //009325e8, actual BSS cell

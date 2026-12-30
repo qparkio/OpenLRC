@@ -7,13 +7,12 @@
 #include "GameReplayOrdinaryScene.h"
 #include "GameReplaySceneTable.h"
 #include "GameTrackCamera.h"
-#include "core/GuiFontMeasurement.h"
+#include "GameProcessGui.h"
+#include "GameProcessGuiDrawing.h"
 #include "game/GameRendererRoutines.h"
-#include "gui/GameGuiTextureQuad.h"
 #include "lifted/Lifted_race.h"
 #include "GameTrackCameraSelection.h"
 
-#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
@@ -104,13 +103,27 @@ void DrawReplayPlayerNames() {
 }
 
 void DrawEmptyReplay() {
-    auto& font = GameGuiTextureQuadServices::Required();
+    auto& drawing = GameProcessGui::Required().Drawing();
+    struct Frame {
+        GameProcessGuiDrawing& drawing;
+        bool started;
+        ~Frame() noexcept(false) { if (started) drawing.End(); }
+    } frame{drawing, !gui::GetGuiRendererActive(drawing.Parameters())};
+    if (frame.started) drawing.Begin(640, 480);
+    if (!drawing.Fonts().selected) return;
+
     constexpr char message[] = "NO DATA";
-    fonts::SetGuiFontColor(font.fontDraw, font.glyphs.drawing, 0x32640000u);
-    fonts::FontBounds bounds{FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX};
-    fonts::AccumulateGuiTextBounds(font.fonts, message, bounds);
-    fonts::SetFontCursor(font.fonts, 320.0f - (bounds.right - bounds.left) * 0.5f, 320.0f);
-    fonts::DrawGuiText(font.fonts, font.fontDraw, font.glyphs, message);
+    const auto& clip = gui::GetGuiClipRectangle(drawing.Parameters());
+    const auto& bounds = gui::MeasureGuiText(drawing.Measurement(), message, -1);
+    auto& text = drawing.TextDrawing();
+    const auto previousCursor = text.cursor;
+    const auto previousColor = text.draw.color;
+    text.cursor = {(clip.left + clip.right - (bounds.right - bounds.left)) * 0.5f,
+                   clip.top + (clip.bottom - clip.top) * (2.0f / 3.0f)};
+    gui::SetGuiDrawColor(text.draw, 0x32640000u);
+    gui::DrawGuiText(text, drawing.TextBindings(), message, -1);
+    text.cursor = previousCursor;
+    gui::SetGuiDrawColor(text.draw, previousColor);
 }
 }
 

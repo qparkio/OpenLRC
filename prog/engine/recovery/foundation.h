@@ -220,4 +220,6 @@ private:
     Matrix4x4 zero4_{};
 };
 
+float ApproximateSqrt(float value, const MathTables::Mantissas& roots);
+
 } // namespace lrc::foundation

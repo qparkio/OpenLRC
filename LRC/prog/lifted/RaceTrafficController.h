@@ -71,7 +71,7 @@ void applyTrafficPose(NativeScoreVehicle& car, const TrafficDriveCommand& cmd, f
     rotateBodies(car, cmd.firstParameter, false);
     rotateBodies(car, cmd.secondParameter, true);
     car.methods->applyTransform(&car, &transform);
-    physical.turning.field2a8 = cmd.steering;
+    physical.turning.steeringAngle = cmd.steering;
     lrc::game::SetSceneVehicleMotion(car, cmd.velocity, step);
     const auto* forward = transform.columns + 6;
     const auto& v = cmd.velocity;
@@ -92,7 +92,7 @@ void __fastcall advanceTrafficController(TrafficCarController* controller, void*
             auto& wheels = reinterpret_cast<NativePhysicalVehicleStorage*>(car)->wheels;
             for (int i = 0; i < wheels.count; ++i) {
                 auto& wheel = wheels.entries[i];
-                wheel.previousSpin = wheel.replayValueD4 = 0;
+                wheel.driveImpulse = wheel.replayValueD4 = 0;
             }
         }
     } else if (cmd.mode == 1 || cmd.mode == 2) {

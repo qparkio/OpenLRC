@@ -12,17 +12,6 @@ namespace lrc::gui {
 namespace {
 using dagor::script::PropertyAccess;
 using dagor::script::PropertyType;
-// 005E87AB loads the float angle and executes FSINCOS. Keep this target's
-// actual trigonometric instruction; final coordinate arithmetic remains a
-// readable double expression, not a claim of complete x87 stack equivalence.
-void PictureSinCos(float radians,double& sine,double& cosine) {
-    double sinValue,cosValue;
-    __asm fld radians
-    __asm fsincos
-    __asm fstp cosValue
-    __asm fstp sinValue
-    sine=sinValue;cosine=cosValue;
-}
 struct RetainedPropertyStorage {PropertyAccess* pointer;foundation::DObject* retained;};
 int ReleasePropertyStorage(lua_State* state) {
     auto* storage=static_cast<RetainedPropertyStorage*>(lua_touserdata(state,1));
@@ -218,7 +207,7 @@ void StdGuiPictureVisual::draw(void* context) {
         // Native 005E99B1 stores angle*pi(float)/180 as a float. Original
         // FSINCOS takes that float; rotation is around the unscaled center+pivot.
         const float radians=static_cast<float>(static_cast<double>(rotation)*3.1415927410125732421875/180.0);
-        double sine,cosine;PictureSinCos(radians,sine,cosine);
+        const double sine = std::sin(double(radians)), cosine = std::cos(double(radians));
         const double x0=rect.x,x1=rect.x+static_cast<double>(rect.width)*scaleX;
         const double y0=rect.y,y1=rect.y+static_cast<double>(rect.height)*scaleY;
         const double xs[]{x0,x0,x1,x1},ys[]{y0,y1,y1,y0};

@@ -8,7 +8,6 @@
 #include "RaceConstants.h"
 extern "C" {
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
-void* __cdecl lrcLuaStub(void* callback);
 }
 
 namespace {
@@ -54,13 +53,6 @@ int __fastcall luaTypeError(lua_State* state, int index, const char* expected) {
 void __fastcall ensureLuaTable(lua_State* state, const char* table, std::uint8_t replace) {
     dagor::script::ensureGlobalTable(state, table, replace != 0);
 }
-void __fastcall registerLuaMethod(lua_State* state, const char* table, const char* name, void* method) {
-    // The remaining callbacks receive the state in ECX. Use the same adapter
-    // as GameLiftedHostLibrary's lua_pushcclosure entry.
-    auto callback = reinterpret_cast<lua_CFunction>(lrcLuaStub(method));
-    dagor::script::registerTableFunction(state, table, name, callback);
-}
-
 using LuaVector = dagor::script::PropertyVector;
 LuaVector* __fastcall readLuaVector(LuaVector* out, lua_State* state, int index) {
     *out = dagor::script::readVector3(state, index);

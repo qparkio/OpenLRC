@@ -143,16 +143,16 @@ void DrawGameStreamingRegions() { // 0043953c
 void DrawGameRoadDiagnostics() { // 0043c6ac, ai_show_new_road
     if (!raceVinyls.get<std::uint8_t, 0x118>()) return;
     auto* paths = CurrentGameCarPlayerPaths();
-    if (!paths || !paths->table38.count) return;
+    if (!paths || !paths->resources.count) return;
     auto& state = GameCubemapServices::Required().state;
     dx::Methods(*state.driver).SetMatrixTransform(state.driver, 0x100, &state.worldMatrix);
-    for (int n = 0; n < paths->table38.count; ++n) {
-        auto* road = paths->table38.entries[n];
+    for (int n = 0; n < paths->resources.count; ++n) {
+        auto* road = paths->resources.entries[n];
         if (!road) continue;
         const auto& segments = road->path.segments;
         for (int piece = 0; piece < segments.count; ++piece) {
             auto* segment = segments.entries[piece];
-            if (segment) reinterpret_cast<const NativeCarPathSegmentMethods*>(segment->methods)->draw(segment);
+            if (segment) segment->draw();
         }
     }
     for (int n = 0; n < lrc_score_players::getActivePlayerCount(); ++n) {
@@ -167,19 +167,18 @@ void DrawGameRoadDiagnostics() { // 0043c6ac, ai_show_new_road
     for (int n = 0; n < paths->paths.count; ++n) {
         auto* segment = paths->paths.entries[n];
         if (!segment) continue;
-        const auto* methods = reinterpret_cast<const NativeCarPathSegmentMethods*>(segment->methods);
         NativeScoreVector from{}, to{};
-        methods->position(segment, &from, 0);
-        methods->position(segment, &to, methods->length(segment));
+        segment->position(&from, 0);
+        segment->position(&to, segment->length());
         debugLine(from, to, 0xffffc800u);
     }
     for (int n = 0; n < paths->waypoints.count; ++n)
         EngineDrawDebugSphere0067f3fc(&paths->waypoints.entries[n].position, nullptr, 0.5f, 0xff00ffffu);
     for (int n = 0; n < paths->checkpoints.count; ++n) {
         const auto& checkpoint = paths->checkpoints.entries[n];
-        debugLine(checkpoint.start, checkpoint.end, 0xff00ff00u);
-        EngineDrawDebugSphere0067f3fc(&checkpoint.start, nullptr, checkpoint.radius, 0xff00ff00u);
-        EngineDrawDebugSphere0067f3fc(&checkpoint.end, nullptr, checkpoint.radius, 0xff00ff00u);
+        debugLine(checkpoint.firstCopy, checkpoint.secondCopy, 0xff00ff00u);
+        EngineDrawDebugSphere0067f3fc(&checkpoint.firstCopy, nullptr, checkpoint.radius, 0xff00ff00u);
+        EngineDrawDebugSphere0067f3fc(&checkpoint.secondCopy, nullptr, checkpoint.radius, 0xff00ff00u);
     }
 }
 

@@ -2,6 +2,7 @@
 #include "UserPrefs.h"
 
 struct NativeScoreVector;
+struct NativeVehicleAudioGroup;
 
 namespace lrc::game {
 class GameFoundationBridge;
@@ -28,7 +29,10 @@ struct NativeAudioEventMethods {
     std::int32_t (__stdcall* setMediaPath)(NativeAudioEventSystem*, const char*); //+0c
     std::uintptr_t unknown10[2];
     std::int32_t (__stdcall* load)(NativeAudioEventSystem*, const char*, void*); //+18
-    std::uintptr_t unknown1c[3];
+    std::uintptr_t unknown1c;
+    std::int32_t (__stdcall* getGroup)(NativeAudioEventSystem*, const char*, std::uint32_t,
+                                      NativeVehicleAudioGroup**); //+20
+    std::uintptr_t unknown24;
     std::int32_t (__stdcall* getCategory)(NativeAudioEventSystem*, const char*,
                                         NativeAudioEventCategory**); //+28
     std::uintptr_t unknown2c;
@@ -104,6 +108,7 @@ const char* GameAudioErrorString(std::int32_t) noexcept; //00437240
 }
 static_assert(offsetof(lrc::game::NativeAudioEventMethods, release) == 0x04);
 static_assert(offsetof(lrc::game::NativeAudioEventMethods, load) == 0x18);
+static_assert(offsetof(lrc::game::NativeAudioEventMethods, getGroup) == 0x20);
 static_assert(offsetof(lrc::game::NativeAudioEventMethods, getSystem) == 0x30);
 static_assert(offsetof(lrc::game::NativeAudioEventMethods, getCategory) == 0x28);
 static_assert(offsetof(lrc::game::NativeAudioEventMethods, update) == 0x08);

@@ -95,6 +95,7 @@ struct NativeGameCareer {
     void Load(const foundation::DataBlock&);//004e367c
     void Save(foundation::DataBlock&) const;//004e3468
     void PushLua(lua_State*);               //004e2094
+    double StakeRate() const;
     void ChargeRaceEntry();                 //004ee200
     void WriteRaceResult(foundation::DataBlock&, std::uint8_t apply,
         std::uint8_t forceWin);              //004eb040

@@ -1,5 +1,5 @@
 #include "WidgetLuaDistanceEvaluation.h"
-#include "WidgetLuaDistanceArithmetic.h"
+#include "WidgetGeometry.h"
 #include "../ScriptSys/LuaUserdata.h"
 
 #include <stdexcept>
@@ -74,7 +74,7 @@ int EvaluateWidgetLuaHorizontal(WidgetEventFallbackRecord& widget,
     lua_State* state, WidgetLuaDistanceContext& context) {
     const auto& expression = RequireExpression(FindDistanceStorage(state, context));
     const auto* parent = widget.parent ? &widget.parent->geometry.rectangle : nullptr;
-    lua_pushnumber(state, distance_arithmetic::Evaluate(expression, widget.metrics, parent));
+    lua_pushnumber(state, EvaluateWidgetHorizontal(expression, widget.metrics, parent));
     return 1;
 }
 
@@ -82,7 +82,7 @@ int EvaluateWidgetLuaVertical(WidgetEventFallbackRecord& widget,
     lua_State* state, WidgetLuaDistanceContext& context) {
     const auto& expression = RequireExpression(FindDistanceStorage(state, context));
     const auto* parent = widget.parent ? &widget.parent->geometry.rectangle : nullptr;
-    lua_pushnumber(state, distance_arithmetic::Evaluate(expression, widget.metrics, parent));
+    lua_pushnumber(state, EvaluateWidgetVertical(expression, widget.metrics, parent));
     return 1;
 }
 

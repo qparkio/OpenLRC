@@ -1,4 +1,5 @@
 #pragma once
+#include "game/GameCarPlayerClasses.h"
 #include "game/ScoreNativeStorage.h"
 #include "integration/GameState.h"
 #include <cstdio>
@@ -61,7 +62,8 @@ Registry& registry() {
     if (!(flags & 1)) {
         flags |= 1;
         table().initialize(raceEditor.get<NativeScoreAllocator*, 0x4430>());
-        reinterpret_cast<int (__cdecl*)(void (__cdecl*)())>(lrcTarget_007be280)(shutdown);
+        auto& exits = lrc::game::GameCarPlayerClassServices::Required().exits;
+        exits.add(exits.context, [](void*) { shutdown(); }, nullptr);
     }
     return table();
 }

@@ -1,12 +1,13 @@
 #include "GuiVisualListScroll.h"
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
 #include "GuiVisualListLayout.h"
-#include "WidgetGeometryExtended.h"
 #include <cstring>
 #include <stdexcept>
 namespace lrc::gui {
 namespace {
 using namespace text_arithmetic;
-float Eval(GuiVisualListRecord& r,const WidgetGeometryExpression& e){return Store(EvaluateWidgetVerticalExtended(e,r.node.metrics,&r.node.geometry.rectangle));}
+float Eval(GuiVisualListRecord& r,const WidgetGeometryExpression& e){return Store(EvaluateWidgetVertical(e,r.node.metrics,&r.node.geometry.rectangle));}
 }
 GuiVisualListScroll::GuiVisualListScroll(GuiVisualListCore& core,GuiVisualListScrollContext& context):core_(core),context_(context){
     if(!context_.eventNames||!context_.dispatch)throw std::invalid_argument("actual list scroll event services required");

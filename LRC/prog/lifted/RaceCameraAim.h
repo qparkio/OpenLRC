@@ -123,8 +123,7 @@ void __fastcall followOffset(void*, void*, Vector* output, const Vector* offset,
     *output = {point(0, rx, ux), point(1, ry, uy), point(2, rz, uz)};
 }
 
-int __fastcall sampleShake(const Follow* camera, void*, float value, lrc::foundation::Vector4* result) {
-    const auto& keys = camera->shakes;
+int interpolateShake(const Shakes& keys, float value, lrc::foundation::Vector4* result) {
     if (keys.count <= 0 || value < keys.entries[0].x) return 0;
     for (int i = 1; i < keys.count; ++i) {
         const auto& a = keys.entries[i-1];
@@ -143,6 +142,10 @@ int __fastcall sampleShake(const Follow* camera, void*, float value, lrc::founda
     }
     *result = keys.entries[keys.count - 1];
     return 1;
+}
+
+int __fastcall sampleShake(const Follow* camera, void*, float value, lrc::foundation::Vector4* result) {
+    return interpolateShake(camera->shakes, value, result);
 }
 
 void pushSample(Average& history, float value) {
@@ -225,26 +228,31 @@ void __fastcall resetFollow(Follow* camera) {
     setPerspective(state.scale);
 }
 
-Vector initialOffset(const Track& track) {
-    const auto* keys = track.keys.vectors;
+struct TrackSample { int key; double fraction; };
+TrackSample findSample(const Track& track, int tick) {
     const auto* ticks = track.ticks;
     int first = 0, last = track.count - 1;
-    if (ticks[first] >= 0) last = first;
-    else if (ticks[last] <= 0) first = last;
+    if (ticks[first] >= tick) last = first;
+    else if (ticks[last] <= tick) first = last;
     while (last - first > 1) {
         int mid = first + (last - first) / 2;
-        if (ticks[mid] == 0) { first = last = mid; break; }
-        if (ticks[mid] < 0) first = mid;
+        if (ticks[mid] == tick) { first = last = mid; break; }
+        if (ticks[mid] < tick) first = mid;
         else last = mid;
     }
-    const auto* v = keys[first].coefficients;
-    if (first == last) return {v[0], v[1], v[2]};
-    const double t = -double(ticks[first]) / (double(ticks[last]) - ticks[first]);
+    if (first == last) return {first, 0};
+    return {first, (double(tick)-ticks[first]) / (double(ticks[last]) - ticks[first])};
+}
+Vector sampleOffset(const Track& track, int tick) {
+    const auto [first, t] = findSample(track, tick);
+    const auto* v = track.keys.vectors[first].coefficients;
+    if (t == 0) return {v[0], v[1], v[2]};
     auto at = [&](int i) {
         return float(((v[i+9]*t + v[i+6])*t + v[i+3])*t + v[i]);
     };
     return {at(0), at(1), at(2)};
 }
+Vector initialOffset(const Track& track) { return sampleOffset(track, 0); }
 void __fastcall resetAnimated(Animated* camera) {
     auto& follow = camera->follow;
     auto& state = follow.state;
@@ -271,7 +279,7 @@ void __fastcall followSpring(Follow* camera, void*, Vector* output, const Vector
                              const Vector* target, float dt) {
     const auto& basis = camera->state.transform;
     const auto* m = basis.columns;
-    const auto inverse = inverseAxes(basis);
+    const auto inverse = lrc::game::inverseAxes(basis);
     const auto local = [&](int row, const Vector& v, bool velocity) {
         const double y = velocity && row != 0 ? inverse[row+3] : float(inverse[row+3]);
         const double z = velocity || row == 0 ? inverse[row+6] : float(inverse[row+6]);
@@ -498,14 +506,14 @@ void separateCamera(Vector& eye, const ClipSweep& sweep, const lrc::game::Native
     auto overlaps = [](float low, float high, float a, float b) {
         return low <= high && low <= b && high >= a;
     };
-    const auto& lo = body.minimum180;
-    const auto& hi = body.maximum18c;
+    const auto& lo = body.capsule.minimum;
+    const auto& hi = body.capsule.maximum;
     if (!overlaps(sweep.minimum.x, sweep.maximum.x, lo.x, hi.x) ||
         !overlaps(sweep.minimum.y, sweep.maximum.y, lo.y, hi.y) ||
         !overlaps(sweep.minimum.z, sweep.maximum.z, lo.z, hi.z)) return;
 
-    const auto& a = body.capsuleStart;
-    const auto& u = body.capsuleAxis;
+    const auto& a = body.capsule.firstCopy;
+    const auto& u = body.capsule.normalizedDisplacement;
     const auto& b = sweep.start;
     const auto& v = sweep.direction;
     auto dot = [](const Vector& d, double x, double y, double z) {
@@ -519,15 +527,15 @@ void separateCamera(Vector& eye, const ClipSweep& sweep, const lrc::game::Native
     const double numerator = (u.x - v.x*alignment)*float(b.x-a.x)
                            + (u.y - v.y*alignment)*float(b.y-a.y)
                            + (u.z - v.z*alignment)*(double(b.z)-a.z);
-    const double initial = onSegment(denominator ? numerator/denominator : .5, body.capsuleLength);
+    const double initial = onSegment(denominator ? numerator/denominator : .5, body.capsule.length);
     const double t = onSegment(dot(v, a.x+initial*u.x-b.x, a.y+initial*u.y-b.y, a.z+initial*u.z-b.z),
                                sweep.length);
     const double bx = b.x + t*v.x, by = b.y + t*v.y, bz = b.z + t*v.z;
-    const double s = onSegment(dot(u, bx-a.x, by-a.y, bz-a.z), body.capsuleLength);
+    const double s = onSegment(dot(u, bx-a.x, by-a.y, bz-a.z), body.capsule.length);
     const double ax = a.x + s*u.x, ay = a.y + s*u.y, az = a.z + s*u.z;
     const double dx = bx-ax, dy = by-ay, dz = bz-az;
     const double distance = std::sqrt(dx*dx + dy*dy + dz*dz);
-    if (float(distance - (double(body.capsuleRadius) + sweep.radius)) >= 0) return;
+    if (float(distance - (double(body.capsule.radius) + sweep.radius)) >= 0) return;
 
     // Match the single precision contact points used by the physics solver.
     Vector normal{};
@@ -541,7 +549,7 @@ void separateCamera(Vector& eye, const ClipSweep& sweep, const lrc::game::Native
         if (length) normal = {float(x)/length, float(y)/length, float(z)/length};
     }
     auto shift = [&](float value, double p, double q, double n) {
-        const float outside = float(p + n*body.capsuleRadius);
+        const float outside = float(p + n*body.capsule.radius);
         const float inside = float(q - n*sweep.radius);
         return float(value + (double(outside) - inside));
     };

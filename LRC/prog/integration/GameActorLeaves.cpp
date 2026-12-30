@@ -1,4 +1,7 @@
 #include "GameActorLeaves.h"
+#include "GameActorBlendContext.h"
+#include "include/NumericConversion.h"
+#include <cmath>
 #include "GameActorGraph.h"
 #include "GameFoundationBridge.h"
 #include <cstring>
@@ -12,8 +15,6 @@ constexpr char graphSource[] = "../..\\prog/engine/anim_v20\\anim_graph.cpp"; //
 constexpr char blendSource[] = "../..\\prog/engine/anim_v20\\anim_blend_ctrl.cpp"; //009e1f30
 constexpr char objectName[] = "DObject"; //009f8ddc
 constexpr char leafName[] = "AnimBlendNodeLeaf"; //009e1ed0
-constexpr float leafZero = 0.0f;
-constexpr float leafOne = 1.0f;
 constexpr double leafEndCorrection = -1.5; //009015b0 and009015b8
 constexpr double minimumAnimationSeconds = 0.0001; //009015a0
 constexpr double minimumSynchronizationRate = 0.00001; //009015a8
@@ -148,892 +149,171 @@ float __fastcall timedDuration(NativeActorAnimationNode* node, void*, NativeActo
     return reinterpret_cast<NativeActorTimedLeaf*>(node)->seconds; //005a4c44
 }
 float __fastcall nodeZero(NativeActorAnimationNode*, void*, NativeActorAnimationState*) { return 0.0f; }
-float __fastcall phaseZero(NativeActorReferenceObject*, void*) { return 0.0f; }
+double __fastcall phaseZero(NativeActorReferenceObject*, void*) { return 0.0f; }
 void __fastcall nodeTime(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float) {}
 float __fastcall nodeSync(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float time) { return time; }
 void __fastcall nodeResume(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::uint8_t) {}
 std::uint8_t __fastcall nodeTag(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::int32_t) { return 0; }
 
-// Runtime entries below retain native x87 stack values, control-word changes,
-// signed IDIV and field reloads across virtual callbacks. Their instruction
-// bodies are transcribed from the original PE; no original image is called.
-void __fastcall timedReset(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float);
-void __fastcall continuousEvaluate(NativeActorAnimationNode*, void*, NativeActorAnimationState*,
-                                  float, NativeActorBlendContext*);
+using Node = NativeActorAnimationNode;
+using State = NativeActorAnimationState;
+using Timed = NativeActorTimedLeaf;
+using Parametric = NativeActorParametricLeaf;
+constexpr int stopped = 1;
 
-__declspec(naked) void __fastcall timedResume(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::uint8_t) { //005a84b4
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        MOV EDI,ECX
-        MOV ESI,dword ptr [ESP + 0xc]
-        MOV EAX,dword ptr [ESI]
-        MOV ECX,ESI
-        PUSH 0x1
-        PUSH 0x0
-        PUSH dword ptr [EDI + 0x44]
-        CALL dword ptr [EAX]
-        MOVZX EAX,byte ptr [ESP + 0x10]
-        TEST EAX,EAX
-        JZ leaf_005a84b4_005a84f7
-        MOVZX EAX,byte ptr [EDI + 0x5d]
-        TEST EAX,EAX
-        JZ leaf_005a84b4_005a84f7
-        MOV EDX,dword ptr [ESI]
-        ADD ESP,-0x8
-        MOV EAX,dword ptr [EDI + 0x44]
-        MOV dword ptr [ESP],EAX
-        MOV ECX,ESI
-        FLD dword ptr leafZero
-        FADD dword ptr [EDI + 0x58]
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-    leaf_005a84b4_005a84f7:
-        POP ESI
-        POP EDI
-        RET 0x8
-    }
+void __fastcall timedReset(Node* node, void*, State* state, float offset) {
+    auto& clip = *reinterpret_cast<Timed*>(node);
+    state->methods->setFloat(state, clip.parameter, clip.synchronizationTime + offset);
+}
+void __fastcall singleReset(Node* node, void*, State* state, float offset) {
+    timedReset(node, nullptr, state, offset);
+    state->methods->setFlags(state, reinterpret_cast<Timed*>(node)->parameter, 0, stopped);
+}
+void resume(Timed& clip, State* state, bool rewind, bool single) {
+    state->methods->setFlags(state, clip.parameter, 0, stopped);
+    if (rewind && (single || clip.rewindOnResume))
+        state->methods->setFloat(state, clip.parameter, clip.synchronizationTime);
+}
+void __fastcall singleResume(Node* node, void*, State* state, std::uint8_t rewind) {
+    resume(*reinterpret_cast<Timed*>(node), state, rewind != 0, true);
+}
+void __fastcall timedResume(Node* node, void*, State* state, std::uint8_t rewind) {
+    resume(*reinterpret_cast<Timed*>(node), state, rewind != 0, false);
+}
+void __fastcall timedInitialize(Node* node, void*, State* state) {
+    auto& clip = *reinterpret_cast<Timed*>(node);
+    const int scale = clip.leaf.timeScaleParameter;
+    state->methods->bindTimeScale(state, clip.parameter, scale > 0 ? scale : 0);
+    if (scale > 0) state->methods->setFloat(state, clip.leaf.timeScaleParameter, 1.f);
 }
 
-
-__declspec(naked) float __fastcall timedTimeToSync(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float) { //005a84fc
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        SUB ESP,0x20
-        MOV ESI,ECX
-        MOV ECX,dword ptr [ESP + 0x2c]
-        FLD dword ptr leafZero
-        FCOM dword ptr [ESI + 0x50]
-        FNSTSW AX
-        SAHF
-        JZ leaf_005a84fc_005a85a4
-        FSTP st(0)
-        MOV EAX,dword ptr [ECX]
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX + 0x8]
-        FADD dword ptr [ESP + 0x30]
-        MOV EDI,dword ptr [ESI + 0x4c]
-        FLD dword ptr [ESI + 0x50]
-        FMUL st(1), st(0)
-        FXCH
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV EAX,dword ptr [ESP + 0x10]
-        CDQ
-        IDIV EDI
-        MOV ECX,EDX
-        ADD ECX,dword ptr [ESI + 0x48]
-        FLD dword ptr [ESI + 0x58]
-        FMUL st(0), st(1)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV EAX,dword ptr [ESP + 0x10]
-        CDQ
-        IDIV EDI
-        ADD EDX,dword ptr [ESI + 0x48]
-        CMP ECX,EDX
-        JG leaf_005a84fc_005a858a
-        SUB EDX,ECX
-        JMP leaf_005a84fc_005a858e
-    leaf_005a84fc_005a858a:
-        SUB EDI,ECX
-        ADD EDX,EDI
-    leaf_005a84fc_005a858e:
-        MOV dword ptr [ESP + 0x18],EDX
-        FILD dword ptr [ESP + 0x18]
-        FDIVRP st(1), st(0)
-        FADD dword ptr [ESP + 0x30]
-        ADD ESP,0x20
-        POP ESI
-        POP EDI
-        RET 0x8
-    leaf_005a84fc_005a85a4:
-        ADD ESP,0x20
-        POP ESI
-        POP EDI
-        RET 0x8
-    }
+// Signed remainders preserve backwards playback. Avoid both invalid integer
+// divisions for a malformed span or an out-of-range time.
+int cycleTick(const Timed& clip, double time) {
+    if (clip.tickSpan >= -1 && clip.tickSpan <= 1) return 0;
+    return lrc::TruncateToInt(time * clip.rate) % clip.tickSpan;
+}
+float __fastcall timedTimeToSync(Node* node, void*, State* state, float offset) {
+    const auto& clip = *reinterpret_cast<const Timed*>(node);
+    if (!clip.tickSpan || !clip.rate || std::isnan(clip.rate)) return 0;
+    const auto when = double(state->methods->getFloat(state, clip.parameter)) + offset;
+    const auto current = addWord(clip.firstTick, cycleTick(clip, when));
+    const auto target = addWord(clip.firstTick, cycleTick(clip, clip.synchronizationTime));
+    auto ticks = subtractWord(target, current);
+    if (current > target) ticks = addWord(ticks, clip.tickSpan);
+    return float(double(ticks) / clip.rate + offset);
+}
+void __fastcall timedSetNormalized(Node* node, void*, State* state, float phase) {
+    const auto& clip = *reinterpret_cast<const Timed*>(node);
+    if (clip.parameter == -1 || clip.leaf.weightSlot == -1 || !clip.rate) return;
+    state->methods->setFloat(state, clip.parameter, float(double(clip.tickSpan) * phase / clip.rate));
+}
+float __fastcall timedNormalized(Node* node, void*, State* state) {
+    const auto& clip = *reinterpret_cast<const Timed*>(node);
+    if (clip.parameter == -1 || clip.leaf.weightSlot == -1 || !clip.tickSpan) return 0;
+    const auto offset = cycleTick(clip, state->methods->getFloat(state, clip.parameter));
+    return float(double(offset) / clip.tickSpan);
+}
+double __fastcall timedPhase(NativeActorReferenceObject* object, void*) {
+    const auto& clip = *reinterpret_cast<const Timed*>(object);
+    return clip.tickSpan ? double(subtractWord(clip.leaf.currentTick, clip.firstTick)) / clip.tickSpan : 0;
 }
 
-
-__declspec(naked) void __fastcall timedInitialize(NativeActorAnimationNode*, void*, NativeActorAnimationState*) { //005a85ac
-    __asm {
-        PUSH EDI
-        PUSH EBX
-        MOV EDI,ECX
-        MOV EBX,dword ptr [ESP + 0xc]
-        MOV EAX,dword ptr [EDI + 0x20]
-        TEST EAX,EAX
-        JLE leaf_005a85ac_005a85da
-        MOV EDX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH EAX
-        PUSH dword ptr [EDI + 0x44]
-        CALL dword ptr [EDX + 0x14]
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x3f800000
-        PUSH dword ptr [EDI + 0x20]
-        CALL dword ptr [EAX + 0xc]
-        POP EBX
-        POP EDI
-        RET 0x4
-    leaf_005a85ac_005a85da:
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x0
-        PUSH dword ptr [EDI + 0x44]
-        CALL dword ptr [EAX + 0x14]
-        POP EBX
-        POP EDI
-        RET 0x4
+// Entries for one tag are adjacent. Some states implement getFloat via a
+// callback, so sample the time only after finding a matching tag.
+template<class Clip, class Sample>
+bool hasTag(const Clip& clip, int tag, Sample sample) {
+    if (clip.parameter == -1 || clip.leaf.weightSlot == -1 || tag < 0) return false;
+    const auto& tags = clip.leaf.tags;
+    int i = 0;
+    while (i < tags.count && tags.entries[i].tag != tag) ++i;
+    if (i == tags.count) return false;
+    const int tick = sample();
+    for (; i < tags.count && tags.entries[i].tag == tag; ++i) {
+        const auto& span = tags.entries[i];
+        if (tick >= span.first && tick <= span.last) return true;
     }
+    return false;
+}
+std::uint8_t __fastcall timedHasTag(Node* node, void*, State* state, int tag) {
+    const auto& clip = *reinterpret_cast<const Timed*>(node);
+    return hasTag(clip, tag, [&] {
+        const auto t = state->methods->getFloat(state, clip.parameter);
+        return addWord(clip.firstTick, cycleTick(clip, t));
+    });
+}
+int parameterTick(const Parametric& clip, double phase) {
+    return lrc::TruncateToInt(clip.firstTick + phase * clip.tickSpan);
+}
+std::uint8_t __fastcall parametricHasTag(Node* node, void*, State* state, int tag) {
+    const auto& clip = *reinterpret_cast<const Parametric*>(node);
+    return hasTag(clip, tag, [&] {
+        // Tags use the raw parameter and do not loop or apply the playback transform.
+        const auto t = state->methods->getFloat(state, clip.parameter);
+        double value = double(t) - clip.parameterStart;
+        if (value < 0) value = 0;
+        else if (!(clip.parameterSpan >= value)) value = clip.parameterSpan;
+        return clip.parameterSpan ? parameterTick(clip, value / clip.parameterSpan) : clip.firstTick;
+    });
 }
 
-
-__declspec(naked) void __fastcall timedSetNormalized(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float) { //005a85ec
-    __asm {
-        MOV EDX,dword ptr [ECX + 0x44]
-        CMP EDX,-0x1
-        JZ leaf_005a85ec_005a861d
-        MOV EAX,dword ptr [ECX + 0x1c]
-        CMP EAX,-0x1
-        JZ leaf_005a85ec_005a861d
-        FILD dword ptr [ECX + 0x4c]
-        MOV EAX,dword ptr [ESP + 0x4]
-        MOV EAX,dword ptr [EAX]
-        FMUL dword ptr [ESP + 0x8]
-        ADD ESP,-0x8
-        MOV dword ptr [ESP],EDX
-        FDIV dword ptr [ECX + 0x50]
-        FSTP dword ptr [ESP + 0x4]
-        MOV ECX,dword ptr [ESP + 0xc]
-        CALL dword ptr [EAX + 0xc]
-    leaf_005a85ec_005a861d:
-        RET 0x8
-    }
+double endTime(const Timed& clip) {
+    return clip.rate ? leafEndCorrection / std::abs(double(clip.rate)) + clip.seconds : clip.seconds;
 }
-
-
-__declspec(naked) float __fastcall timedNormalized(NativeActorAnimationNode*, void*, NativeActorAnimationState*) { //005a8620
-    __asm {
-        PUSH ESI
-        SUB ESP,0x20
-        MOV ESI,ECX
-        MOV EAX,dword ptr [ESI + 0x44]
-        CMP EAX,-0x1
-        JZ leaf_005a8620_005a8680
-        MOV EDX,dword ptr [ESI + 0x1c]
-        CMP EDX,-0x1
-        JZ leaf_005a8620_005a8680
-        MOV EDX,dword ptr [ESP + 0x28]
-        MOV EDX,dword ptr [EDX]
-        PUSH EAX
-        MOV ECX,dword ptr [ESP + 0x2c]
-        CALL dword ptr [EDX + 0x8]
-        MOV ECX,dword ptr [ESI + 0x4c]
-        FMUL dword ptr [ESI + 0x50]
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV EAX,dword ptr [ESP + 0x10]
-        CDQ
-        IDIV ECX
-        MOV dword ptr [ESP + 0x18],EDX
-        FILD dword ptr [ESP + 0x18]
-        FILD dword ptr [ESI + 0x4c]
-        FDIVP st(1), st(0)
-        ADD ESP,0x20
-        POP ESI
-        RET 0x4
-    leaf_005a8620_005a8680:
-        FLD dword ptr leafZero
-        ADD ESP,0x20
-        POP ESI
-        RET 0x4
+void __fastcall continuousEvaluate(Node* node, void*, State* state, float weight, NativeActorBlendContext* context) {
+    auto& clip = *reinterpret_cast<Timed*>(node);
+    if (clip.parameter == -1 || clip.leaf.weightSlot == -1) return;
+    float t = state->methods->getFloat(state, clip.parameter);
+    if (clip.endNotification && !state->methods->maskedFlags(state, clip.parameter, stopped) &&
+        t > endTime(clip)) {
+        state->methods->event(state, 0x100001, node, 0, 0);
+        t -= clip.seconds;
+        state->methods->setFloat(state, clip.parameter, t);
     }
+    clip.leaf.currentTick = addWord(clip.firstTick, cycleTick(clip, t));
+    if (!clip.leaf.additive) context[clip.leaf.weightSlot].weight += weight;
 }
-
-
-__declspec(naked) float __fastcall timedPhase(NativeActorReferenceObject*, void*) { //005a8690
-    __asm {
-        SUB ESP,0x8
-        MOV EAX,dword ptr [ECX + 0x18]
-        SUB EAX,dword ptr [ECX + 0x48]
-        MOV dword ptr [ESP],EAX
-        FILD dword ptr [ESP]
-        FILD dword ptr [ECX + 0x4c]
-        FDIVP st(1), st(0)
-        ADD ESP,0x8
-        RET
+void __fastcall singleEvaluate(Node* node, void*, State* state, float weight, NativeActorBlendContext* context) {
+    auto& clip = *reinterpret_cast<Timed*>(node);
+    if (clip.parameter == -1) return;
+    const float t = state->methods->getFloat(state, clip.parameter);
+    if (t > endTime(clip) && !state->methods->maskedFlags(state, clip.parameter, stopped)) {
+        const auto setStopped = [&](int value) {
+            state->methods->setFlags(state, clip.parameter, value, stopped);
+        };
+        setStopped(stopped);
+        state->methods->setFloat(state, clip.parameter, float(endTime(clip)));
+        switch (state->methods->event(state, 0x100000, node, 0, 0)) {
+        case 1:
+            state->methods->setFloat(state, clip.parameter, t - clip.seconds);
+            setStopped(0);
+            break;
+        case 2:
+            state->methods->setFloat(state, clip.parameter, float(endTime(clip)));
+            setStopped(stopped);
+            break;
+        case 3:
+            setStopped(0);
+            break;
+        }
     }
+    continuousEvaluate(node, nullptr, state, weight, context);
 }
-
-
-__declspec(naked) std::uint8_t __fastcall timedHasTag(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::int32_t) { //005a86a8
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        PUSH EBX
-        SUB ESP,0x18
-        MOV EBX,ECX
-        MOV ESI,dword ptr [EBX + 0x44]
-        CMP ESI,-0x1
-        JZ leaf_005a86a8_005a8739
-        MOV EAX,dword ptr [EBX + 0x1c]
-        CMP EAX,-0x1
-        JZ leaf_005a86a8_005a8739
-        MOV EAX,dword ptr [ESP + 0x30]
-        TEST EAX,EAX
-        JL leaf_005a86a8_005a8739
-        XOR EBP,EBP
-        MOV EAX,dword ptr [EBX + 0x38]
-        TEST EAX,EAX
-        JLE leaf_005a86a8_005a86f8
-        MOV ECX,dword ptr [EBX + 0x3c]
-        LEA EDI,[EBP + EBP*0x1]
-        ADD EDI,EDI
-        LEA EDX,[EDI + EDI*0x1]
-        ADD EDX,EDI
-        MOV EDI,dword ptr [ESP + 0x30]
-    leaf_005a86a8_005a86e8:
-        CMP EDI,dword ptr [EDX + ECX*0x1 + 0x8]
-        JZ leaf_005a86a8_005a8751
-        ADD EDX,0xc
-        INC EBP
-        CMP EBP,EAX
-        JL leaf_005a86a8_005a86e8
-        XOR EDX,EDX
-    leaf_005a86a8_005a86f8:
-        CMP EBP,EAX
-        JGE leaf_005a86a8_005a8745
-        MOV EBX,dword ptr [EBX + 0x3c]
-        LEA ESI,[EBP + EBP*0x1]
-        ADD ESI,ESI
-        LEA ECX,[ESI + ESI*0x1]
-        ADD ECX,ESI
-        ADD ECX,EBX
-        MOV EDI,dword ptr [ESP + 0x30]
-        CMP EDI,dword ptr [ECX + 0x8]
-        JNZ leaf_005a86a8_005a8739
-        MOV EDI,dword ptr [ESP + 0x30]
-    leaf_005a86a8_005a8719:
-        CMP EDX,dword ptr [ECX]
-        JL leaf_005a86a8_005a8722
-        CMP EDX,dword ptr [ECX + 0x4]
-        JLE leaf_005a86a8_005a8794
-    leaf_005a86a8_005a8722:
-        INC EBP
-        CMP EBP,EAX
-        JGE leaf_005a86a8_005a8745
-        LEA ESI,[EBP + EBP*0x1]
-        ADD ESI,ESI
-        LEA ECX,[ESI + ESI*0x1]
-        ADD ECX,ESI
-        ADD ECX,EBX
-        CMP EDI,dword ptr [ECX + 0x8]
-        JZ leaf_005a86a8_005a8719
-    leaf_005a86a8_005a8739:
-        XOR EAX,EAX
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    leaf_005a86a8_005a8745:
-        XOR EAX,EAX
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    leaf_005a86a8_005a8751:
-        MOV EAX,dword ptr [ESP + 0x2c]
-        MOV EDX,dword ptr [EAX]
-        PUSH ESI
-        MOV ECX,dword ptr [ESP + 0x30]
-        CALL dword ptr [EDX + 0x8]
-        FLD dword ptr [EBX + 0x50]
-        FMULP st(1), st(0)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV ESI,dword ptr [EBX + 0x4c]
-        MOV EAX,dword ptr [ESP + 0x10]
-        CDQ
-        IDIV ESI
-        MOV EAX,dword ptr [EBX + 0x38]
-        ADD EDX,dword ptr [EBX + 0x48]
-        JMP leaf_005a86a8_005a86f8
-    leaf_005a86a8_005a8794:
-        MOV EAX,0x1
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    }
+void __fastcall stillEvaluate(Node* node, void*, State*, float weight, NativeActorBlendContext* context) {
+    const int slot = reinterpret_cast<NativeActorBlendLeaf*>(node)->weightSlot;
+    if (slot != -1) context[slot].weight += weight;
 }
-
-
-__declspec(naked) void __fastcall singleEvaluate(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float, NativeActorBlendContext*) { //005a8a20
-    __asm {
-        PUSH EBP
-        MOV EBP,ESP
-        AND ESP,0xfffffff8
-        PUSH ESI
-        PUSH EBX
-        SUB ESP,0x8
-        MOV ESI,ECX
-        MOV EBX,dword ptr [EBP + 0x8]
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX + 0x8]
-        FSTP dword ptr [ESP]
-        FLD dword ptr [ESI + 0x50]
-        FABS
-        FDIVR qword ptr leafEndCorrection
-        FADD dword ptr [ESI + 0x54]
-        FLD dword ptr [ESP]
-        FCOMPP
-        FNSTSW AX
-        SAHF
-        JBE leaf_005a8a20_005a8abb
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x1
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX + 0x4]
-        TEST EAX,EAX
-        JNZ leaf_005a8a20_005a8abb
-        MOV EDX,dword ptr [EBX]
-        MOV EAX,0x1
-        MOV ECX,EBX
-        PUSH EAX
-        PUSH EAX
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EDX]
-        FLD dword ptr [ESI + 0x50]
-        FABS
-        MOV EDX,dword ptr [EBX]
-        ADD ESP,-0x8
-        MOV EAX,dword ptr [ESI + 0x44]
-        MOV ECX,EBX
-        MOV dword ptr [ESP],EAX
-        FDIVR qword ptr leafEndCorrection
-        FADD dword ptr [ESI + 0x54]
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-        MOV EDX,dword ptr [EBX]
-        XOR EAX,EAX
-        MOV ECX,EBX
-        PUSH EAX
-        PUSH EAX
-        PUSH ESI
-        PUSH 0x100000
-        CALL dword ptr [EDX + 0x38]
-        TEST EAX,EAX
-        JZ leaf_005a8a20_005a8abb
-        CMP EAX,0x1
-        JZ leaf_005a8a20_005a8b17
-        CMP EAX,0x2
-        JZ leaf_005a8a20_005a8ae3
-        CMP EAX,0x3
-        JZ leaf_005a8a20_005a8ad4
-    leaf_005a8a20_005a8abb:
-        PUSH dword ptr [EBP + 0x10]
-        MOV ECX,ESI
-        PUSH dword ptr [EBP + 0xc]
-        PUSH EBX
-        CALL continuousEvaluate
-        ADD ESP,0x8
-        POP EBX
-        POP ESI
-        MOV ESP,EBP
-        POP EBP
-        RET 0xc
-    leaf_005a8a20_005a8ad4:
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x1
-        PUSH 0x0
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX]
-        JMP leaf_005a8a20_005a8abb
-    leaf_005a8a20_005a8ae3:
-        FLD dword ptr [ESI + 0x50]
-        FABS
-        MOV EDX,dword ptr [EBX]
-        ADD ESP,-0x8
-        MOV EAX,dword ptr [ESI + 0x44]
-        MOV ECX,EBX
-        MOV dword ptr [ESP],EAX
-        FDIVR qword ptr leafEndCorrection
-        FADD dword ptr [ESI + 0x54]
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-        MOV EDX,dword ptr [EBX]
-        MOV EAX,0x1
-        MOV ECX,EBX
-        PUSH EAX
-        PUSH EAX
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EDX]
-        JMP leaf_005a8a20_005a8abb
-    leaf_005a8a20_005a8b17:
-        MOV EDX,dword ptr [EBX]
-        ADD ESP,-0x8
-        MOV EAX,dword ptr [ESI + 0x44]
-        MOV dword ptr [ESP],EAX
-        MOV ECX,EBX
-        FLD dword ptr [ESP + 0x8]
-        FSUB dword ptr [ESI + 0x54]
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x1
-        PUSH 0x0
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX]
-        JMP leaf_005a8a20_005a8abb
-    }
-}
-
-
-__declspec(naked) void __fastcall continuousEvaluate(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float, NativeActorBlendContext*) { //005a8b44
-    __asm {
-        PUSH ESI
-        PUSH EBX
-        SUB ESP,0x1c
-        MOV ESI,ECX
-        MOV EBX,dword ptr [ESP + 0x28]
-        MOV EDX,dword ptr [ESI + 0x44]
-        CMP EDX,-0x1
-        JZ leaf_005a8b44_005a8c1e
-        MOV EAX,dword ptr [ESI + 0x1c]
-        CMP EAX,-0x1
-        JZ leaf_005a8b44_005a8c1e
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH EDX
-        CALL dword ptr [EAX + 0x8]
-        FSTP dword ptr [ESP + 0x18]
-        MOVZX EAX,byte ptr [ESI + 0x5c]
-        TEST EAX,EAX
-        JNZ leaf_005a8b44_005a8b80
-        FLD dword ptr [ESI + 0x50]
-        JMP leaf_005a8b44_005a8be5
-    leaf_005a8b44_005a8b80:
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x1
-        PUSH dword ptr [ESI + 0x44]
-        CALL dword ptr [EAX + 0x4]
-        TEST EAX,EAX
-        JNZ leaf_005a8b44_005a8be2
-        FLD dword ptr [ESI + 0x50]
-        FLD st(0)
-        FABS
-        FDIVR qword ptr leafEndCorrection
-        FADD dword ptr [ESI + 0x54]
-        FLD dword ptr [ESP + 0x18]
-        FCOMPP
-        FNSTSW AX
-        SAHF
-        JBE leaf_005a8b44_005a8be5
-        FSTP st(0)
-        MOV EDX,dword ptr [EBX]
-        XOR EAX,EAX
-        MOV ECX,EBX
-        PUSH EAX
-        PUSH EAX
-        PUSH ESI
-        PUSH 0x100001
-        CALL dword ptr [EDX + 0x38]
-        FLD dword ptr [ESP + 0x18]
-        MOV EDX,dword ptr [EBX]
-        MOV EAX,dword ptr [ESI + 0x44]
-        FSUB dword ptr [ESI + 0x54]
-        MOV ECX,EBX
-        FST dword ptr [ESP + 0x18]
-        ADD ESP,-0x8
-        MOV dword ptr [ESP],EAX
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-        FLD dword ptr [ESI + 0x50]
-        JMP leaf_005a8b44_005a8be5
-    leaf_005a8b44_005a8be2:
-        FLD dword ptr [ESI + 0x50]
-    leaf_005a8b44_005a8be5:
-        FLD dword ptr [ESP + 0x18]
-        FMULP st(1), st(0)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV EBX,dword ptr [ESI + 0x4c]
-        MOV EAX,dword ptr [ESP + 0x10]
-        CDQ
-        IDIV EBX
-        MOVZX EAX,byte ptr [ESI + 0x25]
-        ADD EDX,dword ptr [ESI + 0x48]
-        TEST EAX,EAX
-        MOV dword ptr [ESI + 0x18],EDX
-        JZ leaf_005a8b44_005a8c26
-    leaf_005a8b44_005a8c1e:
-        ADD ESP,0x1c
-        POP EBX
-        POP ESI
-        RET 0xc
-    leaf_005a8b44_005a8c26:
-        MOV ECX,dword ptr [ESI + 0x1c]
-        MOV EAX,dword ptr [ESP + 0x30]
-        MOV EDX,dword ptr [ESP + 0x30]
-        FLD dword ptr [EAX + ECX*0x4]
-        FADD dword ptr [ESP + 0x2c]
-        FSTP dword ptr [EDX + ECX*0x4]
-        ADD ESP,0x1c
-        POP EBX
-        POP ESI
-        RET 0xc
-    }
-}
-
-
-__declspec(naked) void __fastcall singleReset(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float) { //005a8c44
-    __asm {
-        PUSH ESI
-        PUSH EBX
-        MOV EBX,ECX
-        MOV ESI,dword ptr [ESP + 0xc]
-        MOV ECX,EBX
-        PUSH dword ptr [ESP + 0x10]
-        PUSH ESI
-        CALL timedReset
-        MOV EAX,dword ptr [ESI]
-        MOV ECX,ESI
-        PUSH 0x1
-        PUSH 0x0
-        PUSH dword ptr [EBX + 0x44]
-        CALL dword ptr [EAX]
-        POP EBX
-        POP ESI
-        RET 0x8
-    }
-}
-
-
-__declspec(naked) void __fastcall timedReset(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float) { //005a8c6c
-    __asm {
-        PUSH EBP
-        MOV EBP,dword ptr [ESP + 0x8]
-        MOV EAX,dword ptr [EBP]
-        ADD ESP,-0x8
-        MOV EDX,dword ptr [ECX + 0x44]
-        MOV dword ptr [ESP],EDX
-        FLD dword ptr [ECX + 0x58]
-        FADD dword ptr [ESP + 0x14]
-        MOV ECX,EBP
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EAX + 0xc]
-        POP EBP
-        RET 0x8
-    }
-}
-
-
-__declspec(naked) void __fastcall singleResume(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::uint8_t) { //005a8c94
-    __asm {
-        PUSH EDI
-        PUSH EBX
-        MOV EDI,ECX
-        MOV EBX,dword ptr [ESP + 0xc]
-        MOV EAX,dword ptr [EBX]
-        MOV ECX,EBX
-        PUSH 0x1
-        PUSH 0x0
-        PUSH dword ptr [EDI + 0x44]
-        CALL dword ptr [EAX]
-        MOVZX EAX,byte ptr [ESP + 0x10]
-        TEST EAX,EAX
-        JZ leaf_005a8c94_005a8ccf
-        MOV EDX,dword ptr [EBX]
-        ADD ESP,-0x8
-        MOV EAX,dword ptr [EDI + 0x44]
-        MOV dword ptr [ESP],EAX
-        MOV ECX,EBX
-        FLD dword ptr leafZero
-        FADD dword ptr [EDI + 0x58]
-        FSTP dword ptr [ESP + 0x4]
-        CALL dword ptr [EDX + 0xc]
-    leaf_005a8c94_005a8ccf:
-        POP EBX
-        POP EDI
-        RET 0x8
-    }
-}
-
-
-__declspec(naked) void __fastcall stillEvaluate(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float, NativeActorBlendContext*) { //005a8de4
-    __asm {
-        MOV EAX,dword ptr [ESP + 0xc]
-        MOV EDX,dword ptr [ECX + 0x1c]
-        CMP EDX,-0x1
-        JZ leaf_005a8de4_005a8dfd
-        FLD dword ptr [EAX + EDX*0x4]
-        FADD dword ptr [ESP + 0x8]
-        FSTP dword ptr [EAX + EDX*0x4]
-        RET 0xc
-    leaf_005a8de4_005a8dfd:
-        RET 0xc
-    }
-}
-
-
-__declspec(naked) void __fastcall parametricEvaluate(NativeActorAnimationNode*, void*, NativeActorAnimationState*, float, NativeActorBlendContext*) { //005a8f34
-    __asm {
-        PUSH EBX
-        SUB ESP,0xc
-        MOV EBX,ECX
-        MOV EAX,dword ptr [EBX + 0x44]
-        CMP EAX,-0x1
-        JZ leaf_005a8f34_005a8ffc
-        MOV EDX,dword ptr [EBX + 0x1c]
-        CMP EDX,-0x1
-        JZ leaf_005a8f34_005a8ffc
-        MOV EDX,dword ptr [ESP + 0x14]
-        MOV EDX,dword ptr [EDX]
-        PUSH EAX
-        MOV ECX,dword ptr [ESP + 0x18]
-        CALL dword ptr [EDX + 0x8]
-        FLD dword ptr [EBX + 0x58]
-        FMULP st(1), st(0)
-        MOVZX EAX,byte ptr [EBX + 0x60]
-        FADD dword ptr [EBX + 0x5c]
-        TEST EAX,EAX
-        FSUB dword ptr [EBX + 0x50]
-        FDIV dword ptr [EBX + 0x54]
-        JZ leaf_005a8f34_005a8f9a
-        FLD st(0)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        AND EAX,0xfffff3ff
-        OR EAX,0x400
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FRNDINT
-        FLDCW word ptr [ESP]
-        FSUBP st(1), st(0)
-        JMP leaf_005a8f34_005a8fc0
-    leaf_005a8f34_005a8f9a:
-        FLD dword ptr leafZero
-        FCOM
-        FNSTSW AX
-        SAHF
-        JBE leaf_005a8f34_005a8fab
-        FSTP st(1)
-        JMP leaf_005a8f34_005a8fc0
-    leaf_005a8f34_005a8fab:
-        FSTP st(0)
-        FLD dword ptr leafOne
-        FCOM
-        FNSTSW AX
-        SAHF
-        FXCH
-        JC leaf_005a8f34_005a8fbe
-        FST st(1)
-    leaf_005a8f34_005a8fbe:
-        FSTP st(0)
-    leaf_005a8f34_005a8fc0:
-        FILD dword ptr [EBX + 0x48]
-        MOV EDX,dword ptr [EBX + 0x1c]
-        FILD dword ptr [EBX + 0x4c]
-        FMULP st(2), st(0)
-        FADDP st(1), st(0)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [EBX + 0x18]
-        FLDCW word ptr [ESP]
-        MOV EAX,dword ptr [ESP + 0x1c]
-        FLD dword ptr [EAX + EDX*0x4]
-        FADD dword ptr [ESP + 0x18]
-        FSTP dword ptr [EAX + EDX*0x4]
-        ADD ESP,0xc
-        POP EBX
-        RET 0xc
-    leaf_005a8f34_005a8ffc:
-        ADD ESP,0xc
-        POP EBX
-        RET 0xc
-    }
-}
-
-
-__declspec(naked) std::uint8_t __fastcall parametricHasTag(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::int32_t) { //005a9004
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        PUSH EBX
-        SUB ESP,0x18
-        MOV EBX,ECX
-        MOV EDI,dword ptr [EBX + 0x44]
-        CMP EDI,-0x1
-        JZ leaf_005a9004_005a909d
-        MOV EAX,dword ptr [EBX + 0x1c]
-        CMP EAX,-0x1
-        JZ leaf_005a9004_005a909d
-        MOV EAX,dword ptr [ESP + 0x30]
-        TEST EAX,EAX
-        JL leaf_005a9004_005a909d
-        XOR EBP,EBP
-        MOV EAX,dword ptr [EBX + 0x38]
-        TEST EAX,EAX
-        JLE leaf_005a9004_005a9058
-        MOV ECX,dword ptr [EBX + 0x3c]
-        LEA ESI,[EBP + EBP*0x1]
-        ADD ESI,ESI
-        LEA EDX,[ESI + ESI*0x1]
-        ADD EDX,ESI
-        MOV ESI,dword ptr [ESP + 0x30]
-    leaf_005a9004_005a9048:
-        CMP ESI,dword ptr [EDX + ECX*0x1 + 0x8]
-        JZ leaf_005a9004_005a90b5
-        ADD EDX,0xc
-        INC EBP
-        CMP EBP,EAX
-        JL leaf_005a9004_005a9048
-        XOR ESI,ESI
-    leaf_005a9004_005a9058:
-        CMP EBP,EAX
-        JGE leaf_005a9004_005a90a9
-        MOV ECX,dword ptr [EBX + 0x3c]
-        LEA EBX,[EBP + EBP*0x1]
-        ADD EBX,EBX
-        LEA EDX,[EBX + EBX*0x1]
-        ADD EDX,EBX
-        ADD EDX,ECX
-        MOV EDI,dword ptr [ESP + 0x30]
-        CMP EDI,dword ptr [EDX + 0x8]
-        JNZ leaf_005a9004_005a909d
-        MOV EDI,dword ptr [ESP + 0x30]
-    leaf_005a9004_005a9079:
-        CMP ESI,dword ptr [EDX]
-        JL leaf_005a9004_005a9086
-        CMP ESI,dword ptr [EDX + 0x4]
-        JLE leaf_005a9004_005a9124
-    leaf_005a9004_005a9086:
-        INC EBP
-        CMP EBP,EAX
-        JGE leaf_005a9004_005a90a9
-        LEA EBX,[EBP + EBP*0x1]
-        ADD EBX,EBX
-        LEA EDX,[EBX + EBX*0x1]
-        ADD EDX,EBX
-        ADD EDX,ECX
-        CMP EDI,dword ptr [EDX + 0x8]
-        JZ leaf_005a9004_005a9079
-    leaf_005a9004_005a909d:
-        XOR EAX,EAX
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    leaf_005a9004_005a90a9:
-        XOR EAX,EAX
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    leaf_005a9004_005a90b5:
-        MOV EAX,dword ptr [ESP + 0x2c]
-        MOV EDX,dword ptr [EAX]
-        PUSH EDI
-        MOV ECX,dword ptr [ESP + 0x30]
-        CALL dword ptr [EDX + 0x8]
-        FLD dword ptr [EBX + 0x50]
-        FSUBP st(1), st(0)
-        FLD dword ptr leafZero
-        FCOM
-        FNSTSW AX
-        SAHF
-        FLD dword ptr [EBX + 0x54]
-        JBE leaf_005a9004_005a90de
-        FSTP st(2)
-        FXCH
-        JMP leaf_005a9004_005a90ef
-    leaf_005a9004_005a90de:
-        FSTP st(1)
-        FCOM
-        FNSTSW AX
-        SAHF
-        FLD st(0)
-        FXCH st(2)
-        JC leaf_005a9004_005a90ed
-        FST st(2)
-    leaf_005a9004_005a90ed:
-        FSTP st(0)
-    leaf_005a9004_005a90ef:
-        FILD dword ptr [EBX + 0x48]
-        FXCH
-        FDIVP st(2), st(0)
-        FILD dword ptr [EBX + 0x4c]
-        FMULP st(2), st(0)
-        FADDP st(1), st(0)
-        FNSTCW word ptr [ESP]
-        MOVZX EAX,word ptr [ESP]
-        OR EAX,0xc00
-        MOV dword ptr [ESP + 0x8],EAX
-        FLDCW word ptr [ESP + 0x8]
-        FISTP dword ptr [ESP + 0x10]
-        FLDCW word ptr [ESP]
-        MOV ESI,dword ptr [ESP + 0x10]
-        MOV EAX,dword ptr [EBX + 0x38]
-        JMP leaf_005a9004_005a9058
-    leaf_005a9004_005a9124:
-        MOV EAX,0x1
-        ADD ESP,0x18
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 0x8
-    }
+void __fastcall parametricEvaluate(Node* node, void*, State* state, float weight, NativeActorBlendContext* context) {
+    auto& clip = *reinterpret_cast<Parametric*>(node);
+    if (clip.parameter == -1 || clip.leaf.weightSlot == -1) return;
+    const double input = state->methods->getFloat(state, clip.parameter);
+    const auto value = input * clip.multiplier + clip.offset - clip.parameterStart;
+    double phase = clip.parameterSpan ? value / clip.parameterSpan : 0;
+    if (clip.looping) phase -= std::floor(phase);
+    else if (phase < 0) phase = 0;
+    else if (!(phase <= 1)) phase = 1;
+    clip.leaf.currentTick = parameterTick(clip, phase);
+    context[clip.leaf.weightSlot].weight += weight;
 }
 
 NativeActorAnimationLeafMethods baseLeafMethods() {
@@ -1113,82 +393,16 @@ void setTimeScale(NativeActorBlendLeaf& leaf, const char* name) {
     leaf.timeScaleParameter = name ? AddActorGraphParameter(*leaf.graph, name, 1) : -1; //005a4db4
 }
 float angleRadians(float angle) {
-    float value;
-    __asm {
-        fld angle
-        fmul degreesPi
-        fdiv degreesHalfTurn
-        fstp value
-    }
-    return value;
+    return float(double(angle) * degreesPi / degreesHalfTurn);
 }
-void commonMovement(float distance, float horizontal, float vertical, NativeScoreVector* out) {
-    //005b3cd4..3cfb, retain the original FSINCOS stack choreography.
-    __asm {
-        fld distance
-        fld horizontal
-        fsincos
-        fld vertical
-        fsincos
-        fmul st(0), st(2)
-        fmulp st(3), st(0)
-        fxch st(1)
-        fmul st(0), st(3)
-        fxch st(1)
-        fmul st(0), st(3)
-        fxch st(3)
-        fmulp st(2), st(0)
-        mov eax, out
-        fstp dword ptr [eax]
-        fxch st(1)
-        fstp dword ptr [eax+4]
-        fstp dword ptr [eax+8]
-    }
-}
-void timedMovement(float distance, float horizontal, float vertical, float seconds,
-                   NativeScoreVector* out) {
-    //005b48fa..4930 differs from the common/static movement path.
-    __asm {
-        fld distance
-        fld horizontal
-        fsincos
-        fld vertical
-        fsincos
-        fmul st(0), st(2)
-        fmulp st(3), st(0)
-        fxch st(3)
-        fdiv seconds
-        fmul st(0), st(1)
-        fmul st(0), st(3)
-        fmulp st(2), st(0)
-        mov eax, out
-        fstp dword ptr [eax]
-        fxch st(1)
-        fstp dword ptr [eax+4]
-        fstp dword ptr [eax+8]
-    }
+NativeScoreVector movementVector(double distance, double horizontal, double vertical) {
+    const double elevation = std::cos(vertical);
+    return {float((std::cos(horizontal) * elevation) * distance),
+            float(std::sin(vertical) * distance),
+            float((std::sin(horizontal) * elevation) * distance)};
 }
 std::int32_t relativeTick(std::int32_t first, std::int32_t last, float alpha) {
-    std::uint16_t originalControl, truncatedControl;
-    std::int32_t result;
-    __asm {
-        fld alpha
-        fild last
-        fmul st(0), st(1)
-        fild first
-        fxch st(2)
-        fsubr leafOne
-        fmulp st(2), st(0)
-        faddp st(1), st(0)
-        fnstcw originalControl
-        mov ax, originalControl
-        or ax, 0xc00
-        mov truncatedControl, ax
-        fldcw truncatedControl
-        fistp result
-        fldcw originalControl
-    }
-    return result;
+    return lrc::TruncateToInt(last * double(alpha) + first * (1.0 - alpha));
 }
 struct ActorSortSpan {
     std::uint8_t* bytes;
@@ -1300,7 +514,7 @@ void SortNativeActorRecords(void* entries, std::uint32_t count, std::uint32_t st
 
 std::int32_t RegisterNativeActorLeafContext(NativeActorAnimationGraph& graph, NativeActorBlendLeaf* leaf) {
     auto& table = graph.contextOwners;
-    *reinterpret_cast<std::uint8_t*>(&graph.contextFlag) = 0; //005aa25b writes only the low byte
+    graph.contextFlag = 0;
     const auto capturedCount = table.count;
     auto* capturedEntries = table.entries;
     auto at = 0;
@@ -1422,16 +636,9 @@ void SetNativeActorTimedLeafRange(NativeActorTimedLeaf& leaf, std::int32_t first
     leaf.firstTick = first;
     const auto difference = subtractWord(last, first);
     leaf.tickSpan = addWord(difference, difference > 0 ? 1 : -1);
-    auto* value = &leaf;
-    __asm {
-        mov eax, value
-        fild dword ptr [eax+0x4c]
-        fdiv seconds
-        fst dword ptr [eax+0x50]
-        mov edx, first
-        mov dword ptr [eax+0x18], edx
-        fstp dword ptr [eax+0x14]
-    }
+    leaf.rate = float(double(leaf.tickSpan) / seconds);
+    leaf.leaf.currentTick = first;
+    leaf.leaf.playbackRate = leaf.rate;
 }
 void SetNativeActorTimedLeafRange(NativeActorTimedLeaf& leaf, const char* first,
                                  const char* last, float seconds) {
@@ -1443,29 +650,8 @@ void SetNativeActorTimedLeafRange(NativeActorTimedLeaf& leaf, const char* first,
 void SetNativeActorTimedLeafSync(NativeActorTimedLeaf& leaf, const char* name) {
     if (!leaf.leaf.resource) return; //005a8860
     const auto tick = FindNativeActorAnimationLabel(*leaf.leaf.resource, name, 1);
-    auto* value = &leaf;
-    __asm {
-        mov esi, value
-        fld dword ptr [esi+0x50]
-        fld st(0)
-        fabs
-        fcomp minimumSynchronizationRate
-        fnstsw ax
-        sahf
-        jnc sync_nonzero
-        fstp st(0)
-        mov dword ptr [esi+0x58], 0
-        jmp sync_done
-sync_nonzero:
-        mov eax, tick
-        sub eax, dword ptr [esi+0x48]
-        push eax
-        fild dword ptr [esp]
-        add esp, 4
-        fdivrp st(1), st(0)
-        fstp dword ptr [esi+0x58]
-sync_done:
-    }
+    leaf.synchronizationTime = std::abs(leaf.rate) >= minimumSynchronizationRate
+        ? float(double(subtractWord(tick, leaf.firstTick)) / leaf.rate) : 0.f;
 }
 void SetNativeActorParametricLeafRange(NativeActorParametricLeaf& leaf, std::int32_t first,
     std::int32_t last, float parameterStart, float parameterEnd) {
@@ -1473,14 +659,7 @@ void SetNativeActorParametricLeafRange(NativeActorParametricLeaf& leaf, std::int
     const auto difference = subtractWord(last, first);
     leaf.tickSpan = addWord(difference, difference > 0 ? 1 : -1);
     leaf.parameterStart = parameterStart;
-    auto* value = &leaf;
-    __asm {
-        fld parameterStart
-        fld parameterEnd
-        fsubrp st(1), st(0)
-        mov eax, value
-        fstp dword ptr [eax+0x54]
-    }
+    leaf.parameterSpan = parameterEnd - parameterStart;
 }
 void SetNativeActorParametricLeafRange(NativeActorParametricLeaf& leaf, const char* first,
     const char* last, float parameterStart, float parameterEnd) {
@@ -1545,18 +724,8 @@ void ConfigureNativeActorLeafMovement(NativeActorBlendLeaf& leaf,
     const auto horizontal = angleRadians(block.GetReal("addMoveDirH", 0.0f));
     const auto vertical = angleRadians(block.GetReal("addMoveDirV", 0.0f));
     const auto distance = block.GetReal("addMoveDist", 0.0f);
-    std::uint8_t skip;
-    __asm {
-        fld distance
-        fcomp leafZero
-        fnstsw ax
-        sahf
-        setz skip //zero OR unordered: JZ005b3d19
-    }
-    if (skip) return;
-    NativeScoreVector movement;
-    commonMovement(distance, horizontal, vertical, &movement);
-    std::memcpy(&leaf.addedMovement, &movement, sizeof(movement)); //005a5064 raw float words
+    if (distance != 0 && !std::isnan(distance))
+        leaf.addedMovement = movementVector(distance, horizontal, vertical);
 }
 void ConfigureNativeActorTimedLeaf(NativeActorTimedLeaf& leaf,
                                    const foundation::DataBlock& block) {
@@ -1580,9 +749,7 @@ void ConfigureNativeActorTimedLeaf(NativeActorTimedLeaf& leaf,
         const auto horizontal = angleRadians(block.GetReal("addMoveDirH", 0.0f));
         const auto vertical = angleRadians(block.GetReal("addMoveDirV", 0.0f));
         const auto distance = block.GetReal("addMoveDist", 0.0f);
-        NativeScoreVector movement;
-        timedMovement(distance, horizontal, vertical, seconds, &movement);
-        std::memcpy(&leaf.leaf.addedMovement, &movement, sizeof(movement));
+        leaf.leaf.addedMovement = movementVector(double(distance) / seconds, horizontal, vertical);
     }
 }
 void CreateNativeActorStillLeaf(NativeActorAnimationGraph& graph, const foundation::DataBlock& block,

@@ -113,6 +113,7 @@ void AssignGameCubemapTexture(NativeGameCubemap*, std::int32_t); //004c5fe8
 void SelectGameRoadCubemap(NativeGameCubemap*); //004c5d60
 void UpdateGameCubemap(NativeGameCubemap*, float, std::uint8_t); //004c6118
 void RenderGameCubemapFace(NativeGameCubemap*, std::int32_t); //004c6514
+void SetGameCubemapView(NativeGameCamera&, std::int32_t face, const NativeScoreVector& center);
 void WriteGameCubemapFaceBasis(NativeScoreTransform&, std::int32_t); //004c69d8
 void DrawGameRoadCubemapMarkers(); //004c5708
 }

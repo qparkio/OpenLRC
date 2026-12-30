@@ -2,6 +2,9 @@
 #include "GameEditorEnvironment.h"
 #include "GameNativeInverseMath.h"
 #include "game/LadaGameMode.h"
+#include "game/GamePhysicalVector.h"
+#include <cmath>
+#include <new>
 #include <cstring>
 #include <stdexcept>
 
@@ -10,7 +13,6 @@ extern "C" int __cdecl _purecall();
 namespace lrc::game {
 namespace {
 GameFlySceneServices* activeFlyScene;
-float* flyMovementParameters;
 void __fastcall destroyFly(NativeReplaySceneActivation* self,void*,std::uint32_t flags) {
     GameFlySceneServices::Required().Destroy(static_cast<NativeGameFlyScene*>(self),flags);
 }
@@ -27,16 +29,95 @@ std::uint8_t __cdecl flyConsoleVisible() {
     auto* display=console::GetConsoleDisplay(controls.display); //0067d06c
     return display?static_cast<std::uint8_t>(controls.renderer.visible(controls.renderer.context,display)):0;
 }
-std::uint8_t __fastcall flyShortcutPressed(const std::int32_t* id) {
-    return input::IsGuiShortcutPressed(*id,GameFlySceneServices::Required().shortcuts.runtime);
+using vehicle_math::Vector;
+
+void __fastcall flySetCamera(NativeReplaySceneActivation* base, void*, const NativeScoreTransform* input) {
+    auto& fly = *static_cast<NativeGameFlyScene*>(base);
+    const auto angle = [](float cosine, float sine) {
+        const int sign = (sine > 0) - (sine < 0);
+        return float(sign * NativeGameAcosFloat(cosine));
+    };
+    fly.verticalAngle = angle(input->columns[4], input->columns[7]);
+    fly.horizontalAngle = angle(input->columns[0], input->columns[2]);
+    fly.camera = *input;
 }
-void __stdcall flySetEnvironmentAngles(float horizontal,float vertical) {
-    SetGameEditorCameraAngles(horizontal,vertical); //006f48c4, original RET8
+
+std::uint32_t __fastcall flyGetCamera(NativeReplaySceneActivation* base, void*, NativeScoreTransform* output) {
+    *output = static_cast<NativeGameFlyScene*>(base)->camera;
+    return 1;
 }
-void __stdcall flySetEnvironmentPosition(float x,float y,float z) {
-    SetGameEditorCameraPosition(x,y,z); //006f7c1c, original RET0c
+
+double mouseSpeed(float previous, double target, float acceleration, float braking) {
+    const double damping = std::abs(previous) > std::abs(target) || previous * target < 0
+        ? braking : acceleration;
+    return previous * damping + target * (1.0 - damping);
 }
-#include "GameFlySceneKernels.inc"
+
+void rotateFlyCamera(NativeGameFlyScene& fly, const float* p, float mouseX, float mouseY) {
+    const double dx = mouseSpeed(fly.mouseVelocityX, -double(mouseX) * p[0], p[2], p[3]);
+    const double dy = mouseSpeed(fly.mouseVelocityY, -double(mouseY) * p[1], p[4], p[5]);
+    fly.mouseVelocityX = float(dx);
+    fly.mouseVelocityY = float(dy);
+    const double horizontal = fly.horizontalAngle + dx;
+    double vertical = fly.verticalAngle + dy;
+    constexpr float halfPi = 1.57079632679f;
+    if (vertical < -halfPi) vertical = -halfPi;
+    if (vertical > halfPi) vertical = halfPi;
+    fly.horizontalAngle = float(horizontal);
+    fly.verticalAngle = float(vertical);
+
+    const float ch = float(std::cos(horizontal)), sh = float(std::sin(horizontal));
+    const float cv = float(std::cos(double(fly.verticalAngle))), sv = float(std::sin(double(fly.verticalAngle)));
+    auto* m = fly.camera.columns;
+    m[0] = ch;       m[1] = 0;  m[2] = sh;
+    m[3] = sh * sv;  m[4] = cv; m[5] = -ch * sv;
+    m[6] = -sh * cv; m[7] = sv; m[8] = ch * cv;
+}
+
+void __fastcall flyBeginFrame(NativeReplaySceneActivation* base, void*, std::uint32_t first,
+                              std::uint32_t second) {
+    if (flyConsoleVisible()) return;
+    auto& owner = GameFlySceneServices::Required();
+    auto& fly = *static_cast<NativeGameFlyScene*>(base);
+    const auto& p = owner.state.movementParameters;
+    // The fly scene interprets the two generic scene words as mouse deltas.
+    float mouseX, mouseY;
+    std::memcpy(&mouseX, &first, sizeof(float));
+    std::memcpy(&mouseY, &second, sizeof(float));
+    rotateFlyCamera(fly, p, mouseX, mouseY);
+    SetGameEditorCameraAngles(fly.horizontalAngle, fly.verticalAngle);
+
+    enum Movement { Left, Right, Up, Down, Forward, Reverse, Turbo, WorldUp, WorldDown };
+    const auto pressed = [&](Movement key) {
+        return input::IsGuiShortcutPressed(fly.shortcutClasses[key], owner.shortcuts.runtime);
+    };
+    float speed = p[6];
+    if (pressed(Turbo)) speed = p[7];
+    Vector movement;
+    const auto move = [&](Movement key, int column, int sign) {
+        if (pressed(key)) movement = (movement + vehicle_math::axis(fly.camera, column) * sign).store();
+    };
+    move(Forward, 2, 1);
+    move(Reverse, 2, -1);
+    move(Left, 0, -1);
+    move(Right, 0, 1);
+    move(Up, 1, 1);
+    move(Down, 1, -1);
+    if (pressed(WorldUp)) movement.y = float(movement.y + 1);
+    if (pressed(WorldDown)) movement.y = float(movement.y - 1);
+
+    const bool stopped = movement.x == 0 && movement.y == 0 && movement.z == 0;
+    const double damping = stopped ? p[9] : p[8];
+    const Vector velocity = Vector(fly.velocity) * damping + movement * (speed * (1.0 - damping));
+    fly.velocity = velocity.store();
+    const auto position = (vehicle_math::axis(fly.camera, 3) + velocity).store();
+    auto* translation = fly.camera.columns + 9;
+    translation[0] = position.x;
+    translation[1] = position.y;
+    translation[2] = position.z;
+    SetGameEditorCameraPosition(position.x, position.y, position.z);
+}
+
 const NativeGameExtendedSceneMethods flyMethods{
     reinterpret_cast<decltype(NativeGameExtendedSceneMethods::destroy)>(&destroyFly),
     reinterpret_cast<decltype(NativeGameExtendedSceneMethods::name)>(&flyName),
@@ -83,10 +164,10 @@ GameFlySceneServices::GameFlySceneServices(GameFlySceneState state,GameFoundatio
 GameFlySceneServices::~GameFlySceneServices() { Deactivate(); }
 void GameFlySceneServices::Activate() {
     if(activeFlyScene&&activeFlyScene!=this) throw std::logic_error("FlyScene services are already active");
-    activeFlyScene=this; flyMovementParameters=state.movementParameters;
+    activeFlyScene=this;
 }
 void GameFlySceneServices::Deactivate() noexcept {
-    if(activeFlyScene==this) { activeFlyScene=nullptr; flyMovementParameters=nullptr; }
+    if(activeFlyScene==this) activeFlyScene=nullptr;
 }
 GameFlySceneServices& GameFlySceneServices::Required() {
     if(!activeFlyScene) throw std::logic_error("FlyScene services are required");
@@ -109,16 +190,17 @@ void GameFlySceneServices::Initialize() { //006d1d98
     InitializeGameEditorEnvironment(); //006f8958
     if(!state.fly) {
         auto* allocator=foundation.Manager2Allocator();
-        state.fly=static_cast<NativeGameFlyScene*>(allocator->methods->allocate(allocator,0x78));
-        if(state.fly) {
-            state.fly->methods=reinterpret_cast<const NativeReplaySceneActivationMethods*>(&flyMethods);
-            for(auto& id:state.fly->shortcutClasses) id=-1;
-        }
+        void* memory = allocator->methods->allocate(allocator, sizeof(NativeGameFlyScene));
+        if (!memory) throw std::bad_alloc();
+        state.fly = new (memory) NativeGameFlyScene{};
+        state.fly->methods = reinterpret_cast<const NativeReplaySceneActivationMethods*>(&flyMethods);
+        for (auto& id : state.fly->shortcutClasses) id = -1;
     }
-    auto& fly=*state.fly; //native allocation failure also dereferences the publishedNULL
-    std::memset(&fly.camera,0,sizeof(fly.camera));
-    fly.camera.columns[0]=fly.camera.columns[4]=fly.camera.columns[8]=1.0f;
-    std::memset(&fly.velocity,0,0x1c); //+2c..44 only
+    auto& fly = *state.fly;
+    fly.camera = {{1,0,0, 0,1,0, 0,0,1, 0,0,0}};
+    fly.velocity = {};
+    fly.mouseVelocityX = fly.mouseVelocityY = 0;
+    fly.horizontalAngle = fly.verticalAngle = 0;
     static const char* const names[]{"fly/move_left","fly/move_right","fly/move_up","fly/move_down",
         "fly/move_forw","fly/move_rev","fly/turbo","fly/move_w_up","fly/move_w_down"};
     for(std::int32_t index=0;index<9;++index) {
@@ -167,10 +249,10 @@ void GameFlySceneServices::Toggle() { //006d2334
 }
 void GameFlySceneServices::MoveOrigin(const NativeScoreVector& origin) { //006d23a8
     if(!state.fly||state.fly!=GameCurrentScene()) return;
-    NativeScoreTransform captured;
-    flyMethods.getCamera(state.fly,&captured);
-    std::memcpy(captured.columns+9,&origin,12);
-    std::memcpy(&state.fly->camera,&captured,48);
+    auto* translation = state.fly->camera.columns + 9;
+    translation[0] = origin.x;
+    translation[1] = origin.y;
+    translation[2] = origin.z;
 }
 void GameFlySceneServices::Destroy(NativeGameFlyScene* fly,std::uint32_t flags) { //006d13fc
     for(auto index=8;index>=0;--index) {

@@ -1,6 +1,7 @@
 #include "GuiVisualListRendererLua.h"
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
 #include "StdGuiBoxVisualLua.h"
-#include "WidgetGeometryExtended.h"
 #include <cstring>
 #include <cstdio>
 #include <memory>
@@ -67,7 +68,7 @@ GuiVisualListCoreRendererView::GuiVisualListCoreRendererView(GuiVisualListCore& 
 WidgetEventFallbackRecord& GuiVisualListCoreRendererView::node(){return core_.record().node;}
 void GuiVisualListCoreRendererView::updateLayout(){layout_(services_,core_.record());}
 text_arithmetic::Extended GuiVisualListCoreRendererView::borderInset(){
-    auto& r=core_.record();return EvaluateWidgetVerticalExtended(r.borderSize,r.node.metrics,&r.node.geometry.rectangle);
+    auto& r=core_.record();return EvaluateWidgetVertical(r.borderSize,r.node.metrics,&r.node.geometry.rectangle);
 }
 std::uint32_t GuiVisualListCoreRendererView::itemCount() const{return static_cast<std::uint32_t>(core_.record().items.storage.count);}
 std::int32_t GuiVisualListCoreRendererView::mouseIndex() const{return core_.record().mouseIndex;}

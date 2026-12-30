@@ -73,15 +73,8 @@ std::uint32_t ScoreMods::load(lrc::foundation::IniReader& reader) {
             name = reader.GetString(key.text());
         }
         if (!name) break;
-        const auto* group = races.getGroup(races.selectedGroupIndex);
-        bool directionBypass = false;
-        if (group) {
-            if (group->directionBypass) directionBypass = true;
-            else if (group->getRace(group->selectedRaceIndex))
-                directionBypass = group->getRace(group->selectedRaceIndex)->directionBypass != 0;
-        }
         bool excluded = false;
-        if (directionBypass) {
+        if (races.directionBypassed()) {
             const char* unavailableNames[]{"accuracy", "fastestlap", "blocking", "overtake2", "clean_turn"};
             for (const char* unavailable : unavailableNames) {
                 if (_stricmp(name, unavailable) == 0) { excluded = true; break; }

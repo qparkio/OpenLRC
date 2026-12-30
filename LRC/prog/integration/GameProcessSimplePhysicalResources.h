@@ -66,9 +66,7 @@ private:
 
 // Original SimplePhysObject83A18609 factory009d91f8. It is independent of the
 // drivable Car0B801831 family and does not own World/currentVehicle cells.
-// SceneVehicleResource005489ec subsequently needs native0xa4 SceneInstance,
-// BasePhysObj/body/ground construction and real physical virtual dispatch.
-// Those are separate owners; this factory never fabricates a physical object.
+// PlaceSimplePhysicalObject builds and registers each scene instance.
 class GameProcessSimplePhysicalResources final {
 public:
     GameProcessSimplePhysicalResources(GameProcessFoundation&, resources::GameResources&);

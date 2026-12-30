@@ -1,6 +1,5 @@
 #include "GameShopLua.h"
 #include "GameLuaDataBlock.h"
-#include "GameLuaNumbers.h"
 #include "GameLuaStrings.h"
 #include "GameFoundationBridge.h"
 #include "GameAudioScene.h"
@@ -12,109 +11,90 @@ extern "C" {
 }
 
 namespace lrc::game {
-NativeScoreVehicle* FindShopPhysicalCar(NativeScoreEquipment** model,
-    NativeScoreCar** garage, NativeScoreCar** temporary) { //00527f18
-    *model = nullptr; *garage = nullptr; *temporary = nullptr;
+namespace {
+// A model selected before the player owns a car needs its default upgrades.
+// The temporary garage entry belongs to this query, including on early exits.
+struct ShopCar {
     NativeScoreVehicle* physical = nullptr;
-    auto& shop = GameShopLuaServices::Required().state;
-    if (shop.previewModel) {
-        *model = shop.previewModel;
-        physical = shop.previewModel->resource.vehicle;
-        auto* player = lrc_score_players::getLocalPlayer();
-        if (player && shop.previewModel == player->getSelectedCar()->equipment) {
-            *model = nullptr;
-            *garage = player->getSelectedCar();
-        }
+    NativeScoreCar* garage = nullptr;
+    NativeScoreCar* temporary = nullptr;
+
+    ShopCar() = default;
+    ShopCar(const ShopCar&) = delete;
+    ShopCar& operator=(const ShopCar&) = delete;
+    ~ShopCar() noexcept(false) {
+        if (temporary) DestroyGarageCar(temporary, 1);
     }
-    if (!physical) {
+
+    void resolve() {
+        const auto& shop = GameShopLuaServices::Required().state;
         auto* player = lrc_score_players::getLocalPlayer();
-        if (player && player->getSelectedCar()) {
-            auto* selected = player->getSelectedCar();
-            auto* resource = selected->resource.vehicle ? &selected->resource : &selected->equipment->resource;
-            physical = resource->vehicle;
-            *garage = player->getSelectedCar();
+        auto* selected = player ? player->getSelectedCar() : nullptr;
+        auto* model = shop.previewModel;
+        if (model) {
+            physical = model->resource.vehicle;
+            if (selected && selected->equipment == model) garage = selected;
+        }
+        if (!physical && selected) {
+            garage = selected;
+            physical = selected->resource.vehicle;
+            if (!physical && selected->equipment) physical = selected->equipment->resource.vehicle;
         }
         if (!physical && shop.newGameCurrentCar >= 0) {
-            auto* registry = GamePlayerCarServices::Required().ModelRegistry();
-            auto* selected = ModelAt(registry->newGameOrder.entries[shop.newGameCurrentCar]);
-            if (selected) {
-                physical = selected->resource.vehicle;
-                *model = selected;
-                auto* player = lrc_score_players::getLocalPlayer();
-                if (player->hasGarageModel(*model)) *garage = player->findGarageCar(*model);
+            const auto* registry = GamePlayerCarServices::Required().ModelRegistry();
+            if (registry && shop.newGameCurrentCar < registry->newGameOrder.count) {
+                model = ModelAt(registry->newGameOrder.entries[shop.newGameCurrentCar]);
+                if (model) {
+                    physical = model->resource.vehicle;
+                    garage = player ? player->findGarageCar(model) : nullptr;
+                }
             }
         }
-    }
-    if (!*garage && *model) {
+        if (garage || !model || !physical) return;
         auto* memory = lrc_score_host::temporaryAllocator;
-        auto* created = static_cast<NativeScoreCar*>(memory->methods->allocate(memory, 0x224));
-        if (created) {
-            try { InitializeGarageCar(created, *model); }
-            catch (...) { GameFoundationBridge::Required().ReleaseAnyMemory(created); throw; }
+        auto* car = static_cast<NativeScoreCar*>(memory->methods->allocate(memory, sizeof(NativeScoreCar)));
+        if (!car) {
+            physical = nullptr;
+            return;
         }
-        *temporary = created;
-        *garage = created;
-        ApplyGarageUpgrades(created->upgrades, physical);
+        try { InitializeGarageCar(car, model); }
+        catch (...) { GameFoundationBridge::Required().ReleaseAnyMemory(car); throw; }
+        temporary = garage = car;
+        if (garage->upgrades) ApplyGarageUpgrades(garage->upgrades, physical);
     }
-    return physical;
-}
-namespace {
-__declspec(naked) std::uint8_t __fastcall calculateGarageProperties(
-    NativeScoreCar*, NativeGarageDynamicData*, const char*, std::int32_t) { //0049627c
-    __asm {
-        xor eax, eax
-        ret 8
-    }
-}
-struct TemporaryGarageGuard {
-    NativeScoreCar*& car;
-    ~TemporaryGarageGuard() noexcept(false) { if (car) DestroyGarageCar(car, 1); }
 };
 }
 namespace GameShopLua {
 int shop_calcCarPhysParams(lua_State* state) { //00527d84
-    bool calculate = true;
-    const char* kind = nullptr;
-    std::int32_t id = -1;
-    if (lua_gettop(state)) calculate = lua_toboolean(state, 1) != 0;
-    if (lua_gettop(state) > 2) {
-        kind = lua_tostring(state, 2);
-        id = lua_numbers::Truncate(state, 3);
-    }
-    NativeScoreEquipment* model;
-    NativeScoreCar* garage;
-    NativeScoreCar* temporary;
-    auto* physical = FindShopPhysicalCar(&model, &garage, &temporary);
-    if (!physical) { lua_pushnil(state); return 1; }
-    NativeGarageDynamicData values;
-    const auto success = calculate ? calculateGarageProperties(garage, &values, kind, id)
-                                   : MeasureCarDynamics(physical, &values, 1);
-    if (!success) {
+    // The retail preview request (0049627c) always reports unavailable.
+    // Only an explicit false asks for a real test of the current physical car.
+    if (!lua_gettop(state) || lua_toboolean(state, 1)) {
         lua_pushnil(state);
-        if (temporary) DestroyGarageCar(temporary, 1);
         return 1;
     }
-    if (temporary) DestroyGarageCar(temporary, 1);
-    lua_pushnumber(state, static_cast<double>(values.velocity));
-    lua_pushnumber(state, static_cast<double>(values.acceleration));
-    lua_pushnumber(state, static_cast<double>(values.control));
-    lua_pushnumber(state, static_cast<double>(values.mass));
+    NativeGarageDynamicData values{};
+    {
+        ShopCar car;
+        car.resolve();
+        if (!car.physical || !MeasureCarDynamics(car.physical, &values, 1)) {
+            lua_pushnil(state);
+            return 1;
+        }
+    }
+    lua_pushnumber(state, values.velocity);
+    lua_pushnumber(state, values.acceleration);
+    lua_pushnumber(state, values.control);
+    lua_pushnumber(state, values.mass);
     return 4;
 }
+
 int shop_getCurDynamicsValues(lua_State* state) { //00533780
-    NativeScoreEquipment* model;
-    NativeScoreCar* garage;
-    NativeScoreCar* temporary;
-    FindShopPhysicalCar(&model, &garage, &temporary);
-    if (!garage || !garage->haveDynamicData) {
-        if (temporary) DestroyGarageCar(temporary, 1);
-        return 0;
-    }
+    ShopCar car;
+    car.resolve();
+    if (!car.garage || !car.garage->haveDynamicData) return 0;
     foundation::DataBlock block;
-    TemporaryGarageGuard guard{temporary}; //armed only after the native DataBlock ctor
-    WriteGarageDynamics(garage->dynamicData, block);
+    WriteGarageDynamics(car.garage->dynamicData, block);
     PushDataBlockTable(state, block);
-    if (temporary) { DestroyGarageCar(temporary, 1); temporary = nullptr; }
     return 1;
 }
 int shop_retrieveLastDriveTestUpgrade(lua_State* state) { //005338b4

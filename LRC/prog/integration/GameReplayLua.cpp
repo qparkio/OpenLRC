@@ -6,150 +6,47 @@
 #include "recovery/foundation_sort.h"
 #include "ScriptSys/ScriptRuntime.h"
 #include <stdexcept>
-#include <cstring>
+#include <cmath>
+#include <climits>
+#include <new>
 
 namespace lrc::game {
 namespace {
 GameReplayLuaServices* active;
-const float zero = 0.0f, one = 1.0f, hundred = 100.0f;
-const float sixThousand = 6000.0f, minusSixThousand = -6000.0f, minusHundred = -100.0f;
 struct ReplayPlayerInformation {
     std::int32_t index, lap, progress;
 };
 static_assert(sizeof(ReplayPlayerInformation) == 0x0c);
-std::int32_t truncateLiveFloat(float value) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+double replayPercentage(float time, float lastTimestamp) {
+    if (!(lastTimestamp >= 1 && lastTimestamp < 2147483648.0) || !std::isfinite(time)) return 0;
+    const int duration = static_cast<int>(lastTimestamp);
+    const double value = 100.0 * time / duration;
+    return value > 100 ? 100 : value;
 }
-//0050e801..826, return in ST0; no added float32 store at the clamp frontier.
-__declspec(naked) float __stdcall progressKernel(float, std::int32_t) {
-    __asm {
-        fld hundred
-        fld dword ptr [esp+4]
-        fmul st(0), st(1)
-        fild dword ptr [esp+8]
-        fdivp st(1), st(0)
-        fcom st(1)
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jbe clamp_done
-        fst st(1)
-    clamp_done:
-        fstp st(0)
-        ret 8
-    }
-}
+
 double replayProgress(GameReplayLuaServices& services) {
     const auto& replay = services.replay.NativeState();
-    double result = 0.0;
-    if (!replay.playback || !replay.storage || replay.storage->frameCount == 0) return result;
-    const auto duration = services.state.smartMode
-        ? truncateLiveFloat(services.state.smartSequence.entries[
-            services.state.smartSequence.count - 1].timestamp)
-        : truncateLiveFloat(replay.storage->frameIndex.entries[
-            replay.storage->frameCount - 1].time);
-    const auto* current = &services.state.currentTime;
-    __asm {
-        push duration
-        mov eax, current
-        push dword ptr [eax]
-        call progressKernel
-        fstp result
+    const auto* storage = replay.storage;
+    if (!replay.playback || !storage || storage->frameCount <= 0) return 0;
+    if (services.state.smartMode) {
+        const auto& steps = services.state.smartSequence;
+        if (!steps.entries || steps.count <= 0) return 0;
+        return replayPercentage(services.state.currentTime, steps.entries[steps.count - 1].timestamp);
     }
-    return result;
+    const auto& index = storage->frameIndex;
+    if (!index.entries || storage->frameCount > index.count) return 0;
+    return replayPercentage(services.state.currentTime, index.entries[storage->frameCount - 1].time);
 }
-void interpolate(NativeScoreVector& position, const NativeScoreVector& next, const float& t) {
-    auto* output = &position;
-    auto* source = &next;
-    auto* amount = &t;
-    //00505326/352..396; exact Capstone operand destinations, live1-t.
-    __asm {
-        mov ecx, output
-        mov eax, source
-        mov edx, amount
-        fld dword ptr [edx]
-        fld one
-        fsub st(0), st(1)
-        fld dword ptr [ecx]
-        fmul st(0), st(1)
-        fld dword ptr [ecx+4]
-        fmul st(0), st(2)
-        fld dword ptr [ecx+8]
-        fmulp st(3), st(0)
-        fld dword ptr [eax]
-        fmul st(0), st(4)
-        faddp st(2), st(0)
-        fld dword ptr [eax+4]
-        fmul st(0), st(4)
-        faddp st(1), st(0)
-        fld dword ptr [eax+8]
-        fmulp st(4), st(0)
-        fxch st(3)
-        faddp st(2), st(0)
-        fstp dword ptr [ecx]
-        fxch st(1)
-        fstp dword ptr [ecx+4]
-        fstp dword ptr [ecx+8]
-    }
+
+int roadPercentage(float distance, float length) {
+    if (!(length > 0) || !(distance > 0)) return 0;
+    const float percent = float(100.0 * distance / length);
+    return percent >= 100 ? 100 : int(percent);
 }
-std::int32_t distanceProgress(ScoreRoadGeometry& roads, const NativeScoreVector& position) {
-    //004566d4 stores to float;00456c1c remains live across the lower clamp.
-    const auto distance = roads.PositionParameter(position, 0);
-    const auto* spline = roads.FindSpline(0);
-    float stored;
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        mov eax, spline
-        test eax, eax
-        jz empty_road
-        fld dword ptr [eax]
-        jmp have_length
-    empty_road:
-        fld zero
-    have_length:
-        fld hundred
-        fld distance
-        fmul st(0), st(1)
-        fdivrp st(2), st(0)
-        fxch st(1)
-        fst stored
-        fld zero
-        fxch st(1)
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jae above_lower
-        fstp st(1)
-        jmp clamp_end
-    above_lower:
-        fstp st(0)
-        fld stored
-        fcom st(1)
-        fnstsw ax
-        sahf
-        ja above_upper
-        fst st(1)
-    above_upper:
-        fstp st(0)
-    clamp_end:
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+int distanceProgress(ScoreRoadGeometry& roads, const NativeScoreVector& position) {
+    const float distance = roads.PositionParameter(position, 0);
+    const auto* road = roads.FindSpline(0);
+    return road ? roadPercentage(distance, road->length) : 0;
 }
 int compareInformation(void*, const void* left, const void* right) {
     auto& a = *static_cast<const ReplayPlayerInformation*>(left);
@@ -162,19 +59,7 @@ struct InformationStorage {
     ScoreNativeTable<ReplayPlayerInformation> records;
     explicit InformationStorage(std::int32_t count) {
         records.initialize(lrc_score_host::defaultAllocator);
-        if (count > 0) Reserve(count);
-        if (count <= records.capacity) records.count = count;
-        else if (Reserve(count)) records.count = count;
-    }
-    bool Reserve(std::int32_t count) {
-        auto* memory = records.allocator;
-        auto* replacement = static_cast<ReplayPlayerInformation*>(memory->methods->reallocate(
-            memory, records.entries, static_cast<std::uint32_t>(count) * 12u));
-        const auto bytes = memory->methods->blockSize(memory, replacement);
-        if (!replacement) return false;
-        records.entries = replacement;
-        records.capacity = bytes / 12u;
-        return true;
+        if (count > 0 && records.appendUninitialized(count) < 0) throw std::bad_alloc();
     }
     ~InformationStorage() noexcept(false) { records.release(); }
 };
@@ -212,23 +97,22 @@ int getPlayersInfo(lua_State* state) {
     auto& services = GameReplayLuaServices::Required();
     const auto& replay = services.replay.NativeState();
     foundation::DataBlock output;
-    const auto count = lrc_score_players::getActivePlayerCount();
+    const auto* storage = replay.storage;
+    int count = 0;
+    if (storage && storage->registeredVehicles.entries && storage->playerFlags74.entries) {
+        const int activeCount = lrc_score_players::getActivePlayerCount();
+        while (count < activeCount && count < storage->registeredVehicles.count &&
+               count < storage->playerFlags74.count && storage->registeredVehicles.entries[count] &&
+               lrc_score_players::getActivePlayer(count)) ++count;
+    }
     InformationStorage information(count);
-    for (std::int32_t i = 0; i < count; ++i) {
-        lrc_score_players::getActivePlayer(i);
-        auto* vehicle = replay.storage->registeredVehicles.entries[i];
-        const auto parameter = vehicle->replayParameter;
-        auto position = services.replay.Sample(replay.currentFrame, vehicle, parameter)->position;
-        const auto reset = services.replay.ResetTransition(vehicle);
-        if (replay.currentFrame < replay.storage->frameCount - 1 && reset != -1) {
-            const auto& next = services.replay.Sample(replay.currentFrame + 1, vehicle, parameter)->position;
-            if (reset == 1) position = next;
-            else interpolate(position, next, replay.interpolation);
-        }
+    for (int i = 0; i < count; ++i) {
+        auto* vehicle = storage->registeredVehicles.entries[i];
+        const auto position = services.replay.RecordedPosition(vehicle);
         auto& record = information.records.entries[i];
         record.index = i;
         record.progress = distanceProgress(services.roads, position);
-        record.lap = replay.storage->playerFlags74.entries[i];
+        record.lap = storage->playerFlags74.entries[i];
     }
     foundation::SortRecords(information.records.entries, information.records.count,
         sizeof(ReplayPlayerInformation), compareInformation);
@@ -268,55 +152,10 @@ GameReplayLuaServices& GameReplayLuaServices::Required() {
     return *active;
 }
 void FormatRaceTime(NativeScoreString& output, float time) {
-    std::uint16_t saved, truncating;
-    std::int32_t scratch, minutes, seconds, hundredths;
-    bool negative;
-    __asm {
-        fld time
-        fcomp zero
-        fnstsw ax
-        sahf
-        setb negative
-        fnstcw saved
-    }
-    if (negative) lrc_score_host::assignString(&output, "-");
-    truncating = saved | 0x0c00;
-    // Exact register destinations from DC C9 / DC F1, not shortened Ghidra text.
-    __asm {
-        fld time
-        fabs
-        fld hundred
-        fmul st(1), st(0)
-        fxch st(1)
-        fldcw truncating
-        fistp scratch
-        fldcw saved
-        fild scratch
-        fld sixThousand
-        fdivr st(0), st(1)
-        fldcw truncating
-        fistp minutes
-        fldcw saved
-        fild minutes
-        fmul minusSixThousand
-        faddp st(1), st(0)
-        fldcw truncating
-        fistp scratch
-        fldcw saved
-        fild scratch
-        fdivr st(1), st(0)
-        fxch st(1)
-        fldcw truncating
-        fistp seconds
-        fldcw saved
-        fild seconds
-        fmul minusHundred
-        faddp st(1), st(0)
-        fldcw truncating
-        fistp hundredths
-        fldcw saved
-    }
-    const std::int32_t arguments[]{minutes, seconds, hundredths};
+    if (time < 0) lrc_score_host::assignString(&output, "-");
+    const double ticks = std::abs(double(time)) * 100;
+    const int total = ticks <= INT_MAX ? int(ticks) : 0;
+    const std::int32_t arguments[]{total / 6000, total / 100 % 60, total % 100};
     lrc_score_host::formatString(&output, 32, "%02d:%02d:%02d", arguments);
 }
 void RegisterReplayLua(lua_State* state) {

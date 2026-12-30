@@ -24,7 +24,7 @@ struct NativeAIPathPlanner { //00453998,allocation0xfd4
     NativeAIPathProbe reverse[100]; //+7d8
     NativeScoreVector velocity; // +fa8
     float halfWidth;
-    std::uint32_t ownerWord;
+    float ownerOffset;
     NativeGameCarPlayer* owner;
     float range, parameter;
     std::int32_t roadId;
@@ -54,14 +54,16 @@ struct NativeAITrafficBox {
 struct NativeAIJumpMarkupRecord;
 struct NativeAITargets {
     NativeScorePlayer* fallback;
-    std::uint32_t other[3];
+    std::uint8_t seekHuman, padding[3];
+    float shockCooldown, attackCooldown;
     NativeScorePlayer* blocking;
     NativeScorePlayer* attack;
     float raceTimer;
     const NativeAIJumpMarkupRecord* jump;
     float jumpElapsed, jumpDelay, airborneTime;
-    std::uint32_t reserved[3];
+    NativeScoreVector roadDirection;
 };
+static_assert(offsetof(NativeAITargets, roadDirection) == 0x2c);
 static_assert(sizeof(NativeAITargets) == 0x38);
 static_assert(offsetof(NativeAITargets, jump) == 0x1c);
 
@@ -136,7 +138,7 @@ void __fastcall AdvanceAIPlayer(NativeAIPlayer*, void*, float); //00451688,RET4
 void __fastcall ApplyAIPlayerControls(NativeAIPlayer*, void*, float); //004517e4,RET4
 void __fastcall UpdateAIPlayerSteering(NativeAIPlayer*, void*, const NativeScoreTransform*, float); //004518e4,RET8
 NativeScoreVector* __fastcall WriteAIPlayerTarget(NativeAIPlayer*, void*, NativeScoreVector*,
-    float distance, std::uint8_t reverse); //004519f8,RET0c
+    float lateral, std::uint8_t reverse); //004519f8,RET0c
 void SelectAIPlayerOptionalRoad(NativeAIPlayer*); //004521ac,plainRET,no stack arguments
 NativeAISharedState* AcquireAISharedState(); //00453904
 void ReleaseAISharedState(); //00453954

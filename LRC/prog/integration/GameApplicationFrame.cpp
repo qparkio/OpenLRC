@@ -1,4 +1,5 @@
 #include "GameApplicationFrame.h"
+#include "include/NumericConversion.h"
 #include "GameState.h"
 #include "GameRenderCache.h"
 #include "GameSplashPainter.h"
@@ -23,24 +24,8 @@ std::int32_t tickDifference(std::uint32_t current,std::uint32_t previous) {
     const auto magnitude=(difference^sign)-sign;
     std::int32_t value;std::memcpy(&value,&magnitude,4);return value;
 }
-std::int32_t scaledTenMilliseconds(std::int32_t elapsed,const float& scale) {
-    std::int32_t result;std::uint16_t originalControl,truncatingControl;
-    const float ten=10.0f;
-    __asm {
-        mov eax,scale
-        fld ten
-        fmul dword ptr [eax]
-        fild elapsed
-        faddp st(1),st(0)
-        fnstcw originalControl
-        mov ax,originalControl
-        or ax,0c00h
-        mov truncatingControl,ax
-        fldcw truncatingControl
-        fistp result
-        fldcw originalControl
-    }
-    return result;
+std::int32_t scaledTenMilliseconds(std::int32_t elapsed, float scale) {
+    return TruncateToInt(double(elapsed) + 10.0 * scale);
 }
 struct PainterLifecycle {
     std::uintptr_t prefix[4];
@@ -61,10 +46,9 @@ GameApplicationFrameServices::~GameApplicationFrameServices() {Deactivate();}
 void GameApplicationFrameServices::Activate() {
     if(activeFrame&&activeFrame!=this) throw std::logic_error("The process frame runtime is already active");
     activeFrame=this;
-    BindGameFrameCapture(*this);
 }
 void GameApplicationFrameServices::Deactivate() noexcept {
-    if(activeFrame==this) {UnbindGameFrameCapture(*this);activeFrame=nullptr;}
+    if (activeFrame == this) activeFrame = nullptr;
 }
 GameApplicationFrameServices& GameApplicationFrameServices::Required() {
     if(!activeFrame) throw std::logic_error("The process frame runtime is required");

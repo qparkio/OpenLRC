@@ -1,105 +1,103 @@
 #include "GameVehicleEngineSounds.h"
-#include "GameVehicleNativeException.h"
+#include "GameTrackStorage.h"
 #include "integration/GameFoundationBridge.h"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#include <cstdarg>
-#include <cstring>
+#include <memory>
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
 namespace {
 using namespace lrc::game;
-#include "GameVehicleEngineSoundConstants.inc"
 GameVehicleEngineSounds* activeEngineSounds;
-extern const NativeVehicleEngineSoundMethods engineSoundMethods;
-decltype(GameVehicleEngineSoundImports::isPlaying) engineSoundIsPlaying;
-decltype(GameVehicleEngineSoundImports::getParameter) engineSoundGetParameter;
-decltype(GameVehicleEngineSoundImports::start) engineSoundStart;
-decltype(GameVehicleEngineSoundImports::getRange) engineSoundGetRange;
-decltype(GameVehicleEngineSoundImports::setValue) engineSoundSetValue;
-decltype(GameVehicleEngineSoundImports::set3DAttributes) engineSoundSet3DAttributes;
-decltype(GameVehicleEngineSoundImports::stop) engineSoundStop;
+constexpr const char* soundSource = "../..\\LRC/prog/car\\EngineSnd.cpp";
+
+void verifySound(int result, int line, const char* expression) {
+    if (!result) return;
+    auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+    diagnostics.SetContext(soundSource, line);
+    diagnostics.FatalWithShutdown("verify failed in %s:%i,%s() :\n\"%s\"\n", soundSource, line,
+        line == 40 ? "CarEngineSnd::init" : "CarEngineSnd::play", expression);
+}
 
 template<class Function> Function engineSoundSymbol(void* module, const char* name) {
     auto* address = GetProcAddress(static_cast<HMODULE>(module), name);
     if (!address) throw std::runtime_error(std::string("Missing shipped FMOD event export: ") + name);
     return reinterpret_cast<Function>(address);
 }
-NativeScoreAllocator* __fastcall engineSoundScoreAllocator() {
-    return lrc_score_host::requiredScoreAllocator(); //007a7e44
-}
-NativeScoreAllocator* __fastcall engineSoundStringAllocator() {
-    return lrc_score_host::requiredStringAllocator(); //007a7e50
-}
-void __fastcall engineSoundReleaseMemory(void* memory) { lrc_score_host::releaseAnyMemory(memory); }
-void* __cdecl engineSoundCopyBytes(void* destination, const void* source, std::uint32_t count) {
-    return std::memmove(destination, source, count);
-}
-void __fastcall engineSoundDiagnosticContext(const char* path, std::int32_t line) {
-    GameFoundationBridge::Required().Diagnostics().SetContext(path, line);
-}
-void __cdecl engineSoundDiagnosticFatal(const char* format, ...) {
-    va_list arguments;
-    va_start(arguments, format);
-    GameFoundationBridge::Required().Diagnostics().VFatal(1, format,
-        reinterpret_cast<const unsigned char*>(arguments));
-    va_end(arguments);
-}
-const char* __fastcall engineSoundError(std::int32_t error) noexcept {
-    return static_cast<std::uint32_t>(error) <= 0x43u
-        ? engineSoundErrorStrings[error] : engineSoundUnknownError; //0045daec
-}
-void __fastcall engineSoundUnwindRawTable(const NativeScoreString* table) {
-    if (table->characters) table->allocator->methods->release(table->allocator, table->characters);
-    //00402470/0044301c release+08 via captured+0c without clearing the four words.
-}
-void __fastcall engineSoundUnwindOwnedPointer(void** owner) {
-    if (*owner) lrc_score_host::releaseAnyMemory(*owner);
-    *owner = nullptr; //0044f1f4 clears after the release callback returns.
-}
-void __cdecl engineSoundUnwindDelete(void* memory) {
-    lrc_score_host::releaseAnyMemory(memory); //00401000 forwards its stack argument in ECX.
-}
-#include "GameVehicleEngineSoundUnwindActions.inc"
 }
 
-#include "GameVehicleEngineSoundUnwindInfo.inc"
+void* NativeVehicleEngineSound::operator new(std::size_t bytes) {
+    auto* heap = lrc_score_host::temporaryAllocator;
+    if (heap) {
+        if (auto* p = heap->methods->allocate(heap, bytes)) return p;
+    }
+    throw std::bad_alloc();
+}
+void NativeVehicleEngineSound::operator delete(void* value) noexcept {
+    lrc_score_host::releaseAnyMemory(value);
+}
+NativeVehicleEngineSound::NativeVehicleEngineSound()
+    : sampleCount(history), windowLength(history), sampleCursor(0), sampleSum(0),
+      group(nullptr), event(nullptr), rpmParameter(nullptr) {
+    track_storage::Initialize(name, true);
+    auto* heap = lrc_score_host::requiredScoreAllocator();
+    samples = static_cast<float*>(heap->methods->allocate(heap, history * sizeof(float)));
+    if (!samples) throw std::bad_alloc();
+    std::fill_n(samples, history, 0.f);
+}
+NativeVehicleEngineSound::~NativeVehicleEngineSound() {
+    lrc_score_host::releaseAnyMemory(samples);
+    track_storage::Release(name);
+}
+bool NativeVehicleEngineSound::bindEvent() {
+    event = nullptr;
+    rpmParameter = nullptr;
+    if (!group || group->methods->getEvent(group, track_storage::Text(name), &event) || !event) {
+        event = nullptr;
+        return false;
+    }
+    const auto& api = GameVehicleEngineSounds::Required().imports;
+    verifySound(api.getParameter(event, "RPM", &rpmParameter), 40,
+                "event->getParameter(\"RPM\", &rpmParam) == FMOD_OK");
+    return rpmParameter != nullptr;
+}
+void NativeVehicleEngineSound::play(float angularSpeed, const NativeScoreVector* position,
+                                    const NativeScoreVector* velocity, std::uint32_t) {
+    if (!event) return;
+    sampleSum = float(double(sampleSum) - samples[sampleCursor] + angularSpeed);
+    samples[sampleCursor] = angularSpeed;
+    if (++sampleCursor == windowLength) sampleCursor = 0;
+    const float average = sampleSum / windowLength;
 
-namespace {
-__declspec(naked) void __fastcall engineSoundDestroy(NativeVehicleEngineSound*, void*, std::uint32_t) {
-    __asm {
-#include "GameVehicleEngineSound0045d094.inc"
+    const auto& api = GameVehicleEngineSounds::Required().imports;
+    bool playing = false;
+    if (api.isPlaying(event, &playing)) {
+        // FMOD can discard a voice. Refresh both borrowed handles together.
+        if (!bindEvent()) return;
+        playing = false;
     }
-}
-__declspec(naked) void __fastcall engineSoundPlay(NativeVehicleEngineSound*, void*, float,
-    const NativeScoreVector*, const NativeScoreVector*, std::uint32_t) {
-    __asm {
-#include "GameVehicleEngineSound0045d138.inc"
+    if (!playing) {
+        if (const int error = api.start(event)) {
+            auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+            diagnostics.SetContext(soundSource, 27);
+            diagnostics.FatalWithShutdown("FMOD error:\n%s", GameAudioErrorString(error));
+        }
     }
+    const float rpm = float(double(average) * 60 / 6.28318548f);
+    float minimum = 0, maximum = 0;
+    verifySound(api.getRange(rpmParameter, &minimum, &maximum), 101,
+                "rpmParam->getRange(&minRpm, &maxRpm) == FMOD_OK");
+    const float limited = !(rpm >= minimum) ? minimum : (rpm > maximum ? maximum : rpm);
+    verifySound(api.setValue(rpmParameter, limited), 106, "rpmParam->setValue(engRpm) == FMOD_OK");
+    verifySound(api.set3DAttributes(event, position, velocity), 107,
+                "event->set3DAttributes((FMOD_VECTOR*)&pos, (FMOD_VECTOR*)&vel) == FMOD_OK");
 }
-__declspec(naked) void __fastcall engineSoundRelease(NativeVehicleEngineSound*, void*) {
-    __asm {
-#include "GameVehicleEngineSound0045d394.inc"
-    }
-}
-const NativeVehicleEngineSoundMethods engineSoundMethods{
-    reinterpret_cast<decltype(NativeVehicleEngineSoundMethods::play)>(&engineSoundPlay),
-    reinterpret_cast<decltype(NativeVehicleEngineSoundMethods::release)>(&engineSoundRelease),
-};
-__declspec(naked) NativeVehicleEngineSound* __fastcall engineSoundCreate(
-    const char*, std::uint8_t, const char*) {
-    __asm {
-#include "GameVehicleEngineSound0045d3b0.inc"
-    }
-}
-__declspec(naked) NativeVehicleEngineSound* __fastcall engineSoundCreateExhaust(
-    const char*, std::uint8_t) {
-    __asm {
-#include "GameVehicleEngineSound0045d740.inc"
-    }
-}
+void NativeVehicleEngineSound::release() {
+    if (event) GameVehicleEngineSounds::Required().imports.stop(event);
+    delete this;
 }
 
 namespace lrc::game {
@@ -126,16 +124,6 @@ GameVehicleEngineSounds::~GameVehicleEngineSounds() { Deactivate(); }
 void GameVehicleEngineSounds::Activate() {
     if (activeEngineSounds && activeEngineSounds != this)
         throw std::logic_error("The native vehicle engine sound owner is already active");
-    engineSoundGlobal00930b60 = &state.events;
-    engineSoundGlobal009b6a34 = &lrc_score_host::stringAllocator;
-    engineSoundGlobal009b6a38 = &lrc_score_host::temporaryAllocator;
-    engineSoundIsPlaying = imports.isPlaying;
-    engineSoundGetParameter = imports.getParameter;
-    engineSoundStart = imports.start;
-    engineSoundGetRange = imports.getRange;
-    engineSoundSetValue = imports.setValue;
-    engineSoundSet3DAttributes = imports.set3DAttributes;
-    engineSoundStop = imports.stop;
     activeEngineSounds = this;
 }
 void GameVehicleEngineSounds::Deactivate() noexcept {
@@ -145,26 +133,12 @@ GameVehicleEngineSounds& GameVehicleEngineSounds::Required() {
     if (!activeEngineSounds) throw std::logic_error("The native vehicle engine sound owner is not bound");
     return *activeEngineSounds;
 }
-NativeVehicleEngineSound* __fastcall CreatePhysicalEngineSound(
-    const char* name, std::uint8_t enabled, const char* file) {
-    GameVehicleEngineSounds::Required();
-    return engineSoundCreate(name, enabled, file);
-}
-NativeVehicleEngineSound* __fastcall CreatePhysicalExhaustSound(
-    const char* name, std::uint8_t enabled) {
-    GameVehicleEngineSounds::Required();
-    return engineSoundCreateExhaust(name, enabled);
-}
-__declspec(naked) void __fastcall PlayPhysicalEngineSound(NativeVehicleEngineSound*, void*, float,
-    const NativeScoreVector*, const NativeScoreVector*, std::uint32_t) {
-    __asm { JMP engineSoundPlay }
-}
-__declspec(naked) void __fastcall ReleasePhysicalEngineSound(NativeVehicleEngineSound*, void*) {
-    __asm { JMP engineSoundRelease }
-}
-void DestroyPhysicalEngineSound(NativeVehicleEngineSound* self, std::uint32_t flags) {
-    GameVehicleEngineSounds::Required();
-    engineSoundDestroy(self, nullptr, flags);
+NativeVehicleEngineSound* GameVehicleEngineSounds::create(const char* group, const char* name) const {
+    if (!state.events) return nullptr;
+    auto sound = std::make_unique<NativeVehicleEngineSound>();
+    lrc_score_host::assignString(&sound->name, name ? name : "");
+    if (state.events->methods->getGroup(state.events, group, 0, &sound->group)) return nullptr;
+    if (!sound->bindEvent()) return nullptr;
+    return sound.release();
 }
 }
-#include "GameVehicleEngineSounds.lifted_thunks.inc"

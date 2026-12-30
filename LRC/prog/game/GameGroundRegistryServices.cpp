@@ -8,48 +8,93 @@ namespace {
 using lrc::game::NativeLoadedGroundMesh;
 using lrc::game::NativeLoadedGroundMeshMethods;
 
-// Original009b7520 is synchronous relocation scratch, not another mesh owner.
-// Each native relocation call writes it before the recursive leaf fixups.
-static void* groundRelocationBase = nullptr;
-static void* __cdecl groundMemset(void* destination, int value, std::uint32_t bytes) {
-    return std::memset(destination, value, bytes); //007be020, actual CRT boundary
-}
-__declspec(naked) static void __fastcall groundRelocateLeafRanges(
-    NativeGroundHierarchyNode*, void*, NativeGroundTree*) {
-    __asm {
-#include "GameGroundRegistryNative007e0d60.inc"
-    }
-}
-static void __fastcall groundRelocateHierarchy(
-    NativeGroundHierarchyNode*, void*, NativeGroundTree*);
-__declspec(naked) static void __fastcall groundRelocateRightHierarchy(
-    NativeGroundHierarchyNode*, void*, NativeGroundTree*) {
-    __asm {
-#include "GameGroundRegistryNative007e0d70.inc"
-    }
-}
-__declspec(naked) static void __fastcall groundRelocateHierarchy(
-    NativeGroundHierarchyNode*, void*, NativeGroundTree*) {
-    __asm {
-#include "GameGroundRegistryNative007e0d90.inc"
-    }
-}
-__declspec(naked) static void __fastcall groundRelocateOctree(
-    NativeGroundTreeBranch*, void*, std::int32_t, NativeGroundTree*) {
-    __asm {
-#include "GameGroundRegistryNative007e0dc4.inc"
-    }
-}
-__declspec(naked) static void __fastcall groundRelocateDump(
-    NativeVehicleGroundMesh*, void*, void*) {
-    __asm {
-#include "GameGroundRegistryNative007e07d4.inc"
-    }
-}
+// Mesh arrays and leaf ranges use dump-relative offsets. Branches and
+// hierarchy links use the address of the embedded tree as their origin.
+class GroundDump {
+public:
+    GroundDump(void* dump, std::uint32_t bytes)
+        : base_(static_cast<std::uint8_t*>(dump)), size_(bytes) {}
 
-NativeScoreAllocator* visitedAllocator(const NativeVehicleGroundMesh& self) noexcept {
-    return reinterpret_cast<NativeScoreAllocator*>(self.unknown20);
-}
+    void load(NativeVehicleGroundMesh& mesh) {
+        constexpr auto bytes = sizeof(mesh) - offsetof(NativeVehicleGroundMesh, minimum);
+        static_assert(bytes == 0x70);
+        std::memcpy(&mesh.minimum, base_, bytes);
+        if (mesh.vertexCount < 0 || mesh.triangleCount < 0) invalid();
+        mesh.vertices = resolve(mesh.vertices, mesh.vertexCount);
+        mesh.triangles = resolve(mesh.triangles, mesh.triangleCount);
+        mesh.triangleBounds = resolve(mesh.triangleBounds, mesh.triangleCount);
+        mesh.packedTriangles = resolve(mesh.packedTriangles, mesh.packedTriangleCount);
+        mesh.tree = resolve(mesh.tree);
+        treeOffset_ = reinterpret_cast<std::uint8_t*>(mesh.tree) - base_;
+        auto& tree = *mesh.tree;
+        if (tree.count < 0 || (tree.count && tree.span < 2)) invalid();
+        tree.roots = resolve(tree.roots, tree.count, treeOffset_);
+        for (int i = 0; i < tree.count; ++i) relocate(tree.roots[i].branch, tree.span);
+        std::memcpy(base_, &mesh.minimum, bytes);
+        resetVisited(mesh);
+    }
+
+private:
+    std::uint8_t* base_;
+    std::uint32_t size_;
+    std::uint32_t treeOffset_ = 0;
+
+    [[noreturn]] static void invalid() {
+        throw lrc::foundation::StreamError("invalid ground RTdump layout");
+    }
+
+    template<class T>
+    T* resolve(T* offset, std::uint32_t count = 1, std::uint32_t origin = 0) const {
+        const auto start = reinterpret_cast<std::uintptr_t>(offset);
+        if (start > size_ - origin || count > (size_ - origin - start) / sizeof(T)) invalid();
+        return reinterpret_cast<T*>(base_ + origin + start);
+    }
+
+    void relocate(NativeGroundTreeBranch& branch, int span) const {
+        for (auto& child : branch.children) {
+            if (!child) continue;
+            if ((span >> 1) == 1) {
+                auto* node = resolve(static_cast<NativeGroundHierarchyNode*>(child), 1, treeOffset_);
+                child = node;
+                relocate(*node);
+            } else {
+                auto* next = resolve(static_cast<NativeGroundTreeBranch*>(child), 1, treeOffset_);
+                child = next;
+                relocate(*next, span >> 1);
+            }
+        }
+    }
+
+    void relocate(NativeGroundHierarchyNode& node) const {
+        if (!node.left) {
+            node.triangleBegin = resolve(node.triangleBegin, 0);
+            node.triangleEnd = resolve(node.triangleEnd, 0);
+            if (node.triangleBegin > node.triangleEnd) invalid();
+            return;
+        }
+        node.left = resolve(node.left, 1, treeOffset_);
+        relocate(*node.left);
+        if (node.right) {
+            node.right = resolve(node.right, 1, treeOffset_);
+            relocate(*node.right);
+        }
+    }
+
+    static void resetVisited(NativeVehicleGroundMesh& mesh) {
+        const auto words = (std::uint32_t(mesh.triangleCount) + 31) / 32;
+        if (words > mesh.visitedCapacity) {
+            auto* memory = mesh.visitedAllocator;
+            auto* data = memory->methods->reallocate(memory, mesh.visitedTriangles, words * 4);
+            if (!data) throw std::bad_alloc();
+            mesh.visitedTriangles = static_cast<std::uint32_t*>(data);
+            mesh.visitedCapacity = memory->methods->blockSize(memory, data) / 4;
+        }
+        // Growing or shrinking the bit count always ends in a complete clear.
+        mesh.visitedCount = mesh.triangleCount;
+        if (words) std::memset(mesh.visitedTriangles, 0, words * 4);
+    }
+};
+
 void __fastcall groundDestroyLoaded(NativeLoadedGroundMesh* self, void*, std::uint32_t flags);
 const NativeLoadedGroundMeshMethods loadedMethods{
     reinterpret_cast<decltype(NativeLoadedGroundMeshMethods::destroy)>(&groundDestroyLoaded)};
@@ -61,7 +106,7 @@ void __fastcall groundDestroyLoaded(NativeLoadedGroundMesh* self, void*, std::ui
     self->dump = nullptr;
     auto& mesh = self->mesh;
     if (mesh.visitedTriangles) {
-        auto* allocator = visitedAllocator(mesh);
+        auto* allocator = mesh.visitedAllocator;
         allocator->methods->release(allocator, mesh.visitedTriangles);
     }
     if (flags & 1u) lrc::game::GameFoundationBridge::Required().ReleaseAnyMemory(self);
@@ -69,12 +114,12 @@ void __fastcall groundDestroyLoaded(NativeLoadedGroundMesh* self, void*, std::ui
 
 void constructLoaded(NativeLoadedGroundMesh& self, NativeScoreAllocator* allocator) {
     auto& mesh = self.mesh; //007dadb8 and007e0ccc: initialize observed fields only
-    mesh.unknown00[0] = reinterpret_cast<std::uint32_t>(&loadedMethods);
+    mesh.methods = reinterpret_cast<std::uint32_t>(&loadedMethods);
     mesh.includedTriangleFlags = 3;
     mesh.excludedTriangleFlags = 8;
-    mesh.unknown14[0] = mesh.unknown14[1] = 0;
+    mesh.visitedCapacity = mesh.visitedCount = 0;
     mesh.visitedTriangles = nullptr;
-    mesh.unknown20 = reinterpret_cast<std::uint32_t>(allocator);
+    mesh.visitedAllocator = allocator;
     mesh.visitedMinimum = 0;
     mesh.visitedMaximum = -1;
     const auto maximum = std::numeric_limits<float>::max();
@@ -86,11 +131,12 @@ void constructLoaded(NativeLoadedGroundMesh& self, NativeScoreAllocator* allocat
     for (auto& cell : mesh.cellMinimum) cell = std::numeric_limits<std::int32_t>::max();
     for (auto& cell : mesh.cellMaximum) cell = std::numeric_limits<std::int32_t>::min();
     mesh.vertices = nullptr;
-    mesh.unknown80 = 0;
+    mesh.vertexCount = 0;
     mesh.triangles = nullptr;
     mesh.triangleCount = 0;
     mesh.triangleBounds = nullptr;
-    mesh.unknown90[0] = mesh.unknown90[1] = 0;
+    mesh.packedTriangles = nullptr;
+    mesh.packedTriangleCount = 0;
     mesh.tree = nullptr;
     self.dump = nullptr;
 }
@@ -109,14 +155,14 @@ bool readPayload(NativeLoadedGroundMesh& self, lrc::foundation::FileInput& input
     input.Read(&bytes, 4);
     // Valid native RTdump header is0x70 bytes; read's signed count cannot
     // represent a larger-than-INT_MAX payload. Reject malformed bytes before
-    // the exact native pointer relocator receives them.
+    // resolving any offsets inside the payload.
     if (bytes < 0x70u || bytes > static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max()))
         throw lrc::foundation::StreamError("invalid native RTdump byte count");
     auto* allocator = foundation.TemporaryAllocator(); //actual009b6a38
     self.dump = allocator->methods->allocate(allocator, bytes);
     if (!self.dump) throw std::bad_alloc();
     input.Read(self.dump, static_cast<std::int32_t>(bytes));
-    groundRelocateDump(&self.mesh, nullptr, self.dump); //exact007e07d4
+    GroundDump(self.dump, bytes).load(self.mesh);
     return true;
 }
 
@@ -151,7 +197,7 @@ void GameGroundRegistryServices::Initialize() { //006d4e90
 void GameGroundRegistryServices::ReleaseMesh(NativeVehicleGroundMeshEntry& entry, GameFoundationBridge& foundation) { //00753ee0
     if (entry.mesh) {
         auto* loaded = reinterpret_cast<NativeLoadedGroundMesh*>(entry.mesh);
-        const auto* methods = reinterpret_cast<const NativeLoadedGroundMeshMethods*>(loaded->mesh.unknown00[0]);
+        const auto* methods = reinterpret_cast<const NativeLoadedGroundMeshMethods*>(loaded->mesh.methods);
         methods->destroy(loaded, 1);
         entry.mesh = nullptr;
     }
@@ -261,8 +307,8 @@ void GameGroundRegistryServices::ReadEntry(NativeVehicleGroundMeshEntry& entry,
         id = materials_.FindMaterial(names.Name(id));
         if (id == -1) id = 0;
     }
-    auto* packed = reinterpret_cast<std::uint32_t*>(loaded->mesh.unknown90[0]);
-    const auto packedCount = loaded->mesh.unknown90[1];
+    auto* packed = loaded->mesh.packedTriangles;
+    const auto packedCount = loaded->mesh.packedTriangleCount;
     if (packedCount && !packed) throw foundation::StreamError("missing ground triangle references");
     for (auto at = packedCount; at > 0; ) {
         --at;

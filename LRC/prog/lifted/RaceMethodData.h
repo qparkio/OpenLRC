@@ -5,7 +5,6 @@ const char raceCarClassName[] = "car";
 float raceAnimationRate = 22.222223f;
 unsigned char raceAnimationActive = 1;
 unsigned char raceShaderFlag = 1;
-alignas(16) unsigned char raceStripScratch[64]{};
 
 const float raceFactor_0_0f = 0.0f;
 const float raceFactor_3_4028235e38f = 3.4028235e+38f;

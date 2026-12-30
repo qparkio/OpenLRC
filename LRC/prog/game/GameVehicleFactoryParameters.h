@@ -11,12 +11,16 @@ struct NativePhysicalClassRecord {
     float linearSpeedSquaredThreshold; //0047547b
     float angularSpeedSquaredThreshold; //0047549f
     std::int32_t settlingSteps; //004754df
-    std::uint32_t unknown0c; //0048dbbc stores float bits: sqrt(abs(gravity.y)*signedInt(falleps))
+    float fallEpsilon; //+0c, speed threshold between sliding and rebound
     const char* name; //00489d58 strcmp, not a native String header
 };
 using NativePhysicalClasses = ScoreNativeTable<NativePhysicalClassRecord>;
 
+struct NativePhysicalObjectStorage;
 namespace lrc::game {
+void __fastcall LoadPhysicalObjectIni(NativePhysicalObjectStorage*, void*, void* ini); //0048d318
+void ConfigurePhysicalBody(NativePhysicalObjectStorage&, const foundation::DataBlock& document,
+    const foundation::DataBlock& property, const foundation::DataBlock& settings);
 void LoadPhysicalFactoryConfiguration(NativePhysicalFactoryCar*); //0056f994
 void LoadPhysicalFactoryBaseConfiguration(NativePhysicalFactoryCar*,
     const foundation::DataBlock&); //0056ef18, segment resource document

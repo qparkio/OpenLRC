@@ -1,183 +1,132 @@
 #include "GameProcessHardwareInput.h"
 #include "GameState.h"
+#include "GameJoystickDirectInput.h"
 #include "game/GameTrackStorage.h"
-#include "game/GameVehicleNativeException.h"
 #include "core/GuiInputEvents.h"
-#include "core/RecoveredThreadExceptions.h"
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#define DIRECTINPUT_VERSION 0x0800
-#include <dinput.h>
-#include <cstdarg>
-#include <cstring>
 #include <exception>
-#include <limits>
 #include <stdexcept>
 
-extern "C" int __cdecl _purecall();
 namespace lrc::game {
 namespace {
 GameHardwareInputServices* activeHardware;
-NativeJoystickDeviceRegistry** hardwareRegistryCell;
-void** hardwareDirectInputCell;
-std::uint8_t *hardwareEnabledCell,*hardwarePresentCell;
-std::int32_t *hardwareJoystickEventCell,*hardwareButtonUpCell,*hardwareButtonDownCell;
-using lrc_score_host::defaultAllocator;
-using lrc_score_host::manager2Allocator;
-using lrc_score_host::scoreAllocator;
-using lrc_score_host::stringAllocator;
+GameHardwareInputServices& services() { return GameHardwareInputServices::Required(); }
 
-GameHardwareInputServices& services() {return GameHardwareInputServices::Required();}
-void __fastcall hardwareFreeAny(void* value) {services().foundation.Bridge().ReleaseAnyMemory(value);}
-NativeScoreAllocator* __fastcall hardwareRequiredStrings() {return services().foundation.Bridge().RequiredStringAllocator();}
-void __fastcall hardwareDestroyString(const NativeScoreString* value) {track_storage::Release(*value);}
-void __fastcall hardwareDestroyTab(const ScoreNativeTable<std::uint8_t>* value) {
-    if(value->entries)value->allocator->methods->release(value->allocator,value->entries);
+struct HatDirection { int x, y; };
+HatDirection hatDirection(int angle) {
+    if (angle < 0) return {};
+    // POV angles are in hundredths of degrees. Adjacent sectors overlap.
+    int x = 0, y = 0;
+    if (angle > 3000 && angle < 15000) x = 1;
+    if (angle > 21000 && angle < 33000) x = -1;
+    if (angle < 6000 || angle > 30000) y = 1;
+    if (angle > 12000 && angle < 24000) y = -1;
+    return {x, y};
 }
-void __fastcall hardwareDestroyStringTab(const ScoreNativeTable<NativeScoreString>* value) {
-    for(std::int32_t i=0;i<value->count;++i)track_storage::Release(value->entries[i]);
-    if(value->entries)value->allocator->methods->release(value->allocator,value->entries);
-}
-std::int32_t __fastcall hardwareAppendString(NativeScoreString* value,void*,const char* text) {
-    return lrc_score_host::appendString(value,text);
-}
-void* __cdecl hardwareMove(void* to,const void* from,std::uint32_t bytes) {return std::memcpy(to,from,bytes);}
-std::int32_t __cdecl hardwareCompare(const void* a,const void* b,std::uint32_t bytes) {return std::memcmp(a,b,bytes);}
-std::int32_t __cdecl hardwareFormatString(NativeScoreString* text,std::int32_t size,const char* format,...) {
-    va_list args;va_start(args,format);
-    try {
-        lrc_score_host::formatString(text,size,format,reinterpret_cast<const std::int32_t*>(args));
-        va_end(args);return text->count>0?text->count-1:0;
-    } catch(...) {va_end(args);throw;}
-}
-std::int32_t __fastcall hardwareInsertArray(void** values,std::int32_t* capacity,std::int32_t* count,
-    NativeScoreAllocator* allocator,std::int32_t index,std::int32_t amount,std::int32_t stride,
-    const void* source,std::int32_t quantum) {
-    return lrc_score_host::insertArray(values,capacity,count,allocator,index,amount,stride,source,quantum);
-}
-void __fastcall hardwareDiscardError(std::uint32_t code) { //00592524,FormatMessage/LocalFree,not successful HRESULT
-    char* message=nullptr;
-    ::FormatMessageA(0x1300u,nullptr,code,0x400u,reinterpret_cast<char*>(&message),0,nullptr);
-    ::LocalFree(message);
-}
-void* __cdecl hardwareCurrentWindow() {return input::CurrentGuiInputWindow(services().input.Windows());}
-input::GuiInputSourceRecord* __fastcall FindGameGuiWindow(std::uint32_t window) { //same005EAFA8 array
-    return input::FindGuiInputSource(services().input.Windows(),reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)));
-}
-struct NativeHardwareWriter;
-struct NativeHardwareWriterMethods {
-    void (__thiscall* abstractDestroy)(NativeHardwareWriter*);
-    void (__thiscall* write)(NativeHardwareWriter*,const void*,std::int32_t);
-};
-struct NativeHardwareWriter {const NativeHardwareWriterMethods* methods;input::MessageBufferData* buffer;};
-void __fastcall writerDestroy(NativeHardwareWriter*) {::_purecall();}
-void __fastcall writerWrite(NativeHardwareWriter* self,void*,const void* data,std::int32_t bytes) {
-    input::WriteMessageBytes(*self->buffer,data,bytes);
-}
-const NativeHardwareWriterMethods writerMethods={
-    reinterpret_cast<decltype(writerMethods.abstractDestroy)>(&writerDestroy),
-    reinterpret_cast<decltype(writerMethods.write)>(&writerWrite)};
-thread_local NativeHardwareWriter nativeWriter{&writerMethods,nullptr};
-NativeHardwareWriter* __fastcall hardwareBeginEvent(const std::int32_t* id) {
-    nativeWriter.buffer=&input::BeginInputEvent(services().input.Messages(),*id)->data;
-    return &nativeWriter; //actual2-slotIGenSave bridge,not a ByteOutput reinterpret
-}
-void __cdecl hardwareEndEvent() {input::EndInputEvent(services().input.Messages());nativeWriter.buffer=nullptr;}
-
-void hardwareEnableDriver();void hardwareDriverState();void hardwareDeleteStateDriver();void hardwareQueryStateDriver();
-void hardwareNative00544624();
-DWORD WINAPI hardwareWorkerEntry(void*);
-extern "C" {
-void __cdecl lrcHardwareInputHandler00544624();void __cdecl lrcHardwareInputHandler00592614();
-void __cdecl lrcHardwareInputHandler00592818();void __cdecl lrcHardwareInputHandler00592d5c();
-void __cdecl lrcHardwareInputHandler00592f64();void __cdecl lrcHardwareInputHandler00593018();
-void __cdecl lrcHardwareInputHandler005933c4();void __cdecl lrcHardwareInputHandler005937d0();
-void __cdecl lrcHardwareInputHandler00593a48();void __cdecl lrcHardwareInputHandler00544758();
-}
-#include "GameProcessHardwareInputNative.inc"
-
-struct ThreadContextLease {
-    GameProcessFoundation& foundation;std::int32_t id;
-    explicit ThreadContextLease(GameProcessFoundation& f):foundation(f),id(f.ThreadContexts().Register("joysticks_thread")) {}
-    ~ThreadContextLease() {foundation.ThreadContexts().Unregister(id);}
-};
-DWORD WINAPI hardwareWorkerEntry(void* parameter) { //00592B24,original wait/command/device loop
-    auto* self=static_cast<NativeJoystickHardwareRegistry*>(parameter);
-    auto& foundation=services().foundation;
-    ThreadContextLease context(foundation);
-    try {
-        bool running=false;
-        for(;;) {
-            DWORD result;
-            if(running&&self->enabled) {
-                const auto count=self->waitHandles.count;
-                if(count<=0||count>MAXIMUM_WAIT_OBJECTS||!self->waitHandles.entries)
-                    throw std::logic_error("Native joystick worker wait-handle Tab exceeds Win32 limits");
-                result=::WaitForMultipleObjects(static_cast<DWORD>(count),
-                    reinterpret_cast<const HANDLE*>(self->waitHandles.entries),FALSE,500);
-            } else result=::WaitForSingleObject(self->controlEvent,500);
-            if(result==WAIT_OBJECT_0) {
-                const auto command=*reinterpret_cast<volatile std::uint32_t*>(&self->workerCommand);
-                if(command==3) {
-                    ::ResetEvent(self->controlEvent);
-                    ::InterlockedExchange(reinterpret_cast<volatile LONG*>(&self->workerCommand),4);
-                    return 0;
-                }
-                if(command==2||command==1) {
-                    ::ResetEvent(self->controlEvent);
-                    ::InterlockedExchange(reinterpret_cast<volatile LONG*>(&self->workerCommand),4);
-                    running=command==1;
-                }
-            }
-            if(!running||!self->enabled) continue;
-            if(result>=1u&&result<=static_cast<DWORD>(self->waitHandles.count)) {
-                for(std::int32_t i=0;i<self->devices.count;++i)
-                    reinterpret_cast<void(__thiscall*)(NativeJoystickHardwareDevice*)>(&hardwareNative00593db8)(self->devices.entries[i]);
-            } else {
-                for(std::int32_t i=0;i<self->devices.count;++i)
-                    reinterpret_cast<void(__thiscall*)(NativeJoystickHardwareDevice*)>(&hardwareNative00593ce4)(self->devices.entries[i]);
-            }
+template<class Emit>
+void emitChanges(const NativeJoystickState& state, Emit emit) {
+    const auto changed = state.buttons ^ state.previousButtons;
+    if (changed) {
+        for (int i = 0; i < 32; ++i) {
+            const auto mask = 1u << i;
+            if (changed & mask) emit(i, (state.buttons & mask) != 0);
         }
-    } catch(const diagnostics::ThreadException& exception) {
-        diagnostics::ReportThreadException(foundation.ThreadExceptions(),exception.Storage(),1);
-        return 0; //nativecatch continuation unregisters its real ThreadContext
+    }
+    const auto transition = [&](int base, int before, int after) {
+        if (before == after) return;
+        if (before) emit(base + (before < 0 ? 2 : 0), false);
+        if (after) emit(base + (after < 0 ? 2 : 0), true);
+    };
+    for (int i = 0; i < 4; ++i) {
+        if (state.hats[i] == state.previousHats[i]) continue;
+        const auto before = hatDirection(state.previousHats[i]);
+        const auto after = hatDirection(state.hats[i]);
+        transition(33 + 4*i, before.x, after.x);
+        transition(32 + 4*i, before.y, after.y);
     }
 }
-
-struct NativeHardwareReader;
-struct NativeHardwareReaderMethods {
-    void (__thiscall* abstractDestroy)(NativeHardwareReader*);
-    void (__thiscall* read)(NativeHardwareReader*,void*,std::int32_t);
-};
-struct NativeHardwareReader {const NativeHardwareReaderMethods* methods;foundation::ByteInput* input;};
-void __fastcall readerDestroy(NativeHardwareReader*) {::_purecall();}
-void __fastcall readerRead(NativeHardwareReader* self,void*,void* data,std::int32_t bytes) {self->input->Read(data,bytes);}
-const NativeHardwareReaderMethods readerMethods={
-    reinterpret_cast<decltype(readerMethods.abstractDestroy)>(&readerDestroy),
-    reinterpret_cast<decltype(readerMethods.read)>(&readerRead)};
-
-void requireLiveRegistry(const NativeJoystickDriver& driver) {
-    auto* registry=services().state.devices;
-    if(!registry||!registry->methods||!registry->methods->deviceCount||!registry->methods->device)
-        throw std::logic_error("Native joystick button query requires the initialized canonical registry");
-    //The native methods support an out-of-range selected index and return0.
-    //A null registry itself is invalid original input;never reinterpret it.
-    (void)driver;
 }
+void NativeJoystickListener::changed(NativeJoystickDevice* device, int index) {
+    const auto& state = *device->state();
+    emitChanges(state, [&](int code, bool down) {
+        using Event = input::InputEventName;
+        auto& owner = services().input;
+        auto& messages = owner.Messages();
+        auto& types = owner.EventTypes();
+        auto& windows = owner.Windows();
+        auto& data = input::BeginInputEvent(messages, types[Event::Joystick])->data;
+        struct Header {
+            int driver, action, code;
+            input::GuiInputSourceRecord* window;
+        };
+        static_assert(sizeof(Header) == 16);
+        const Header header{index + 3, types[down ? Event::JoystickButtonDown : Event::JoystickButtonUp],
+                            code, input::FindGuiInputSource(windows, input::CurrentGuiInputWindow(windows))};
+        input::WriteMessageBytes(data, &header, sizeof(header));
+        input::WriteMessageBytes(data, &state, sizeof(state));
+        input::EndInputEvent(messages);
+    });
+}
+
+void* NativeJoystickSnapshot::operator new(std::size_t bytes) {
+    return joystick::allocate(lrc_score_host::defaultAllocator, bytes);
+}
+NativeJoystickSnapshot::NativeJoystickSnapshot(NativeJoystickDriver& driver, foundation::ByteInput& stream)
+    : source(&driver) { stream.Read(&saved, sizeof(saved)); }
+void* NativeJoystickDriver::operator new(std::size_t bytes) {
+    return joystick::allocate(lrc_score_host::manager2Allocator, bytes);
+}
+NativeJoystickDriver::NativeJoystickDriver() { track_storage::Initialize(name, true); }
+NativeJoystickDriver::~NativeJoystickDriver() { track_storage::Release(name); }
+NativeJoystickSnapshot* NativeJoystickDriver::readState(foundation::ByteInput& stream) {
+    return new NativeJoystickSnapshot(*this, stream);
+}
+NativeJoystickDevice* NativeJoystickDriver::selected() const {
+    auto* registry = services().state.devices;
+    if (!registry) throw std::logic_error("Joystick query requires the active device registry");
+    return registry->device(deviceIndex);
+}
+std::uint32_t NativeJoystickDriver::buttons() const {
+    auto* device = selected();
+    std::lock_guard<std::mutex> lock(joystick::sampleMutex);
+    return device ? device->state()->buttons : 0;
+}
+std::uint32_t NativeJoystickDriver::button(int code) const {
+    auto* device = selected();
+    if (!device) return 0;
+    if (code < 32) return device->button(code);
+    const auto direction = hatDirection(device->hatPosition((code - 32) / 4));
+    switch (code % 4) {
+    case 1: return direction.x > 0;
+    case 3: return direction.x < 0;
+    // The held-state query (0054493C) tests positive Y for both vertical
+    // codes. Press and release events above still distinguish up and down.
+    default: return direction.y > 0;
+    }
+}
+const char* NativeJoystickDriver::buttonName(int code) {
+    auto* device = selected();
+    if (!device) return "J-UNDEF";
+    const auto* label = code < 32 ? device->buttonName(code) : device->hatName((code - 32) / 4);
+    const std::int32_t args[] = {deviceIndex + 1, reinterpret_cast<std::int32_t>(label ? label : "undef")};
+    lrc_score_host::formatString(&name, 256, "J%d %s", args);
+    if (code >= 32) {
+        static constexpr const char* suffixes[] = {" UP", " RIGHT", " DOWN", " LEFT"};
+        lrc_score_host::appendString(&name, suffixes[code % 4]);
+    }
+    return track_storage::Text(name);
+}
+
+namespace {
 struct SnapshotAdapter final:input::ButtonState {
     NativeJoystickSnapshot* snapshot;
     std::size_t& live;
     SnapshotAdapter(NativeJoystickSnapshot* raw,std::size_t& count):snapshot(raw),live(count) {++live;}
     ~SnapshotAdapter() override {
-        if(snapshot) snapshot->methods->destroy(snapshot,1);
+        delete snapshot;
         --live;
     }
     std::uint32_t Button(std::int32_t code) override {
-        //0054473C calls sourceDriver virtual+0C (the mode1/3 acceptance
-        //leaf), not the saved button bitset or live-state virtual+0C.
-        //Preserve this exact native contract rather than inventing a query.
-        return snapshot->methods->button(snapshot,code);
+        return snapshot->button(code);
     }
     void Destroy() override {delete this;}
 };
@@ -187,8 +136,7 @@ struct LiveStateAdapter final:input::ButtonState {
     explicit LiveStateAdapter(GameHardwareInputServices& value):owner(value) {}
     std::uint32_t Button(std::int32_t code) override {
         if(!owner.state.driver)throw std::logic_error("Native joystick driver was not constructed");
-        requireLiveRegistry(*owner.state.driver);
-        return owner.state.driver->buttonState.methods->button(&owner.state.driver->buttonState,code);
+        return owner.state.driver->button(code);
     }
     void Destroy() override {throw std::logic_error("A borrowed live joystick state cannot be deleted as an owning snapshot");}
 };
@@ -200,25 +148,16 @@ struct DriverAdapter final:input::InputDeviceDriver {
             throw std::logic_error("Native joystick driver requires its active canonical owner");
         return *owner.state.driver;
     }
-    std::uint8_t Enable(std::int32_t enabled) override {auto& d=Native();return d.methods->enable(&d,enabled);}
-    input::ButtonState* State() override {(void)Native();return &current;}
-    void WriteState(foundation::ByteOutput&) override {
-        //004010C4 is exactly RET4. It intentionally serializes no bytes.
-        auto& d=Native();d.methods->writeState(&d,nullptr);
-    }
+    std::uint8_t Enable(int mode) override { return Native().enable(mode); }
+    input::ButtonState* State() override { (void)Native(); return &current; }
+    void WriteState(foundation::ByteOutput& stream) override { Native().writeState(stream); }
     input::ButtonState* ReadState(foundation::ByteInput* stream) override {
-        auto& d=Native();
-        if(!stream)throw foundation::StreamError("Native joystick snapshot reader requires an actual serialized0x48 state");
-        NativeHardwareReader reader{&readerMethods,stream};
-        auto* raw=d.methods->readState(&d,&reader);
-        if(!raw)throw std::bad_alloc();
-        try {return new SnapshotAdapter(raw,snapshots);}
-        catch(...) {raw->methods->destroy(raw,1);throw;}
+        if (!stream) throw foundation::StreamError("Missing serialized joystick state");
+        std::unique_ptr<NativeJoystickSnapshot> snapshot(Native().readState(*stream));
+        return new SnapshotAdapter(snapshot.release(), snapshots);
     }
-    const char* ButtonName(std::int32_t code) override {
-        auto& d=Native();requireLiveRegistry(d);return d.methods->buttonName(&d,code);
-    }
-    void SelectDevice(std::int32_t index) override {auto& d=Native();d.methods->selectDevice(&d,index);}
+    const char* ButtonName(int code) override { return Native().buttonName(code); }
+    void SelectDevice(int index) override { Native().selectDevice(index); }
 };
 
 void __fastcall moduleDestroy(NativeGameModule* value,void*,std::uint32_t flags) {
@@ -238,16 +177,6 @@ const NativeGameModuleMethods moduleMethods={
     reinterpret_cast<decltype(moduleMethods.shutdown)>(&moduleShutdown)};
 input::InputDeviceDriver* semanticJoystickProvider(void*) {return services().Driver();}
 
-void joinBeforeNativeDestruction(NativeJoystickHardwareRegistry& registry) {
-    if(!registry.workerThread)return;
-    ::InterlockedExchange(reinterpret_cast<volatile LONG*>(&registry.workerCommand),3);
-    if(!::SetEvent(registry.controlEvent))throw std::runtime_error("Native joystick shutdown could not signal its control event");
-    const auto result=::WaitForSingleObject(registry.workerThread,5000);
-    if(result!=WAIT_OBJECT_0)
-        throw std::runtime_error("Native joystick worker did not terminate within the shutdown deadline");
-    //00592614 still owns CloseHandle/device destruction. It observes an
-    //already-exited worker, avoiding the original unbounded50ms polling loop.
-}
 }
 
 struct GameHardwareInputServices::State {DriverAdapter driver;explicit State(GameHardwareInputServices& owner):driver(owner) {}};
@@ -258,18 +187,9 @@ void GameHardwareInputServices::Activate() {
     if(activeHardware&&activeHardware!=this)throw std::logic_error("The process already has a HardwareInput owner");
     if(&GameFoundationBridge::Required()!=&foundation.Bridge())throw std::logic_error("HardwareInput requires the canonical Foundation owner");
     activeHardware=this;
-    hardwareRegistryCell=&state.devices;hardwareDirectInputCell=&input.DirectInput().directInput;
-    hardwareEnabledCell=&state.joystickEnabled;hardwarePresentCell=&state.joystickPresent;
-    auto& types=input.EventTypes();
-    hardwareJoystickEventCell=&types.ids[static_cast<unsigned>(input::InputEventName::Joystick)];
-    hardwareButtonUpCell=&types.ids[static_cast<unsigned>(input::InputEventName::JoystickButtonUp)];
-    hardwareButtonDownCell=&types.ids[static_cast<unsigned>(input::InputEventName::JoystickButtonDown)];
 }
 void GameHardwareInputServices::Deactivate()noexcept {
-    if(activeHardware!=this)return;
-    activeHardware=nullptr;hardwareRegistryCell=nullptr;hardwareDirectInputCell=nullptr;
-    hardwareEnabledCell=hardwarePresentCell=nullptr;
-    hardwareJoystickEventCell=hardwareButtonUpCell=hardwareButtonDownCell=nullptr;
+    if (activeHardware == this) activeHardware = nullptr;
 }
 GameHardwareInputServices& GameHardwareInputServices::Required() {
     if(!activeHardware)throw std::logic_error("Canonical HardwareInput services are not bound");
@@ -279,33 +199,6 @@ input::InputDeviceDriver* GameHardwareInputServices::Driver() {
     return state.driver?&adapters_->driver:nullptr;
 }
 
-NativeJoystickDeviceRegistry* CreateGameJoystickRegistry() { //005925A4
-    auto& owner=services();
-    if(!owner.input.DirectInput().directInput)return nullptr;
-    auto* allocator=owner.foundation.Bridge().RequiredManager2Allocator();
-    auto* value=static_cast<NativeJoystickHardwareRegistry*>(allocator->methods->allocate(allocator,0x38));
-    if(!value)throw std::bad_alloc();
-    bool constructed=false;
-    try {
-        reinterpret_cast<NativeJoystickHardwareRegistry*(__thiscall*)(NativeJoystickHardwareRegistry*)>(&hardwareNative00592818)(value);
-        constructed=true;
-        if(!value->controlEvent)throw std::runtime_error("Native joystick control-event creation failed");
-        const auto initialized=reinterpret_cast<std::uint8_t(__thiscall*)(NativeJoystickHardwareRegistry*)>(&hardwareNative00592d10)(value);
-        if(!initialized) {
-            joinBeforeNativeDestruction(*value);
-            reinterpret_cast<void(__thiscall*)(NativeJoystickHardwareRegistry*,std::uint32_t)>(&hardwareNative00592584)(value,1);
-            return nullptr;
-        }
-        if(!value->workerThread)throw std::runtime_error("Native joystick worker creation failed");
-        return value;
-    } catch(...) {
-        if(constructed) {
-            joinBeforeNativeDestruction(*value);
-            reinterpret_cast<void(__thiscall*)(NativeJoystickHardwareRegistry*,std::uint32_t)>(&hardwareNative00592584)(value,1);
-        } else owner.foundation.Bridge().ReleaseAnyMemory(value);
-        throw;
-    }
-}
 void InitializeGameJoystickModule() { //00545058
     auto& owner=services();
     if(owner.state.devices)throw std::logic_error("Native joystick module is already initialized");
@@ -319,27 +212,17 @@ void InitializeGameJoystickModule() { //00545058
     try {
         if(!owner.state.listener) {
             auto* a=owner.foundation.Bridge().RequiredManager2Allocator();
-            auto* listener=static_cast<NativeJoystickListener*>(a->methods->allocate(a,sizeof(NativeJoystickListener)));
-            if(!listener)throw std::bad_alloc();
-            listener->methods=reinterpret_cast<const NativeJoystickListenerMethods*>(hardwareTable009d8834);
-            owner.state.listener=listener;
+            auto* storage = joystick::allocate(a, sizeof(NativeJoystickListener));
+            owner.state.listener = new (storage) NativeJoystickListener;
         }
-        registry->methods->attachClient(registry,owner.state.listener);
+        registry->attachClient(owner.state.listener);
     } catch(...) {ShutdownGameJoystickModule();throw;}
 }
 void ShutdownGameJoystickModule() { //005450A8
-    auto& owner=services();auto* value=owner.state.devices;
-    if(value) {
-        joinBeforeNativeDestruction(*static_cast<NativeJoystickHardwareRegistry*>(value));
-        //The original +0C shutdown005929DC first posts command2 and waits for
-        //its ACK, then calls scalar destroy00592584. The bounded host join
-        //has already completed command3: posting command2 now would wait on
-        //an exited worker. Use the same real destructor directly; it owns all
-        //device/Tab/event/thread cleanup and the outer allocation.
-        reinterpret_cast<void(__thiscall*)(NativeJoystickHardwareRegistry*,std::uint32_t)>(
-            &hardwareNative00592584)(static_cast<NativeJoystickHardwareRegistry*>(value),1);
-    }
-    owner.state.devices=nullptr;
+    auto& state = services().state;
+    if (state.devices) state.devices->shutdown();
+    state.devices = nullptr;
+    state.joystickEnabled = state.joystickPresent = 0;
 }
 NativeJoystickDriver* GameJoystickNativeDriver() {return services().state.driver;}
 void InitializeProcessGameGlobals() { //005450CC,module5/prio100+driver1C+provider
@@ -352,14 +235,7 @@ void InitializeProcessGameGlobals() { //005450CC,module5/prio100+driver1C+provid
         m->virtualTable=GameNativeModuleTableWord(&moduleMethods);owner.state.module=m;
     }
     RegisterGameNativeModule(owner.state.module);
-    if(!owner.state.driver) {
-        auto* a=owner.foundation.Bridge().RequiredManager2Allocator();
-        auto* d=static_cast<NativeJoystickDriver*>(a->methods->allocate(a,0x1c));
-        if(!d)throw std::bad_alloc();
-        d->methods=reinterpret_cast<const NativeJoystickDriverMethods*>(hardwareTable009d87ec);
-        d->buttonState.methods=reinterpret_cast<const NativeJoystickButtonStateMethods*>(hardwareTable009d8810);
-        d->deviceIndex=0;track_storage::Initialize(d->name,true);owner.state.driver=d;
-    }
+    if (!owner.state.driver) owner.state.driver = new NativeJoystickDriver;
     owner.state.provider=&GameJoystickNativeDriver;
 }
 
@@ -433,8 +309,13 @@ void GameProcessHardwareInput::Shutdown() {
         RemoveGameNativeModule(s.module);
         moduleMethods.destroy(s.module,1);s.module=nullptr;
     } else if(s.devices)ShutdownGameJoystickModule();
-    if(s.driver) {s.driver->methods->destroy(s.driver,1);s.driver=nullptr;}
-    if(s.listener) {s.foundation.Bridge().ReleaseAnyMemory(s.listener);s.listener=nullptr;}
+    delete s.driver;
+    s.driver = nullptr;
+    if (s.listener) {
+        s.listener->~NativeJoystickListener();
+        s.foundation.Bridge().ReleaseAnyMemory(s.listener);
+        s.listener = nullptr;
+    }
     if(s.input.Providers().joystick==&semanticJoystickProvider)s.input.Providers().joystick=s.previousProvider;
     s.provider=nullptr;s.present=s.enabled=0;
     s.services.Deactivate();s.active=false;s.retired=true;
@@ -444,8 +325,8 @@ void GameProcessHardwareInput::PumpAcquisitions(bool active) {
     if(!s.active)throw std::logic_error("HardwareInput acquisition requires its active process owner");
     auto* registry=s.devices;if(!registry)return;
     const bool permitted=active&&s.input.WindowInputAllowed();
-    registry->methods->enable(registry,permitted?1:0);
-    if(permitted)registry->methods->acquire(registry);else registry->methods->unacquire(registry);
+    registry->enable(permitted);
+    if (permitted) registry->acquire(); else registry->unacquire();
 }
 GameHardwareInputServices& GameProcessHardwareInput::Services() noexcept {return storage_->services;}
 GameHardwareInputState GameProcessHardwareInput::State() noexcept {return storage_->services.state;}
@@ -453,7 +334,6 @@ NativeJoystickDeviceRegistry*& GameProcessHardwareInput::RegistryCell()noexcept 
 NativeGameModule* GameProcessHardwareInput::Module()noexcept {return storage_->module;}
 std::int32_t GameProcessHardwareInput::DeviceCount()const {
     const auto* registry=storage_->devices;
-    return registry?registry->methods->deviceCount(const_cast<NativeJoystickDeviceRegistry*>(registry)):0;
+    return registry ? registry->deviceCount() : 0;
 }
 }
-#include "GameProcessHardwareInput.lifted_thunks.inc"

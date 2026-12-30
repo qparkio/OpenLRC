@@ -1,5 +1,4 @@
 #include "GameProcessTunerResources.h"
-#include "../lifted/Lifted_race.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessCarModelVisual.h"
 #include "GameActorEngine.h"
@@ -373,6 +372,67 @@ void selectLastNodeIfNeeded(NativeTunerUpgrade& upgrade) {
         excludeNode(*upgrade.selectedNode,false);
     }
 }
+void __fastcall resetTunerUpgrades(NativeGarageUpgradeResource* resource, void*) {
+    auto& parts = allocation(resource).native.parts;
+    for (int i = 0; i < parts.count; ++i) {
+        auto& part = parts.entries[i];
+        if (!part.upgrades.count) continue;
+        part.field40 = 0;
+        if (part.field38 > 0) clearSelectedNodes(selectedUpgrade(resource, i, part.field38));
+        part.field38 = 0;
+        auto& base = part.upgrades.entries[0];
+        clearSelectedNodes(base);
+        if (part.field04) selectDefaultNode(base, true);
+        if (!base.selectedNode) selectDefaultNode(base, false);
+        selectLastNodeIfNeeded(base);
+        if (base.selectedNode) excludeNode(*base.selectedNode, !part.field05);
+    }
+}
+
+bool usesFlareNodes(const NativeTunerPart& part) {
+    for (int u = 0; u < part.upgrades.count; ++u) {
+        const auto& nodes = part.upgrades.entries[u].nodes;
+        for (int n = 0; n < nodes.count; ++n)
+            if (nodes.entries[n].flareOn) return true;
+    }
+    return false;
+}
+
+void __fastcall collectUnusedTunerNodes(NativeGarageUpgradeResource* resource, void*,
+        ScoreNativeTable<NativeScoreString>* output, std::uint8_t externalOnly) {
+    const auto& parts = allocation(resource).native.parts;
+    for (int i = 0; i < parts.count; ++i) {
+        const auto& part = parts.entries[i];
+        if ((externalOnly && !part.externalShow) || usesFlareNodes(part)) continue;
+
+        // A node used by the selected upgrade must stay visible even when
+        // another upgrade (or an earlier part) has already listed its name.
+        for (int u = 0; u < part.upgrades.count; ++u) {
+            if (u == part.field38) continue;
+            const auto& nodes = part.upgrades.entries[u].nodes;
+            for (int n = 0; n < nodes.count; ++n) {
+                const auto& names = nodes.entries[n].names;
+                for (int k = 0; k < names.count; ++k)
+                    track_storage::AppendCopy(*output, names.entries[k].name);
+            }
+        }
+        if (part.field38 < 0 || part.field38 >= part.upgrades.count) continue;
+        const auto& selected = part.upgrades.entries[part.field38].nodes;
+        for (int n = 0; n < selected.count; ++n) {
+            const auto& names = selected.entries[n].names;
+            for (int k = 0; k < names.count; ++k) {
+                const char* name = track_storage::Text(names.entries[k].name);
+                // Advance after removal as in the original forward scan.
+                for (int j = 0; j < output->count; ++j) {
+                    if (std::strcmp(track_storage::Text(output->entries[j]), name)) continue;
+                    track_storage::Release(output->entries[j]);
+                    output->erase(j);
+                }
+            }
+        }
+    }
+}
+
 void __fastcall bindTunerModel(NativeGarageUpgradeResource* resource,void*,NativeGarageVisualResource* model) {
     auto& parts=allocation(resource).native.parts;
     //The typed model endpoint rejects semantic/freed visuals before any
@@ -634,7 +694,7 @@ TunerMethods makeMethods() {
     table.queries.unknown00[8] = reinterpret_cast<std::uintptr_t>(&selectTunerUpgrade); //005560C8 RET0c
     table.queries.unknown00[9] = reinterpret_cast<std::uintptr_t>(&setTunerNodeDamage); //00556B14 RET8
     table.queries.unknown00[10] = reinterpret_cast<std::uintptr_t>(&applyTunerParameters); //00558034 RET4
-    table.queries.unknown00[11] = reinterpret_cast<std::uintptr_t>(&lrcFn_0055833c); //lifted original body
+    table.queries.unknown00[11] = reinterpret_cast<std::uintptr_t>(&resetTunerUpgrades);
     table.queries.unknown00[12] = reinterpret_cast<std::uintptr_t>(&setTunerPartEvent); //0055668C RET8
     table.queries.unknown00[13] = reinterpret_cast<std::uintptr_t>(&tunerPartHasEvent); //00556FEC RET4
     table.queries.unknown00[14] = reinterpret_cast<std::uintptr_t>(&tunerPartEventEnabled); //005570A0 RET4
@@ -652,7 +712,7 @@ TunerMethods makeMethods() {
     table.queries.upgradePrice = reinterpret_cast<decltype(table.queries.upgradePrice)>(&upgradeCost);
     for (auto& slot : table.queries.unknown68) slot = reinterpret_cast<std::uintptr_t>(&unsupportedTuner);
     table.queries.unknown68[0] = reinterpret_cast<std::uintptr_t>(&collectTunerPartNames);
-    table.queries.unknown68[1] = reinterpret_cast<std::uintptr_t>(&lrcFn_00557598); //lifted original body
+    table.queries.unknown68[1] = reinterpret_cast<std::uintptr_t>(&collectUnusedTunerNodes);
     table.queries.upgradeType = reinterpret_cast<decltype(table.queries.upgradeType)>(&partType);
     table.queries.upgradeLevel = reinterpret_cast<decltype(table.queries.upgradeLevel)>(&upgradeLevel);
     table.queries.writeUpgradeName = reinterpret_cast<decltype(table.queries.writeUpgradeName)>(&writeUpgradeName);

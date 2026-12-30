@@ -36,7 +36,7 @@ public:
     foundation::LifecycleExitRegistration exits;
 };
 void InitializeGameHudState(); //00521a5c
-void DestroyGameHudState(); //00521ad0, frees sorted table without resetting it
+void DestroyGameHudState(); //00521ad0
 void __fastcall SelectGameHudVehicle(NativeScoreVehicle*); //0051fbb8
 NativeScoreVehicle* SelectedGameHudVehicle(); //0051fbd4
 NativeHudSceneTiming* CurrentGameHudTiming(); //006d1274

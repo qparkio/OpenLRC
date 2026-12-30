@@ -18,16 +18,7 @@
 #include "game/LadaGameMode.h"
 #include "include/native_dx9_buffer_dispatch.h"
 #include "recovery/game_resources.h"
-#include "../lifted/Lifted_race.h"
 #include <cstring>
-
-namespace lrc::game::physical_native {
-// The recovered naked entry is defined once in
-// GameVehiclePhysicalRuntimeBodies.inc, inside GameVehiclePhysicalRuntime.cpp.
-// This opaque declaration names that entry; it is never called as a cdecl
-// function with an invented C++ parameter list.
-void __cdecl Native0042c734();
-}
 
 namespace lrc::game {
 
@@ -44,11 +35,7 @@ void __fastcall LoadScenePhysicalPoints0046edd8(const foundation::IniSection& se
     ClearGamePhysicalPoints0046ed40();
     RegisterGameCarPlayerClass(&GameCarPlayerClassServices::Required().state.ai);
 
-    // The remaining BLK reader takes the road registry in ECX and pops the
-    // selected INI section from the stack. It may return without a road file.
-    using ReadRoads = void (__thiscall*)(NativeScoreRoadRegistry*, const foundation::IniSection*);
-    auto& roads = GameProcessRoadGeometry::Required().Registry();
-    reinterpret_cast<ReadRoads>(&lrcFn_00459f0c)(&roads, &section);
+    LoadRaceRoads(GameProcessRoadGeometry::Required().Registry(), section);
     registerRaceFactories();
     BuildAIRoadMarkup();
 }
@@ -74,27 +61,11 @@ void __fastcall ConfigurePhysicalNitroNode00466bf4(foundation::IniReader& reader
     const char* mesh=reader.GetString("mesh",nullptr); //009c6d00 literal; used as a presence gate
     const auto scale=reader.GetPoint2("scale",{100.0f,0.0f});
     const auto zscale=reader.GetPoint2("zscale",{100.0f,0.0f});
-    const float divisor=100.0f; //PE008fa7e0=42c80000
-    auto* destination=state.nitroScaleRanges;
-    //Keep the original live x87 divisor and store order for each pair.
-    __asm {
-        mov eax,destination
-        fld divisor
-        fld dword ptr [scale]
-        fdiv st(0),st(1)
-        fld dword ptr [scale+4]
-        fdivrp st(2),st(0)
-        fstp dword ptr [eax]
-        fstp dword ptr [eax+4]
-        fld divisor
-        fld dword ptr [zscale]
-        fdiv st(0),st(1)
-        fld dword ptr [zscale+4]
-        fdivrp st(2),st(0)
-        fstp dword ptr [eax+8]
-        fstp dword ptr [eax+12]
-    }
-    state.field0092a730=static_cast<float>(ScoreIniReal(reader,"noise_freq",30.0f));
+    state.nitroScaleRanges[0] = scale.x / 100.f;
+    state.nitroScaleRanges[1] = scale.y / 100.f;
+    state.nitroScaleRanges[2] = zscale.x / 100.f;
+    state.nitroScaleRanges[3] = zscale.y / 100.f;
+    state.nitroNoiseFrequency=static_cast<float>(ScoreIniReal(reader,"noise_freq",30.0f));
     if(!mesh)return;
     auto& resources=GameVehiclePhysicalRuntime::Required().factory.Resources();
     //00466cd4 deliberately acquires the literal"nitro", not the mesh value.
@@ -116,13 +87,6 @@ void __fastcall ConfigurePhysicalNitroNode00466bf4(foundation::IniReader& reader
     //The local Ptr retires before the factory resource, as00466d67..85.
     if(temporary.value){ReleaseActorReference(temporary.value);temporary.value=nullptr;}
     resources.Release(lease);
-}
-
-// Original 0042c734 takes the IniReader in ECX and returns with RET0.
-// A tail jump retains its register/stack ABI and every x87 instruction/store.
-__declspec(naked) void __fastcall ConfigureSceneEffects0042c734(foundation::IniReader&) {
-    using physical_native::Native0042c734;
-    __asm { JMP Native0042c734 }
 }
 
 void ReleaseConfiguredSceneEffects0042c8c4() {

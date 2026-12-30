@@ -4,35 +4,12 @@ namespace {
 const dagor_native::dx9::DriverMethods& Driver(GuiFontDrawContext& c){
     return *reinterpret_cast<const dagor_native::dx9::DriverMethods*>(c.driver->methods);
 }
-void DrawingScale(GuiFontState& s,std::int32_t width,std::int32_t height){
-    // This sequence is duplicated in the original 006935C8 and 00696200.
-    // Store scales as float while taking inverses from extended quotients.
-#if defined(_MSC_VER) && defined(_M_IX86)
-    const float baseWidth=640,baseHeight=480;float x,y,ix,iy;
-    __asm {fild width}
-    __asm {fdiv baseWidth}
-    __asm {fst x}
-    __asm {fld1}
-    __asm {fdivr st(1),st(0)}
-    __asm {fxch st(1)}
-    __asm {fstp ix}
-    __asm {fild height}
-    __asm {fdiv baseHeight}
-    __asm {fst y}
-    __asm {fdivp st(1),st(0)}
-    __asm {fstp iy}
-    s.scaleX=x;s.scaleY=y;s.inverseX=ix;s.inverseY=iy;
-#else
-    s.scaleX=float(double(width)/640);s.scaleY=float(double(height)/480);
-    s.inverseX=float(640.0/width);s.inverseY=float(480.0/height);
-#endif
-}
 }
 void PrepareGuiFontDrawing(GuiFontState& s,GuiFontDrawState& draw,GuiFontDrawContext& c){
     if(!c.driver||!s.vertexBuffer)return;
     std::uint32_t width=640,height=480;
     Driver(c).GetRenderTargetSize(c.driver,&width,&height);
-    DrawingScale(s,std::int32_t(width),std::int32_t(height));UpdateFontPixelClip(s);
+    SetGuiFontScale(s,std::int32_t(width),std::int32_t(height));UpdateFontPixelClip(s);
     draw.texture=nullptr;
     Driver(c).BindTexture(c.driver,0,nullptr);
     draw.blendingDisabled=0;

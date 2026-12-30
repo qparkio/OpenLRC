@@ -14,8 +14,6 @@ void __fastcall SetAIPathPlannerVehicleState(NativeAIPathPlanner*, void*, Native
 std::uint32_t __fastcall ChooseAIPathPlannerTarget(NativeAIPathPlanner*, void*, float*, float*); //00454de8
 std::uint32_t __fastcall AIPathCallbackMinimum(NativeAIPathCallback*, void*, float, float*); //00455738
 std::uint32_t __fastcall AIPathCallbackChoose(NativeAIPathCallback*, void*, float*, float*); //00455870
-std::uint32_t __fastcall WriteAIPathIntersection(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float,
-    const float*, const NativeScoreTransform*, const float*); //00454728,RET14
 void __fastcall ApplyAIPathPenalty(NativeAIPathPlanner*, void*, NativeAIPathInterval*, float, std::uint32_t, float, float); //00454c2c,RET14
 std::int32_t __fastcall FindAIPathObstruction(NativeAIPathPlanner*, void*, int, int, int, int, int); //00455fec,RET14
 }

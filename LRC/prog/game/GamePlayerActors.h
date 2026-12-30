@@ -9,7 +9,13 @@
 // These are borrowed native Engine prefixes, not overlays on the semantic
 // AnimGraph/AnimationState/AnimChar2 facades. Their real owners supply the slots.
 struct NativeActorReferenceObject;
-struct NativeActorGraphBuffer { void* allocation; std::uint32_t word04, word08; };
+// Single allocation, three adjacent ranges of node indices.
+struct NativeActorGraphBuffer {
+    int* positions;
+    int* scales;
+    int* rotations;
+};
+static_assert(sizeof(NativeActorGraphBuffer) == 12);
 struct NativeActorAnimationGraph {
     const void* methods; // +00, native DObject/AnimGraph table
     std::int32_t references; // +04
@@ -18,16 +24,18 @@ struct NativeActorAnimationGraph {
     ScoreNativeTable<NativeActorGraphBuffer> contextRecords; // +1c, context+10
     void* contextAllocation; // +2c, context+20
     std::int32_t contextAllocationSize; // +30
-    std::uint32_t preserved34[6]; // context+28..3c, ctor leaves untouched
+    NativeScoreVector linearVelocity; // +34
+    NativeScoreVector angularVelocity; // +40
     void* contextHeap40; // +4c, context+40
     void* contextHeap44; // +50
     void* contextHeap48; // +54
     lrc::foundation::NameMap32 contextNames; // +58, context+4c
     ScoreNativeTable<std::uint8_t> contextIndices; // +74, context+68, actual one-byte flags
     ScoreNativeTable<struct NativeActorPostBlendNode*> postBlendNodes; // +84, context+78
-    void* postBlendAllocation; // +94, context+88
-    std::int32_t postBlendAllocationSize; // +98
-    std::uint32_t contextFlag; // +9c, constructor writes low byte only
+    float* postBlendWeights; // +94, context+88
+    std::int32_t postBlendWeightCount; // +98
+    std::uint8_t contextFlag; // +9c
+    std::uint8_t contextPadding[3];
     struct NativeActorAnimationNode* root; // +a0
     std::int32_t globalTimeParameter; // +a4
     lrc::foundation::NameMap32 parameters; // 005adc40 -> 00698c88

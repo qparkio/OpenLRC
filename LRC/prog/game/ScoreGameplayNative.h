@@ -31,6 +31,7 @@ struct NativeScoreVehicleEventSink;
 struct NativeScoreVehicleEventSinkMethods {
     std::uintptr_t unknown00[7];
     void (__thiscall* emit)(NativeScoreVehicleEventSink*, std::int32_t, std::int32_t); // +1c
+    void (__thiscall* update)(NativeScoreVehicleEventSink*); // +20
 };
 struct NativeScoreVehicleEventSink { const NativeScoreVehicleEventSinkMethods* methods; };
 
@@ -52,10 +53,12 @@ struct NativeScoreVehicleMethods {
     NativeVehicleImpactEffects* (__thiscall* impactEffects)(NativeScoreVehicle*); // +74
     std::uint32_t (__thiscall* command)(NativeScoreVehicle*, std::uint32_t); // +78
     void (__thiscall* activate)(NativeScoreVehicle*); //+7c,00487390
-    std::uintptr_t unknown80[2];
+    std::uint8_t (__thiscall* visible)(NativeScoreVehicle*); // +80
+    void (__thiscall* detach)(NativeScoreVehicle*); // +84
     float (__thiscall* speed)(NativeScoreVehicle*); //+88,00487be0, live ST0
     NativeScoreBoundingBox* (__thiscall* segmentBounds)(NativeScoreVehicle*); //+8c,004720b8
-    std::uintptr_t unknown90[8];
+    std::uint8_t (__thiscall* isPhysicalObject)(NativeScoreVehicle*); //+90, false for cars
+    std::uintptr_t unknown94[7];
     std::int32_t (__thiscall* segmentMaterial)(NativeScoreVehicle*, std::int32_t); //+b0,004a210c
     std::int32_t (__thiscall* wheelIndexByName)(NativeScoreVehicle*, const char*); //+b4,0049dc14
     void (__thiscall* refreshWheelState)(NativeScoreVehicle*); //+b8,0049feb0
@@ -66,7 +69,7 @@ struct NativeScoreWheel {
     float mobility;                   //+c0,005666c4 first-wheel parameter destination
     std::uint8_t unknownc4[8];
     float replayValueCC;              // +cc, 0050b07c
-    float previousSpin; // +d0, cleared with the current wheel rate in traffic mode
+    float driveImpulse; // +d0, cleared with the current wheel rate in traffic mode
     float replayValueD4;              // +d4, 0050b07c
     std::uint8_t unknownd8[0x14];
     float contact;                    // +ec, 004d92c0
@@ -86,7 +89,8 @@ static_assert(offsetof(NativeScoreVehicleControllerMethods, setEnabled) == 0x10)
 
 struct NativeScoreVehicle {
     const NativeScoreVehicleMethods* methods;
-    std::uint8_t unknown04[0x8c];
+    std::uint8_t unknown04[0x5c];
+    NativeScoreTransform currentTransform; // +60, cached vehicle axes and position
     std::uint8_t activeInRace; // +90
     std::uint8_t unknown91[0x8b];
     NativeScoreModifierOwner* collisionOwner; // +11c, 004d59f8
@@ -101,7 +105,7 @@ struct NativeScoreVehicle {
     std::uint8_t unknown158[0x0c];
     std::uint32_t reflectionRenderState; // +164, original values 0/1/2
     NativeScoreVector velocity;       // +168
-    std::uint8_t unknown174[0x0c];
+    NativeScoreVector angularVelocity; // +174
     NativeScoreVector position;       // +180, local branch of 0048297c
     std::uint8_t unknown18c[0x24];
     float boundingRadius; // +1b0, broad phase of the mounted camera sweep
@@ -151,10 +155,21 @@ struct NativeScoreVehicle {
     std::uint8_t cleanLandingAirborne; // +5ae, 004d9342
     std::uint8_t unknown5af;
     NativeScoreVehicleController controller; // +5b0, embedded observed prefix
-    std::uint8_t unknown5b4[0x40];
+    std::uint8_t unknown5b4[0x3b];
+    std::uint8_t jumpFlags; //+5ef
+    std::uint8_t unknown5f0;
+    std::uint8_t turboFlags; //+5f1
+    std::uint8_t neonFlags, unknown5f3;
     std::uint8_t flags5f4;            // +5f4, 004d3670
     std::uint8_t flags5f5;            // +5f5, 004d3670
-    std::uint8_t unknown5f6[0x1a];
+    std::uint8_t unknown5f6;
+    std::uint8_t regenFlags; //+5f7
+    std::uint8_t unknown5f8[4];
+    std::uint8_t deviceRequested, unknown5fd[3];
+    std::uint32_t requestedDevice;
+    std::uint8_t unknown604[4];
+    float rollDirection; // +608
+    std::uint8_t unknown60c[4];
     float energy;                    // +610, 004d08a1
     std::uint8_t unknown614[0x168];
     NativeScoreVehicleEventSink* resetEventSink; // +77c, 004a8f57
@@ -180,7 +195,9 @@ struct NativeScoreVehicle {
     NativeScoreVector driverVelocity; // +980
     NativeDriverControlState* driverControlState; // +98c
     float driverControlValue;        // +990
-    std::uint8_t unknown994[0x40];
+    std::int32_t gestureStage; //+994, transition in, hold, transition out
+    float gestureElapsed, gestureDelay;
+    std::uint8_t unknown9a0[0x34];
     NativeDriverTransformOwner* driverTransformOwner; // +9d4
     NativeGamePlayerActor* driver;    // +9d8, 004a8d40
     std::uint8_t unknown9dc[0x30];
@@ -206,7 +223,7 @@ struct NativeScoreModifierOwner {
     std::uint8_t scorePaused;         // +11, 004d0648
     std::uint8_t unknown12[6];
     std::int32_t knockoutCount;       // +18, 004d5fbc
-    float resetElapsed;              // +1c, 004a8f6c
+    float durability;              // +1c, 004a8f6c
     float raceModeScore;             // +20, 004d07e4 / 004dca2c
     NativeScorePath* path;            // +24, 004d8024
     std::int32_t roadSegment;         // +28
@@ -300,6 +317,12 @@ struct NativeScoreRaceRegistry {
     NativeScoreRaceGroup* getGroup(std::int32_t) const noexcept; // 005002a4
     NativeScoreRace* getCurrentRace() const noexcept; // 00500b94
     std::int32_t currentRaceMode() const noexcept; // 004d1178
+    bool directionBypassed() const noexcept {
+        const auto* group = getGroup(selectedGroupIndex);
+        if (!group || group->directionBypass) return group != nullptr;
+        const auto* race = group->getRace(group->selectedRaceIndex);
+        return race && race->directionBypass;
+    }
 };
 
 namespace lrc::game {
@@ -315,8 +338,8 @@ bool ModifierIsSkidding(const ScoreModifier&, const ScoreParameters&); // 004d1f
 bool ModifierScoreSuppressed(const ScoreModifier&, const NativeScoreRaceRegistry&,
                             const ScoreParameters&, const GamePlayerParameters&); // 004d1f9c
 
-// The result remains live in ST0. Native callers decide where it is stored.
-float __fastcall ModifierSpeed(const ScoreModifier*) noexcept; // 004d1f10
+// Preserve the full velocity magnitude for comparisons before rounding.
+double __fastcall ModifierSpeed(const ScoreModifier*) noexcept; // 004d1f10
 NativeScoreVector* ModifierVehiclePosition(NativeScoreVehicle*, NativeScoreVector*); // 0048297c
 
 bool ModifierComboActive(const ScoreModifier&, std::int32_t channel,
@@ -354,6 +377,7 @@ static_assert(offsetof(NativeScoreVehicle, transientState) == 0x790);
 static_assert(offsetof(NativeScoreVehicle, automaticGearbox) == 0x558);
 static_assert(offsetof(NativeScoreVehicle, spatialMinimum) == 0x28c);
 static_assert(offsetof(NativeScoreVehicle, spatialMaximum) == 0x298);
+static_assert(offsetof(NativeScoreVehicle, gestureStage) == 0x994);
 static_assert(offsetof(NativeScoreVehicle, controller) == 0x5b0);
 static_assert(offsetof(NativeScoreVehicleControllerMethods, setEnabled) == 0x10);
 static_assert(offsetof(NativeScoreVehicleMethods, impactEffects) == 0x74);
@@ -388,13 +412,17 @@ static_assert(offsetof(NativeScoreVehicle, wheelCount) == 0x4b8);
 static_assert(offsetof(NativeScoreVehicle, wheels) == 0x4bc);
 static_assert(offsetof(NativeScoreVehicle, cleanLandingAirborne) == 0x5ae);
 static_assert(offsetof(NativeScoreVehicle, skidValue) == 0x5a8);
+static_assert(offsetof(NativeScoreVehicle, currentTransform) == 0x60);
+static_assert(offsetof(NativeScoreVehicle, angularVelocity) == 0x174);
+static_assert(offsetof(NativeScoreVehicle, requestedDevice) == 0x600);
+static_assert(offsetof(NativeScoreVehicle, rollDirection) == 0x608);
 static_assert(offsetof(NativeScoreVehicle, activeInRace) == 0x90);
 static_assert(offsetof(NativeScoreVehicle, speedLimitWarning) == 0x390);
 static_assert(offsetof(NativeScoreVehicle, airborne) == 0x5ac);
 static_assert(offsetof(NativeScoreVehicle, flags5f4) == 0x5f4);
 static_assert(offsetof(NativeScoreModifierOwner, vehicle) == 0x08);
 static_assert(offsetof(NativeScoreModifierOwner, scorePaused) == 0x11);
-static_assert(offsetof(NativeScoreModifierOwner, resetElapsed) == 0x1c);
+static_assert(offsetof(NativeScoreModifierOwner, durability) == 0x1c);
 static_assert(offsetof(NativeScoreModifierOwner, raceModeScore) == 0x20);
 static_assert(offsetof(NativeScoreModifierOwner, rankingCounter) == 0x68);
 static_assert(offsetof(NativeScoreModifierOwner, damageDisabled) == 0x42);

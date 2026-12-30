@@ -239,8 +239,7 @@ void GameRacePhysicalSceneServices::ClearPhysicalVehicles() { //004720E0
     auto& world=physics_.World();
     auto& vehicles=world.state.vehicles93130c;
     for(std::int32_t i=0;i<vehicles.count;++i) if(auto* vehicle=vehicles.entries[i]) {
-        using Deactivate=void (__thiscall*)(NativeScoreVehicle*);
-        reinterpret_cast<Deactivate>(vehicle->methods->unknown80[1])(vehicle); //native+84
+        vehicle->methods->detach(vehicle);
         vehicle=vehicles.entries[i]; //callback may clear/replace the registry entry
         if(vehicle) vehicle->methods->destroy(vehicle,1); //native+10,RET4
     }

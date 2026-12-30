@@ -10,6 +10,14 @@
 #include <initializer_list>
 
 namespace lrc::game::traffic {
+struct PlayerVehicle {
+    void** methods;
+    NativeScoreVehicle* vehicle;
+    int type;
+    float timers[8];
+    int handles[8];
+    std::uint8_t flags;
+};
 struct Driver {
     void** methods;
     void* actor;
@@ -48,12 +56,11 @@ template<class Callback> void forEachActive(Callback emit) {
         if (car && car->active()) emit(*car, *car->scoreVehicle());
     }
 }
-inline void writeMap(ScoreNativeTable<NativeMinimapTrafficRecord>& out) {
-    out.count = 0;
+inline void writeMap(std::vector<NativeMinimapTrafficRecord>& out) {
+    out.clear();
     forEachActive([&](Car& handle, NativeScoreVehicle& car) {
         if (!handle.onMap) return;
-        const int index = out.appendUninitialized(1);
-        auto& marker = out.entries[index];
+        auto& marker = out.emplace_back();
         marker.color = handle.color;
         car.methods->writeTransform(&car, &marker.transform);
     });

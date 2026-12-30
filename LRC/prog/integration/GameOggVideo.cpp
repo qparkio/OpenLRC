@@ -12,7 +12,6 @@
 namespace lrc::game {
 namespace {
 GameOggVideoServices* oggVideo;
-#include "GameOggVideoKernels.inc"
 using Texture=dagor_native::dx9::Texture2DRecord;
 const dagor_native::dx9::CompleteTexture2DMethods& textureMethods(const Texture& texture) {
     return *reinterpret_cast<const dagor_native::dx9::CompleteTexture2DMethods*>(texture.methods);
@@ -41,16 +40,82 @@ std::size_t readSyncBuffer(NativeOggVideo& video) {
     if (result<0 && checked) codecFailure("sync write",result);
     return bytes;
 }
-bool validYuv(const NativeOggVideo& video,const yuv_buffer& yuv) {
-    //00583960 writes a whole16-pixel block and two rows per iteration.
-    //The decoder exposes padded planes, including legitimate negative strides.
-    const auto width=(video.width+15)&~15;
-    const auto height=(video.height+1)&~1;
-    const auto yStride=yuv.y_stride<0?-static_cast<std::int64_t>(yuv.y_stride):yuv.y_stride;
-    const auto uvStride=yuv.uv_stride<0?-static_cast<std::int64_t>(yuv.uv_stride):yuv.uv_stride;
-    return yuv.y && yuv.u && yuv.v && yuv.y_width>=width && yuv.y_height>=height &&
-        yuv.uv_width>=width/2 && yuv.uv_height>=height/2 && yStride>=width && uvStride>=width/2;
+// The decoder and texture use complete macroblocks at the right and bottom edges.
+int paddedFrameWidth(int width) { return (width+15)&~15; }
+int paddedFrameHeight(int height) { return (height+1)&~1; }
+
+bool validPlane(const unsigned char* data, int stride, int width, int height) {
+    // Theora may return bottom-up data. Keep offsets representable on 32-bit hosts.
+    const std::int64_t step = stride < 0 ? -std::int64_t(stride) : stride;
+    return data && width > 0 && height > 0 && step >= width &&
+        step * (height-1) + width <= (std::numeric_limits<std::ptrdiff_t>::max)();
 }
+
+bool validYuv(const yuv_buffer& yuv, int width, int height) {
+    return yuv.y_width >= width && yuv.y_height >= height &&
+        yuv.uv_width >= width/2 && yuv.uv_height >= height/2 &&
+        validPlane(yuv.y, yuv.y_stride, width, height) &&
+        validPlane(yuv.u, yuv.uv_stride, width/2, height/2) && yuv.v;
+}
+
+unsigned char channel(int value) {
+    return static_cast<unsigned char>(value < 0 ? 0 : value >= 256*64 ? 255 : value >> 6);
+}
+
+void convertYuv420(const yuv_buffer& frame, int width, int height, unsigned char* pixels, int pitch) {
+    // One chroma sample covers four luma samples. Preserve the six fractional
+    // bits of the original converter until saturation to the BGRX8 texture.
+    for (int row = 0; row < height; row += 2) {
+        const auto* y = frame.y + row * frame.y_stride;
+        const auto* u = frame.u + (row/2) * frame.uv_stride;
+        const auto* v = frame.v + (row/2) * frame.uv_stride;
+        auto* output = pixels + row * pitch;
+        for (int x = 0; x < width; x += 2) {
+            const int cb = u[x/2] - 128, cr = v[x/2] - 128;
+            const int blue = 129*cb, green = -25*cb - 52*cr, red = 102*cr;
+            const auto writePixel = [&](int sample, unsigned char* pixel) {
+                const int luma = 74 * (sample - 16);
+                pixel[0] = channel(luma + blue);
+                pixel[1] = channel(luma + green);
+                pixel[2] = channel(luma + red);
+                pixel[3] = 0;
+            };
+            writePixel(y[x], output + 4*x);
+            writePixel(y[x+1], output + 4*x + 4);
+            writePixel(y[x+frame.y_stride], output + pitch + 4*x);
+            writePixel(y[x+frame.y_stride+1], output + pitch + 4*x + 4);
+        }
+    }
+}
+
+bool uploadFrame(NativeOggFrame& frame, const NativeOggVideo& video, const yuv_buffer& yuv, bool checked) {
+    const int width = paddedFrameWidth(video.width);
+    const int height = paddedFrameHeight(video.height);
+    if (!validYuv(yuv, width, height)) {
+        if (checked) throw std::runtime_error("Invalid 4:2:0 planes returned by Theora");
+        return false;
+    }
+    auto* texture = frame.texture;
+    if (!texture || texture->width < width || texture->height < height) {
+        if (checked) textureFailure("frame size");
+        return false;
+    }
+    void* pixels = nullptr;
+    std::int32_t pitch = 0;
+    const auto& methods = textureMethods(*texture);
+    if (!methods.Lock(texture, &pixels, &pitch, 0)) {
+        if (checked) textureFailure("Lock");
+        return false;
+    }
+    auto* output = static_cast<unsigned char*>(pixels);
+    const bool valid = pitch > 0 && validPlane(output, pitch, width*4, height);
+    if (valid) convertYuv420(yuv, width, height, output, pitch);
+    const auto unlocked = methods.Unlock(texture);
+    if (!valid && checked) textureFailure("locked frame size");
+    if (checked && unlocked != 1) textureFailure("Unlock");
+    return valid;
+}
+
 void discardOldFrame(NativeOggVideo& video,std::int32_t now) {
     if (video.frames[video.readFrame].timeMicroseconds < wrappedAdd(now,video.frameInterval/2)
         && video.frameCount>1 && video.frameCount!=0) {
@@ -160,30 +225,12 @@ void __fastcall advanceVideo(NativeGameVideo* prefix,void*,std::int32_t budget) 
                     frame.timeMicroseconds=next;
                     yuv_buffer yuv{};
                     const auto decoded=theora_decode_YUVout(&video.decoder,&yuv);
-                    if (checked) {
-                        if (decoded<0) codecFailure("YUV decode",decoded);
-                        if (!validYuv(video,yuv))
-                            throw std::runtime_error("Original Ogg decoder returned invalid 4:2:0 planes for the MMX converter");
-                        if (!frame.texture) textureFailure("record");
-                    }
-                    void* pixels=nullptr; std::int32_t pitch=0;
-                    if (textureMethods(*frame.texture).Lock(frame.texture,&pixels,&pitch,0)) {
-                        if (checked && (!pixels || pitch<((video.width+15)&~15)*4 ||
-                            frame.texture->width<((video.width+15)&~15) ||
-                            frame.texture->height<((video.height+1)&~1))) {
-                            textureMethods(*frame.texture).Unlock(frame.texture);
-                            throw std::runtime_error("Original Ogg frame Lock returned insufficient storage for the MMX converter");
-                        }
-                        __asm { EMMS }
-                        videoYuvKernel(pixels,pitch,yuv.y,yuv.u,yuv.v,yuv.y_stride,yuv.uv_stride,
-                                       video.width,video.height,0);
-                        __asm { EMMS }
-                        const auto unlocked=textureMethods(*frame.texture).Unlock(frame.texture);
-                        if (checked && unlocked!=1) textureFailure("Unlock");
+                    if (checked && decoded < 0) codecFailure("YUV decode", decoded);
+                    if (decoded >= 0 && uploadFrame(frame, video, yuv, checked)) {
                         ++video.writeFrame;
                         if (video.writeFrame>=4) video.writeFrame=0;
                         if (video.writeFrame!=video.readFrame) ++video.frameCount;
-                    } else if (checked) textureFailure("Lock");
+                    }
                 }
             }
             video.lastFrameTime=next;
@@ -204,17 +251,6 @@ const NativeGameVideoMethods oggMethods={
     reinterpret_cast<decltype(NativeGameVideoMethods::frameSize)>(&sizeVideo),
     reinterpret_cast<decltype(NativeGameVideoMethods::positionMilliseconds)>(&positionVideo)
 };
-void initializeConversionTables(GameOggVideoState& state) { //00583f4c
-    if (state.conversionTablesInitialized) return;
-    for (std::int32_t n=0;n<256;++n) {
-        state.luminance[n]=-0x253f0+n*0x4a7e;
-        state.red[n]=-0x204980+n*0x8126;
-        state.greenV[n]=-0x64180+n*0x1906;
-        state.greenU[n]=-0xd0200+n*0x3408;
-        state.blue[n]=-0x198900+n*0x6624;
-    }
-    state.conversionTablesInitialized=1;
-}
 bool readStreamHeaders(NativeOggVideo& video) {
     ogg_sync_init(&video.sync);
     InitializeNativeTheoraInfo(video.info);
@@ -272,22 +308,22 @@ std::int32_t roundedTextureSize(std::int32_t value) {
 }
 bool createFrameTextures(NativeOggVideo& video,GameOggVideoServices& services) {
     const bool checked=services.failClosedOnLoadError;
-    if (checked && (video.headers!=3 || !video.info.codecSetup || !video.info.fpsDenominator ||
+    if (video.headers!=3 || !video.info.codecSetup || !video.info.fpsDenominator ||
         !video.info.frameWidth || !video.info.frameHeight ||
-        video.info.frameWidth>65520 || video.info.frameHeight>65534)) {
+        video.info.frameWidth>65520 || video.info.frameHeight>65534) {
         LrcLog("[MOVIE] Invalid original Theora header: count=%d, size=%ux%u, fps=%u/%u\n",
             video.headers,video.info.frameWidth,video.info.frameHeight,
             video.info.fpsNumerator,video.info.fpsDenominator);
         return false;
     }
     const auto fps=static_cast<std::uint64_t>(video.info.fpsNumerator)/video.info.fpsDenominator;
-    if (checked && (!fps || fps>1000000)) {
+    if (!fps || fps>1000000) {
         LrcLog("[MOVIE] Invalid original Theora frame rate: %u/%u\n",
             video.info.fpsNumerator,video.info.fpsDenominator);
         return false;
     }
     const auto decoded=InitializeNativeTheoraDecoder(video.decoder,video.info);
-    if (checked && decoded!=0) {
+    if (decoded!=0) {
         LrcLog("[MOVIE] Original Theora decoder initialization failed: %d\n",decoded);
         return false;
     }
@@ -300,8 +336,8 @@ bool createFrameTextures(NativeOggVideo& video,GameOggVideoServices& services) {
     const auto* capabilities=methods.GetDriverCapabilities(driver);
     if (checked && !capabilities) textureFailure("capabilities");
     const bool nonPowerOfTwo=(capabilities->flags2&0x40)!=0; //native capabilities+04
-    const auto paddedWidth=checked?(width+15)&~15:width;
-    const auto paddedHeight=checked?(height+1)&~1:height;
+    const auto paddedWidth=paddedFrameWidth(width);
+    const auto paddedHeight=paddedFrameHeight(height);
     const auto textureWidth=nonPowerOfTwo?paddedWidth:roundedTextureSize(paddedWidth);
     const auto textureHeight=nonPowerOfTwo?paddedHeight:roundedTextureSize(paddedHeight);
     const auto flags=nonPowerOfTwo?0x2030u:0x30u;
@@ -401,7 +437,6 @@ NativeOggVideo* __fastcall CreateGameOggVideo(const char* filename) { //00582d98
     bool loaded=false;
     try {
         CalibrateGameVideoClock();
-        initializeConversionTables(services.state);
         video->file=filename?std::fopen(filename,"rb"):nullptr;
         if (!video->file && services.failClosedOnLoadError)
             LrcLog("[MOVIE] Cannot open original Ogg '%s': %s\n",filename?filename:"<null>",

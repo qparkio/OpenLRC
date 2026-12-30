@@ -30,9 +30,7 @@ struct NativeCitySceneLoadingProgress {
 //interface call must follow the enclosing owner's borrowed-lifetime contract.
 dagor_native::dx9::TextureResourceRecord* __fastcall GetNativeCitySceneLightmap(
     const NativeCityShaderSceneMemberData*,void*,std::int32_t index);
-//Exact0065d02c helper, with934f54 relocated. Requires live canonical progress
-//storage initialized by the owner. null keeps EAX0, incoming EDX and TEST
-//flags; nonnull keeps the supplied pointer. Same native thiscall RET4.
+// Passing null restores the progress callback owned by the active scene loader.
 void __fastcall SetNativeCitySceneProgress(NativeCityShaderSceneMemberData*,
     void*,NativeGameMaterialElementProgress*);
 

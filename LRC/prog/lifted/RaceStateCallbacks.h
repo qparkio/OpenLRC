@@ -18,7 +18,7 @@ using lrc::game::CompareAIPlayerRoadPositions;
 void __fastcall advanceRaceAIPlayer(NativeAIPlayer* player, void*, float dt) {
     using namespace lrc::game;
     AdvanceAIPlayerFrame(player, dt, raceAnimationActive, reinterpret_cast<BaseCarAdvance>(aiBaseAdvance),
-        reinterpret_cast<PlannerAdvance>(raceMethod_00453b54));
+        reinterpret_cast<PlannerAdvance>(AdvanceAIPathPlanner));
 }
 
 void __fastcall activateRaceTwoWheel(NativeAIStateStack* state, void*) {
@@ -90,6 +90,9 @@ void updateCameraVehicle(const CameraRecord* camera, bool entering) {
     if (!setup->resource || !setup->resource->controller) return;
     const bool defaultMode = camera->mode == 0 || camera->mode == 0x8000;
     lrc::game::SetPhysicalVehicleParameterMode(reinterpret_cast<NativeScoreVehicle*>(car), defaultMode == entering);
+}
+NativeScoreVehicleController* __fastcall raceCameraController(const CameraRecord* camera) {
+    return camera->controller;
 }
 void __fastcall enterRaceCamera(const CameraRecord* camera) { updateCameraVehicle(camera, true); }
 void __fastcall leaveRaceCamera(const CameraRecord* camera) { updateCameraVehicle(camera, false); }

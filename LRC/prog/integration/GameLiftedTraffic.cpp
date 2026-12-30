@@ -74,7 +74,7 @@ extern "C" std::int32_t __cdecl LrcSetTrafficHornV1(void* handle, std::int32_t s
 static_assert(std::is_same_v<decltype(&LrcSetTrafficHornV1), lrc::traffic::SetHornV1>);
 
 void GameNativeMinimapTraffic::WriteVehicleTransforms(
-    ScoreNativeTable<NativeMinimapTrafficRecord>& output) {
+    std::vector<NativeMinimapTrafficRecord>& output) {
     traffic::writeMap(output);
 }
 void GameNativeAITraffic::QueryBoxes(const NativeScoreVector& position, float radius,
@@ -82,10 +82,4 @@ void GameNativeAITraffic::QueryBoxes(const NativeScoreVector& position, float ra
     static_assert(sizeof(NativeAITrafficBox) == 0x54);
     traffic::queryBoxes(position, radius, output);
 }
-}
-
-// Register ABI used by the remaining native path planners.
-void __fastcall queryRaceTraffic(const NativeScoreVector* position,
-        ScoreNativeTable<NativeAITrafficBox>* output, float radius) {
-    lrc::game::traffic::queryBoxes(*position, radius, *output);
 }

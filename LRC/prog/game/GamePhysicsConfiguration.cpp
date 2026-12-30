@@ -73,7 +73,7 @@ void loadRestClass(foundation::IniReader& reader, NativePhysicalClassRecord& rec
     record.angularSpeedSquaredThreshold = static_cast<float>(ScoreIniReal(reader, "rest_vel_ang", 0.9f));
     record.settlingSteps = reader.GetInt("rest_min_dt_cnt", 1000);
     const float fallEpsilon = derivedFallEpsilon(gravityY, reader.GetInt("falleps", 0));
-    std::memcpy(&record.unknown0c, &fallEpsilon, 4); //+0c is the stored float result
+    record.fallEpsilon = fallEpsilon;
     record.name = cloneName(name, nameAllocator);
 }
 }

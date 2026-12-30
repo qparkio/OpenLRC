@@ -324,19 +324,13 @@ void loadSingleDump(GameApplicationSceneLoadingServices& services,const char* fi
     for (std::int32_t index=0;;++index) {
         const auto* block = listener.definitions.GetBlock(index);
         if (!block) break;
-        CapturedText name;
-        lrc_score_host::assignString(&name.value,block->GetStr("name",""));
-        if (services.startup.resources.ClassId(track_storage::Text(name.value)) == 0x83a18609u) {
-            if (auto* vehicle = SceneVehicleResource005489ec(track_storage::Text(name.value))) {
-                foundation::AffineMatrix fallback;
-                std::memcpy(&fallback,&services.state.identityTransform,48);
-                const auto transform = block->GetMatrix("matrix",fallback);
-                NativeScoreTransform matrix;
-                std::memcpy(&matrix,&transform,48);
-                SetSceneVehicleTransform00486438(vehicle,nullptr,&matrix);
-                GamePlayerCarServices::Required().RegisterActiveVehicle(vehicle);
-            }
-        }
+        foundation::AffineMatrix fallback;
+        std::memcpy(&fallback, &services.state.identityTransform, sizeof(fallback));
+        const auto transform = block->GetMatrix("matrix", fallback);
+        NativeScoreTransform matrix;
+        static_assert(sizeof(matrix) == sizeof(transform));
+        std::memcpy(&matrix, &transform, sizeof(matrix));
+        PlaceSimplePhysicalObject(block->GetStr("name", ""), matrix, nullptr, true);
     }
 }
 }

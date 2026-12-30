@@ -160,7 +160,7 @@ MathTables::MathTables(std::uint32_t seed) {
     }
     Reseed(seed);
 }
-static float ApproximateSqrt(float value, const MathTables::Mantissas& roots) {
+float ApproximateSqrt(float value, const MathTables::Mantissas& roots) {
     const auto bits = FloatBits(value);
     if (bits == 0) return 0.0f;
     const auto exponent = (((bits + 0xc0800000u) >> 1) + 0x3f800000u) & 0x7f800000u;
@@ -197,10 +197,10 @@ void MathTables::BuildNoise(std::uint32_t seed, const Mantissas& roots,
     std::copy_n(permutation.begin(), 512, permutation.begin() + 512);
 }
 double MathTables::Sample1D(float x) const {
-    // Valid native input domain is finite x with floor representable in int32.
-    // x87 changes rounding mode to downward for FRNDINT, then restores it.
     const double cell = std::floor(static_cast<double>(x));
-    const auto index = static_cast<std::uint32_t>(static_cast<std::int32_t>(cell)) & 0x1ff;
+    // Out-of-range x87 integer conversions produced INT_MIN, whose low 9 bits are zero.
+    const auto index = cell >= -2147483648.0 && cell < 2147483648.0
+        ? static_cast<std::uint32_t>(static_cast<std::int32_t>(cell)) & 0x1ffu : 0u;
     const double fraction = static_cast<double>(x) - cell;
     const double left = gradients_[permutation_[index]][0] * fraction;
     const double right = gradients_[permutation_[index + 1]][0] * (fraction - 1.0);

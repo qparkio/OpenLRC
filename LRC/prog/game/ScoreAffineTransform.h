@@ -22,6 +22,27 @@ inline InverseAxes inverseAxes(const NativeScoreTransform& matrix) {
     return inverse;
 }
 
+inline NativeScoreTransform InverseCameraTransform(const NativeScoreTransform& pose, bool prepare = false) {
+    auto axes = inverseAxes(pose);
+    NativeScoreTransform view;
+    for (int i = 0; i < 9; ++i) view.columns[i] = float(axes[i]);
+    for (int i = 0; i < 4; ++i) axes[i] = view.columns[i];
+    // The per-frame update reuses the already stored last coefficient.
+    if (prepare) axes[8] = view.columns[8];
+    const auto* t = pose.columns + 9;
+    for (int i = 0; i < 3; ++i)
+        view.columns[9+i] = float(-axes[i]*t[0] - axes[i+3]*t[1] - axes[i+6]*t[2]);
+    return view;
+}
+
+inline NativeScoreTransform QuaternionTransform(NativeScoreVector position,
+        double x, double y, double z, double w) {
+    return {{float(2*(x*x-.5+w*w)), float(2*(x*y+z*w)), float(2*(x*z-y*w)),
+             float(2*(x*y-z*w)), float(2*(y*y-.5+w*w)), float(2*(y*z+x*w)),
+             float(2*(x*z+y*w)), float(2*(y*z-x*w)), float(2*(z*z-.5+w*w)),
+             position.x, position.y, position.z}};
+}
+
 inline NativeScoreVector TransformLocalPoint(const NativeScoreTransform& matrix,
                                               const NativeScoreVector& point) {
     const auto* m = matrix.columns;

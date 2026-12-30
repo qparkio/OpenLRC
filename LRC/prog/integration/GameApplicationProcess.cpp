@@ -232,7 +232,7 @@ GameProcessBootstrapServices& GameProcessBootstrapServices::Required() {
 void GameProcessBootstrapServices::ReleaseInputClasses() { //00703094
     if (inputClasses.keyboard) inputLifetime.ShutdownKeyboard(*inputClasses.keyboard);
     if (inputClasses.mouse) inputLifetime.ShutdownMouse(*inputClasses.mouse);
-    if (state.thirdInputClass) state.thirdInputClass->methods->shutdown(state.thirdInputClass);
+    if (state.thirdInputClass) state.thirdInputClass->shutdown();
     inputClasses.keyboard = nullptr;
     inputClasses.mouse = nullptr;
     state.thirdInputClass = nullptr;

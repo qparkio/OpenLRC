@@ -92,21 +92,6 @@ int __fastcall internSceneName(SceneNames* self, void*, const char* text) {
     return names.count++;
 }
 
-// The race packet writer has a Win32 method table. Only Write (+04) is
-// required by the engine's BLK 1.1 codec, which handles the length prefix.
-struct RacePacketOutput final : lrc::foundation::ByteOutput {
-    void* stream;
-    explicit RacePacketOutput(void* output) : stream(output) {}
-    void Write(const void* data, int bytes) override {
-        using WriteBytes = void (__thiscall*)(void*, const void*, int);
-        guiMethod<WriteBytes>(stream, 4)(stream, data, bytes);
-    }
-};
-void __fastcall saveRaceBlock(const lrc::foundation::DataBlock* block, void*, void* stream) {
-    RacePacketOutput output(stream);
-    block->SaveBinary(output);
-}
-
 using Search = lrc::foundation::FileSearch;
 const auto& fileRoots() { return raceEditor.get<ScoreNativeTable<void*>, 0x3a24>(); }
 int searchRoots(int start, const char* pattern, Word flags, Search* result) {

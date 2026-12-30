@@ -16,7 +16,7 @@
 #include <stdexcept>
 #include <new>
 
-#include "GameVehicleNativeConstants.inc"
+#include "GamePhysicalVector.h"
 
 namespace {
 using namespace lrc::game;
@@ -81,64 +81,81 @@ void releasePlacementRegistry() {
     auto& table = exitPlacementRegistry->placements;
     if (table.entries) table.allocator->methods->release(table.allocator, table.entries);
 }
-extern "C" {
-__declspec(naked) static void __fastcall placementTransform(NativeVehiclePlacementRegistry*,
-    void*, std::int32_t, NativeScoreTransform*) {
-    __asm {
-#include "GameVehicleNative005043e4.inc"
+// An explicit starting slot has its own position and horizontal heading.
+NativeScoreTransform placementTransform(const NativeVehiclePlacementRegistry& registry, int index) {
+    using vehicle_math::Vector;
+    NativeScoreTransform result{{1,0,0, 0,1,0, 0,0,1}};
+    if (index < 0) return result;
+    auto* m = result.columns;
+    if (index < registry.placements.count && registry.placements.entries[index].enabled) {
+        const auto& slot = registry.placements.entries[index];
+        const double heading = -std::atan2(double(slot.direction.z), double(slot.direction.x));
+        const double c = std::cos(heading), s = std::sin(heading);
+        m[0] = m[8] = float(c);
+        m[2] = float(-s);
+        m[4] = float(c + (1 - c));
+        m[6] = float(s);
+        m[9] = slot.position.x;
+        m[10] = slot.position.y;
+        m[11] = slot.position.z;
+        return result;
     }
+
+    // The fallback grid advances two cars at a time along its rotated Z axis.
+    // Even slots sit one column to the left of the reference position.
+    const Vector axis = Vector(registry.direction).unit();
+    const double half = .5 * registry.angle;
+    const double w = std::cos(half);
+    const auto q = axis * std::sin(half);
+    const Vector stored = q.store();
+    const double diagonal = (w*w)*2 - 1;
+    const float yw = float(2*q.y*w);
+    const Vector row{float(2*(q.x*q.z + q.y*w)),
+        2*(stored.y*stored.z - w*stored.x), float(diagonal) + 2*stored.z*stored.z};
+    const Vector column{float(diagonal + 2*q.x*q.x),
+        double(float(2*stored.y*stored.x)) + float(2*q.z*w), 2*stored.x*stored.z - yw};
+    const Vector base = row * registry.rowSpacing * (index/2) + registry.position;
+    const Vector offset = column * registry.columnSpacing * (index%2 - 1);
+    m[9] = float(base.x + offset.x);
+    m[10] = float(base.y + offset.y);
+    m[11] = float(float(base.z) + offset.z);
+
+    if (axis.squared() == 0) return result;
+    const double c = std::cos(double(registry.angle)), s = std::sin(double(registry.angle));
+    const auto [x,y,z] = axis;
+    const double xy = x*y*(1-c), xz = x*z*(1-c), yz = float(y*z)*(1-c);
+    m[0] = float(x*x*(1-c) + c);
+    m[1] = float(xy + z*s);
+    m[2] = float(xz - y*s);
+    m[3] = float(xy - z*s);
+    m[4] = float(float(y*y)*(1-c) + c);
+    m[5] = float(yz + x*s);
+    m[6] = float(xz + y*s);
+    m[7] = float(yz - x*s);
+    m[8] = float(float(z*z)*(1-c) + c);
+    return result;
 }
-__declspec(naked) static float __cdecl garageHeight(float, float) {
-    __asm {
-        push 0bee66666h
-        fld dword ptr [esp]
-        fadd dword ptr [esp + 8]
-        fadd dword ptr [esp + 12]
-        add esp, 4
-        ret
+
+NativeScoreTransform garageTransform(const NativeScoreTransform& current,
+        NativeScoreVector position, NativeScoreVector angles, const lrc::foundation::Vector2& camera) {
+    const double yaw = angles.y;
+    const double pitch = double(camera.y) * 0.01745329238474369f + angles.x;
+    const double cy = std::cos(yaw), sy = std::sin(yaw);
+    const double cp = std::cos(pitch), sp = std::sin(pitch);
+    NativeScoreTransform result{};
+    for (int i = 0; i < 3; ++i) {
+        const double x = current.columns[i], y = current.columns[3+i], z = current.columns[6+i];
+        const double c = i == 0 ? cy : float(cy);
+        const double s = i == 0 ? sy : float(sy);
+        const float side = float(z*cy - x*s);
+        result.columns[i] = float(x*c + z*s);
+        result.columns[3+i] = float(double(float(cp))*y - double(float(sp))*side);
+        result.columns[6+i] = float((i == 0 ? sp : float(sp))*y + double(float(cp))*side);
     }
-}
-__declspec(naked) static void __fastcall garageTransform(NativeScoreTransform*,
-    const NativeScoreTransform*, const NativeScoreVector*, const NativeScoreVector*,
-    const lrc::foundation::Vector2*) {
-    __asm {
-        PUSH EBP
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        SUB ESP,0x180
-        LEA EBP,[ESP + 0x180]
-        MOV dword ptr [ESP],ECX
-        MOV ESI,EDX
-        LEA EDI,[EBP - 0x9c]
-        MOV ECX,12
-        REP MOVSD
-        MOV ESI,dword ptr [EBP + 0x14]
-        LEA EDI,[EBP - 0x108]
-        MOV ECX,3
-        REP MOVSD
-        MOV ESI,dword ptr [EBP + 0x18]
-        LEA EDI,[EBP - 0x130]
-        MOV ECX,3
-        REP MOVSD
-        MOV ESI,dword ptr [EBP + 0x1c]
-        LEA EDI,[EBP - 0x118]
-        MOV ECX,2
-        REP MOVSD
-#include "GameVehicleNativemodel_rotation.inc"
-    model_rotation_done:
-        MOV EDI,dword ptr [ESP]
-        LEA ESI,[EBP - 0x9c]
-        MOV ECX,12
-        REP MOVSD
-        ADD ESP,0x180
-        POP EDI
-        POP ESI
-        POP EBX
-        POP EBP
-        RET 0x0c
-    }
-}
+    result.columns[9] = position.x;
+    result.columns[10] = position.y + camera.x;
+    result.columns[11] = position.z;
+    return result;
 }
 }
 
@@ -201,7 +218,7 @@ NativeVehiclePlacementRegistry& GameVehicleFactory::PlacementRegistry() {
     return registry;
 }
 void GameVehicleFactory::WritePlacementTransform(std::int32_t index, NativeScoreTransform* output) {
-    placementTransform(&PlacementRegistry(), nullptr, index, output);
+    *output = placementTransform(PlacementRegistry(), index);
 }
 NativeScoreVehicle* GameVehicleFactory::Allocate(const char* name,
     std::uint8_t constructionMode, std::uint8_t enabled) {
@@ -292,20 +309,20 @@ NativeScoreVehicle* GameVehicleFactory::InstantiateModel(NativeScoreEquipment& m
     try {
     NativeScoreVector position, angles;
     GaragePlacement(&position, &angles);
-    position.y = garageHeight(position.y, reinterpret_cast<NativeFactoryVehicleView*>(vehicle)->height);
-    NativeScoreTransform current, transform;
+    position.y = float(double(position.y) - .45f + reinterpret_cast<NativeFactoryVehicleView*>(vehicle)->height);
+    NativeScoreTransform current;
     vehicle->methods->writeTransform(vehicle, &current);
     FactoryIniFiles files(foundation_.Files());
     foundation::IniReader ini;
     ini.LoadFileAndSelect("resources/game/shop_camera.cfg", "car_pos_delta", files);
     const auto camera = ini.GetPoint2(name, {});
-    garageTransform(&transform, &current, &position, &angles, &camera);
+    const auto transform = garageTransform(current, position, angles, camera);
     const NativeScoreVector zero{0, 0, 0};
     SetPhysicalVehicleTransformAndVelocity(vehicle, &transform, &zero);
     auto* effects = vehicle->methods->impactEffects(vehicle);
     for (std::int32_t index = 0; index < effects->effects.count; ++index) {
         effects = vehicle->methods->impactEffects(vehicle);
-        effects->effects.entries[index]->transientWord38 = 0;
+        effects->effects.entries[index]->intensity = 0;
         effects = vehicle->methods->impactEffects(vehicle);
     }
     // resource.vehicle is assigned by the caller on return. Publish this

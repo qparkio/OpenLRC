@@ -178,6 +178,7 @@ public:
     foundation::DataBlock& EmptyBlock();         // 009a10e8 + 00684e80
     NativeScoreProfileBlock*& EmptyBlockStorage() noexcept; //009a10e8,borrow without reset
     void ReleaseResource(NativeGarageCarResource&); // 004f9d94
+    void RegisterSleepingVehicle(NativeScoreVehicle*);
     void RegisterActiveVehicle(NativeScoreVehicle*); // 0048664c, active branch
     void RegisterConstructedVehicle(NativeScoreVehicle*); // 00486fd8, allVehicles plus flag0x100
     void RemoveConstructedVehicleStorage(NativeScoreVehicle*); //004870a4 first loop, partial-ctor cleanup

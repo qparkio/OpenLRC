@@ -2,19 +2,6 @@
 #include "GameVehiclePhysicalLifecycle.h"
 
 namespace lrc::game {
-namespace {
-
-void releaseArray(const NativeVehicleEffectStorage& storage) {
-    if (storage.entries)
-        storage.allocator->methods->release(storage.allocator, storage.entries);
-}
-template<class T> void releaseArray(const ScoreNativeTable<T>& storage) {
-    if (storage.entries)
-        storage.allocator->methods->release(storage.allocator, storage.entries);
-}
-
-}
-
 NativeVehicleImpactEffects* ConstructVehicleAttachedEffects(
     NativeVehicleImpactEffects* self, NativeScoreVehicle* vehicle,
     const NativeVehicleImpactEffectsMethods& methods) {
@@ -30,9 +17,10 @@ NativeVehicleImpactEffects* ConstructVehicleAttachedEffects(
     self->burnSmoke = nullptr;
     self->splash = nullptr;
     self->source6c = nullptr;
-    for (auto& word : self->unknown84) word = 0;
+    self->slideRemainder = self->elapsed = self->fireRemainder = 0;
+    self->turboRemainder = self->regenRemainder = 0;
     self->wheelFlameCounters.initialize(lrc_score_host::scoreAllocator);
-    self->exhaustFieldfc = 0;
+    self->smokeRemainder = 0;
     self->smokeField128 = self->smokeField12c = 0;
     self->projectorNode = 0;
     for (auto& value : self->projectorParameters) value = 0.0f;

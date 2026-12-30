@@ -42,7 +42,7 @@ void __fastcall ClearCameraGroups(NativeCameraGateBacking*);
 //Canonical static00931420 lifetime, captured native Tabs, genuine owned stage
 //groups and the EXISTING CameraSelection services. No camera stage/controller
 //is synthesized. PhysicalScene and VehicleRuntime must borrow this same gate.
-//All forwarders are native bodies, including the original empty branches.
+//The forwarding methods preserve each original empty-stage result.
 class GameProcessCameraGate final {
 public:
     explicit GameProcessCameraGate(GameProcessFoundation&);

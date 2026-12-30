@@ -7,10 +7,8 @@
 #include "game/GameParticles.h"
 
 namespace lrc::game {
-// Direct game-owned calls required by0042f328/0043137c. Existing bodies stay
-// with their canonical owners. SceneLoadingAliases exposes recovered entries;
-// SceneLoadingStubs explicitly records the requested disabled operations.
-NativeScoreVehicle* __fastcall SceneVehicleResource005489ec(const char*);
+NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const NativeScoreTransform& matrix,
+    const char* instanceName, bool forceActive);
 void __fastcall SetSceneVehicleTransform00486438(NativeScoreVehicle*, void*, const NativeScoreTransform*);
 void SetSceneVehicleMotion(NativeScoreVehicle&, const NativeScoreVector&, float step);
 void __fastcall InitializeGamePostFX(foundation::IniReader&); //0042a128,actual PostFX owner

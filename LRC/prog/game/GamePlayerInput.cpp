@@ -41,7 +41,7 @@ GamePlayerInputServices& GamePlayerInputServices::Required() {
 
 void SetGamePlayerInputSuspended(std::uint8_t value) { //00516b18
     auto& state = GamePlayerInputServices::Required().state;
-    state.pendingWord = 0;
+    state.idleTime = 0;
     if (state.suspended == value) return;
     auto* player = lrc_score_players::getLocalPlayer();
     if (value) {

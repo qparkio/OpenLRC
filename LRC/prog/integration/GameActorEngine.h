@@ -338,9 +338,9 @@ struct NativeActorEngineCharacter {
     float noAnimationDistanceSquared; // +ec
     float noRenderDistance; // +f0
     float boundingSphereRadius; // +f4
-    std::uint8_t flagF8;
+    std::uint8_t poseReady;
     std::uint8_t visible; // +f9
-    std::uint8_t flagFA;
+    std::uint8_t inView;
     std::uint8_t preservedFB;
     ScoreNativeTable<NativeActorExtra*> extras; // +fc
     NativeActorGeometryController* geometryController; //+10c,0059c904

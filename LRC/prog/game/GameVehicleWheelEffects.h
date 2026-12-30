@@ -6,20 +6,22 @@ namespace lrc::game {
 
 struct NativeWheelEffectVertex {
     NativeScoreVector position;
-    std::uint32_t words0c[3]; //observed record stride0x18; semantics not inferred
+    std::uint32_t color;
+    float u, v;
 };
 struct NativeWheelEffectStorage {
-    std::uint8_t flag00, flag01, flag02, unknown03;
+    std::uint8_t updating, visible, active, unknown03;
     NativeScoreVector minimum, maximum; //+04/+10
-    std::uint32_t fields1c[4];
+    NativeScoreVector center; //+1c
+    float radius; //+28
     ScoreNativeTable<NativeWheelEffectVertex> vertices; //+2c
     ScoreNativeTable<std::int32_t> indices; //+3c
-    std::uint32_t field4c;
+    std::int32_t indexCount; //+4c
 };
 struct NativeWheelEffect;
 struct NativeWheelEffectMethods {
     void (__thiscall* emit)(NativeWheelEffect*, const NativeScoreVector*,
-        const NativeScoreVector*, const NativeScoreVector*, std::uint32_t,
+        const NativeScoreVector*, const NativeScoreVector*, const NativeScoreVector*,
         const NativeScoreVector*, float, std::int32_t); //+00,RET1c
     void (__thiscall* flush)(NativeWheelEffect*); //+04,plainRET
     void (__thiscall* destroy)(NativeWheelEffect*, std::uint32_t); //+08,RET04
@@ -27,20 +29,20 @@ struct NativeWheelEffectMethods {
 struct NativeWheelEffect {
     const NativeWheelEffectMethods* methods;
     NativeWheelEffectStorage* storage;
-    NativeScoreVector firstPosition, lastPosition, normal; //+08/+14/+20
-    std::uint32_t field2c;
+    NativeScoreVector tip, anchor, normal; //+08/+14/+20
+    std::int32_t frame;
     float distance;
-    float elapsed; //+34,004cc8b8 rounds accumulated time here before comparison
+    float elapsed; //+34, time since the last contact sample
     NativeScoreVector color; //+38,constructor writes float255 to each word
 };
 
 // These references correspond to separate actual globals. The registry,
 // storage pools and settings are supplied by their single startup owner.
 struct NativeWheelEffectState {
-    float& field00931a20;
-    float& field00931a24;
+    float& minimumLength;
+    float& maximumLength;
     std::int32_t& vertexCount; //00931a28
-    std::int32_t& field00931a2c;
+    std::int32_t& frames;
     ScoreNativeTable<NativeWheelEffectStorage*>& freeStorage; //00931a30
     float& pressureMinimum; //00931a40
     float& pressureMaximum; //00931a44
@@ -48,8 +50,8 @@ struct NativeWheelEffectState {
     ScoreNativeTable<NativeWheelEffect*>& effects; //00931a58
     std::int32_t& vertexLimit; //0092a7b8,initial8000
     float& verticalOffset; //0092a7bc,initial bits3d75c28f
-    float& halfWidth; //0092a7c0,initial bits3eb33333
-    float& textureScale; //0092a7c4,initial bits3b03126f
+    float& width; //0092a7c0,initial bits3eb33333
+    float& spacing; //0092a7c4,initial bits3b03126f
     std::int32_t& storageLimit; //0092a7c8,initial100
     float& finalizeTime; //0092a7cc
     std::uint8_t& colorInitialized; //009b8b8c,bit1

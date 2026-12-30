@@ -171,7 +171,7 @@ struct GameProcessVideo::State {
                 textureQuality,textureQualityLevel},f.IniFiles(),i.Windows(),i.DirectInput(),i.DeviceWindow(),
             f.ArgumentCount(),f.Arguments(),painter,&GameApplicationWindowCallback,
             {nullptr,[](void*) {CheckGameVideoDevice();},[](void*) {PumpGameWindowMessages();},
-                [](void*,float x,float y) {return NativeGamePowFloat007abf20(x,y);}},{}},
+                [](void*,float x,float y) {return NativeGamePowFloat(x,y);}},{}},
         tgaDecoder{tgaHeader,temporary},tga{tgaDecoder,dx::TgaFilesFromRegistry(f.Files())},
         jpeg{temporary,dx::TgaFilesFromRegistry(f.Files())},codecs{tga,jpeg},
         imageTextures{currentDriver,temporary,codecs.Readers(),{}},

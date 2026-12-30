@@ -1,4 +1,5 @@
 #include "GameVehicleObjectSounds.h"
+#include "UserPrefs.h"
 #include "GameVehiclePhysicalStorage.h"
 #include "ScoreReplayServices.h"
 #include "GamePlayerCar.h"
@@ -72,37 +73,14 @@ std::int32_t appendDefinition(NativeVehicleObjectSoundDefinitions& table) {
     }
     return at; //the native caller still addresses this index if insertion failed
 }
-static const std::uint32_t volumeZero = 0x00000000u; //009042e4
-static const std::uint32_t volumeScale = 0x3c23d70au; //009042ec
-static const std::uint32_t volumeMinusOne = 0xbf800000u; //009042f0
-static const std::uint32_t volumeOne = 0x3f800000u; //009042e0
-//00691fd3..00692016: preserve both rounding stores and sign-bit masks.
-__declspec(naked) float __fastcall definitionVolume(std::int32_t) {
-    __asm {
-        PUSH ECX
-        FILD dword ptr [ESP]
-        FMUL dword ptr [volumeScale]
-        FADD dword ptr [volumeZero]
-        FSTP dword ptr [ESP]
-        MOV EDX,dword ptr [ESP]
-        MOV EAX,EDX
-        NOT EAX
-        SAR EAX,31
-        AND EDX,EAX
-        MOV dword ptr [ESP],EDX
-        FLD dword ptr [volumeMinusOne]
-        FADD dword ptr [ESP]
-        FSTP dword ptr [ESP]
-        MOV EDX,dword ptr [ESP]
-        MOV EAX,EDX
-        SAR EAX,31
-        AND EDX,EAX
-        MOV dword ptr [ESP],EDX
-        FLD dword ptr [volumeOne]
-        FADD dword ptr [ESP]
-        ADD ESP,4
-        RET
-    }
+// The mixer stores both the percentage and the negative distance from
+// full volume as floats, including the rounding near zero.
+float definitionVolume(int percent) {
+    if (percent <= 0) return 0.f;
+    if (percent >= 100) return 1.f;
+    const float level = float(double(percent) * .01f);
+    const float relative = level - 1.f;
+    return 1.f + relative;
 }
 }
 namespace lrc::game {
@@ -258,6 +236,127 @@ namespace lrc::game {
 bool VehicleAlarmPlaying(NativeScoreVehicle* vehicle) {
     auto* sound = reinterpret_cast<NativePhysicalVehicleStorage*>(vehicle)->sounds.alarm;
     return sound && IsVehicleObjectSoundPlaying(sound);
+}
+
+namespace {
+constexpr float audibleVolume = 0.001f;
+
+void audioResult(std::int32_t status) {
+    if (status == 0) return;
+    auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+    diagnostics.SetContext(__FILE__, __LINE__);
+    diagnostics.FatalWithShutdown("FMOD error:\n%s", GameAudioErrorString(status));
+}
+
+std::int32_t __stdcall channelEnded(NativePreferenceChannel* channel, std::int32_t,
+    std::int32_t, std::uint32_t, std::uint32_t) {
+    const auto& api = GameVehicleObjectSounds::Required().imports;
+    void* data = nullptr;
+    if (api.getChannelUserData(channel, &data) != 0) {
+        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
+        diagnostics.SetContext(__FILE__, __LINE__);
+        diagnostics.FatalWithShutdown("FMOD could not retrieve vehicle sound data");
+        return 0;
+    }
+    // A previous channel can complete after this object has started a new sound.
+    auto* sound = static_cast<NativeVehicleObjectSound*>(data);
+    if (sound && sound->channel == channel) sound->channel = nullptr;
+    return 0;
+}
+
+void applyAttributes(NativeVehicleObjectSound* sound, float volume,
+    const NativeScoreVector* position, const NativeScoreVector* velocity) {
+    SetVehicleObjectSoundPosition(sound, nullptr, position);
+    SetVehicleObjectSoundVelocity(sound, nullptr, velocity);
+    SetVehicleObjectSoundVolume(sound, nullptr, volume);
+}
+NativeVehicleObjectSound* materialSound(NativePhysicalMaterialSelection* selection) {
+    return reinterpret_cast<NativeVehicleObjectSound*>(selection);
+}
+
+void stopOtherSounds(NativePhysicalMaterialSelector& selector, NativeVehicleObjectSound* keep) {
+    for (int i = 0; i < selector.classes.count; ++i) {
+        auto* sound = materialSound(selector.classes.entries[i]);
+        if (!sound || sound == keep || !sound->channel) continue;
+        bool playing = false;
+        audioResult(GameVehicleObjectSounds::Required().imports.isChannelPlaying(sound->channel, &playing));
+        if (playing) StopVehicleObjectSound(sound);
+    }
+}
+} // namespace
+
+std::uint8_t __fastcall IsVehicleObjectSoundPlaying(NativeVehicleObjectSound* sound) {
+    if (!sound->channel) return 0;
+    bool playing = false;
+    // The standalone query deliberately ignores FMOD's status code.
+    GameVehicleObjectSounds::Required().imports.isChannelPlaying(sound->channel, &playing);
+    return playing;
+}
+void __fastcall StopVehicleObjectSound(NativeVehicleObjectSound* sound) {
+    audioResult(GameVehicleObjectSounds::Required().imports.stopChannel(sound->channel));
+    sound->channel = nullptr;
+}
+void __fastcall PlayVehicleObjectSound(NativeVehicleObjectSound* sound, void*, std::uint8_t paused) {
+    if (IsVehicleObjectSoundPlaying(sound)) return;
+    auto& service = GameVehicleObjectSounds::Required();
+    const auto& api = service.imports;
+    audioResult(api.playSound(service.state.system, -1, sound->sound, true, &sound->channel));
+    audioResult(api.setChannelUserData(sound->channel, sound));
+    audioResult(api.setChannelCallback(sound->channel, 0, channelEnded, 0));
+    audioResult(api.setChannelPaused(sound->channel, paused != 0));
+}
+void __fastcall PlayVehicleObjectSound3D(NativeVehicleObjectSound* sound, void*, float volume,
+    const NativeScoreVector* position, const NativeScoreVector* velocity) {
+    if (!(volume >= audibleVolume)) {
+        StopVehicleObjectSound(sound);
+        return;
+    }
+    if (IsVehicleObjectSoundPlaying(sound)) return;
+    PlayVehicleObjectSound(sound, nullptr, 1);
+    applyAttributes(sound, volume, position, velocity);
+    GameVehicleObjectSounds::Required().imports.setChannelPaused(sound->channel, false);
+}
+void __fastcall SetVehicleObjectSoundPosition(NativeVehicleObjectSound* sound, void*,
+    const NativeScoreVector* position) {
+    audioResult(GameVehicleObjectSounds::Required().imports.setChannel3DAttributes(
+        sound->channel, position, nullptr));
+}
+void __fastcall SetVehicleObjectSoundVelocity(NativeVehicleObjectSound* sound, void*,
+    const NativeScoreVector* velocity) {
+    audioResult(GameVehicleObjectSounds::Required().imports.setChannel3DAttributes(
+        sound->channel, nullptr, velocity));
+}
+void __fastcall SetVehicleObjectSoundVolume(NativeVehicleObjectSound* sound, void*, float volume) {
+    const float gain = UserPreferenceServices::Required().masterSoundGain;
+    const auto level = double(volume > 1.0f ? 1.0f : volume) * sound->field0c * gain;
+    audioResult(GameVehicleObjectSounds::Required().imports.preferences.setChannelVolume(
+        sound->channel, static_cast<float>(level)));
+}
+
+void __fastcall StopPhysicalMaterialSounds(NativePhysicalMaterialSelector* selector) {
+    auto* fallback = materialSound(selector->defaultSelection);
+    if (fallback && IsVehicleObjectSoundPlaying(fallback)) StopVehicleObjectSound(fallback);
+    stopOtherSounds(*selector, nullptr);
+}
+NativeVehicleObjectSound* __fastcall SelectPhysicalMaterialSound(NativePhysicalMaterialSelector* selector,
+    void*, std::int32_t index, float volume, const NativeScoreVector* position,
+    const NativeScoreVector* velocity, std::uint8_t exclusive) {
+    const bool valid = index >= 0 && index < selector->classes.count;
+    if (exclusive && (!valid || !(volume >= audibleVolume))) {
+        StopPhysicalMaterialSounds(selector);
+        return nullptr;
+    }
+    NativeVehicleObjectSound* selected = nullptr;
+    if (valid) {
+        selected = materialSound(selector->classes.entries[index]);
+        if (!selected) selected = materialSound(selector->defaultSelection);
+    }
+    if (exclusive) stopOtherSounds(*selector, selected);
+    if (selected) {
+        if (!IsVehicleObjectSoundPlaying(selected)) PlayVehicleObjectSound(selected, nullptr, 0);
+        if (IsVehicleObjectSoundPlaying(selected)) applyAttributes(selected, volume, position, velocity);
+    }
+    return selected;
 }
 
 void __fastcall SetVehicleAlarm(NativeScoreVehicle* vehicle, void*, std::uint8_t enabled) {

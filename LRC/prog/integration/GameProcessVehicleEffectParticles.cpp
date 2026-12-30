@@ -2,10 +2,14 @@
 #include "GameProcessVehicleEffectRuntime.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessVehicleEffectPrototypes.h"
-#include "GameNativeInverseMath.h"
+#include "GameVehicleEffectMotion.h"
+#include "GameProcessVehicleEffectParticleMaterial.h"
+#include "GameProcessVehicleEffectParticleRenderer.h"
 #include "game/ScoreNativeString.h"
 #include "recovery/foundation_file_streams.h"
+#include <algorithm>
 #include <array>
+#include <limits>
 #include <cstring>
 #include <new>
 #include <stdexcept>
@@ -37,13 +41,274 @@ void FreeString(NativeScoreString& s){
     s.characters=nullptr;s.capacity=s.count=0;
 }
 const char* Text(const NativeScoreString& s){return s.characters&&s.count>0?s.characters:"";}
-void __fastcall FxParticleReleaseAny(void* value,void*){
-    GameFoundationBridge::Required().ReleaseAnyMemory(value); //007A792C, ECX pointer
+namespace fx {
+using namespace vehicle_particles;
+using Advanced = NativeVehicleEffectAdvancedDust;
+using Dust = NativeVehicleEffectDust;
+using Splash = NativeVehicleEffectSplash;
+using Trash = NativeVehicleEffectTrash;
+using Point = NativeScoreVector;
+using Curve = NativeVehicleEffectCurve;
+
+template<class T>
+T* allocate(NativeScoreAllocator* heap, int count) {
+    if (count <= 0) return nullptr;
+    if (std::size_t(count) > (std::numeric_limits<std::size_t>::max)() / sizeof(T))
+        throw std::bad_array_new_length();
+    void* memory = heap->methods->allocate(heap, sizeof(T) * count);
+    if (!memory) throw std::bad_alloc();
+    static_assert(std::is_trivially_destructible_v<T>);
+    return new (memory) T[count]{};
 }
-void* __cdecl FxParticleCellAddress(std::uint32_t address){
-    return GameProcessVehicleEffectParticles::Required().CanonicalCellAddress(address);
+
+template<class T>
+void replace(T*& old, T* next) {
+    if (old) lrc_score_host::releaseAnyMemory(old);
+    old = next;
 }
-#include "GameVehicleEffectParticleMathNative.inc"
+
+template<class System>
+void resizeParticles(System& system, int requested) {
+    const int count = (std::max)(requested, 0);
+    if (count == system.count) return;
+    using P = std::remove_pointer_t<decltype(system.particles)>;
+    auto* next = allocate<P>(lrc_score_host::scoreAllocator, count);
+    const int kept = (std::min)(count, system.count);
+    int alive = 0;
+    for (int i = 0; i < kept; ++i) {
+        next[i] = system.particles[i];
+        if (next[i].sprite.life >= 0) ++alive;
+    }
+    for (int i = kept; i < count; ++i) next[i].sprite.life = -1;
+    replace(system.particles, next);
+    system.count = count;
+    system.activeCount = alive;
+}
+
+template<class System>
+void resizeChannels(System& system, int count, std::uint32_t& seed) {
+    if (system.count == count) return;
+    auto* next = allocate<float>(lrc_score_host::temporaryAllocator, count);
+    for (int i = 0; i < count; ++i)
+        next[i] = float((NextGameRandom(seed) % 100) / 100. * system.spawnDistance);
+    replace(system.distances, next);
+    system.count = count;
+}
+
+void read(Block& b, std::uint32_t id, int& value) { Prop<0x18, int>(b, id, &value); }
+void read(Block& b, std::uint32_t id, float& value) { Prop<0x1c, int>(b, id, &value); }
+void read(Block& b, std::uint32_t id, Point& value) { Prop<0x24, int>(b, id, &value); }
+void read(Block& b, std::uint32_t id, Orientation& value) { Prop<0x28, int>(b, id, &value); }
+void read(Block& b, std::uint32_t id, std::uint32_t& value) { Prop<0x34, int>(b, id, &value); }
+
+template<class System>
+void readMotion(System& system, Block& b) {
+    system.alphaCurve = Prop<0x38, Curve*>(b, 7u);
+    system.sizeCurve = Prop<0x38, Curve*>(b, 1u);
+    read(b, 0, system.maximumLife);
+    read(b, 8, system.normalVelocity);
+    read(b, 6, system.randomSpeed);
+    read(b, 4, system.gravity);
+    read(b, 9, system.viscosity);
+    read(b, 10, system.rotationSpeed);
+    read(b, 11, system.rotationViscosity);
+}
+
+template<class E>
+void configure(E& e, Block& b) {
+    if constexpr (std::is_same_v<E, Dust>) readMotion(e, b);
+    constexpr bool trash = std::is_same_v<E, Trash>;
+    int count = e.count;
+    read(b, trash ? 0 : 2, count);
+    resizeParticles(e, count);
+    e.renderer = Prop<0x2c, Entity*>(b, trash ? 2u : 5u);
+    e.material = Prop<0x2c, Entity*>(b, trash ? 1u : 3u);
+    if constexpr (std::is_same_v<E, Advanced> || std::is_same_v<E, Splash>) {
+        auto& seed = GameProcessVehicleEffectParticles::Required().RandomSeed();
+        int channels = e.channels;
+        read(b, 14, channels);
+        channels = (std::max)(0, channels);
+        resizeChannels(e.small, channels, seed);
+        e.channels = channels;
+        if constexpr (std::is_same_v<E, Advanced>) resizeChannels(e.large, 1, seed);
+    }
+}
+
+template<class E, class Init>
+void spawn(E& e, int count, Init init) {
+    for (int i = 0; i < e.count; ++i) {
+        auto& p = e.particles[i];
+        if (!(p.sprite.life < 0)) continue;
+        init(p);
+        ++e.activeCount;
+        if (--count <= 0 || e.activeCount >= e.count) break;
+    }
+}
+
+constexpr unsigned spawnId = 0x6e777073, channelId = 0x64696863, positionId = 0x20736f70;
+constexpr unsigned velocityId = 0x206c6576, normalId = 0x206d726e, colorId = 0x206c6f63;
+
+void emitTrash(Trash& e, Block& b) {
+    int enabled = 0;
+    read(b, spawnId, enabled);
+    if (enabled <= 0) return;
+    TrashParticle p{};
+    read(b, positionId, p.sprite.position);
+    read(b, 0x20746f72, p.sprite.rotation);
+    read(b, velocityId, p.velocity);
+    read(b, colorId, p.sprite.color);
+    read(b, 0x6c657677, p.angularVelocity);
+    read(b, 0x657a6973, p.sprite.size);
+    read(b, 0x6566696c, p.sprite.life);
+    read(b, 0x76617267, p.gravity);
+    read(b, 0x63736976, p.viscosity);
+    read(b, 0x73697677, p.angularViscosity);
+    read(b, 0x206d7266, p.frame);
+    spawn(e, 1, [&](TrashParticle& target) { target = p; });
+}
+
+void emitDust(Dust& e, Block& b, bool environment) {
+    int count = 0;
+    read(b, spawnId, count);
+    if (count <= 0) return;
+    Point point{}, normal{};
+    std::uint32_t color = 0;
+    read(b, positionId, point);
+    read(b, environment ? 0x20726964 : normalId, normal);
+    read(b, colorId, color);
+    const float size = evaluate(e.sizeCurve, 0);
+    auto& seed = GameProcessVehicleEffectParticles::Required().RandomSeed();
+    spawn(e, count, [&](DustParticle& p) {
+        p.sprite.position = point;
+        p.sprite.size = size;
+        p.sprite.life = e.maximumLife;
+        p.sprite.color = color;
+        startDust(p, e, normal, seed);
+    });
+}
+
+template<class System, class Emit>
+void emitChannels(System& system, int channel, float delta, float threshold, Emit emit) {
+    const int first = channel < 0 ? 0 : channel;
+    const int last = channel < 0 ? system.count : channel + 1;
+    if (last > system.count) return;
+    for (int i = first; i < last; ++i) {
+        auto& distance = system.distances[i];
+        distance += delta;
+        if (distance >= threshold) {
+            emit(system, evaluate(system.sizeCurve, 0));
+            distance = 0;
+        }
+    }
+}
+
+template<class E>
+void emitTrail(E& e, Block& b) {
+    if (!e.channels) return;
+    int channel = -1;
+    read(b, channelId, channel);
+    if (channel >= e.channels) return;
+    float delta = 0, power = 0;
+    read(b, 0x74736464, delta);
+    read(b, 0x20776f70, power);
+    if (!power || !delta) return;
+    Point contact{}, normal{};
+    std::uint32_t color = 0;
+    read(b, positionId, contact);
+    read(b, normalId, normal);
+    read(b, colorId, color);
+    auto& seed = GameProcessVehicleEffectParticles::Required().RandomSeed();
+    const float spacing = float(double(e.small.spawnDistance) / power);
+    if constexpr (std::is_same_v<E, Advanced>) {
+        const auto emit = [&](auto& system, float size) {
+            spawn(e, 1, [&](TrailParticle& p) {
+                p.system = &system;
+                p.frame = system.frame;
+                p.sprite.life = system.maximumLife;
+                p.center = contact;
+                p.sprite.size = size;
+                p.sprite.color = color;
+                startDust(p, system, normal, seed);
+            });
+        };
+        emitChannels(e.small, channel, delta, spacing, emit);
+        // All wheels contribute to a single channel of large particles.
+        emitChannels(e.large, 0, delta, float(double(e.large.spawnDistance) / power), emit);
+    } else {
+        Point velocity{};
+        read(b, velocityId, velocity);
+        const int count = (std::clamp)(TruncateToInt(power), 1, 10);
+        emitChannels(e.small, channel, delta, spacing, [&](auto& system, float size) {
+            spawn(e, count, [&](SplashParticle& p) {
+                p.system = &system;
+                p.frame = system.frame;
+                p.sprite.life = system.maximumLife;
+                p.center = contact;
+                p.sprite.size = size;
+                p.sprite.color = color;
+                p.velocity = velocity;
+                startSpray(p, normal, seed);
+            });
+        });
+    }
+}
+
+template<ParticleFamily family, class E>
+struct Callbacks {
+    static constexpr bool trash = std::is_same_v<E, Trash>;
+    static constexpr std::uint32_t mask = std::is_same_v<E, Dust> ? 0x1d : 0x3d;
+
+    static void __fastcall changed(E* e, void*, Block* b) {
+        if (b == e->emitter) {
+            if constexpr (trash) emitTrash(*e, *b);
+            else if constexpr (std::is_same_v<E, Dust>) emitDust(*e, *b, family == ParticleFamily::Environment);
+            else emitTrail(*e, *b);
+        } else if (b == e->system) {
+            configure(*e, *b);
+        }
+    }
+
+    static void __fastcall advance(E* e, void*, float dt) {
+        if (!e->material || !e->activeCount || !dt) return;
+        auto* material = reinterpret_cast<NativeVehicleEffectParticleMaterial*>(e->material);
+        material->methods->advance(material, dt);
+        for (int i = 0; i < e->count; ++i) {
+            auto& p = e->particles[i];
+            auto& life = p.sprite.life;
+            if (life >= dt) {
+                const double remaining = double(life) - dt;
+                life = float(remaining);
+                advanceParticle(p, *e, dt, remaining);
+            } else if (life >= 0) {
+                life = -1;
+                if (--e->activeCount <= 0) break;
+            }
+        }
+    }
+
+    static void __fastcall prepare(E* e, void*) {
+        if (!e->activeCount || !e->renderer || !e->material) return;
+        auto* renderer = reinterpret_cast<NativeVehicleEffectParticleRenderer*>(e->renderer);
+        renderer->methods->bind(renderer, e->particles, e->count, sizeof(*e->particles), mask);
+    }
+
+    static void __fastcall render(E* e, void*) {
+        if (!e->activeCount || !e->renderer || !e->material) return;
+        if constexpr (!trash) {
+            const Billboard billboard(GameProcessVehicleEffectParticles::Required().InverseView(family));
+            int remaining = e->activeCount;
+            for (int i = 0; i < e->count; ++i) {
+                auto& p = e->particles[i];
+                if (p.sprite.life < 0) continue;
+                p.sprite.rotation = billboard.rotate(p.angle);
+                if (!--remaining) break;
+            }
+        }
+        auto* renderer = reinterpret_cast<NativeVehicleEffectParticleRenderer*>(e->renderer);
+        renderer->methods->draw(renderer, mask, e->material, 0, 1, 1);
+    }
+};
+} // namespace fx
 
 void __fastcall Destroy(Entity* e,void*,std::uint32_t flags){GameProcessVehicleEffectParticles::Required().Destroy(e,flags);}
 void __fastcall Release(Entity* e,void*){GameProcessVehicleEffectParticles::Required().Destroy(e,1);}
@@ -103,45 +368,46 @@ void __fastcall OuterCommand(void* observer,void*,std::uint32_t tag,void* payloa
     auto* e=static_cast<Entity*>(static_cast<NativeVehicleEffectParticleObserver*>(observer)->owner);
     e->methods->command(e,tag,payload); //0057D1E4
 }
-template<bool Splash> void __fastcall EmbeddedChanged(void* observer,void*,Block* b){
-    auto* start=static_cast<unsigned char*>(static_cast<NativeVehicleEffectParticleObserver*>(observer)->owner);
-    const unsigned blockOffset=Splash?0x38:0x34,curveOffset=Splash?0x3c:0x38;
-    if(*reinterpret_cast<Block**>(start+blockOffset)!=b)return;
-    *reinterpret_cast<void**>(start+curveOffset)=Prop<0x38,void*>(*b,7u);
-    *reinterpret_cast<void**>(start+curveOffset+4)=Prop<0x38,void*>(*b,1u);
-    const unsigned ids0[]={0,8,6,4,9,10,11};
-    const unsigned offsets[]={0x0c,Splash?0x28u:0x24u,0x1c,0x10,0x14,Splash?0x2cu:0x28u,0x18};
-    for(unsigned i=0;i<7;++i)Prop<0x1c,std::int32_t>(*b,ids0[i],reinterpret_cast<float*>(start+offsets[i]));
-    Prop<0x18,std::int32_t>(*b,13u,reinterpret_cast<std::int32_t*>(start+(Splash?0x34:0x30)));
-    Prop<0x1c,std::int32_t>(*b,12u,reinterpret_cast<float*>(start+(Splash?0x24:0x20)));
+template<class System>
+void __fastcall EmbeddedChanged(void* observer, void*, Block* b) {
+    auto& system = *static_cast<System*>(static_cast<NativeVehicleEffectParticleObserver*>(observer)->owner);
+    if (system.properties != b) return;
+    fx::readMotion(system, *b);
+    fx::read(*b, 13, system.frame);
+    fx::read(*b, 12, system.spawnDistance);
 }
 const NativeVehicleEffectParticleObserverMethods outerObserver{
     reinterpret_cast<decltype(outerObserver.changed)>(&OuterChanged),reinterpret_cast<decltype(outerObserver.command)>(&OuterCommand)};
 const NativeVehicleEffectParticleObserverMethods dustObserver{
-    reinterpret_cast<decltype(dustObserver.changed)>(&EmbeddedChanged<false>),reinterpret_cast<decltype(dustObserver.command)>(&Nothing8)};
+    reinterpret_cast<decltype(dustObserver.changed)>(&EmbeddedChanged<NativeVehicleEffectDustSystem>),reinterpret_cast<decltype(dustObserver.command)>(&Nothing8)};
 const NativeVehicleEffectParticleObserverMethods splashObserver{
-    reinterpret_cast<decltype(splashObserver.changed)>(&EmbeddedChanged<true>),reinterpret_cast<decltype(splashObserver.command)>(&Nothing8)};
+    reinterpret_cast<decltype(splashObserver.changed)>(&EmbeddedChanged<NativeVehicleEffectSplashSystem>),reinterpret_cast<decltype(splashObserver.command)>(&Nothing8)};
 
-template<unsigned N> NativeVehicleEffectEntityMethods MakeMethods(
-    std::uintptr_t advance,std::uintptr_t prepare,std::uintptr_t render,std::uintptr_t changed){
+template<ParticleFamily family, class E>
+NativeVehicleEffectEntityMethods MakeMethods() {
+    constexpr unsigned N = static_cast<unsigned>(family);
+    using Callbacks = fx::Callbacks<family, E>;
+    using Address = std::uintptr_t;
     const std::uintptr_t slots[]={reinterpret_cast<std::uintptr_t>(&Destroy),reinterpret_cast<std::uintptr_t>(&Clone<N>),
         reinterpret_cast<std::uintptr_t>(&Release),reinterpret_cast<std::uintptr_t>(&ClassId<N>),
         reinterpret_cast<std::uintptr_t>(&IsClass<N>),reinterpret_cast<std::uintptr_t>(&Name<N>),
         reinterpret_cast<std::uintptr_t>(&Write),reinterpret_cast<std::uintptr_t>(&Read),
         reinterpret_cast<std::uintptr_t>(&Zero8),reinterpret_cast<std::uintptr_t>(&EnsureEditor),
-        reinterpret_cast<std::uintptr_t>(&Manager),reinterpret_cast<std::uintptr_t>(&SetManager),advance,prepare,
-        reinterpret_cast<std::uintptr_t>(&Nothing),render,reinterpret_cast<std::uintptr_t>(&CopyTexture),
+        reinterpret_cast<std::uintptr_t>(&Manager),reinterpret_cast<std::uintptr_t>(&SetManager),
+        reinterpret_cast<Address>(&Callbacks::advance), reinterpret_cast<Address>(&Callbacks::prepare),
+        reinterpret_cast<std::uintptr_t>(&Nothing), reinterpret_cast<Address>(&Callbacks::render),reinterpret_cast<std::uintptr_t>(&CopyTexture),
         reinterpret_cast<std::uintptr_t>(&SetTexture),reinterpret_cast<std::uintptr_t>(&Zero8),
-        reinterpret_cast<std::uintptr_t>(&ChannelCount<N>),reinterpret_cast<std::uintptr_t>(&ParameterBlock),changed,
+        reinterpret_cast<std::uintptr_t>(&ChannelCount<N>),reinterpret_cast<std::uintptr_t>(&ParameterBlock), reinterpret_cast<Address>(&Callbacks::changed),
         reinterpret_cast<std::uintptr_t>(&Nothing8),reinterpret_cast<std::uintptr_t>(&DeclineTransform),reinterpret_cast<std::uintptr_t>(&DeclineTranslation)};
     NativeVehicleEffectEntityMethods result;std::memcpy(&result,slots,sizeof result);return result;
 }
 const NativeVehicleEffectEntityMethods entityMethods[familyCount]={
-    MakeMethods<0>((std::uintptr_t)&FxParticleNative00577434,(std::uintptr_t)&FxParticleNative00577658,(std::uintptr_t)&FxParticleNative0057768c,(std::uintptr_t)&FxParticleNative005778a0),
-    MakeMethods<1>((std::uintptr_t)&FxParticleNative0057a0f8,(std::uintptr_t)&FxParticleNative0057a2e8,(std::uintptr_t)&FxParticleNative0057a310,(std::uintptr_t)&FxParticleNative0057a50c),
-    MakeMethods<2>((std::uintptr_t)&FxParticleNative0057c498,(std::uintptr_t)&FxParticleNative0057a2e8,(std::uintptr_t)&FxParticleNative0057c688,(std::uintptr_t)&FxParticleNative0057c884),
-    MakeMethods<3>((std::uintptr_t)&FxParticleNative0057f23c,(std::uintptr_t)&FxParticleNative0057f464,(std::uintptr_t)&FxParticleNative0057f48c,(std::uintptr_t)&FxParticleNative0057f68c),
-    MakeMethods<4>((std::uintptr_t)&FxParticleNative00581c3c,(std::uintptr_t)&FxParticleNative00581ecc,(std::uintptr_t)&FxParticleNative00581ef4,(std::uintptr_t)&FxParticleNative00581f20)};
+    MakeMethods<ParticleFamily::AdvancedDust, fx::Advanced>(),
+    MakeMethods<ParticleFamily::Dust, fx::Dust>(),
+    MakeMethods<ParticleFamily::Environment, fx::Dust>(),
+    MakeMethods<ParticleFamily::Splash, fx::Splash>(),
+    MakeMethods<ParticleFamily::Trash, fx::Trash>()
+};
 void __fastcall PrototypeDestroy(NativeVehicleEffectPrototype* p,void*,std::uint32_t flags){
     p->methods=reinterpret_cast<const NativeVehicleEffectPrototypeMethods*>(0x009ddfc8);
     if(flags&1u)GameFoundationBridge::Required().ReleaseAnyMemory(p); //0073DC34
@@ -190,8 +456,8 @@ struct GameProcessVehicleEffectParticles::State {
         try{Prop<0x68>(*p,observer);}catch(...){blocks.Destroy(p,1);throw;}return p;
     }
     template<class System> void InitializeEmbedded(System& v,const char* name){
-        constexpr bool splash=sizeof(System)==0x48;
-        v.observer={splash?&splashObserver:&dustObserver,&v};v.particles=nullptr;
+        constexpr bool splash = std::is_same_v<System, NativeVehicleEffectSplashSystem>;
+        v.observer={splash?&splashObserver:&dustObserver,&v};v.distances=nullptr;
         v.maximumLife=.5f;v.gravity=1;v.viscosity=v.rotationViscosity=0;
         v.randomSpeed=.1f;v.spawnDistance=.5f;v.normalVelocity=1;v.rotationSpeed=.1f;
         v.count=v.frame=0;v.properties=nullptr;v.alphaCurve=v.sizeCurve=nullptr;
@@ -202,7 +468,7 @@ struct GameProcessVehicleEffectParticles::State {
         Prop<0x48>(*v.properties,9u,v.viscosity);Prop<0x48>(*v.properties,10u,v.rotationSpeed);
         Prop<0x48>(*v.properties,11u,v.rotationViscosity);Prop<0x44>(*v.properties,13u,v.frame);
         Prop<0x48>(*v.properties,12u,v.spawnDistance);
-        v.alphaCurve=Prop<0x38,void*>(*v.properties,7u);v.sizeCurve=Prop<0x38,void*>(*v.properties,1u);
+        v.alphaCurve=Prop<0x38,NativeVehicleEffectCurve*>(*v.properties,7u);v.sizeCurve=Prop<0x38,NativeVehicleEffectCurve*>(*v.properties,1u);
     }
     void Initialize(Entity& e,ParticleFamily family){
         auto* prefix=reinterpret_cast<Prefix*>(&e);prefix->methods=entityMethods+Index(family);prefix->manager=nullptr;prefix->observer={&outerObserver,&e};
@@ -211,7 +477,7 @@ struct GameProcessVehicleEffectParticles::State {
         case ParticleFamily::AdvancedDust:{auto& v=*reinterpret_cast<NativeVehicleEffectAdvancedDust*>(&e);
             //Only initialise owned fields before the first fallible stage. The
             //original embedded helper precedes the outer String/schema calls.
-            v.small.properties=v.large.properties=nullptr;v.small.particles=v.large.particles=nullptr;
+            v.small.properties=v.large.properties=nullptr;v.small.distances=v.large.distances=nullptr;
             v.small.observer={&dustObserver,&v.small};v.large.observer={&dustObserver,&v.large};
             v.material=nullptr;v.particles=nullptr;v.count=v.activeCount=v.channels=0;v.emitter=v.system=nullptr;v.renderer=nullptr;
             texture=&v.texture;emitter=&v.emitter;system=&v.system;break;}
@@ -221,7 +487,7 @@ struct GameProcessVehicleEffectParticles::State {
             v.alphaCurve=v.sizeCurve=nullptr;v.material=v.renderer=nullptr;v.emitter=v.system=nullptr;
             texture=&v.texture;emitter=&v.emitter;system=&v.system;break;}
         case ParticleFamily::Splash:{auto& v=*reinterpret_cast<NativeVehicleEffectSplash*>(&e);
-            v.small.properties=nullptr;v.small.particles=nullptr;v.small.field20=.5f;v.small.field44=0;
+            v.small.properties=nullptr;v.small.distances=nullptr;v.small.normalSpread=.5f;v.material=nullptr;
             v.particles=nullptr;v.count=v.activeCount=v.channels=0;v.emitter=v.system=nullptr;v.renderer=nullptr;
             texture=&v.texture;emitter=&v.emitter;system=&v.system;break;}
         case ParticleFamily::Trash:{auto& v=*reinterpret_cast<NativeVehicleEffectTrash*>(&e);
@@ -272,7 +538,7 @@ struct GameProcessVehicleEffectParticles::State {
             Prop<0x48>(**system,0u,v.maximumLife);Prop<0x48>(**system,8u,v.normalVelocity);
             Prop<0x48>(**system,6u,v.randomSpeed);Prop<0x48>(**system,4u,v.gravity);
             Prop<0x48>(**system,9u,v.viscosity);Prop<0x48>(**system,10u,v.rotationSpeed);Prop<0x48>(**system,11u,v.rotationViscosity);Prop<0x44>(**system,2u,v.count);
-            v.alphaCurve=Prop<0x38,void*>(**system,7u);v.sizeCurve=Prop<0x38,void*>(**system,1u);
+            v.alphaCurve=Prop<0x38,NativeVehicleEffectCurve*>(**system,7u);v.sizeCurve=Prop<0x38,NativeVehicleEffectCurve*>(**system,1u);
         }
     }
 };
@@ -313,7 +579,17 @@ std::uint32_t GameProcessVehicleEffectParticles::LiveEntities()const noexcept{st
 Entity* GameProcessVehicleEffectParticles::Create(ParticleFamily family){
     auto& s=*state_;s.Require();auto n=Index(family);auto* a=lrc_score_host::scoreAllocator;
     if(!a)throw std::logic_error("Original current Score allocator009B6A30 is absent");
-    s.entries.reserve(s.entries.size()+1);auto* e=static_cast<Entity*>(a->methods->allocate(a,sizes[n]));if(!e)throw std::bad_alloc();
+    s.entries.reserve(s.entries.size()+1);void* memory = a->methods->allocate(a, sizes[n]);
+    if (!memory) throw std::bad_alloc();
+    switch (family) {
+    case ParticleFamily::AdvancedDust: new(memory) fx::Advanced{}; break;
+    case ParticleFamily::Dust:
+    case ParticleFamily::Environment: new(memory) fx::Dust{}; break;
+    case ParticleFamily::Splash: new(memory) fx::Splash{}; break;
+    case ParticleFamily::Trash: new(memory) fx::Trash{}; break;
+    default: break; // Index already checked the family
+    }
+    auto* e = static_cast<Entity*>(memory);
     //Host EH containment alone initialises ownership words before native
     //construction. Normal scalar/math/schema order remains original.
     s.entries.push_back({e,family,true});
@@ -323,12 +599,12 @@ void GameProcessVehicleEffectParticles::Destroy(Entity* e,std::uint32_t flags){
     auto& s=*state_;s.Require();if(!e)return;
     for(auto i=s.entries.begin();i!=s.entries.end();++i)if(i->value==e){
         if(i->live){
-            auto releaseRaw=[&](void*& p){if(p){s.foundation.Bridge().ReleaseAnyMemory(p);p=nullptr;}};
+            auto releaseRaw=[&](auto*& p){if(p){s.foundation.Bridge().ReleaseAnyMemory(p);p=nullptr;}};
             auto releaseBlock=[&](Block*& p){if(p){s.blocks.Destroy(p,1);p=nullptr;}};
             switch(i->family){
-            case ParticleFamily::AdvancedDust:{auto& v=*reinterpret_cast<NativeVehicleEffectAdvancedDust*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);releaseBlock(v.large.properties);releaseRaw(v.large.particles);releaseBlock(v.small.properties);releaseRaw(v.small.particles);break;}
+            case ParticleFamily::AdvancedDust:{auto& v=*reinterpret_cast<NativeVehicleEffectAdvancedDust*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);releaseBlock(v.large.properties);releaseRaw(v.large.distances);releaseBlock(v.small.properties);releaseRaw(v.small.distances);break;}
             case ParticleFamily::Dust:case ParticleFamily::Environment:{auto& v=*reinterpret_cast<NativeVehicleEffectDust*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);break;}
-            case ParticleFamily::Splash:{auto& v=*reinterpret_cast<NativeVehicleEffectSplash*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);releaseBlock(v.small.properties);releaseRaw(v.small.particles);break;}
+            case ParticleFamily::Splash:{auto& v=*reinterpret_cast<NativeVehicleEffectSplash*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);releaseBlock(v.small.properties);releaseRaw(v.small.distances);break;}
             case ParticleFamily::Trash:{auto& v=*reinterpret_cast<NativeVehicleEffectTrash*>(e);releaseRaw(v.particles);releaseBlock(v.emitter);releaseBlock(v.system);FreeString(v.texture);break;}
             default:throw std::logic_error("Particle destruction family is absent");
             }
@@ -366,18 +642,17 @@ void GameProcessVehicleEffectParticles::EnsureEditor(Entity& e){
     Validate(e);auto* i=state_->interfaceValue;if(!i||!i->methods||!i->methods->ensureEditor)throw std::logic_error("Original optional effect editor interface0092D940+04 is not composed");
     auto count=e.methods->initialize(&e);for(std::uint32_t n=0;n<count;++n)i->methods->ensureEditor(i,e.methods->parameterBlock(&e,n));
 }
-void* GameProcessVehicleEffectParticles::CanonicalCellAddress(std::uint32_t address){
-    auto& s=*state_;s.Require();
-    switch(address){
-    case 0x0092d8f4:return &s.foundation.AnimationRandom();
-    case 0x009b6a30:return &lrc_score_host::scoreAllocator;
-    case 0x009b6a38:return &lrc_score_host::temporaryAllocator;
-    case 0x00932ad4:return &s.bindings[0].settings;
-    case 0x00932b0c:return &s.bindings[1].settings;
-    case 0x00932b44:return &s.bindings[2].settings;
-    case 0x00932b7c:return &s.bindings[3].settings;
-    default:throw std::logic_error("Particle mutable cell is not a verified original owner operand");
-    }
+std::uint32_t& GameProcessVehicleEffectParticles::RandomSeed() {
+    return state_->foundation.AnimationRandom();
 }
+
+NativeScoreTransform GameProcessVehicleEffectParticles::InverseView(ParticleFamily family) const {
+    void* settings = state_->bindings[Index(family)].settings;
+    if (!settings) throw std::logic_error("Particle camera is not registered");
+    const auto* methods = *static_cast<const std::uintptr_t* const*>(settings);
+    using GetView = void(__thiscall*)(void*, NativeScoreTransform*);
+    NativeScoreTransform view;
+    reinterpret_cast<GetView>(methods[5])(settings, &view);
+    return view;
 }
-#include "GameProcessVehicleEffectParticles.lifted_thunks.inc"
+} // namespace lrc::game

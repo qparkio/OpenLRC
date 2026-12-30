@@ -8,60 +8,27 @@
 
 namespace {
 lrc::game::GameDemoPlaybackServices* activeDemo = nullptr;
-const float demoZero = 0.0f; //008fc330
 
-__declspec(naked) std::uint32_t __fastcall demoRaceStarted(const float*) {
-    __asm {
-        FLD dword ptr [ecx]
-        FCOMP dword ptr [demoZero]
-        FNSTSW ax
-        SAHF
-        SETA al
-        MOVZX eax, al
-        RET
-    }
+// Test before storing the rounded clock. Only the in-race timer resets on trigger.
+bool advanceDemoTimer(float& elapsed, float limit, float delta, bool restart) {
+    const double next = double(elapsed) + delta;
+    const bool due = next > limit;
+    elapsed = due && restart ? 0.0f : float(next);
+    return due;
 }
-//00516d3e..00516d6e: compare the extended sum BEFORE its float32 store.
-__declspec(naked) std::uint32_t __fastcall advanceGameDemoTimer(
-    std::uint32_t*, const float*, float) {
-    __asm {
-        FLD dword ptr [ecx]
-        FLD dword ptr [esp + 4]
-        FADDP st(1), st(0)
-        FCOM dword ptr [edx]
-        FNSTSW ax
-        SAHF
-        JA trigger
-        FSTP dword ptr [ecx]
-        XOR eax, eax
-        RET 4
-    trigger:
-        FSTP st(0)
-        MOV dword ptr [ecx], 0
-        MOV eax, 1
-        RET 4
-    }
-}
-//00516e72..00516e8c: store float32, then compare the STILL extended sum.
-__declspec(naked) std::uint32_t __fastcall advanceMenuDemoTimer(
-    std::uint32_t*, const float*, float) {
-    __asm {
-        FLD dword ptr [ecx]
-        FLD dword ptr [esp + 4]
-        FADDP st(1), st(0)
-        FST dword ptr [ecx]
-        FCOMP dword ptr [edx]
-        FNSTSW ax
-        SAHF
-        SETA al
-        MOVZX eax, al
-        RET 4
-    }
-}
+
 std::int32_t demoRandom(std::uint32_t& seed, std::int32_t divisor) {
     seed = seed * 0x41c64e6du + 0x3039u; //same0092d8f4 used by actors/radio
     return static_cast<std::int32_t>((seed >> 16) & 0x7fffu) % divisor;
 }
+int chooseDemoGroup(std::uint32_t& seed, int count, int previous) {
+    // When the previous group is skipped, reserve one fewer random index.
+    const bool skip = previous >= 0 && previous < count;
+    if (count <= int(skip)) return -1;
+    const int next = demoRandom(seed, count - int(skip));
+    return next + (skip && next >= previous);
+}
+
 struct DemoRaceCandidates {
     ScoreNativeTable<std::int32_t> values;
     DemoRaceCandidates() { values.initialize(lrc_score_host::defaultAllocator); }
@@ -92,9 +59,9 @@ void __fastcall AdvanceGameDemoPlayback(float delta) { //00516cc4
     auto& modeState = GameModeServices::Required().state;
     auto* mode = modeState.mode;
     if (mode->methods->current(mode) == 1) {
-        if (!demoRaceStarted(&GameCarPlayerServices::Required().state.raceElapsed)) return;
+        if (!(GameCarPlayerServices::Required().state.raceElapsed > 0)) return;
         if (input.suspended) return;
-        if (!advanceGameDemoTimer(&input.pendingWord, &demo.gameDelay, delta)) return;
+        if (!advanceDemoTimer(input.idleTime, demo.gameDelay, delta, true)) return;
         auto* player = lrc_score_players::getLocalPlayer();
         mode = modeState.mode; //native re-reads00931ec0 after local-player getter
         if (mode->methods->current(mode) == 1) {
@@ -122,21 +89,17 @@ void __fastcall AdvanceGameDemoPlayback(float delta) { //00516cc4
     }
     mode = modeState.mode;
     if (mode->methods->current(mode) != 3 || input.suspended) return;
-    if (!advanceMenuDemoTimer(&input.pendingWord, &demo.menuDelay, delta)) return;
+    if (!advanceDemoTimer(input.idleTime, demo.menuDelay, delta, false)) return;
     auto& catalog = NativeTrackCatalog(); //00500504
-    auto count = catalog.groups.count;
-    auto* current = catalog.getGroup(catalog.selectedGroupIndex); //005002a4
-    const auto previous = NativeTrackIndex(catalog, current); //005001bc
-    if (previous < 0) --count;
-    if (count <= 0) return;
-    auto next = demoRandom(modeState.random, count);
-    if (previous >= 0 && next >= previous) ++next;
-    catalog.selectedGroupIndex = next; //005a7b38 literal field+18 store
+    auto* previous = catalog.getGroup(catalog.selectedGroupIndex);
+    const int next = chooseDemoGroup(modeState.random, catalog.groups.count, NativeTrackIndex(catalog, previous));
+    auto* current = catalog.getGroup(next);
+    if (!current) return;
+    catalog.selectedGroupIndex = next;
     DemoRaceCandidates candidates;
-    current = catalog.getGroup(catalog.selectedGroupIndex);
     for (std::int32_t index = 0; index < current->races.count; ++index) {
         auto* race = current->getRace(index); //004ff5cc
-        if (race->mode == 4 || race->mode == 3) continue;
+        if (!race || race->mode == 4 || race->mode == 3) continue;
         if (race == current->getRace(current->selectedRaceIndex)) continue;
         candidates.values.append(index); //native realloc+blockSize, failure InsertRecords(growth8)
     }

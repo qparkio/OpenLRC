@@ -49,7 +49,7 @@ std::uint8_t __fastcall isMesh(NativeGameSectorObject*, void*, std::uint32_t id)
     return id == 2;
 }
 const NativeGameSectorObjectMethods meshMethods{
-    {}, reinterpret_cast<decltype(NativeGameSectorObjectMethods::isClass)>(&isMesh), 0
+    nullptr, 0, reinterpret_cast<decltype(NativeGameSectorObjectMethods::isClass)>(&isMesh), 0
 };
 
 template<class T> void borrow(ScoreNativeTable<T>& view, std::vector<T>& source) {

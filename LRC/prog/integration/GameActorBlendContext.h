@@ -1,21 +1,12 @@
 #pragma once
 #include "GameActorEngine.h"
+#include "anim_v20/AnimPose.h"
 
-//This is the variable-length float buffer passed as the final evaluate+1c
-//argument, not the graph's owning context. No separate buffer is allocated here.
-struct NativeActorBlendContext { float weights[1]; };
-struct NativeActorBlendVectorRecord {
-    NativeScoreVector value; //+00, final position/scale
-    std::uint32_t preserved0c[25];
-    float weight; //+70
-    std::int32_t count; //+74, contribution records, native stride0x78
-};
-struct NativeActorBlendQuaternionRecord {
-    float value[4];
-    std::uint32_t preserved10[31];
-    float weight; //+8c
-    std::int32_t count; //+90, native stride0x94
-};
+// evaluate receives the first slot of a contiguous array, one per leaf.
+struct NativeActorBlendContext { float weight; };
+static_assert(sizeof(NativeActorBlendContext) == sizeof(float));
+using NativeActorBlendVectorRecord = dagor::animation::AnimationVectorAccumulator;
+using NativeActorBlendQuaternionRecord = dagor::animation::AnimationQuaternionAccumulator;
 //Observed borrowed graph+0c prefix. Actual ownership remains in graph ctor/dtor;
 //this view neither wraps an STL class nor makes a second set of native globals.
 struct NativeActorBlendOwner {
@@ -23,7 +14,8 @@ struct NativeActorBlendOwner {
     ScoreNativeTable<NativeActorGraphBuffer> records; //+10
     NativeActorBlendContext* weights; //+20
     std::int32_t weightCount; //+24, number of float words
-    std::uint32_t preserved28[6];
+    NativeScoreVector linearVelocity; // +28
+    NativeScoreVector angularVelocity; // +34
     NativeActorBlendVectorRecord* positions; //+40
     NativeActorBlendVectorRecord* scales; //+44
     NativeActorBlendQuaternionRecord* rotations; //+48
@@ -32,7 +24,8 @@ struct NativeActorBlendOwner {
     ScoreNativeTable<NativeActorPostBlendNode*> postBlends; //+78
     float* postBlendWeights; //+88
     std::int32_t postBlendWeightCount; //+8c
-    std::uint32_t ready; //+90, low byte only
+    std::uint8_t ready; //+90
+    std::uint8_t padding[3];
 };
 
 namespace lrc::game {

@@ -1,4 +1,6 @@
 #include "ApplicationCommands.h"
+#include "../include/NumericConversion.h"
+#include <cmath>
 #include "ConsoleValues.h"
 #include <cstdarg>
 #include <cstring>
@@ -20,22 +22,12 @@ const dagor_native::dx9::DriverMethods& Methods(dagor_native::dx9::InitializingD
     return *reinterpret_cast<const dagor_native::dx9::DriverMethods*>(driver->methods);
 }
 std::uint16_t RampWord(float value) {
-    std::int32_t result;
-    __asm {
-        fld value
-        fistp result
-    }
-    return static_cast<std::uint16_t>(result);
+    return static_cast<std::uint16_t>(TruncateToInt(std::nearbyint(value)));
 }
 double FloatingDivideByZero() {
-    double result;
-    __asm {
-        fld1
-        fldz
-        fdivp st(1), st(0)
-        fstp result
-    }
-    return result;
+    // The floatdbz console command intentionally raises the FP exception.
+    volatile double zero = 0.0;
+    return 1.0 / zero;
 }
 }
 

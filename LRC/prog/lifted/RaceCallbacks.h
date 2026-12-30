@@ -694,6 +694,7 @@ Word* __fastcall elementSlot(const void* self, void*, int index) {
 }
 
 
+Word __fastcall controllerCount(const void* self) { return readMember<Word>(self, 8); }
 // 00401db4
 Word __fastcall controllerAt(const void* self, void*, int index) {
     return readMember<const Word*>(self, 0xc)[index];

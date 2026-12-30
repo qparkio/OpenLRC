@@ -40,10 +40,10 @@ std::uint32_t ReadCameraWord(CameraPoseReader& reader) {
     return word;
 }
 
-lrc::gui::text_arithmetic::Extended ReadCameraFloat(CameraPoseReader& reader) {
+double ReadCameraFloat(CameraPoseReader& reader) {
     float value;
     reader.read(reader.context, &value, sizeof(value));
-    return lrc::gui::text_arithmetic::Load(value);
+    return value;
 }
 
 void* AllocateCameraStorage(lrc::foundation::ContainerAllocator& allocator,

@@ -6,12 +6,12 @@
 namespace lrc::game {
 
 void ConfigureGameEffectValueVariation(float* values, const foundation::DataBlock&,
-    float defaultValue, float defaultVariation); //0067acb8, canonical exact x87 kernel
+    float defaultValue, float defaultVariation); //0067acb8
 
 void ConfigurePhysicalFactoryParticles(NativeVehicleImpactEffects*,
     const foundation::DataBlock&); //0056af9c
 void ConfigurePhysicalTrashParameters(NativeTrashParameters*,
-    foundation::DataBlock&); //00465520,exact x87 value/variation configuration
+    foundation::DataBlock&); //00465520
 void ConfigurePhysicalTrashContainer(NativeVehicleImpactEffectData*,
     foundation::DataBlock&); //004656c4,four records of stride0x70
 void ConfigurePhysicalAttachedTrash(NativeVehicleImpactEffects*,
@@ -23,6 +23,7 @@ void ConfigurePhysicalNeon(NativeVehicleImpactEffects*,
 void ConfigurePhysicalFactoryEffects(NativeVehicleImpactEffects*,
     const foundation::DataBlock& properties, const foundation::DataBlock& projector,
     const foundation::DataBlock& exhaust); //0056b564,three native stack arguments
+void __fastcall LoadPhysicalEffects(NativeVehicleImpactEffects*, void*, void* ini);
 void PostInitializePhysicalFactoryEffects(NativePhysicalFactoryCar*); //0056ebe0
 
 }

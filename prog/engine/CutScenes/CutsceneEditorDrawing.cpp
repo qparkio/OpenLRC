@@ -6,29 +6,12 @@ namespace lrc::cutscene {
 namespace {
 using namespace gui::text_arithmetic;
 
-void StoreCoordinate(Extended value, float& destination) {
-    auto* target = &destination;
-    __asm fld tbyte ptr value
-    __asm mov eax, target
-    __asm fstp dword ptr [eax]
-}
-
-Vec3 StoredVector(Extended x, Extended y, Extended z) {
-    Vec3 result;
-    StoreCoordinate(x, result.x);
-    StoreCoordinate(y, result.y);
-    StoreCoordinate(z, result.z);
-    return result;
+Vec3 StoredVector(double x, double y, double z) {
+    return {float(x), float(y), float(z)};
 }
 
 float SignedLength(float value, bool independent) {
-    auto extended = Load(value);
-    if (!independent) {
-        __asm fld tbyte ptr extended
-        __asm fchs
-        __asm fstp tbyte ptr extended
-    }
-    return Store(extended);
+    return independent ? value : -value;
 }
 
 // Rows are stored to float before the local tangent is transformed. In

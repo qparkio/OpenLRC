@@ -1,4 +1,5 @@
 #include "GameGuiControlNodes.h"
+#include "gui/GuiTextArithmetic.h"
 #include "GameGuiConsoleList.h"
 #include "GameGuiEventDispatch.h"
 #include "GameGuiRuntime.h"
@@ -8,13 +9,14 @@
 #include "gui/GuiVisualListLua.h"
 #include "gui/GuiButtonLua.h"
 #include "gui/WidgetProperties.h"
-#include "gui/WidgetGeometryExtended.h"
 #include "gui/WidgetLuaDistanceEvaluation.h"
 #include "ScriptSys/LuaObjectBinding.h"
 extern "C" {
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
 }
+#include "include/NumericConversion.h"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <stdexcept>
 #include <string>
@@ -28,7 +30,6 @@ std::array<float,2> mousePosition(input::ButtonState& mouse) {
     return point;
 }
 GameGuiControlNodeServices* activeNodes;
-#include "GameGuiControlMathBodies.inc"
 bool family(std::uint32_t token) {
     return token==0x009e7b00||token==0x009ec4a0||token==0x009eb5c0||
         token==0x009ecac0||token==0x009ed280||token==0x009ed9c0||token==0x009e8500||token==0x009eb6a0||token==GameGuiConsoleListTable;
@@ -36,27 +37,20 @@ bool family(std::uint32_t token) {
 events::EventHubStorage& hub(gui::WidgetEventFallbackRecord& r) {
     return reinterpret_cast<events::EventHubStorage&>(r);
 }
-std::uint32_t word(float value) {std::uint32_t result;std::memcpy(&result,&value,4);return result;}
-std::int32_t truncate(float value) {
-    unsigned short old,changed;std::int32_t result;
-    __asm fnstcw old
-    changed=static_cast<unsigned short>(old|0x0c00);
-    __asm fldcw changed
-    __asm fld value
-    __asm fistp result
-    __asm fldcw old
-    return result;
+bool assignSliderValue(NativeGameGuiSliderRecord& slider, float requested) {
+    double value = requested;
+    if (slider.range > 0)
+        value = std::floor(value / slider.range + 0.5) * slider.range;
+    const auto lo = (std::min)(slider.minimum, slider.maximum);
+    const auto hi = (std::max)(slider.minimum, slider.maximum);
+    if (!(value >= lo)) value = lo;
+    else if (value > hi) value = hi;
+    // Notification compares the unrounded result with the previous float.
+    const bool changed = slider.value < value || slider.value > value;
+    slider.value = float(value);
+    return changed;
 }
-std::int32_t truncate(double value) {
-    unsigned short old,changed;std::int32_t result;
-    __asm fnstcw old
-    changed=static_cast<unsigned short>(old|0x0c00);
-    __asm fldcw changed
-    __asm fld qword ptr value
-    __asm fistp result
-    __asm fldcw old
-    return result;
-}
+
 bool action(GameGuiControlNodeServices& self,const input::InputEvent& event,input::InputEventName name) {
     const auto* incoming=self.host.names->Name(event.action);
     return incoming==self.host.names->Name(self.inputClasses[name]);
@@ -400,10 +394,10 @@ void GameGuiSlider::initControlHandlers() {
     auto& s=storage_->self;appendHandler(*this,s.host.classes.rootPc,inputSlider);
     appendHandler(*this,s.state.repeatTick,tickSlider);appendHandler(*this,s.host.classes.hidden,hiddenSlider);
 }
-void GameGuiSlider::SetValue(float value){native_control_math::setValue(&sliderRecord(),nullptr,value);}
+void GameGuiSlider::SetValue(float value){assignSliderValue(sliderRecord(), value);}
 void GameGuiSlider::NotifyValue(float value,const std::int32_t* id) {
-    if(native_control_math::assignAndCompare(&sliderRecord(),nullptr,value))
-        storage_->self.Emit(record(),*id,1,true); //compare extended value BEFORE final float store
+    if (assignSliderValue(sliderRecord(), value))
+        storage_->self.Emit(record(),*id,1,true);
 }
 void GameGuiSlider::Page(std::int32_t steps) {
     auto& r=sliderRecord();auto delta=math::FromInteger(steps);
@@ -414,21 +408,19 @@ void GameGuiSlider::Page(std::int32_t steps) {
 void GameGuiSlider::Delta(float delta){NotifyValue(math::Store(math::AddMemory(math::Load(delta),sliderRecord().value)),&storage_->self.state.changed);}
 void GameGuiSlider::SetMinimum(float value){auto& r=sliderRecord();r.minimum=value;NotifyValue(r.value,&storage_->self.state.changed);}
 void GameGuiSlider::SetMaximum(float value){auto& r=sliderRecord();r.maximum=value;NotifyValue(r.value,&storage_->self.state.changed);}
-void GameGuiSlider::SetStep(float value){native_control_math::setStep(&sliderRecord(),nullptr,value);}
-void GameGuiSlider::SetPage(float value){native_control_math::setPage(&sliderRecord(),nullptr,value);}
+void GameGuiSlider::SetStep(float value){sliderRecord().range = value < 0 ? 0 : value;}
+void GameGuiSlider::SetPage(float value){sliderRecord().page = value < 0 ? 0 : value;}
 std::int32_t GameGuiSlider::Input(input::InputEvent& e) {
     auto& s=storage_->self;auto& r=sliderRecord();auto& rectangle=r.node.geometry.rectangle;
     if(action(s,e,input::InputEventName::MouseLeftUp)) {
-        if(!r.repeated&&!r.dragging)Page(truncate(r.repeatDirection));r.repeatActive=0;r.repeated=0;
+        if(!r.repeated&&!r.dragging)Page(TruncateToInt(r.repeatDirection));r.repeatActive=0;r.repeated=0;
     }
     if(action(s,e,input::InputEventName::MouseMove))r.lastPointer=mousePosition(*e.data.pc.mouse);
     if(action(s,e,input::InputEventName::MouseWheelUp)) {
-        const auto mask=math::Compare(math::Load(r.minimum),math::Load(r.maximum));
-        Delta((mask&0x0100)?r.repeatSpeed:-r.repeatSpeed);return 1;
+        Delta(!(r.minimum >= r.maximum) ? r.repeatSpeed:-r.repeatSpeed);return 1;
     }
     if(action(s,e,input::InputEventName::MouseWheelDown)) {
-        const auto mask=math::Compare(math::Load(r.minimum),math::Load(r.maximum));
-        Delta((mask&0x0100)?-r.repeatSpeed:r.repeatSpeed);return 1;
+        Delta(!(r.minimum >= r.maximum) ? -r.repeatSpeed:r.repeatSpeed);return 1;
     }
     if(action(s,e,input::InputEventName::MouseMove)&&r.dragging) {
         if(!math::EqualOrUnordered(rectangle.width,0)&&!math::EqualOrUnordered(rectangle.height,0)) {
@@ -476,7 +468,7 @@ std::int32_t GameGuiSlider::Tick(events::EventRecord& event) {
     r.repeatElapsed=math::Store(elapsed); //FST does not consume the extended sum
     if(!math::Greater(elapsed,math::Load(r.firstRepeatDelay))&&!r.repeated)return 0;
     r.repeated=1;
-    if(math::Greater(elapsed,math::Load(r.repeatDelay))){Page(truncate(r.repeatDirection));r.repeatElapsed=0;}
+    if(math::Greater(elapsed,math::Load(r.repeatDelay))){Page(TruncateToInt(r.repeatDirection));r.repeatElapsed=0;}
     if(s.Hit(record(),r.lastPointer,1)==1)r.repeatActive=0;return 0;
 }
 std::int32_t GameGuiSlider::Hidden(events::EventRecord&) {
@@ -538,8 +530,43 @@ void GameGuiNodeList::ResetScroll() {
 // Shared by the object wrapper and the Win32 widget dispatcher. The latter
 // owns only a draw record and has no GameGuiNodeList C++ object.
 void CalculateGameGuiNodeBounds(void* record, float y, float x) {
-    native_control_math::calculateBounds(static_cast<NativeGameGuiNodeListDrawRecord*>(record),
-        nullptr, word(y), word(x));
+    auto& list = *static_cast<NativeGameGuiNodeListDrawRecord*>(record);
+    const auto& nodes = list.node.children;
+    if (nodes.count <= 0 || !nodes.data) return;
+    auto** children = reinterpret_cast<gui::WidgetEventFallbackRecord**>(nodes.data);
+    const auto& container = list.node.geometry.rectangle;
+    const auto& first = children[0]->geometry.rectangle;
+    double left = double(first.x) - container.x;
+    double top = double(first.y) - container.y;
+    double right = double(first.x) + first.width - container.x;
+    double bottom = double(first.y) + first.height - container.y;
+    for (int i = 1; i < nodes.count; ++i) {
+        const auto& child = children[i]->geometry.rectangle;
+        const double childY = double(child.y) - container.y;
+        const double childX = double(child.x) - container.x;
+        top = (std::min)(top, childY);
+        bottom = (std::max)(bottom, childY + child.height);
+        // The retail NodeList selects a new left edge by row (0060d0e6).
+        // This affects horizontal scroll limits in multi-column lists.
+        if (childY < left) left = childX;
+        right = (std::max)(right, childX + child.width);
+    }
+
+    const double border = list.border.constant;
+    const double spacing = list.spacing.constant;
+    const double padding = border + spacing;
+    const auto limits = [&](double low, double high, float extent, float base,
+                            float& minimum, float& maximum) {
+        const double start = low - padding;
+        const double end = ((border * 2 - extent + spacing * 2) + start - low) + high;
+        minimum = float((std::min)(start, double(base)));
+        maximum = float((std::max)(end, double(base)));
+    };
+    limits(top, bottom, container.height, list.baseY, list.minimumY, list.maximumY);
+    limits(left, float(right), container.width, list.baseX, list.minimumX, list.maximumX);
+    list.offsetY = y;
+    list.offsetX = x;
+    list.boundsCurrent = 1;
 }
 void GameGuiNodeList::ComputeBounds() {
     auto& r=listRecord();const float savedY=r.offsetY,savedX=r.offsetX;
@@ -823,7 +850,7 @@ template<bool hide> int visibleNode(lua_State* lua) {
 int isVisible(lua_State* lua){lua_pushboolean(lua,(self(lua).record().flagsF8&1u)==0);return 1;}
 int uidNode(lua_State* lua){lua_pushnumber(lua,static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&self(lua).record())));return 1;}
 int recalcNode(lua_State* lua){auto& node=self(lua);GameGuiControlNodeServices::Required().Emit(node.record(),node.context().hierarchy.coordinateClass,0,false);return 0;}
-int screenNode(lua_State* lua){auto& node=self(lua);node.overrideScreen(truncate(lua_tonumber(lua,-2)),truncate(lua_tonumber(lua,-1)));return 0;}
+int screenNode(lua_State* lua){auto& node=self(lua);node.overrideScreen(TruncateToInt(lua_tonumber(lua,-2)),TruncateToInt(lua_tonumber(lua,-1)));return 0;}
 template<bool front> int getVisual(lua_State* lua){auto& node=self(lua);gui::pushGuiVisualLua(lua,static_cast<gui::GuiVisual*>(front?node.record().secondVisual:node.record().firstVisual));return 1;}
 template<bool front> int setVisual(lua_State* lua){auto& node=self(lua);auto* visual=gui::readGuiVisualLua(lua,1);if constexpr(front)node.setFrontVisual(visual);else node.setBackVisual(visual);return 0;}
 template<bool hit> int configureNode(lua_State* lua) {
@@ -846,7 +873,7 @@ struct NameArgument {
     foundation::GlobalNameMap*& names;std::int32_t id=-1;
     NameArgument(lua_State* lua,foundation::GlobalNameMap*& names):names(names) {
         if(lua_type(lua,1)==LUA_TSTRING)id=names->Acquire(lua_tostring(lua,1));
-        else if(lua_type(lua,1)==LUA_TNUMBER){const auto candidate=truncate(lua_tonumber(lua,1));if(names->ReferenceCount(candidate)>0){id=candidate;names->AddRef(id);}}
+        else if(lua_type(lua,1)==LUA_TNUMBER){const auto candidate=TruncateToInt(lua_tonumber(lua,1));if(names->ReferenceCount(candidate)>0){id=candidate;names->AddRef(id);}}
     }
     ~NameArgument() noexcept(false){if(id!=-1)names->Release(id);}
 };
@@ -896,13 +923,17 @@ template<bool horizontal,bool maximum> int scrollEnd(lua_State* lua) {
     node.SetScroll(horizontal,horizontal?(maximum?r.maximumX:r.minimumX):(maximum?r.maximumY:r.minimumY));return 0;
 }
 int arrange(lua_State* lua){listSelf(lua).ArrangeVertically();return 0;}
-int addChildAt(lua_State* lua){auto& node=listSelf(lua);auto* child=ReadGameGuiNodeLua(lua,1);if(child)node.AddChildAt(child,truncate(lua_tonumber(lua,2)));return 0;}
+int addChildAt(lua_State* lua){auto& node=listSelf(lua);auto* child=ReadGameGuiNodeLua(lua,1);if(child)node.AddChildAt(child,TruncateToInt(lua_tonumber(lua,2)));return 0;}
 int childCount(lua_State* lua){lua_pushnumber(lua,listSelf(lua).record().children.count);return 1;}
 int getChild(lua_State* lua) {
-    auto& node=listSelf(lua);const auto index=truncate(lua_tonumber(lua,1))-1;
-    auto& table=node.record().children;
-    //0060befc indexes entries[index-1] directly, without a bounds/null branch.
-    auto* record=reinterpret_cast<gui::WidgetEventFallbackRecord**>(table.data)[index];
+    auto& node = listSelf(lua);
+    const int number = TruncateToInt(lua_tonumber(lua, 1));
+    const auto& table = node.record().children;
+    if (number < 1 || number > table.count) {
+        lua_pushnil(lua);
+        return 1;
+    }
+    auto* record = reinterpret_cast<gui::WidgetEventFallbackRecord**>(table.data)[number - 1];
     PushGameGuiNodeLua(lua,&ResolveGameGuiNode(node.context(),*record));return 1;
 }
 int childIndex(lua_State* lua) {

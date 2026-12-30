@@ -1,4 +1,5 @@
 #include "GameProcessPhysicalObjects.h"
+#include "GameApplicationSceneLoadingCalls.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessPhysics.h"
 #include "game/GamePhysicalIniBindings.h"
@@ -29,9 +30,11 @@ void __fastcall destroyClass(NativePlacementObjectClass* value,void*) { //004ad4
 std::uint32_t __fastcall zeroClassQuery(NativePlacementObjectClass*,void*,void*,void*,void*) {
     return 0; //actual00492ed0; consumes exactly three stack arguments
 }
-NativeScoreVehicle* __fastcall instantiateBoundary(NativePlacementObjectClass*,void*,
-    const NativeScoreTransform*,const foundation::IniSection*,const char*,std::uint32_t) {
-    throw std::logic_error("Physical class Instantiate004ad4ac requires actual SceneVehicleResource005489ec, SetSceneVehicleTransform00486438 and Car/model/controller owners");
+NativeScoreVehicle* __fastcall instantiatePhysicalObject(NativePlacementObjectClass* instance, void*,
+        const NativeScoreTransform* transform, const foundation::IniSection*, const char* name, std::uint32_t) {
+    if (!instance || !transform) return nullptr;
+    const auto& definition = *static_cast<NativeSharedPhysicalObjectClass*>(instance);
+    return PlaceSimplePhysicalObject(nativeText(definition.visualResource), *transform, name, false);
 }
 std::uint32_t __fastcall unsupportedClassQuery(NativePlacementObjectClass*,void*,void*,void*,void*) {
     //0069a658 is a fatal operation, not a successful optional class callback.
@@ -73,7 +76,7 @@ void __fastcall queueRegistered(NativePlacementObjectFactory*,void*,std::uint32_
 const NativePlacementObjectClassMethods classMethods{
     reinterpret_cast<decltype(NativePlacementObjectClassMethods::destroy)>(&destroyClass),
     reinterpret_cast<decltype(NativePlacementObjectClassMethods::query04)>(&zeroClassQuery),
-    reinterpret_cast<decltype(NativePlacementObjectClassMethods::instantiate)>(&instantiateBoundary),
+    reinterpret_cast<decltype(NativePlacementObjectClassMethods::instantiate)>(&instantiatePhysicalObject),
     reinterpret_cast<decltype(NativePlacementObjectClassMethods::query0c)>(&unsupportedClassQuery),
     reinterpret_cast<decltype(NativePlacementObjectClassMethods::name)>(&definitionName)};
 const NativePlacementObjectFactoryMethods factoryMethods{

@@ -59,6 +59,7 @@ struct SkinSource {
     int primary, secondary;
     Word flags;
 };
+Word __fastcall skinFlags(const SkinSource* self) { return self->flags; }
 struct Palette {
     void* material;
     Table<Word> transforms;
@@ -492,10 +493,6 @@ mesh::Palette* __fastcall initBonePalette(mesh::Palette* self) {
     self->transforms.initialize(mesh::storage());
     self->indices.initialize(mesh::storage());
     return self;
-}
-void __cdecl releaseBoneScratch() {
-    auto* table = reinterpret_cast<BoneTable*>(raceStripScratch + 0x10);
-    table->release();
 }
 void writeSkinData(void* output, const void* data, int bytes) {
     using Write = void (__thiscall*)(void*, const void*, int);

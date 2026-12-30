@@ -6,7 +6,7 @@ namespace lrc::game {
 void BindGameTrafficHornThread() noexcept;
 class GameNativeMinimapTraffic final : public GameMinimapTraffic {
 public:
-    void WriteVehicleTransforms(ScoreNativeTable<NativeMinimapTrafficRecord>&) override;
+    void WriteVehicleTransforms(std::vector<NativeMinimapTrafficRecord>&) override;
 };
 class GameNativeAITraffic final : public AIPlayerTrafficBoundary {
 public:

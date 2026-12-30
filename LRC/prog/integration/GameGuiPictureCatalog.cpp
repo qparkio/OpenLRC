@@ -4,6 +4,7 @@
 #include "include/native_dx9_texture_dispatch.h"
 #include "recovery/resource_paths.h"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <new>
 #include <stdexcept>
@@ -11,8 +12,6 @@
 namespace lrc::game {
 namespace {
 GameGuiPictureCatalog* activePictures;
-float* pictureClampLow;
-float* pictureClampHigh;
 constexpr const char* pictureSource="../..\\prog/engine/core\\PictureManager.cpp"; //00a02658
 constexpr const char* missingPictureName="Gui/missing"; //00a026a8, twelve bytes
 
@@ -142,10 +141,11 @@ std::int32_t newPicture() {
     auto& s=GameGuiPictureCatalog::Required().state;
     std::int32_t id;
     if(s.freePictures.count>0) {
-        id=s.freePictures.entries[s.freePictures.count-1];--s.freePictures.count;
+        id=s.freePictures.entries[--s.freePictures.count];
+        s.pictures.entries[id].uv = {};
     } else {
-        appendDefault(s.pictures,&constructPicture);
-        id=s.pictures.count-1; //native failure also continues with count-1
+        id = appendDefault(s.pictures, &constructPicture);
+        if (id < 0) throw std::bad_alloc();
     }
     ++s.pictures.entries[id].references;
     return id;
@@ -182,40 +182,28 @@ NewRect newRect(const std::int32_t* pack,const std::int32_t* name,std::int32_t t
     return {id,record};
 }
 bool zeroOrUnordered(float value) {
-    std::uint8_t result;
-    __asm {
-        FLDZ
-        FCOM dword ptr[value]
-        FNSTSW AX
-        SAHF
-        SETZ result
-        FSTP ST(0)
-    }
-    return result!=0;
+    return value == 0 || std::isnan(value);
 }
-__declspec(naked) void __fastcall pictureWriteExtent(const NativeGuiPictureRecord*,gui::GuiPicturePoint*) {
-    __asm {
-        FLD dword ptr[ECX+20h]
-        FSUB dword ptr[ECX+10h]
-        FLD dword ptr[ECX+24h]
-        FSUB dword ptr[ECX+14h]
-        FXCH ST(1)
-        FSTP dword ptr[EDX]
-        FSTP dword ptr[EDX+4]
-        RET
-    }
+
+void writePictureUV(NativeGuiPictureRecord& record, const gui::GuiPicturePoint& dimensions,
+    const gui::GuiPicturePoint& position, const gui::GuiPicturePoint& extent) {
+    if (zeroOrUnordered(extent.x) || zeroOrUnordered(extent.y) ||
+        zeroOrUnordered(dimensions.x) || zeroOrUnordered(dimensions.y)) return;
+    const double left = double(position.x) / dimensions.x;
+    const double top = double(position.y) / dimensions.y;
+    const double right = (double(position.x) + extent.x) / dimensions.x;
+    const double bottom = (double(position.y) + extent.y) / dimensions.y;
+    if (!(left < 1 && top < 1 && right > 0 && bottom > 0)) return;
+
+    const auto& state = GameGuiPictureCatalog::Required().state;
+    const auto bounds = (std::minmax)(state.clampLow, state.clampHigh);
+    const auto clamp = [&](double value) {
+        return float((std::clamp)(value, double(bounds.first), double(bounds.second)));
+    };
+    const gui::GuiPicturePoint first{clamp(left), clamp(top)};
+    const gui::GuiPicturePoint last{clamp(right), clamp(bottom)};
+    record.uv = {{first, {first.x, last.y}, last, {last.x, first.y}}};
 }
-void addStripePosition(gui::GuiPicturePoint& position,const gui::GuiPicturePoint& extent) {
-    auto* p=&position;const auto* e=&extent;
-    __asm {
-        MOV ECX,p
-        MOV EDX,e
-        FLD dword ptr[ECX]
-        FADD dword ptr[EDX]
-        FSTP dword ptr[ECX]
-    }
-}
-#include "GameGuiPictureCatalogKernels.inc"
 
 void texturePixels(dagor_native::dx9::TextureResourceRecord* texture,gui::GuiPicturePoint& out) {
     dagor_native::dx9::TextureLevelInfo level;
@@ -280,10 +268,10 @@ GameGuiPictureCatalog::~GameGuiPictureCatalog() {
 }
 void GameGuiPictureCatalog::Activate() {
     if(activePictures&&activePictures!=this)throw std::logic_error("GUI picture catalog already composed");
-    activePictures=this;pictureClampLow=&state.clampLow;pictureClampHigh=&state.clampHigh;
+    activePictures=this;
 }
 void GameGuiPictureCatalog::Deactivate() noexcept {
-    if(activePictures==this) {activePictures=nullptr;pictureClampLow=pictureClampHigh=nullptr;}
+    if (activePictures == this) activePictures = nullptr;
 }
 GameGuiPictureCatalog& GameGuiPictureCatalog::Required() {
     if(!activePictures)throw std::logic_error("Native GUI picture catalog must be composed");
@@ -350,7 +338,7 @@ std::uint8_t __fastcall GetGameGuiPictureDimensions(std::int32_t id,
     auto& s=GameGuiPictureCatalog::Required().state;
     if(id<0||id>=s.pictures.count||s.pictures.entries[id].references<=0)return 0;
     auto* record=s.pictures.entries+id;
-    pictureWriteExtent(record,extent);
+    *extent = {record->uv[2].x - record->uv[0].x, record->uv[2].y - record->uv[0].y};
     std::memcpy(pixels,&s.textures.entries[record->textureIndex].pixels,sizeof(*pixels));
     return 1;
 }
@@ -363,10 +351,18 @@ std::uint8_t __fastcall GetGameGuiPictureDimensionsByName(const char* name,
     ReleaseGameGuiPicture(id);
     return result;
 }
-__declspec(naked) gui::GuiPicturePoint* __fastcall GetGameGuiPictureCachedExtent(NativeGuiPictureSlot*,void*) {
-    __asm { JMP pictureCachedExtent }
+gui::GuiPicturePoint* __fastcall GetGameGuiPictureCachedExtent(NativeGuiPictureSlot* slot, void*) {
+    auto& size = slot->cachedExtent;
+    if (zeroOrUnordered(size.x) && zeroOrUnordered(size.y)) {
+        gui::GuiPicturePoint pixels{}, uv{};
+        if (GetGameGuiPictureDimensions(slot->id, &pixels, &uv))
+            size = {pixels.x * uv.x, pixels.y * uv.y};
+        else size = {};
+    }
+    return &size;
 }
 std::int32_t __fastcall WriteGameGuiPictureSlot(const char* name,NativeGuiPictureSlot* slot) {
+    slot->cachedExtent = {};
     return slot->id=AcquireGameGuiPicture(name,&slot->texture,slot->uv.data());
 }
 void GameGuiPictureCatalog::Clear() {
@@ -524,7 +520,7 @@ std::int32_t __fastcall RegisterGameGuiPictureRect(const std::int32_t* pack,cons
     const auto existing=findPicture(pack,name);
     if(existing>=0)return existing;
     const auto created=newRect(pack,name,textureIndex);
-    pictureWriteUV(created.record,nullptr,dimensions,position,extent);
+    writePictureUV(*created.record, *dimensions, *position, *extent);
     return created.id;
 }
 
@@ -595,10 +591,10 @@ std::int32_t __fastcall LoadGameGuiPicturePack(const std::int32_t* pack,const st
                     auto id=findPicture(pack,&picture.value);
                     if(id<0) {
                         const auto created=newRect(pack,&picture.value,textureIndex);id=created.id;
-                        pictureWriteUV(created.record,nullptr,&dimensions,&position,&extent);
+                        writePictureUV(*created.record, dimensions, position, extent);
                     }
                     if(names().Name(picture.value)==names().Name(*requested))result=id;
-                    addStripePosition(position,extent); //float32 store before name Release
+                    position.x += extent.x;
                 }
             }
         }

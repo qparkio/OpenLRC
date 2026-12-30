@@ -5,24 +5,12 @@
 
 namespace lrc::core {
 bool X86CpuInstructions::HasCpuId() {
-    std::uint32_t changed;
-    // Restore all incoming EFLAGS; the original tests only whether ID changes.
-    __asm {
-        pushfd
-        pushfd
-        pop eax
-        mov ecx, eax
-        xor eax, 00200000h
-        push eax
-        popfd
-        pushfd
-        pop eax
-        popfd
-        xor eax, ecx
-        and eax, 00200000h
-        mov changed, eax
-    }
-    return changed != 0;
+    constexpr unsigned id = 1u << 21;
+    const auto flags = __readeflags();
+    __writeeflags(flags ^ id);
+    const auto changed = __readeflags();
+    __writeeflags(flags);
+    return ((changed ^ flags) & id) != 0;
 }
 CpuRegisters X86CpuInstructions::CpuId(std::uint32_t leaf) {
     int values[4]; __cpuid(values, static_cast<int>(leaf));

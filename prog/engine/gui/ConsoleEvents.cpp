@@ -6,68 +6,20 @@ namespace {
 float LoadFloat(std::uint32_t bits){float value;std::memcpy(&value,&bits,4);return value;}
 std::uint32_t FloatBits(float value){std::uint32_t bits;std::memcpy(&bits,&value,4);return bits;}
 float FloatStore(float value){
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float result;__asm{fld value} __asm{fstp result} return result;
-#else
     volatile float result=value;return result;
-#endif
 }
 float PercentHeight(float value){
-#if defined(_MSC_VER) && defined(_M_IX86)
-    const float scale=100.0f;float result;
-    __asm{fld scale} __asm{fmul value} __asm{fstp result} return result;
-#else
-    return float(100.0L*value);
-#endif
+    return float(100.0*value);
 }
 struct SlideStep {float value;bool finished;};
 SlideStep Step(std::int32_t direction,float speed,float dt,float position,float height){
     // Native compares the unrounded extended result, then stores a float.
     // In particular, directed rounding must not clamp an already-rounded zero.
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float value;std::uint32_t finished=0;
-    const float zero=0.0f;
-    __asm {
-        fld speed
-        fild direction
-        fmulp st(1),st(0)
-        fmul dt
-        fadd position
-        cmp direction,0
-        jle closing
-        fcom zero
-        fnstsw ax
-        sahf
-        jb storeValue
-        fstp st(0)
-        fld zero
-        mov finished,1
-        jmp storeValue
-    closing:
-        jl testBottom
-        jmp storeValue
-    testBottom:
-        fld height
-        fchs
-        fcom st(1)
-        fnstsw ax
-        fstp height
-        sahf
-        jb storeValue
-        fstp st(0)
-        fld height
-        mov finished,1
-    storeValue:
-        fstp value
-    }
-    return {value,finished!=0};
-#else
-    auto value=static_cast<long double>(speed)*direction*dt+position;
+    auto value=static_cast<double>(speed)*direction*dt+position;
     bool finished=false;
     if(direction>0 && value>=0){value=0;finished=true;}
-    else if(direction<0 && -static_cast<long double>(height)>=value){value=-static_cast<long double>(height);finished=true;}
+    else if(direction<0 && -static_cast<double>(height)>=value){value=-static_cast<double>(height);finished=true;}
     return {float(value),finished};
-#endif
 }
 void CoordinateChanged(ConsoleWidgetRecord* widget,ConsoleEventContext& context){
     events::EventRecord event;

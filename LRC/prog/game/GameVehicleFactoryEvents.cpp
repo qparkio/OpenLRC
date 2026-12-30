@@ -269,15 +269,15 @@ void EmitPhysicalFactoryEvent(NativePhysicalFactoryEventSink* self, std::int32_t
 void UpdatePhysicalFactoryEvents(NativePhysicalFactoryEventSink* self) {
     auto* hdr = GameCubemapServices::Required().state.hdr;
     if (hdr && hdr->fieldc5) return;
-    BeginPhysicalFactoryFlares();
-    for (std::int32_t at = 0; at < self->parts.count; ++at) {
-        auto* part = self->parts.entries[at]; //source does not skip a null allocation result
-        part->enabled = meshMethods(part->mesh).partEnabled(part->mesh, part->index);
-        if (part->enabled) {
-            for (std::int32_t flare = 0; flare < part->flares.count; ++flare)
-                DrawPhysicalFactoryFlare(part->flares.entries[flare], 0, 0, 0, 0, 0, 0);
+    RenderPhysicalFactoryFlares([&] {
+        for (int i = 0; i < self->parts.count; ++i) {
+            auto* part = self->parts.entries[i];
+            if (!part || !part->mesh) continue;
+            part->enabled = meshMethods(part->mesh).partEnabled(part->mesh, part->index);
+            if (!part->enabled) continue;
+            for (int j = 0; j < part->flares.count; ++j)
+                DrawPhysicalFactoryFlare(part->flares.entries[j]);
         }
-    }
-    EndPhysicalFactoryFlares();
+    });
 }
 }

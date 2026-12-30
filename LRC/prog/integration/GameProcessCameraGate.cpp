@@ -1,4 +1,5 @@
 #include "GameProcessCameraGate.h"
+#include "GameRacePhysicalSceneServices.h"
 #include "GameProcessFoundation.h"
 #include "GameState.h"
 #include <limits>
@@ -8,76 +9,77 @@
 namespace lrc::game {
 namespace {
 GameProcessCameraGate* activeGate=nullptr;
-NativeScoreAllocator** gateScoreAllocatorCell=&lrc_score_host::scoreAllocator;
-struct GroupCreateFrame {GroupCreateFrame* previous;NativeReplaySceneGroup* candidate=nullptr;};
-thread_local GroupCreateFrame* groupCreateFrame=nullptr;
-NativeScoreAllocator* __fastcall gateRequiredScore(NativeReplaySceneGroup* group) {
-    //The original getter ignores ECX, which still carries the allocated group
-    //at006E028F. Remember only that existing allocation for host containment;
-    //normal native fields and the same actual getter result are unchanged.
-    if(groupCreateFrame)groupCreateFrame->candidate=group;
-    return GameFoundationBridge::Required().RequiredScoreAllocator(); //007A7E44,009B6A30
-}
-void __stdcall gateGuardNullGroup(std::uint32_t select) {
-    if(select&0xff)throw std::bad_alloc(); //original null+select dereferences null
-}
-std::int32_t __fastcall gateInsertArray(void** entries,std::int32_t* capacity,
-    std::int32_t* count,NativeScoreAllocator* allocator,std::int32_t at,
-    std::int32_t added,std::int32_t itemBytes,const void* items,std::int32_t growth) {
-    return lrc_score_host::insertArray(entries,capacity,count,allocator,at,added,itemBytes,items,growth);
-}
-//006E0264, the same selected-group query used by GameCameraSelection.
-__declspec(naked) NativeReplaySceneStage* __fastcall gateCurrentGroupStage(NativeReplaySceneGroup*) {
-    __asm {
-        mov eax,dword ptr [ecx+10h]
-        test eax,eax
-        jl negative
-        cmp eax,dword ptr [ecx+4]
-        jge outside
-        mov edx,1
-        jmp valid
-    outside:
-        xor edx,edx
-        jmp valid
-    negative:
-        xor edx,edx
-    valid:
-        test edx,edx
-        jne present
-        xor eax,eax
-        ret
-    present:
-        mov edx,dword ptr [ecx+8]
-        mov eax,dword ptr [edx+eax*4]
-        ret
-    }
-}
-void destroyCameraGroup(NativeReplaySceneGroup* group) {
-    // The table is released during unwinding as well. The outer allocation
-    // is freed only after successful destruction of all the stages.
+using Gate = NativeCameraGateBacking;
+using Group = NativeReplaySceneGroup;
+using Stage = NativeReplaySceneStage;
+
+Group* createGroup(Gate& gate, bool select, GameFoundationBridge& bridge) {
+    auto* allocator = lrc_score_host::scoreAllocator;
+    void* memory = allocator->methods->allocate(allocator, sizeof(Group));
+    if (!memory && select) throw std::bad_alloc();
+    Group* group = memory ? new (memory) Group{} : nullptr;
+    const int before = gate.groupRecords.count;
     try {
-        for (int i = 0; i < group->count; ++i) {
-            if (auto* stage = group->entries[i]) stage->methods->release(stage);
+        if (group) {
+            group->initialize(bridge.RequiredScoreAllocator());
+            group->selected = -1;
         }
+        // An unselected null allocation still occupies a group index.
+        const int index = gate.groupRecords.append(group);
+        if (index < 0 || gate.groupRecords.count != before + 1) throw std::bad_alloc();
+        if (select) SelectRaceCameraGroup(&gate, nullptr, index, 0);
+        return group;
     } catch (...) {
-        if (group->entries) group->allocator->methods->release(group->allocator, group->entries);
+        // Once published, the table is the sole owner even if a callback throws.
+        if (group && gate.groupRecords.count == before) bridge.ReleaseAnyMemory(group);
         throw;
     }
-    if (group->entries) group->allocator->methods->release(group->allocator, group->entries);
-    group->entries = nullptr;
-    group->count = group->capacity = 0;
-    group->selected = -1;
+}
+
+void appendStage(Group& group, Stage* stage, bool select) {
+    const auto before = group.count;
+    if (group.append(stage) < 0 || group.count != before + 1) throw std::bad_alloc();
+    if (select) ActivateCameraStage(&group, nullptr, stage);
+}
+
+void destroyCameraGroup(NativeReplaySceneGroup* group) {
+    ClearCameraGroup(group);
     GameFoundationBridge::Required().ReleaseAnyMemory(group);
 }
-#include "GameProcessCameraGateNative.inc"
-void __fastcall gateDestroy(NativeCameraGateBacking* value,void*,std::uint32_t flags) {
-    GameProcessCameraGate::Required().DestroyStaticMembers(value,flags);
+
+void __fastcall gateDestroy(Gate* gate, void*, std::uint32_t flags) {
+    GameProcessCameraGate::Required().DestroyStaticMembers(gate, flags);
 }
-__declspec(naked) void __fastcall gateUnused0C(NativeCameraGateBacking*) {
-    __asm { _emit 0c3h } //actual00453994 C3; no RET-immediate-zero encoding
+void __fastcall gateUnused0C(Gate*) {}
+void __fastcall gateUnusedWord(Gate*, void*, std::uint32_t) {}
+void __fastcall gateForward04(Gate* gate, void*, std::uint32_t value) {
+    if (auto* stage = gate->current) stage->methods->forward04(stage, value);
 }
-__declspec(naked) void __fastcall gateUnusedWord(NativeCameraGateBacking*,void*,std::uint32_t) {
-    __asm { ret 4 } //actual004010C4
+NativeReplayCameraController* __fastcall gateController(Gate* gate) {
+    auto* stage = gate->current;
+    return stage ? stage->methods->queryController(stage) : nullptr;
+}
+void __fastcall gateStart(Gate* gate) {
+    if (auto* stage = gate->current) stage->methods->start(stage);
+}
+void __fastcall gateStop(Gate* gate) {
+    if (auto* stage = gate->current) stage->methods->stop(stage);
+}
+void __fastcall gateForward18(Gate* gate, void*, std::uint32_t value) {
+    if (auto* stage = gate->current) stage->methods->forward18(stage, value);
+}
+void __fastcall gateForward1C(Gate* gate, void*, std::uint32_t a, std::uint32_t b) {
+    if (auto* stage = gate->current) stage->methods->forward1C(stage, a, b);
+}
+void __fastcall gateForward20(Gate* gate, void*, std::uint32_t value) {
+    if (auto* stage = gate->current) stage->methods->forward20(stage, value);
+}
+std::uint32_t __fastcall gateForward2C(Gate* gate, void*, std::uint32_t controller) {
+    auto* stage = gate->current;
+    return stage ? stage->methods->showsController(stage, reinterpret_cast<NativeScoreVehicleController*>(controller)) : 1;
+}
+void __fastcall gateForward30(Gate* gate) {
+    if (auto* stage = gate->current) stage->methods->forward30(stage);
 }
 #define GATE_METHOD(slot,body) reinterpret_cast<decltype(NativeCameraGateMethods::slot)>(&body)
 const NativeCameraGateMethods gateMethods={
@@ -98,8 +100,6 @@ void CheckTable(std::int32_t capacity,std::int32_t count,const void* entries,
 }
 void CheckStage(const NativeReplaySceneStage* value) {
     if(!value||!value->methods)throw std::logic_error("Camera gate stage has no native interface");
-    //The public contract is the complete original13-slot family. The old
-    //NativeReplaySceneStageMethods declaration is only its observed prefix.
     const auto* slots=reinterpret_cast<const std::uintptr_t*>(value->methods);
     for(unsigned at=0;at<13;++at)if(!slots[at])
         throw std::logic_error("Camera gate stage requires a complete native13-slot family");
@@ -190,34 +190,21 @@ NativeReplaySceneGroup* GameProcessCameraGate::CreateGroup(std::uint32_t select)
         throw std::length_error("Camera group Tab byte capacity overflow");
     if(!lrc_score_host::scoreAllocator)
         throw std::logic_error("Current native camera group allocation manager is absent");
-    GroupCreateFrame frame{groupCreateFrame};groupCreateFrame=&frame;
-    try {
-        const auto before=tab.count;
-        auto* result=gateCreateGroup(&state_->backing,nullptr,select);
-        if(tab.count!=before+1)throw std::bad_alloc();
-        groupCreateFrame=frame.previous;return result;
-    } catch(...) {
-        groupCreateFrame=frame.previous;
-        bool published=false;
-        for(std::int32_t at=0;at<tab.count;++at)if(tab.entries[at]==frame.candidate)published=true;
-        if(frame.candidate&&!published)state_->foundation.Bridge().ReleaseAnyMemory(frame.candidate);
-        throw;
-    }
+    return createGroup(state_->backing, (select & 0xff) != 0, state_->foundation.Bridge());
 }
 void GameProcessCameraGate::AddStage(NativeReplaySceneGroup& group,NativeReplaySceneStage* stage,
     std::uint32_t select) {
     Validate();const auto& tab=state_->backing.groupRecords;bool owned=false;
     for(std::int32_t at=0;at<tab.count;++at)if(tab.entries[at]==&group)owned=true;
     if(!owned)throw std::logic_error("Camera stage group is not owned by the canonical gate");
-    if(!stage){gateAddStage(&group,nullptr,nullptr,select);return;}
+    if (!stage) return;
     CheckStage(stage);
     for(std::int32_t at=0;at<tab.count;++at)if(auto* existing=tab.entries[at])
         for(std::int32_t index=0;index<existing->count;++index)if(existing->entries[index]==stage)
             throw std::logic_error("Camera stage already has an owning group");
     if(group.count>(std::numeric_limits<std::int32_t>::max()/4)-8)
         throw std::length_error("Camera stage Tab byte capacity overflow");
-    const auto before=group.count;gateAddStage(&group,nullptr,stage,select);
-    if(group.count!=before+1)throw std::bad_alloc();
+    appendStage(group, stage, (select & 0xff) != 0);
 }
 void GameProcessCameraGate::Select(std::int32_t group,std::uint32_t mask) {
     Validate();const auto& tab=state_->backing.groupRecords;

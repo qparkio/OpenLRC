@@ -5,15 +5,10 @@
 #include "GameState.h"
 #include "car/VehicleScoreDamage.h"
 #include "game/GameRendererRoutines.h"
+#include "game/GameVehiclePhysicalDamage.h"
 #include "game/ScoreReplayServices.h"
 #include <cstdint>
 #include <cstring>
-
-extern "C" {
-void lrcExp_004c98f4();
-void lrcExp_004c8030();
-void lrcExp_00465124();
-}
 
 namespace lrc::game::race_events {
 // Event records are byte-packed. The caller supplies the byte count in EDX
@@ -45,9 +40,8 @@ inline void __fastcall damage(const void* data, int, Word) {
 inline void __fastcall window(const void* data, int, Word) {
     auto* car = vehicle(data);
     if (!car) return;
-    auto* effects = read<void*>(car, 0x784);
-    using Apply = void (__thiscall*)(void*, Word, Word);
-    if (effects) reinterpret_cast<Apply>(lrcExp_004c98f4)(effects, read<Word>(data, 4), read<Word>(data, 8));
+    auto* effects = reinterpret_cast<NativePhysicalCarStorage*>(car)->property;
+    SetPhysicalWindow(effects, nullptr, read<int>(data, 4), read<int>(data, 8));
 }
 inline void __fastcall flare(const void* data, int, Word) {
     auto* car = vehicle(data);
@@ -68,8 +62,7 @@ inline void __fastcall reset(const void* data, int, Word) {
 }
 inline void __fastcall zeroDamage(const void* data, int, Word) {
     auto* car = vehicle(data);
-    using Repair = void (__thiscall*)(VehicleScoreDamage*, int);
-    if (car && car->scoreDamage) reinterpret_cast<Repair>(lrcExp_004c8030)(car->scoreDamage, 1);
+    if (car && car->scoreDamage) RepairPhysicalVehicle(car->scoreDamage, nullptr, 1);
 }
 inline void __fastcall driver(const void* data, int, Word) {
     auto* car = vehicle(data);
@@ -99,7 +92,6 @@ inline void __fastcall explosion(const void* data, int, Word) {
     if (!car->methods->impactEffects(car)) return;
     auto* impacts = car->methods->impactEffects(car);
     NativeScoreVector up{0.0f, 1.0f, 0.0f};
-    using Trigger = void (__thiscall*)(NativeVehicleImpactEffects*, NativeScoreVector*, NativeScoreVector*);
-    reinterpret_cast<Trigger>(lrcExp_00465124)(impacts, &position, &up);
+    ExplodePhysicalCar(impacts, nullptr, &position, &up);
 }
 } // namespace lrc::game::race_events

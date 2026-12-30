@@ -1,9 +1,10 @@
 #include "GameGuiControlNodes.h"
+#include "gui/WidgetGeometry.h"
+#include "gui/GuiTextArithmetic.h"
 #include "GameGuiRuntime.h"
 #include "gui/GuiVisualListLua.h"
 #include "gui/GuiVisualListLayout.h"
 #include "gui/GuiButtonLua.h"
-#include "gui/WidgetGeometryExtended.h"
 #include <cstring>
 #include <stdexcept>
 
@@ -138,7 +139,7 @@ GameGuiVisualListExt::GameGuiVisualListExt(GameGuiControlNodeServices& services,
     auto& sr=slider->record();assignExpression(sr.geometry.width,r.width);sr.geometry.height.parentHeightPercent=100;
     sr.geometry.height.constant=-40;sr.geometry.anchorFlags=6;slider->sliderRecord().horizontal=0;
     installHook(*slider,"GuiSliderHittester",false);installHook(*slider,"StdGuiSliderRenderer",true);
-    slider->initControlHandlers();slider->SetPage(arithmetic::Store(gui::EvaluateWidgetVerticalExtended(list->listRecord().fixedItemHeight,record().metrics,&record().geometry.rectangle)));slider->SetMaximum(0);
+    slider->initControlHandlers();slider->SetPage(arithmetic::Store(gui::EvaluateWidgetVertical(list->listRecord().fixedItemHeight,record().metrics,&record().geometry.rectangle)));slider->SetMaximum(0);
     auto* up=new gui::GuiButton(buttonContext);addChild(up);r.upButton=&up->record();
     assignExpression(up->record().geometry.width,r.width);assignExpression(up->record().geometry.height,r.width);
     up->record().geometry.anchorFlags=2;installHook(*up,"SolidBox",false);installHook(*up,"StdButton",true);up->initControlHandlers();
@@ -192,7 +193,7 @@ void GameGuiVisualListExt::initControlHandlers() {
 void GameGuiVisualListExt::RecalculateSlider() {
     using namespace arithmetic;auto& list=List();auto& r=list.listRecord();
     const auto& rectangle=r.node.geometry.rectangle;
-    auto border=r.vertical?gui::EvaluateWidgetVerticalExtended(r.borderSize,r.node.metrics,&rectangle)
+    auto border=r.vertical?gui::EvaluateWidgetVertical(r.borderSize,r.node.metrics,&rectangle)
         :Load(static_cast<float>(gui::EvaluateWidgetHorizontal(r.borderSize,r.node.metrics,&rectangle)));
     const auto available=Store(Subtract(Load(r.vertical?rectangle.height:rectangle.width),Add(border,border)));
     const auto extent=Store(gui::GuiVisualListContentExtent(list.core()));

@@ -1,4 +1,7 @@
 #include "GameActorGraph.h"
+#include "GameActorStorage.h"
+#include "GameActorBlendContext.h"
+#include "game/GameActorChoices.h"
 #include "GameActorPostBlend.h"
 #include "GameFoundationBridge.h"
 #include "recovery/foundation_sort.h"
@@ -45,26 +48,6 @@ template<class T> struct LocalTable {
     }
     LocalTable(const LocalTable&) = delete;
 };
-template<class T> std::int32_t appendRecord(ScoreNativeTable<T>& table, const T& value, std::int32_t growth) {
-    const auto needed = table.count + 1;
-    if (needed > table.capacity) {
-        const auto requested = ((table.count + growth) / growth) * growth;
-        auto* allocator = table.allocator;
-        auto* replacement = static_cast<T*>(allocator->methods->reallocate(
-            allocator, table.entries, static_cast<std::uint32_t>(requested * sizeof(T))));
-        const auto bytes = allocator->methods->blockSize(allocator, replacement); //also NULL
-        if (!replacement) {
-            return lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries), &table.capacity,
-                &table.count, table.allocator, table.count, 1, sizeof(T), &value, growth);
-        }
-        table.capacity = static_cast<std::int32_t>(bytes / sizeof(T));
-        table.entries = replacement;
-    }
-    const auto at = table.count; //reload count after the allocator calls
-    std::memcpy(table.entries + at, &value, sizeof(T)); //native trivial records/padding
-    ++table.count;
-    return at;
-}
 void pushFormattedContext(const char* format, std::int32_t argument) {
     //The String's captured009b6a34 allocator remains its destructor allocator.
     //It is destroyed BEFORE entering the factory, after PushContext copies it.
@@ -159,31 +142,12 @@ float __fastcall nodeSyncTime(NativeActorAnimationNode*, void*, NativeActorAnima
 void __fastcall nodeResume(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::uint8_t) {} //0070310c RET8
 std::uint8_t __fastcall nodeTag(NativeActorAnimationNode*, void*, NativeActorAnimationState*, std::int32_t) { return 0; } //0049627c
 
-void blendWeights(float now, float start, float duration, float weight, float* phase, float* first) {
-    //FST phase preserves the extended result for (1-phase)*weight. The
-    //second weight later uses the rounded float32 phase, after child callbacks.
-    const float one = 1.0f;
-    __asm {
-        fld now
-        fsub start
-        fdiv duration
-        mov eax, phase
-        fst dword ptr [eax]
-        fld one
-        fsubrp st(1), st(0)
-        fmul weight
-        mov eax, first
-        fstp dword ptr [eax]
-    }
-}
-float secondWeight(float phase, float weight) {
-    float result;
-    __asm {
-        fld phase
-        fmul weight
-        fstp result
-    }
-    return result;
+// Retain the unrounded phase for the outgoing node. The incoming node
+// receives a weight based on the stored single-precision phase.
+void blendWeights(float now, float start, double duration, float weight, float* phase, float* first) {
+    const double position = (double(now) - start) / duration;
+    *phase = float(position);
+    *first = float((1 - position) * weight);
 }
 void __fastcall sequenceEvaluate(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                                  float weight, NativeActorBlendContext* context) {
@@ -194,15 +158,15 @@ void __fastcall sequenceEvaluate(NativeActorAnimationNode* node, void*, NativeAc
     LocalTable<NativeActorGraphWeightedNode> temporary(lrc_score_host::defaultAllocator);
     if (sequence->mode <= 2) {
         if (sequence->items.count > 0 && sequence->items.entries[0].node)
-            appendRecord(temporary.value, NativeActorGraphWeightedNode{sequence->items.entries[0].node, weight}, 1);
+            AppendActorRecord(temporary.value, NativeActorGraphWeightedNode{sequence->items.entries[0].node, weight}, 1);
     } else if (sequence->mode == 3) {
         float phase, firstWeight;
         blendWeights(now, sequence->blendStartTime, sequence->items.entries[1].overlap, weight,
                      &phase, &firstWeight);
-        appendRecord(temporary.value, NativeActorGraphWeightedNode{sequence->items.entries[0].node, firstWeight}, 1);
+        AppendActorRecord(temporary.value, NativeActorGraphWeightedNode{sequence->items.entries[0].node, firstWeight}, 1);
         //The first realloc/blockSize calls may mutate the live Sequence.
         auto* next = sequence->items.entries[1].node;
-        appendRecord(temporary.value, NativeActorGraphWeightedNode{next, secondWeight(phase, weight)}, 1);
+        AppendActorRecord(temporary.value, NativeActorGraphWeightedNode{next, phase * weight}, 1);
     }
     for (std::int32_t at = 0; at < temporary.value.count; ++at) {
         auto entry = temporary.value.entries[at];
@@ -228,7 +192,7 @@ void __fastcall fifoEvaluate(NativeActorAnimationNode* node, void*, NativeActorA
     current->methods->evaluate(current, state, firstWeight, context);
     if (fifo->mode > 1 && fifo->next) {
         auto* next = fifo->next; //reload after first child's evaluation
-        next->methods->evaluate(next, state, secondWeight(phase, weight), context);
+        next->methods->evaluate(next, state, phase * weight, context);
     }
 }
 void __fastcall fifoInitialize(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state) {
@@ -307,7 +271,7 @@ void __fastcall hubEvaluate(NativeActorAnimationNode* node, void*, NativeActorAn
     for (std::int32_t at = 0; at < c.children.count; ++at) {
         if (!weights[at].enabled) continue;
         auto* child = c.children.entries[at];
-        child->methods->evaluate(child, state, secondWeight(weights[at].value, weight), context);
+        child->methods->evaluate(child, state, weights[at].value * weight, context);
     }
 }
 void __fastcall hubInitialize(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state) {
@@ -373,12 +337,12 @@ std::uint8_t __fastcall hubTag(NativeActorAnimationNode* node, void*, NativeActo
 void addHubChild(NativeActorHubController& c, NativeActorAnimationNode* child, std::uint8_t enabled, float weight) {
     for (std::int32_t at = 0; at < c.children.count; ++at)
         if (c.children.entries[at] == child) return; //005a6d84 ignores duplicate identity
-    const auto at = appendRecord(c.children, child, 8);
+    const auto at = AppendActorRecord(c.children, child, 8);
     if (at >= 0 && c.children.entries[at]) AddActorReference(reference(c.children.entries[at]));
     NativeActorHubWeight initial; //native writes only value and one byte before copying two words
     initial.value = weight;
     initial.enabled = enabled;
-    appendRecord(c.defaults, initial, 8);
+    AppendActorRecord(c.defaults, initial, 8);
 }
 const NativeActorAnimationNodeMethods hubMethods = [] {
     auto m = simpleNodeMethods(hubClass, hubEvaluate, hubInitialize); //009e1b00
@@ -402,59 +366,26 @@ void __fastcall destroyTransition(NativeActorReferenceObject* object, void*, std
     DestroyActorReference(*object);
     if (flags & 1u) lrc_score_host::releaseAnyMemory(object);
 }
-float graphAddFloat(float first, float second) {
-    float result;
-    __asm {
-        fld first
-        fadd second
-        fstp result
-    }
-    return result;
-}
-std::uint8_t lessThanExtendedSum(float value, float base, float added) {
-    std::uint8_t result;
-    __asm {
-        fld base
-        fadd added
-        fld value
-        fcompp
-        fnstsw ax
-        sahf
-        setb result
-    }
-    return result; //native JC includes unordered
-}
-float firstRoundedWeight(float phase, float weight) {
-    float result;
-    const float one = 1.0f;
-    __asm {
-        fld one
-        fsub phase
-        fmul weight
-        fstp result
-    }
-    return result;
-}
 void __fastcall transitionEvaluate(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                                   float weight, NativeActorBlendContext* context) {
     auto& c = *reinterpret_cast<NativeActorTransitionController*>(node); //005a7828
     const float time = state->methods->getFloat(state, c.parameter); //native FSTP32
     float duration = c.duration;
     if (time > duration) {
-        if (lessThanExtendedSum(time, duration, 8.0f)) {
+        if (!(time >= double(duration) + 8)) {
             state->methods->event(state, 0x100000, node, 0, 0);
             duration = c.duration; //reload after the handler
         }
-        state->methods->setFloat(state, c.parameter, graphAddFloat(duration, 12.0f));
+        state->methods->setFloat(state, c.parameter, duration + 12.0f);
         duration = c.duration; //reload after setter, but retain the original time
     }
     if (time > duration || !(time >= 0.0f)) return;
     if (!(time >= c.morph)) {
         const float phase = time / c.morph; //native FSTP before either child
         auto* first = c.children[0];
-        if (first) first->methods->evaluate(first, state, firstRoundedWeight(phase, weight), context);
+        if (first) first->methods->evaluate(first, state, float((1.0 - phase) * weight), context);
         auto* second = c.children[1];
-        if (second) second->methods->evaluate(second, state, secondWeight(phase, weight), context);
+        if (second) second->methods->evaluate(second, state, phase * weight, context);
     } else {
         auto* second = c.children[1];
         if (second) second->methods->evaluate(second, state, weight, context);
@@ -471,7 +402,7 @@ float __fastcall transitionDuration(NativeActorAnimationNode* node, void*, Nativ
 void __fastcall transitionSetNormalized(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                                        float phase) {
     auto& c = *reinterpret_cast<NativeActorTransitionController*>(node); //005a7960
-    state->methods->setFloat(state, c.parameter, secondWeight(phase, c.duration));
+    state->methods->setFloat(state, c.parameter, phase * c.duration);
 }
 float __fastcall transitionNormalized(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state) {
     auto& c = *reinterpret_cast<NativeActorTransitionController*>(node); //005a7988
@@ -530,7 +461,7 @@ void selectBitSwitch(NativeActorAnimationNode* node, NativeActorAnimationState* 
     const auto bits = state->methods->getBits18(state, c.parameter);
     const auto selected = (bits & c.mask) == c.expected ? 0 : 1;
     const float duration = c.durations[selected];
-    EnqueueActorFifo(c.fifo, state, c.children[selected], duration, secondWeight(duration, 2.0f));
+    EnqueueActorFifo(c.fifo, state, c.children[selected], duration, duration * 2.0f);
 }
 void __fastcall bitSwitchEvaluate(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                                  float, NativeActorBlendContext*) { selectBitSwitch(node, state); }
@@ -550,36 +481,11 @@ void __fastcall destroyKeyed(NativeActorReferenceObject* object, void*, std::uin
     DestroyActorReference(*object);
     if (flags & 1u) lrc_score_host::releaseAnyMemory(object);
 }
-std::uint8_t keyedBlendWeights(float value, float lowValue, float highValue, float weight,
-                              float* phase, float* first) {
-    std::uint8_t blend;
-    const double epsilon = 1.0e-7; //00901590, native comparison is double vs extended width
-    const float one = 1.0f;
-    __asm {
-        fld highValue
-        fsub lowValue
-        fcom epsilon
-        fnstsw ax
-        sahf
-        jbe tooSmall
-        fld value
-        fsub lowValue
-        fdivrp st(1), st(0)
-        mov eax, phase
-        fst dword ptr [eax]
-        fld one
-        fsubrp st(1), st(0)
-        fmul weight
-        mov eax, first
-        fstp dword ptr [eax]
-        mov blend, 1
-        jmp finished
-    tooSmall:
-        fstp st(0)
-        mov blend, 0
-    finished:
-    }
-    return blend;
+bool keyedBlendWeights(float value, float low, float high, float weight, float* phase, float* first) {
+    const double span = double(high) - low;
+    if (!(span > 1e-7)) return false;
+    blendWeights(value, low, span, weight, phase, first);
+    return true;
 }
 void __fastcall keyedEvaluate(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                              float weight, NativeActorBlendContext* context) {
@@ -607,7 +513,7 @@ void __fastcall keyedEvaluate(NativeActorAnimationNode* node, void*, NativeActor
         } else {
             child->methods->evaluate(child, state, firstWeight, context);
             child = c.children.entries[low + 1].node; //native reload after the first callback
-            child->methods->evaluate(child, state, secondWeight(phase, weight), context);
+            child->methods->evaluate(child, state, phase * weight, context);
         }
         return;
     }
@@ -644,35 +550,8 @@ void __fastcall keyedResume(NativeActorAnimationNode* node, void*, NativeActorAn
     }
 }
 void addKeyedChild(NativeActorKeyedController& c, NativeActorAnimationNode* child, float key) {
-    //005a82c8: allocator+1c is a bool, not realloc. Its true branch really
-    //publishes that low-byte bool as the entries pointer (005a8359).
     auto& table = c.children;
-    auto at = table.count;
-    const auto needed = table.count + 1;
-    if (needed <= table.capacity) table.count = needed;
-    else {
-        const auto requested = needed > table.capacity + 4 ? needed : table.capacity + 4;
-        auto* allocator = table.allocator;
-        auto* old = table.entries;
-        const auto available = allocator->methods->hasCapacity(allocator, old,
-            static_cast<std::uint32_t>(requested) * 8u);
-        const auto bytes = allocator->methods->blockSize(allocator, old);
-        if (available) {
-            at = table.count;
-            table.capacity = static_cast<std::int32_t>(bytes >> 3);
-            table.entries = reinterpret_cast<NativeActorKeyedChild*>(static_cast<std::uintptr_t>(available));
-            table.count = at + 1;
-            throw std::runtime_error("Native keyed child growth publishes pointer1 before an invalid write");
-        }
-        at = lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries), &table.capacity,
-            &table.count, table.allocator, table.count, 1, 8, nullptr, 4);
-    }
-    if (at < 0) {
-        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
-        diagnostics.SetContext("../..\\prog/engine/anim_v20\\anim_blend_ctrl.cpp", 0x227);
-        diagnostics.FatalWithShutdown("no mem");
-        throw std::runtime_error("Native keyed child insertion continues with a negative index");
-    }
+    const auto at = AppendActorSlot(table, 4);
     auto* slot = table.entries + at; //captured before the temporary reference callback
     slot->node = nullptr;
     retainedAssign(slot->node, child);
@@ -714,68 +593,14 @@ void __fastcall destroyRandom(NativeActorReferenceObject* object, void*, std::ui
     destroyChildRecords<NativeActorRandomController>(object, flags); //005a3e44
 }
 
-// The PE retains an x87 value across a whole scaling loop. A 10-byte spill
-// preserves that precision; no double/float conversion is inserted here.
-struct ExtendedGraphValue { std::uint8_t bytes[10]; };
-std::uint8_t linearBlendFactor(float value, float minimum, float maximum,
-    float left, float right, ExtendedGraphValue* factor) {
-    std::uint8_t blend;
-    const double narrow = 1.0e-5, lower = 0.001, upper = 0.999; //00901568/70/78
-    const float half = 0.5f;
-    __asm {
-        fld maximum
-        fsub minimum
-        fcom narrow
-        fnstsw ax
-        sahf
-        jnc normalWidth
-        fstp st(0)
-        fld half
-        jmp cutoff
-    normalWidth:
-        fld value
-        fsub minimum
-        fdivrp st(1), st(0)
-        fld right
-        fld left
-        fsub st(1), st(0)
-        fxch st(2)
-        fmulp st(1), st(0)
-        faddp st(1), st(0)
-    cutoff:
-        fcom lower
-        fnstsw ax
-        sahf
-        jc skip
-        fcom upper
-        fnstsw ax
-        sahf
-        jnc skip
-        mov eax, factor
-        fstp tbyte ptr [eax]
-        mov blend, 1
-        jmp done
-    skip:
-        fstp st(0)
-        mov blend, 0
-    done:
-    }
-    return blend;
-}
-float extendedScaledWeight(const ExtendedGraphValue* factor, float weight, std::uint8_t complement) {
-    float result;
-    const float one = 1.0f;
-    __asm {
-        mov eax, factor
-        fld tbyte ptr [eax]
-        cmp complement, 0
-        je multiply
-        fsubr one
-    multiply:
-        fmul weight
-        fstp result
-    }
-    return result;
+bool linearBlendFactor(float value, float minimum, float maximum,
+                       float left, float right, double* factor) {
+    const double span = double(maximum) - minimum;
+    const double position = span >= 1e-5 ?
+        left + (double(right) - left) * ((double(value) - minimum) / span) : .5;
+    if (!(position >= .001 && position < .999)) return false;
+    *factor = position;
+    return true;
 }
 void __fastcall linearEvaluate(NativeActorAnimationNode* node, void*, NativeActorAnimationState* state,
                               float weight, NativeActorBlendContext* context) {
@@ -803,7 +628,7 @@ void __fastcall linearEvaluate(NativeActorAnimationNode* node, void*, NativeActo
         //Both native JBE range gates accept unordered comparisons.
         if (minimum > value || value > maximum) continue;
         if (!temporary.value.count) {
-            appendRecord(temporary.value, NativeActorGraphWeightedNode{entries[at].node, weight}, 1);
+            AppendActorRecord(temporary.value, NativeActorGraphWeightedNode{entries[at].node, weight}, 1);
             childCount = c.children.count;
             coveredMinimum = c.children.entries[at].minimum;
             coveredMaximum = c.children.entries[at].maximum; //reload after allocation callbacks
@@ -823,14 +648,15 @@ void __fastcall linearEvaluate(NativeActorAnimationNode* node, void*, NativeActo
             left = 1.0f;
             right = 0.0f;
         }
-        ExtendedGraphValue factor;
+        double factor;
         if (!linearBlendFactor(value, minimum, maximum, left, right, &factor)) continue;
-        for (std::int32_t selected = 0; selected < temporary.value.count; ++selected)
-            temporary.value.entries[selected].weight = extendedScaledWeight(
-                &factor, temporary.value.entries[selected].weight, 0);
+        for (int selected = 0; selected < temporary.value.count; ++selected) {
+            auto& previous = temporary.value.entries[selected].weight;
+            previous = float(previous * factor);
+        }
         auto* child = c.children.entries[at].node;
-        const float incoming = extendedScaledWeight(&factor, weight, 1);
-        appendRecord(temporary.value, NativeActorGraphWeightedNode{child, incoming}, 1);
+        const float incoming = float((1 - factor) * weight);
+        AppendActorRecord(temporary.value, NativeActorGraphWeightedNode{child, incoming}, 1);
         childCount = c.children.count;
     }
     for (std::int32_t at = 0; at < temporary.value.count; ++at) {
@@ -839,38 +665,9 @@ void __fastcall linearEvaluate(NativeActorAnimationNode* node, void*, NativeActo
     }
 }
 
-template<class T> std::int32_t appendConstructedSlot(ScoreNativeTable<T>& table, std::int32_t growth,
-                                                   const T* items = nullptr) {
-    //005a5650/005a66b4/005a70e0: unlike a trivial Tab append, this
-    //instantiation calls allocator+1c (bool). Preserve its published fields.
-    auto at = table.count;
-    const auto needed = table.count + 1;
-    if (needed <= table.capacity) { table.count = needed; return at; }
-    const auto requested = needed > table.capacity + growth ? needed : table.capacity + growth;
-    auto* allocator = table.allocator;
-    auto* old = table.entries;
-    const auto available = allocator->methods->hasCapacity(allocator, old,
-        static_cast<std::uint32_t>(requested) * static_cast<std::uint32_t>(sizeof(T)));
-    const auto bytes = allocator->methods->blockSize(allocator, old);
-    if (available) {
-        at = table.count;
-        table.capacity = static_cast<std::int32_t>(bytes / sizeof(T));
-        table.entries = reinterpret_cast<T*>(static_cast<std::uintptr_t>(available));
-        table.count = at + 1;
-        throw std::runtime_error("Native animation child growth publishes pointer1 before an invalid write");
-    }
-    return lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries), &table.capacity,
-        &table.count, table.allocator, table.count, 1, sizeof(T), items, growth);
-}
 void addLinearChild(NativeActorLinearController& c, NativeActorAnimationNode* child,
                     float minimum, float maximum) {
-    const auto at = appendConstructedSlot(c.children, 4); //005a5650
-    if (at < 0) {
-        auto& diagnostics = GameFoundationBridge::Required().Diagnostics();
-        diagnostics.SetContext("../..\\prog/engine/anim_v20\\anim_blend_ctrl.cpp", 0x1e4);
-        diagnostics.FatalWithShutdown("no mem");
-        throw std::runtime_error("Native linear insertion continues with a negative index");
-    }
+    const auto at = AppendActorSlot(c.children, 4);
     auto* slot = c.children.entries + at;
     slot->node = nullptr;
     retainedAssign(slot->node, child);
@@ -926,21 +723,10 @@ void __fastcall randomResume(NativeActorAnimationNode* node, void*, NativeActorA
             const auto old = static_cast<std::int32_t>(state->methods->getBits18(state, c.selectedParameter));
             auto repeats = static_cast<std::int32_t>(state->methods->getBits18(state, c.repeatsParameter));
             auto* entries = c.children.entries;
-            const auto count = c.children.count;
-            auto& sharedSeed = GameActorGraphServices::Required().animationRandom;
-            auto seed = sharedSeed;
-            std::int32_t selected;
-            for (;;) {
-                seed = seed * 0x41c64e6du + 0x3039u;
-                const float draw = static_cast<float>((seed >> 16) & 0x7fffu) * 0x1p-15f; //00901608
-                selected = count - 1;
-                for (std::int32_t at = 0; at < count; ++at) {
-                    if (!(draw >= entries[at].cumulativeProbability)) { selected = at; break; } //JC includes NaN
-                }
-                if (repeats < entries[selected].maximumRepeats || selected != old) break;
-                //The original can keep drawing indefinitely for an impossible configuration.
-            }
-            sharedSeed = seed; //publish before either state callback
+            auto& seed = GameActorGraphServices::Required().animationRandom;
+            const int selected = ChooseAnimation(c.children, seed, [&](int index) {
+                return old != index || repeats < entries[index].maximumRepeats;
+            });
             repeats = selected == old && repeats < entries[selected].maximumRepeats
                 ? static_cast<std::int32_t>(static_cast<std::uint32_t>(repeats) + 1u) : 0;
             state->methods->setBits1c(state, c.selectedParameter, static_cast<std::uint32_t>(selected));
@@ -957,99 +743,12 @@ std::uint8_t __fastcall randomTag(NativeActorAnimationNode* node, void*, NativeA
 }
 void addRandomChild(NativeActorRandomController& c, NativeActorAnimationNode* child,
                     float probability, std::int32_t maximumRepeats) {
-    const auto at = appendConstructedSlot(c.children, 4); //005a66b4, no no-memory diagnostic
-    if (at < 0) throw std::runtime_error("Native random insertion dereferences a negative child index");
+    const auto at = AppendActorSlot(c.children, 4);
     auto* slot = c.children.entries + at;
     slot->node = nullptr;
     retainedAssign(slot->node, child);
-    c.children.entries[at].cumulativeProbability = probability;
+    c.children.entries[at].probability = probability;
     c.children.entries[at].maximumRepeats = maximumRepeats;
-}
-void normalizeRandom(NativeActorRandomController* controller, std::uint8_t cumulative) {
-    //005a6884: sum and cumulative prefix remain x87 extended. The inverse
-    //operation keeps the old, rounded probability as its next previous value.
-    __asm {
-        mov ebx, controller
-        movzx edx, cumulative
-        xor eax, eax
-        fldz
-        fldz
-        test edx, edx
-        jnz inverse
-        mov ecx, [ebx+10h]
-        test ecx, ecx
-        jle popBoth
-        mov edx, [ebx+14h]
-        xor esi, esi
-    sumLoop:
-        fadd dword ptr [edx+esi+4]
-        add esi, 0ch
-        inc eax
-        cmp eax, ecx
-        jl sumLoop
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jbe popBoth
-        xor esi, esi
-        xor eax, eax
-    divideLoop:
-        fld dword ptr [edx+eax+4]
-        fdiv st(0), st(1)
-        inc esi
-        fstp dword ptr [edx+eax+4]
-        mov ecx, [ebx+10h]
-        add eax, 0ch
-        cmp esi, ecx
-        jge prefixStart
-        mov edx, [ebx+14h]
-        jmp divideLoop
-    prefixStart:
-        fstp st(0)
-        mov edx, [ebx+14h]
-        xor esi, esi
-        xor eax, eax
-        test ecx, ecx
-        jle forceLast
-    prefixLoop:
-        fadd dword ptr [edx+eax+4]
-        inc esi
-        fst dword ptr [edx+eax+4]
-        mov ecx, [ebx+10h]
-        add eax, 0ch
-        cmp esi, ecx
-        jge forceLast
-        mov edx, [ebx+14h]
-        jmp prefixLoop
-    forceLast:
-        fstp st(0)
-        mov edx, [ebx+14h]
-        imul ecx, 0ch
-        mov dword ptr [edx+ecx-8], 3f800000h
-        jmp done
-    inverse:
-        fstp st(1)
-        cmp dword ptr [ebx+10h], 0
-        jle popOne
-        xor edx, edx
-    inverseLoop:
-        mov ecx, [ebx+14h]
-        inc eax
-        fld dword ptr [edx+ecx+4]
-        fsubr st(1), st(0)
-        fxch st(1)
-        fstp dword ptr [edx+ecx+4]
-        add edx, 0ch
-        cmp eax, [ebx+10h]
-        jl inverseLoop
-    popOne:
-        fstp st(0)
-        jmp done
-    popBoth:
-        fstp st(0)
-        fstp st(0)
-    done:
-    }
 }
 const NativeActorAnimationNodeMethods randomMethods = [] {
     auto m = simpleNodeMethods(randomClass, randomEvaluate, randomInitialize); //009e1aa0
@@ -1097,7 +796,7 @@ void __fastcall directEvaluate(NativeActorAnimationNode* node, void*, NativeActo
         const float childWeight = directEntries(block)[at].weight;
         if (!(childWeight > 0.0f)) continue;
         auto* child = c.children.entries[at];
-        child->methods->evaluate(child, state, secondWeight(childWeight, weight), context);
+        child->methods->evaluate(child, state, childWeight * weight, context);
         count = c.children.count;
     }
 }
@@ -1120,15 +819,15 @@ void copyNativeString(NativeScoreString* destination, const NativeScoreString& s
 }
 void addDirectChild(NativeActorDirectSyncController& c, NativeActorAnimationNode* child,
                     const char* linkedName, const NativeActorDirectSyncConfiguration& configuration) {
-    const auto at = appendRecord(c.children, child, 8); //005a70e0 stores pointer, one stored AddRef
+    const auto at = AppendActorRecord(c.children, child, 8); //005a70e0 stores pointer, one stored AddRef
     if (at >= 0 && c.children.entries[at]) AddActorReference(reference(c.children.entries[at]));
     {
         LocalString linked;
         if (linkedName) AssignActorString(linked.value, linkedName); //NULL leaves count0
-        const auto linkedAt = appendConstructedSlot(c.linkedNames, 8, &linked.value);
-        if (linkedAt >= 0) copyNativeString(c.linkedNames.entries + linkedAt, linked.value);
+        const auto linkedAt = AppendActorSlot(c.linkedNames, 8);
+        copyNativeString(c.linkedNames.entries + linkedAt, linked.value);
     } //temporary string is released BEFORE the configuration Tab append
-    appendRecord(c.configuration, configuration, 8);
+    AppendActorRecord(c.configuration, configuration, 8);
 }
 void __fastcall directBind(NativeActorDirectSyncInterface* interface, void*, NativeGamePlayerActor* provider,
                            NativeActorAnimationState* state) {
@@ -1170,45 +869,6 @@ void __fastcall directClear(NativeActorDirectSyncInterface* interface, void*, Na
     if (!block || !block->graph) return;
     for (std::int32_t at = 0; at < c.children.count; ++at) directEntries(block)[at] = {-1, 0.0f};
 }
-void readLeafPhase(NativeActorReferenceObject* leaf, ExtendedGraphValue* result) {
-    //005a771f consumes the actual leaf table's+48 x87 result. Spilling as
-    //tbyte avoids a synthetic float32 return-value assignment before scaling.
-    __asm {
-        mov ecx, leaf
-        mov eax, [ecx]
-        call dword ptr [eax+48h]
-        mov edx, result
-        fstp tbyte ptr [edx]
-    }
-}
-float directClampedPhase(const ExtendedGraphValue* phase, const NativeActorDirectSyncConfiguration* configuration) {
-    float result;
-    __asm {
-        mov ecx, configuration
-        mov eax, phase
-        fld tbyte ptr [eax]
-        fld dword ptr [ecx+4]
-        fmulp st(1), st(0)
-        fadd dword ptr [ecx]
-        fcom dword ptr [ecx+8]
-        fnstsw ax
-        sahf
-        jnc upperClamp
-        fstp st(0)
-        fld dword ptr [ecx+8]
-        jmp finish
-    upperClamp:
-        fcom dword ptr [ecx+0ch]
-        fnstsw ax
-        sahf
-        jbe finish
-        fstp st(0)
-        fld dword ptr [ecx+0ch]
-    finish:
-        fstp result
-    }
-    return result;
-}
 void __fastcall directSynchronize(NativeActorDirectSyncInterface* interface, void*, NativeActorAnimationState* state) {
     auto& c = directController(interface); //005a76b4
     if (c.children.count <= 0) return;
@@ -1218,15 +878,20 @@ void __fastcall directSynchronize(NativeActorDirectSyncInterface* interface, voi
     auto count = c.children.count;
     for (std::int32_t at = 0; at < count; ++at) {
         const auto source = directEntries(block)[at].sourceIndex;
-        if (source == -1) continue;
-        const auto* weights = static_cast<const std::uint32_t*>(graph->contextAllocation);
-        std::memcpy(&directEntries(block)[at].weight, weights + source, 4); //raw bits before leaf callback
+        if (source < 0 || source >= graph->contextOwners.count ||
+            source >= graph->contextAllocationSize || !graph->contextAllocation) continue;
         auto* leaf = graph->contextOwners.entries[source];
-        ExtendedGraphValue phase;
-        readLeafPhase(leaf, &phase);
-        const float normalized = directClampedPhase(&phase, c.configuration.entries + at); //reload after leaf
+        if (!leaf) continue;
+        const auto* weights = static_cast<const NativeActorBlendContext*>(graph->contextAllocation);
+        directEntries(block)[at].weight = weights[source].weight;
+        const auto* methods = reinterpret_cast<const NativeActorAnimationLeafMethods*>(leaf->methods);
+        const double phase = methods->currentPhase(leaf);
+        const auto& cfg = c.configuration.entries[at];
+        double normalized = phase * cfg.scale + cfg.offset;
+        if (!(normalized >= cfg.minimum)) normalized = cfg.minimum;
+        else if (normalized > cfg.maximum) normalized = cfg.maximum;
         auto* child = c.children.entries[at];
-        child->methods->setNormalizedTime(child, state, normalized);
+        child->methods->setNormalizedTime(child, state, float(normalized));
         count = c.children.count;
     }
 }
@@ -1617,7 +1282,7 @@ void CreateNativeActorRandomController(NativeActorAnimationGraph& graph, const f
             }
         }
     } //maxrepeat is only read when the weight block exists
-    normalizeRandom(controller, 0);
+    NormalizeAnimationChoices(controller->children);
     RegisterNativeActorGraphNode(graph, controller ? &controller->node : nullptr, name);
 }
 void CreateNativeActorDirectSyncController(NativeActorAnimationGraph& graph, const foundation::DataBlock& block) {
@@ -1721,7 +1386,7 @@ std::uint8_t __fastcall LoadNativeActorGraph(NativeActorAnimationGraph* graph,
                 child->FindName(child->ParamName(parameter)) == nodeNameId)
                 AddNativeGameName(mask->nodes, child->GetStr(parameter));
         }
-        appendRecord(masks.value, mask, 8);
+        AppendActorRecord(masks.value, mask, 8);
     }
     const auto leafGroupId = block->FindName("AnimBlendNodeLeaf");
     for (std::int32_t at = 0; at < block->BlockCount(); ++at) {

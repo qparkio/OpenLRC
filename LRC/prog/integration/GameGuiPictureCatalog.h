@@ -79,7 +79,7 @@ std::uint8_t __fastcall GetGameGuiPictureDimensions(std::int32_t id,
 std::uint8_t __fastcall GetGameGuiPictureDimensionsByName(const char*,
     gui::GuiPicturePoint* texturePixels,gui::GuiPicturePoint* uvExtent); //006fabd0, RET4
 gui::GuiPicturePoint* __fastcall GetGameGuiPictureCachedExtent(NativeGuiPictureSlot*,
-    void* unusedEdx=nullptr); //006fa8fc, ignores failed dimensions query
+    void* unusedEdx=nullptr); //006fa8fc, failed queries leave a zero extent
 std::int32_t __fastcall WriteGameGuiPictureSlot(const char*,NativeGuiPictureSlot*); //006fd450
 void __fastcall SplitGameGuiPictureName(const char*,std::int32_t* packClass,
     std::int32_t* pictureClass); //006fb33c, RET4; consumes previous IDs

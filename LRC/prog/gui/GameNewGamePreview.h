@@ -16,9 +16,20 @@ struct NativePreviewCameraControllerMethods {
 struct NativePreviewCameraController {
     NativePreviewCameraControllerMethods* methods;
 };
+struct NativeCameraBox {
+    NativeScoreTransform inverse;
+    float radius[3];
+};
+struct NativeCameraSphere {
+    NativeScoreVector center;
+    float radius, squaredRadius;
+};
 struct NativePreviewCameraRecord {
     NativeScoreString name; //+00
-    std::uint8_t untouched10[0x3c];
+    union {
+        NativeCameraBox box;
+        NativeCameraSphere sphere;
+    };
     std::int32_t type; //+4c, camera dispatch selects3
     ScoreNativeTable<NativePreviewCameraController*> controllers; //+50
 };
@@ -33,19 +44,19 @@ struct NativeNewGamePreviewPosition {
 struct NativeCarViewerOrbit {
     NativeScoreVector angles; //+00, actual current orbit
     NativeScoreTransform basis; //+0c, INI pos/rot
-    NativeScoreVector current; //+3c, target angles, legacy raw-copy00535d0c
+    NativeScoreVector targetAngles; //+3c
     NativeScoreVector velocity; //+48
     NativeScoreVector defaultVelocity; //+54
-    NativeScoreVector destination; //+60, INI origin
+    NativeScoreVector originAngles; //+60, INI origin
     float tetaLimits[2]; //+6c
     float psiLimits[2]; //+74
     float fovLimits[2]; //+7c
     NativeScoreVector offset; //+84
     NativeScoreVector destinationOffset; //+90
-    NativeScoreVector offsetVelocity; //+9c, native ctor leaves untouched
-    float destinationPsiLimits[2]; //+a8, ctor leaves untouched
-    float destinationTetaLimits[2]; //+b0, ctor leaves untouched
-    float destinationFovLimits[2]; //+b8, ctor leaves untouched
+    NativeScoreVector offsetVelocity; //+9c
+    float destinationPsiLimits[2]; //+a8
+    float destinationTetaLimits[2]; //+b0
+    float destinationFovLimits[2]; //+b8
     NativeScoreVector lookTo; //+c0
     NativeScoreVector destinationLookTo; //+cc
     float radius; //+d8
@@ -99,12 +110,15 @@ std::uint32_t __fastcall EvaluateNewGamePreviewCamera(NativeNewGamePreviewObject
     NativeNewGamePreviewPosition*, float, const char*, NativeScoreTransform*, float*); //006f1244,RET14
 void DeleteNewGamePreviewPosition(NativeNewGamePreviewPosition*, std::uint8_t); //006e7398
 static_assert(offsetof(NativeNewGamePreviewPosition, value) == 0x14);
-static_assert(offsetof(NativeCarViewerOrbit, current) == 0x3c);
-static_assert(offsetof(NativeCarViewerOrbit, destination) == 0x60);
+static_assert(offsetof(NativeCarViewerOrbit, targetAngles) == 0x3c);
+static_assert(offsetof(NativeCarViewerOrbit, originAngles) == 0x60);
 static_assert(offsetof(NativeCarViewerOrbit, basis) == 0x0c);
 static_assert(offsetof(NativeCarViewerOrbit, offset) == 0x84);
 static_assert(offsetof(NativeCarViewerOrbit, radius) == 0xd8);
 static_assert(sizeof(NativeCarViewerOrbit) == 0x108);
+static_assert(sizeof(NativeCameraBox) == 0x3c);
+static_assert(offsetof(NativePreviewCameraRecord, sphere) == 0x10);
+static_assert(offsetof(NativePreviewCameraRecord, box) == 0x10);
 static_assert(sizeof(NativePreviewCameraRecord) == 0x60);
 static_assert(sizeof(NativeNewGamePreviewObject) == 0x10);
 static_assert(sizeof(NativeNewGamePreviewPosition) == 0x20);

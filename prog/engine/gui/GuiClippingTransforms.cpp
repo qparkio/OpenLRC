@@ -1,4 +1,5 @@
 #include "GuiClippingTransforms.h"
+#include "../include/NumericConversion.h"
 #include <cstring>
 #include <stdexcept>
 
@@ -30,17 +31,6 @@ bool RectanglesEqual(const GuiTextRectangle& first, const GuiTextRectangle& seco
         && Equal(first.right, second.right) && Equal(first.bottom, second.bottom);
 }
 
-std::int32_t TruncatePixel(Extended value) {
-    unsigned short originalControl, truncateControl;
-    std::int32_t result;
-    __asm fnstcw originalControl
-    truncateControl = static_cast<unsigned short>(originalControl | 0x0c00);
-    __asm fldcw truncateControl
-    __asm fld tbyte ptr value
-    __asm fistp result
-    __asm fldcw originalControl
-    return result;
-}
 
 void ApplyRectangle(GuiClipStackState state, const GuiClipStackBindings& bindings,
     const GuiTextRectangle& rectangle, bool requirePositiveExtent) {
@@ -62,8 +52,8 @@ void ApplyRectangle(GuiClipStackState state, const GuiClipStackBindings& binding
     const auto y = Multiply(Load(rectangle.top), Load(state.pixelScale.y));
     const auto scaledWidth = Multiply(width, Load(state.pixelScale.x));
     const auto scaledHeight = Multiply(height, Load(state.pixelScale.y));
-    bindings.setViewport(bindings.context, TruncatePixel(x), TruncatePixel(y),
-        TruncatePixel(scaledWidth), TruncatePixel(scaledHeight), 0, 0);
+    bindings.setViewport(bindings.context, TruncateToInt(x), TruncateToInt(y),
+        TruncateToInt(scaledWidth), TruncateToInt(scaledHeight), 0, 0);
 }
 } // namespace
 

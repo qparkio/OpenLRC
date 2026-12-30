@@ -15,7 +15,8 @@ struct NativeAIStateStackMethods {
 struct NativeAIStateStack { //common0x20, constructors in00445044 etc
     const NativeAIStateStackMethods* methods;
     NativeAIPlayer* owner;
-    std::uint32_t stateWord;
+    using Handler = void (__thiscall*)(NativeAIStateStack*, std::uint32_t, std::uint32_t, std::uint32_t);
+    Handler onEvent;
     ScoreNativeTable<NativeAIStateStack*> children;
     NativeAIStateStack* activeChild;
 };
@@ -27,25 +28,25 @@ struct NativeAINormalDriveState {
     float turboDelay, sportAccelerationDistance, turboUseInterval;
 };
 struct NativeAIAirAdjustState { NativeAIStateStack base; float elapsed; float minimumGroundRotationVelocity; };
-struct NativeAITurboAlignState { NativeAIStateStack base; std::uint32_t word20; float sideSpeed, lookupDistance; };
+struct NativeAITurboAlignState { NativeAIStateStack base; std::uint8_t active, padding[3]; float sideSpeed, lookupDistance; };
 struct NativeAITwoWheelState {
     NativeAIStateStack base;
     std::uint32_t side;
     std::uint8_t reserved, padding[3];
 };
 struct NativeAIDMRootState { NativeAIStateStack base; float timeAway, maximumFarFromHumanTime; };
-struct NativeAIDMSeekState { NativeAIStateStack base; std::uint32_t words20[2]; float selectionRate; };
+struct NativeAIDMSeekState { NativeAIStateStack base; float reselectIn, reverseLock, selectionRate; };
 struct NativeAIDMEvadeState {
     NativeAIStateStack base;
     float activeTime, remaining;
     std::uint8_t jumping, padding[3];
 };
-struct NativeAIDMGatherState { NativeAIStateStack base; std::uint32_t word20; float neededDistance; };
+struct NativeAIDMGatherState { NativeAIStateStack base; std::uint8_t active, reverse, padding[2]; float neededDistance; };
 struct NativeAIDMAttackRootState { NativeAIStateStack base; float attackDistance; };
 struct NativeAIDMPushState { NativeAIStateStack base; float pushTime, releaseTime, accumulatedFallSpeed, strength, elapsed; };
 struct NativeAIDMAdrAttackState { NativeAIStateStack base; float attackDistance, usageTimeout; std::uint32_t word28; };
 struct NativeAIDMAdrShockState { NativeAIStateStack base; float usageTimeout; };
-struct NativeAINoHurryState { NativeAIStateStack base; std::uint32_t word20; float bumpedResetWorldImpulse, minimumVelocityBeforeReset, resetInterval; };
+struct NativeAINoHurryState { NativeAIStateStack base; float resetDelay, bumpedResetWorldImpulse, minimumVelocityBeforeReset, resetInterval; };
 struct NativeAIRoadMarkupCache;
 struct NativeAIJumpMarkupCache;
 namespace lrc::game {

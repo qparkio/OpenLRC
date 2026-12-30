@@ -34,4 +34,12 @@ NativeReplaySceneStage* __fastcall NextCameraStage(NativeReplaySceneGate* gate, 
 NativeReplaySceneStage* __fastcall PreviousCameraStage(NativeReplaySceneGate* gate, void*, unsigned mask);
 NativeReplaySceneStage* __fastcall SelectCameraStage(NativeReplaySceneGate* gate, void*, int index);
 NativeReplaySceneStage* __fastcall LookupCameraStage(NativeReplaySceneGate* gate, void*, int index);
+NativeReplaySceneGroup* __fastcall FindCameraGroup(NativeReplaySceneGate* gate, void*,
+    NativeReplayCameraController* controller);
+NativeReplaySceneStage* __fastcall FindNamedCameraStage(NativeReplaySceneGroup* group, void*,
+    const char* name);
+void __fastcall ClearCameraGroup(NativeReplaySceneGroup* group);
+NativeReplaySceneGroup* __fastcall NextCameraGroup(NativeReplaySceneGate* gate, void*,
+    std::uint32_t mask);
+void __fastcall RemoveEmptyCameraGroups(NativeReplaySceneGate* gate, void*, std::uint32_t mask);
 }

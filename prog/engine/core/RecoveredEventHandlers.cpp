@@ -1,4 +1,5 @@
 #include "RecoveredEventHandlers.h"
+#include "../include/NumericConversion.h"
 #include "../recovery/foundation.h"
 extern "C" {
 #include "../ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
@@ -26,22 +27,8 @@ bool IsDerivedHandlerClass(std::int32_t consumed, std::int32_t own, std::int32_t
     return result;
 }
 std::int32_t RoundLuaResult(lua_Number value) {
-    // 0085A053..0085A059 first stores a float under the current x87 rounding
-    // mode, then FISTP under that same mode. It is not integer truncation.
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float single;
-    std::int32_t integer;
-    __asm {fld value}
-    __asm {fstp single}
-    __asm {fld single}
-    __asm {fistp integer}
-    return integer;
-#else
-    const auto rounded = std::nearbyint(static_cast<double>(static_cast<float>(value)));
-    if (!std::isfinite(rounded) || rounded < -2147483648.0 || rounded > 2147483647.0)
-        return std::numeric_limits<std::int32_t>::min();
-    return static_cast<std::int32_t>(rounded);
-#endif
+    // A Lua handler returns a number which is rounded to float first.
+    return TruncateToInt(std::nearbyint(static_cast<float>(value)));
 }
 }
 HandlerClassState::~HandlerClassState() {

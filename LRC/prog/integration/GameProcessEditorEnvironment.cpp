@@ -1,5 +1,6 @@
 #include "GameProcessEditorEnvironment.h"
 #include "GameProcessFoundation.h"
+#include "game/ScoreAffineTransform.h"
 #include "GameEditorEnvironmentRuntime.h"
 #include <cstring>
 #include <new>
@@ -13,6 +14,19 @@ template<class T> void copyWords(T& destination,const T& source) noexcept {
     std::memcpy(&destination,&source,sizeof(T));
 }
 }
+void NativePhysicalSceneEnvironmentState::SetPositionAndInverse(NativeScoreVector position) const {
+    if (!controller) {
+        defaultPosition = position;
+        return;
+    }
+    controller->position = position;
+    auto* translation = controller->transform.columns + 9;
+    translation[0] = position.x;
+    translation[1] = position.y;
+    translation[2] = position.z;
+    controller->inverse = InverseCameraTransform(controller->transform);
+}
+
 struct GameProcessEditorEnvironment::State {
     GameProcessFoundation& foundation;
     NativeEditorEnvironmentDefaults defaults{}; //five verified zero BSS words
@@ -39,12 +53,13 @@ struct GameProcessEditorEnvironment::State {
         copyWords(value.horizontalAngle,defaults.horizontalAngle);
         copyWords(value.verticalAngle,defaults.verticalAngle);
         value.words64[0]=value.words64[1]=0;
-        value.words78[0]=value.words78[1]=0;
+        value.markerPhase = 0;
+        value.rollAngle = 0;
         copyWords(value.previousPosition,defaults.position);
         copyWords(value.position,defaults.position);
-        std::memset(&value.vectorBc,0,sizeof value.vectorBc);
+        value.flyVelocity = {};
         value.zoom=1.0f;
-        std::memset(value.flagsD4,0,sizeof value.flagsD4);
+        std::memset(value.flyKeys,0,sizeof value.flyKeys);
         //Original current temporary slot009b6a38 is reloaded here. The named
         //manager5 slot(+3c) is different. The allocation's captured manager
         //header is used by007a792c at destruction, not the current manager.

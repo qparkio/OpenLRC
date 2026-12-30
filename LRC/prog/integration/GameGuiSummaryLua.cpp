@@ -18,21 +18,7 @@ struct SortedPlayers {
     }
 };
 std::int32_t savedRating(const ScoreHolder& score) {
-    const auto* savedValues = score.saved;
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        mov ecx, savedValues
-        fld dword ptr [ecx]
-        fadd dword ptr [ecx+4]
-        fadd dword ptr [ecx+8]
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+    return TruncateToInt(double(score.saved[0]) + score.saved[1] + score.saved[2]);
 }
 void indexName(GameLuaString& name, std::int32_t index) {
     const std::int32_t arguments[]{index};
@@ -64,16 +50,10 @@ int getPlayersTotalInfo(lua_State* state) { //0052a844, registered ranking0
         lua_settable(state, record);
         auto* score = player->score;
         lua_pushlstring(state, "level", 5);
-        dagor::script::PropertyVector levels;
-        for (std::int32_t channel = 0; channel < 3; ++channel) {
-            const auto value = score->getLevel(channel, ScoreLevelType::Total);
-            float stored;
-            __asm {
-                fild value
-                fstp stored
-            }
-            (&levels.x)[channel] = stored;
-        }
+        const dagor::script::PropertyVector levels{
+            float(score->getLevel(0, ScoreLevelType::Total)),
+            float(score->getLevel(1, ScoreLevelType::Total)),
+            float(score->getLevel(2, ScoreLevelType::Total))};
         dagor::script::pushVector3(state, levels);
         lua_settable(state, record);
         numberField(state, record, "rating", static_cast<double>(savedRating(*score)));
@@ -106,13 +86,7 @@ int getTrainingOpponents(lua_State* state) { //0052ba34, num is Real in this tab
         indexName(name, lua_numbers::OneBased(i));
         output.SetStr(name.CStr(), track_storage::Text(opponents.entries[i]->name));
     }
-    const auto count = opponents.count;
-    float storedCount;
-    __asm {
-        fild count
-        fstp storedCount
-    }
-    output.SetReal("num", storedCount);
+    output.SetReal("num", float(opponents.count));
     PushDataBlockTable(state, output);
     return 1;
 }

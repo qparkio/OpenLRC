@@ -15,17 +15,13 @@ using Position = NativeNewGamePreviewPosition;
 inline bool contains(const NativePreviewCameraRecord& record, const NativeScoreVector& point) {
     if (record.type == 2) return true;
     if (record.type == 1) {
-        float sphere[5];
-        std::memcpy(sphere, record.untouched10, sizeof(sphere));
-        const double x = double(point.x) - sphere[0], y = double(point.y) - sphere[1],
-                     z = double(point.z) - sphere[2];
-        return x*x + y*y + z*z <= sphere[4];
+        const auto& center = record.sphere.center;
+        const double x = double(point.x) - center.x, y = double(point.y) - center.y,
+                     z = double(point.z) - center.z;
+        return x*x + y*y + z*z <= record.sphere.squaredRadius;
     }
     if (record.type != 0) return false;
-    struct Box { NativeScoreTransform inverse; float radius[3]; };
-    static_assert(sizeof(Box) == sizeof(record.untouched10));
-    Box box;
-    std::memcpy(&box, record.untouched10, sizeof(box));
+    const auto& box = record.box;
     const auto* m = box.inverse.columns;
     for (int axis = 0; axis < 3; ++axis) {
         double local = double(m[axis]) * point.x + double(m[axis+3]) * point.y +

@@ -4,7 +4,7 @@
 #include "integration/GameFoundationBridge.h"
 
 struct NativeVehicleEffectClassId { std::uint32_t first, second; };
-namespace lrc::game { struct NativeVehicleEffectPropertyBlockData; }
+namespace lrc::game { struct NativeVehicleEffectPropertyBlockData; struct NativeGamePortalVisibilityTag; }
 struct NativeVehicleEffectEntity;
 struct NativeVehicleEffectManager;
 struct NativeVehicleEffectEntityMethods {
@@ -20,10 +20,13 @@ struct NativeVehicleEffectEntityMethods {
     std::uintptr_t unknown20[2];
     NativeVehicleEffectManager* (__thiscall* manager)(NativeVehicleEffectEntity*); //+28
     void (__thiscall* setManager)(NativeVehicleEffectEntity*, NativeVehicleEffectManager*); //+2c
-    std::uintptr_t unknown30[4];
+    void (__thiscall* advance)(NativeVehicleEffectEntity*, float);
+    void (__thiscall* prepare)(NativeVehicleEffectEntity*);
+    void (__thiscall* renderOpaque)(NativeVehicleEffectEntity*);
+    void (__thiscall* renderTransparent)(NativeVehicleEffectEntity*);
     NativeScoreString* (__thiscall* copyTexture)(NativeVehicleEffectEntity*, NativeScoreString*);
     void (__thiscall* setTexture)(NativeVehicleEffectEntity*, const NativeScoreString*); //+44
-    std::uintptr_t unknown48;
+    std::uint8_t (__thiscall* bounds)(NativeVehicleEffectEntity*, NativeScoreVector*, float*);
     std::uint32_t (__thiscall* initialize)(NativeVehicleEffectEntity*); //+4c
     lrc::game::NativeVehicleEffectPropertyBlockData* (__thiscall* parameterBlock)(
         NativeVehicleEffectEntity*, std::uint32_t channel); //+50 RET4; channel0 is emitter
@@ -46,10 +49,10 @@ struct NativeVehicleEffectPrototypeMethods {
 struct NativeVehicleEffectPrototype { const NativeVehicleEffectPrototypeMethods* methods; };
 struct NativeVehicleEffectPrototypeGroup { ScoreNativeTable<NativeVehicleEffectPrototype*> entries; };
 struct NativeVehicleEffectWorldRecord {
-    std::uint32_t field00;
+    lrc::game::NativeGamePortalVisibilityTag* tag;
     NativeVehicleEffectEntity* entity;
     char name[0x100]; //006c4fe4 writes only "Unknown" including NUL
-    std::uint8_t enabled, field109, field10a, field10b;
+    std::uint8_t enabled, applyWorldTransform, placed, ownsEntity;
     NativeScoreTransform transform;
 };
 struct NativeVehicleEffectManagerMethods {
@@ -98,6 +101,8 @@ static_assert(offsetof(NativeVehicleEffectEntityMethods, setTexture) == 0x44);
 static_assert(offsetof(NativeVehicleEffectEntityMethods, initialize) == 0x4c);
 static_assert(offsetof(NativeVehicleEffectEntityMethods, parameterBlock) == 0x50);
 static_assert(offsetof(NativeVehicleEffectEntityMethods, command) == 0x58);
+static_assert(offsetof(NativeVehicleEffectEntityMethods, advance) == 0x30);
+static_assert(offsetof(NativeVehicleEffectEntityMethods, bounds) == 0x48);
 static_assert(sizeof(NativeVehicleEffectEntityMethods) == 0x64);
 static_assert(offsetof(NativeVehicleEffectPrototypeMethods, create) == 0x10);
 static_assert(sizeof(NativeVehicleEffectWorldRecord) == 0x13c);

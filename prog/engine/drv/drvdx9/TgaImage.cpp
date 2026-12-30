@@ -310,21 +310,20 @@ bool WriteTgaFile(TgaOutputFiles files, const char* name, const void* pixels,
     constexpr std::uint8_t suffix[2]{32, 8}; // 00A051C8
     const auto narrowWidth = static_cast<std::uint16_t>(width);
     const auto narrowHeight = static_cast<std::uint16_t>(height);
-    files.write(files.context, prefix, 12, 1, file);
-    files.write(files.context, &narrowWidth, 2, 1, file);
-    files.write(files.context, &narrowHeight, 2, 1, file);
-    files.write(files.context, suffix, 2, 1, file);
+    bool written = files.write(files.context, prefix, 12, 1, file) == 1
+        && files.write(files.context, &narrowWidth, 2, 1, file) == 1
+        && files.write(files.context, &narrowHeight, 2, 1, file) == 1
+        && files.write(files.context, suffix, 2, 1, file) == 1;
     // Address arithmetic is only evaluated when there is a row to write. The
     // original computes an unused wrapping pointer for zero/negative heights.
     if (height > 0) {
         const auto* row = static_cast<const std::uint8_t*>(pixels) + std::int64_t(height - 1) * stride;
         const std::uint32_t bytes = std::uint32_t(width) * 4u;
-        for (std::int32_t y = 0; y < height; ++y) {
-            files.write(files.context, row, bytes, 1, file);
+        for (std::int32_t y = 0; written && y < height; ++y) {
+            written = files.write(files.context, row, bytes, 1, file) == 1;
             if (y + 1 < height) row -= stride;
         }
     }
-    files.close(files.context, file);
-    return true;
+    return files.close(files.context, file) == 0 && written;
 }
 } // namespace dagor_native::dx9

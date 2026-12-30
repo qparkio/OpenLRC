@@ -831,34 +831,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     // 7c. Debug drawing services
     LrcLog("[LRC_MAIN 9b] Creating & activating s_debugDrawingServices...\n");
     static std::uint8_t s_debugSwapRedBlue = 0;
-    static std::uint8_t s_debugBillboardInitialized = 0;
-    static std::uint8_t s_debugWireSphereInitialized = 0;
-    static NativeDebugBillboardVertex s_debugBillboard[4]{};
-    static NativeScoreVector s_debugWirePoints[25]{};
-    static std::uint8_t s_debugBoxInitialized = 0;
-    static NativeDebugColoredVertex s_debugBoxVertices[8]{};
-    static std::uint16_t s_debugBoxIndices[24] = {
-        0, 1, 1, 2, 2, 3, 3, 0,
-        4, 5, 5, 6, 6, 7, 7, 4,
-        0, 4, 1, 5, 2, 6, 3, 7
-    };
-    static ScoreNativeTable<NativeDebugQueuedLine> s_debugLines{};
-    s_debugLines.initialize(processFoundation.Bridge().ScoreAllocator());
-    static std::uint32_t s_debugLineFrame = 0;
-
-    static NativeGameDebugDrawingState s_debugState{
-        s_debugSwapRedBlue,
-        s_debugBillboardInitialized,
-        s_debugWireSphereInitialized,
-        s_debugBillboard,
-        s_debugWirePoints,
-        s_debugBoxInitialized,
-        s_debugBoxVertices,
-        s_debugBoxIndices,
-        s_debugLines,
-        s_debugLineFrame
-    };
-    static GameDebugDrawingServices s_debugDrawingServices(s_debugState, s_video.DebugResources());
+    static GameDebugDrawingServices s_debugDrawingServices(s_debugSwapRedBlue, s_video.DebugResources());
     s_debugDrawingServices.Activate();
 
     // 7d. Render cache runtime
@@ -946,6 +919,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         auto& replayScene = raceReplay.get<NativeReplaySceneActivation, 0x20>();
         if (replayScene.methods && GameCurrentScene() == &replayScene) SetGameSceneActivation(nullptr);
         RetireOrdinaryReplayScene();
+        ShutdownRaceModules();
         if (applicationSceneEngine) applicationSceneEngine->Shutdown();
         if (applicationWorldEngine) applicationWorldEngine->Shutdown();
         //Scene jobs borrow the loaded scene/DBLD members; stop them first.
@@ -982,7 +956,6 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         //and their shader/texture/physics dependencies remain callable.
         if (processResources) processResources->FreeUnused();
         if (vehicleFlareServices) vehicleFlareServices->Deactivate();
-        if (vehicleEngineSounds) vehicleEngineSounds->Deactivate();
         if (vehiclePhysical) vehiclePhysical->Deactivate(); //must precede the CarNetwork storage unbind
         if (carNetwork) carNetwork->Shutdown();
         if (carPlayers) carPlayers->Shutdown();
@@ -1019,6 +992,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         if (sceneMaterialCache) sceneMaterialCache->Shutdown();
         if (vehicleLighting) vehicleLighting->Shutdown();
         if (vehicleDamageMaterials) vehicleDamageMaterials->Shutdown();
+        if (vehicleEngineSounds) vehicleEngineSounds->Deactivate();
         if (scenePreparation) scenePreparation->Shutdown();
         //Physical/component borrowers are gone before their definitions and
         //DObject tuner references; allocator captures stay alive until exits.
@@ -1026,6 +1000,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         if (simplePhysicalResources) simplePhysicalResources->Shutdown();
         if (carModelResources) carModelResources->Shutdown();
         if (dynModelResources) dynModelResources->Shutdown();
+        ReleaseRaceModelExclusions();
         if (modelSceneRenderer) modelSceneRenderer->Shutdown();
         if (carModelVisual) carModelVisual->Shutdown();
         if (carComponentResources) carComponentResources->Shutdown();
@@ -1118,10 +1093,10 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     // replay/controller suspension. Bind its single owner before any GUI
     // mouse/keyboard callback can resume player input (00516B18).
     static auto& s_playerInputSuspended = raceInput.get<std::uint8_t, 0x8>();
-    static auto& s_playerInputPending = raceInput.get<std::uint32_t, 0xc>();
+    static auto& s_playerIdleTime = raceInput.get<float, 0xc>();
     static auto& s_playerInputSavedController = raceInput.get<NativeScoreModifierOwner*, 0x10>();
     static GamePlayerInputServices s_playerInputServices({
-        s_playerInputSuspended, s_playerInputPending, s_playerInputSavedController});
+        s_playerInputSuspended, s_playerIdleTime, s_playerInputSavedController});
     s_playerInputServices.Activate();
 
     LrcLog("[LRC_MAIN 11b] Creating & activating replay services...\n");
@@ -2084,19 +2059,8 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
 
     //Minimap traffic records come from the real native GameTraffic host.
     static GameNativeMinimapTraffic s_minimapTraffic;
-    static auto& s_minimapWidth = raceMinimap.get<float>();
-    static auto& s_minimapHeight = raceMinimap.get<float, 0x4>();
-    static auto& s_minimapOriginX = raceMinimap.get<float, 0x8>();
-    static auto& s_minimapOriginZ = raceMinimap.get<float, 0xc>();
-    static auto& s_minimapName = raceMinimap.get<NativeScoreString, 0x10>();
-    track_storage::Initialize(s_minimapName, true); //captured string allocator like the scene names
-    static auto& s_minimapDefaultMinimumScale = raceMinimap.get<float, 0x20>();
-    static auto& s_minimapDefaultMaximumScale = raceMinimap.get<float, 0x24>();
-    static auto& s_minimapCurrent = raceMinimap.get<NativeMinimapRecord*, 0x48>();
     s_gui.ComposeLifeBar();
-    s_gui.ComposeMinimap(NativeMinimapState{s_minimapWidth, s_minimapHeight, s_minimapOriginX,
-        s_minimapOriginZ, s_minimapName, s_minimapDefaultMinimumScale, s_minimapDefaultMaximumScale,
-        s_minimapCurrent}, s_minimapTraffic, processFoundation.MathCpuClassification());
+    s_gui.ComposeMinimap(s_minimapTraffic, processFoundation.MathCpuClassification());
 
     //AI strategy cells (road/jump markup caches 00930f20..), brake constants 00930dec/f0,
     //0092a6c0 (PE 80 km/h as float) and the state-name literals at 008fc300..24 (PE pointers).
@@ -2132,8 +2096,10 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static std::uint8_t s_aiEnabled = 1;                   //0092a6c4, PE 1
     static std::int32_t s_aiSharedReferences = 0;          //00930e74
     static NativeAISharedState* s_aiSharedState = nullptr; //00930e78
-    static std::uint8_t s_aiChoiceFlags = 0;               //00930e84
-    static float s_aiChoiceMinimum = 0, s_aiChoiceMaximum = 0, s_aiChoiceSearchLimit = 0; //00930e88/8c/b0
+    static auto& s_aiChoiceFlags = raceVinyls.get<std::uint8_t, 0x274>();
+    static auto& s_aiChoiceMinimum = raceVinyls.get<float, 0x278>();
+    static auto& s_aiChoiceMaximum = raceVinyls.get<float, 0x27c>();
+    static auto& s_aiChoiceSearchLimit = raceVinyls.get<float, 0x2a0>();
     static GameAIPlayerServices s_aiPlayerServices(NativeGameAIPlayerState{s_aiEnabled, s_aiSharedReferences,
         s_aiSharedState, s_cameraGate.Native(), s_aiChoiceFlags, s_aiChoiceMinimum, s_aiChoiceMaximum,
         s_aiChoiceSearchLimit}, s_consoleCommands, s_aiTraffic);
@@ -2210,11 +2176,8 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     //Vehicle physical dispatch runtime: its discontiguous cells (PE values copied) plus the
     //canonical owners it must share (ground registry, car network, physics settings, score
     //parameters, AI cell 009315e0, camera scene gate, current vehicle, scene shadow policy).
-    static NativeVehicleGroundMeshClone* s_groundGatherClone = nullptr;           //009b7514
-    static const NativeScoreBoundingBox* s_groundGatherBounds = nullptr;          //009b7518
-    static NativeGroundTriangleBounds* s_groundGatherTriangleBounds = nullptr;    //009b751c
-    static float s_field0092a730 = 1.0f;
-    static std::int32_t s_collisionIterationLimit = 1;                            //0092a754
+    static float s_nitroNoiseFrequency = 1.0f;
+    static std::uint32_t s_collisionPass = 1;                            //0092a754
     static std::uint32_t s_collisionRandom = 0x4fc1c302u;                         //0092a758
     static float s_shadowHeightOffset = 0.1f;                                     //0092a634
     static std::int32_t s_shadowTextureIds[3] = {-1, -1, -1};                     //0092a638/3c/40
@@ -2223,7 +2186,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static dagor_native::dx9::TextureResourceRecord* s_shadowTextures[3]{};       //00930944/48/4c
     static dagor_native::dx9::VertexBufferRecord* s_shadowVertexBuffer = nullptr; //00930950
     static ScoreNativeTable<NativePhysicalShadowVertex> s_shadowDeferred{};       //00930954
-    static float s_field0092a774 = 0; { const std::uint32_t bits = 0x2edbe6feu; std::memcpy(&s_field0092a774, &bits, 4); }
+    static float s_staticSlipSquared = 0; { const std::uint32_t bits = 0x2edbe6feu; std::memcpy(&s_staticSlipSquared, &bits, 4); }
     static std::uint32_t& s_resetForDark = raceDarkResetBits; //92a780, PE 2.0f bits
     static float& s_adrenalinMaximum = raceNitro[0]; //0092a784, PE 1.0f
     static float& s_adrenalinDrain = raceNitro[3];  //0092a790, PE 0.01f
@@ -2233,23 +2196,21 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static float s_nitroScaleRanges[4]{};                                         //00930fd0..dc
     static auto& s_effectCounter = raceFactories.get<std::int32_t, 0x70>(); //canonical shared effect counters
     static std::uint8_t s_physicalDebugGeometry = 0;                              //00931304
-    static NativePhysicalContactScratch s_firstContact{}, s_secondContact{};      //00931320/00931380
     static std::int32_t (&s_physicalInputCodes)[2] = raceVehiclePhysics.get<std::int32_t[2], 0x230>(); //931530/34
     static std::uint8_t s_renderSuppressed = 0;                                   //009317ec
     static auto& s_field009317f0 = raceEffects.get<std::uint32_t, 0xd0>();
     auto physicsScene = s_physicsProcess.SceneSettings();
     static GameVehiclePhysicalRuntime s_vehiclePhysical(
-        NativePhysicalRuntimeState{s_scenePreparation.GroundRegistry(), s_groundGatherClone,
-            s_groundGatherBounds, s_groundGatherTriangleBounds, s_field0092a730, s_collisionIterationLimit,
+        NativePhysicalRuntimeState{s_scenePreparation.GroundRegistry(), s_nitroNoiseFrequency, s_collisionPass,
             s_collisionRandom, s_perspectiveScale, s_projectionHalfFov,
             NativePhysicalShadowState{s_shadowHeightOffset, s_shadowTextureIds[0], s_shadowTextureIds[1],
                 s_shadowTextureIds[2], s_shadowClipFlags, s_shadowTriangle, s_shadowEnabled,
                 s_shadowTextures[0], s_shadowTextures[1], s_shadowTextures[2], s_shadowVertexBuffer,
                 s_shadowDeferred, s_fogColor},
-            s_carNetwork.Network(), s_carNetwork.Metadata(), s_field0092a774, s_resetForDark,
+            s_carNetwork.Network(), s_carNetwork.Metadata(), s_staticSlipSquared, s_resetForDark,
             s_adrenalinMaximum, s_adrenalinDrain, s_field0092a794, s_wheelRenderDistance,
             s_scoreParameters.skid.skid_threshold, s_nitroNode, s_nitroScaleRanges, s_effectCounter,
-            s_physicsProcess.Gravity(), s_physicalDebugGeometry, s_firstContact, s_secondContact,
+            s_physicsProcess.Gravity(), s_physicalDebugGeometry,
             s_cameraGate.Native(), s_physicalInputCodes, s_physicalControls.SceneStorage().sceneContext,
             s_aiCell9315e0, physicsScene.explosionValues, physicsScene.explosionOffset,
             physicsScene.explosionMassScale, s_renderSuppressed, s_field009317f0,

@@ -55,7 +55,10 @@ bool ConvertReadback(std::uint32_t format,const LockedRectangle9& locked,void* d
     std::int32_t destinationPitch,std::int32_t width,std::int32_t height,TextureAccessDiagnostics diagnostics) {
     if(format<21 || format>25)return Error(diagnostics,TextureAccessFailure::UnsupportedReadbackFormat,format);
     const auto* source=static_cast<const std::uint8_t*>(locked.bits);auto* output=static_cast<std::uint8_t*>(destination);
-    for(std::int32_t y=0;y<height;++y,source+=locked.pitch,output+=destinationPitch) {
+    for (std::int32_t y = 0; y < height; ++y) {
+        // A subrectangle can begin midway across a destination scanline.
+        // Do not advance it past the end of the image after the last row.
+        if (y != 0) { source += locked.pitch; output += destinationPitch; }
         if(format==21 || format==22) {std::memmove(output,source,static_cast<std::size_t>(width)*4);continue;}
         for(std::int32_t x=0;x<width;++x) {
             std::uint16_t pixel;std::memcpy(&pixel,source+static_cast<std::ptrdiff_t>(x)*2,2);

@@ -5,114 +5,21 @@
 
 namespace lrc::game::GameShopLua {
 namespace {
-const float pi = 3.1415927410125732421875f; //008fc548..588, distinct identical native float cells
-const float degrees = 180.0f;
-float readFloat(lua_State* state, std::int32_t argument) {
-    float result;
-    __asm {
-        push argument
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp result
-    }
-    return result;
+float readFloat(lua_State* state, int argument) {
+    return float(lua_tonumber(state, argument));
 }
-float readAngle(lua_State* state) {
-    float result;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fld pi
-        fmulp st(1), st(0)
-        fdiv degrees
-        fstp result
-    }
-    return result;
+float readAngle(lua_State* state, int index = 1) {
+    return float(CarViewerRadians(lua_tonumber(state, index)));
 }
 void readAnglePair(lua_State* state, float* result) {
-    double first;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp first
-        push 2
-        push state
-        call lua_tonumber
-        add esp, 8
-        fld pi
-        fmul st(1), st(0)
-        fld first
-        fmulp st(1), st(0)
-        fld degrees
-        fdiv st(1), st(0)
-        fdivp st(2), st(0)
-        mov eax, result
-        fstp dword ptr [eax]
-        fstp dword ptr [eax+4]
-    }
+    result[0] = readAngle(state);
+    result[1] = readAngle(state, 2);
 }
 void readAngles(lua_State* state, NativeScoreVector* result) {
-    double first, second;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp first
-        push 2
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp second
-        push 3
-        push state
-        call lua_tonumber
-        add esp, 8
-        fld pi
-        fmul st(1), st(0)
-        fld first
-        fmul st(0), st(1)
-        fld second
-        fmulp st(2), st(0)
-        fld degrees
-        fdiv st(1), st(0)
-        fdiv st(2), st(0)
-        fdivp st(3), st(0)
-        mov eax, result
-        fstp dword ptr [eax]
-        fstp dword ptr [eax+4]
-        fstp dword ptr [eax+8]
-    }
+    *result = {readAngle(state), readAngle(state, 2), readAngle(state, 3)};
 }
 void readPoint(lua_State* state, NativeScoreVector* result) {
-    double first, second;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp first
-        push 2
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp second
-        push 3
-        push state
-        call lua_tonumber
-        add esp, 8
-        fld first
-        mov eax, result
-        fstp dword ptr [eax]
-        fld second
-        fstp dword ptr [eax+4]
-        fstp dword ptr [eax+8]
-    }
+    *result = {readFloat(state, 1), readFloat(state, 2), readFloat(state, 3)};
 }
 }
 int shop_carViewerChangePsi(lua_State* state) { //0052770c

@@ -2,42 +2,36 @@
 #include "GameApplicationScene.h"
 #include "GameProcessCityScenes.h"
 #include "game/GameVehicleFlareRenderer.h"
+#include "game/ScoreAffineTransform.h"
 #include <stdexcept>
 
 namespace lrc::game {
 namespace {
 namespace dx9 = dagor_native::dx9;
 GameWorldRenderingServices* active;
-dx9::InitializingDriver** worldRenderDriverCell;
-streaming::StreamingScene** worldRenderSkyCell;
-NativeScoreVector* worldRenderSkyPosition;
-std::uint32_t* worldRenderFogCell;
-std::uint32_t* worldRenderClipCell;
-ScoreNativeTable<NativeScoreVehicle*>* worldRenderVehicles;
-void requireWorldRendering() { (void)GameWorldRenderingServices::Required(); }
-#include "GameWorldReflectionInverse.inc"
-void __fastcall renderSky(streaming::StreamingScene* scene) {
-    GameWorldRenderingServices::Required().scenes.Render(*scene);
+// The driver stores four rows with a stride of four. The scene uses
+// the three axes of the inverse view and the perspective origin.
+foundation::PerspectiveFrustum reflectionFrustum(const dx9::MatrixTransform& view) {
+    NativeScoreTransform affine;
+    for (int i = 0; i < 12; ++i) affine.columns[i] = view.value[i+i/3];
+    const auto inverse = InverseCameraTransform(affine);
+    const auto column = [&](int i) {
+        const auto* v = inverse.columns + 3*i;
+        return foundation::Vector3{v[0], v[1], v[2]};
+    };
+    return {{column(0), column(1), column(2)}, column(3)};
 }
-void __fastcall renderSkyAdditionalPass(streaming::StreamingScene* scene) {
-    GameWorldRenderingServices::Required().scenes.RenderAdditionalPass(*scene);
+
+dx9::AffineTransform skyView(const dx9::AffineTransform& view, const NativeScoreVector& position) {
+    auto result = view;
+    for (int i = 0; i < 3; ++i)
+        result.value[9+i] = float(-double(view.value[i])*position.x
+                                  -double(view.value[i+3])*position.y
+                                  -double(view.value[i+6])*position.z);
+    return result;
 }
-//The real sky body already brackets both submissions with0064D138/0064D7EC.
-//Delegate those SAME brackets to the sole scene host, which executes the
-//original Batch bodies while retaining its raw-lightmap resolver through
-//queued End/Flush. A direct Batch call bypassed that necessary host lifetime.
-void beginWorldSceneRender() {
-    GameWorldRenderingServices::Required().scenes.BeginRender();
 }
-void endWorldSceneRender() {
-    GameWorldRenderingServices::Required().scenes.EndRender();
-}
-#define EngineBeginRenderCall0064d138 beginWorldSceneRender
-#define EngineEndRenderCall0064d7ec endWorldSceneRender
-#include "GameWorldRenderingMath.inc"
-#undef EngineEndRenderCall0064d7ec
-#undef EngineBeginRenderCall0064d138
-}
+
 GameWorldRenderingServices::GameWorldRenderingServices(NativeGameWorldRenderState state,
     GameCubemapServices& cubemap, GameRenderBatchServices& batch, ScoreReplayServices& replay,
     streaming::StreamingSceneHost& scenes) noexcept
@@ -46,40 +40,68 @@ GameWorldRenderingServices::~GameWorldRenderingServices() { Deactivate(); }
 void GameWorldRenderingServices::Activate() {
     if (active && active != this) throw std::logic_error("Game world rendering is already active");
     active = this;
-    worldRenderDriverCell = &cubemap.state.driver;
-    worldRenderSkyCell = &state.sky;
-    worldRenderSkyPosition = &state.skyPosition;
-    worldRenderFogCell = &batch.state.fogPipeline;
-    worldRenderClipCell = &batch.state.clipMask;
-    worldRenderVehicles = &replay.NativeState().vehicles;
 }
 void GameWorldRenderingServices::Deactivate() noexcept {
-    if (active == this) {
-        active = nullptr;
-        worldRenderDriverCell = nullptr;
-        worldRenderSkyCell = nullptr;
-        worldRenderSkyPosition = nullptr;
-        worldRenderFogCell = nullptr;
-        worldRenderClipCell = nullptr;
-        worldRenderVehicles = nullptr;
-    }
+    if (active == this) active = nullptr;
 }
 GameWorldRenderingServices& GameWorldRenderingServices::Required() {
     if (!active) throw std::logic_error("Existing Engine world rendering owners are required");
     return *active;
 }
-__declspec(naked) void DrawGameBackground() {
-    __asm {
-        call requireWorldRendering
-        jmp nativeDrawBackground
+void DrawGameBackground() {
+    auto& owner = GameWorldRenderingServices::Required();
+    auto*& driver = owner.cubemap.state.driver;
+    dx9::Methods(*driver).ClearViewport(driver, 7, 0x00404040u, 1, 0);
+    if (!owner.state.sky) return;
+
+    dx9::Methods(*driver).SetFogPipeline(driver, 0);
+    dx9::Methods(*driver).SetClipPlaneMask(driver, 0);
+    dx9::AffineTransform saved{};
+    dx9::Methods(*driver).GetAffineTransform(driver, 2, &saved);
+    const auto view = skyView(saved, owner.state.skyPosition);
+    const auto restore = [&] {
+        dx9::Methods(*driver).SetAffineTransform(driver, 2, &saved);
+        dx9::Methods(*driver).SetFogPipeline(driver, owner.batch.state.fogPipeline);
+        dx9::Methods(*driver).SetClipPlaneMask(driver, owner.batch.state.clipMask);
+    };
+    // Keep the host's raw lightmap references alive through both passes
+    // and the batch flush, including an interrupted draw.
+    try {
+        dx9::Methods(*driver).SetAffineTransform(driver, 2, &view);
+        owner.scenes.BeginRender();
+        try {
+            owner.scenes.Render(*owner.state.sky);
+            owner.scenes.RenderAdditionalPass(*owner.state.sky);
+        } catch (...) {
+            owner.scenes.EndRender();
+            throw;
+        }
+        owner.scenes.EndRender();
+    } catch (...) {
+        restore();
+        throw;
     }
+    restore();
 }
-__declspec(naked) void DrawGameRoadGeometry() {
-    __asm {
-        call requireWorldRendering
-        jmp nativeDrawRoadFlares
-    }
+
+void DrawGameRoadGeometry() {
+    auto& cars = GameWorldRenderingServices::Required().replay.NativeState().vehicles;
+    RenderPhysicalFactoryFlares([&] {
+        for (int i = 0; i < cars.count; ++i) {
+            auto* car = cars.entries[i];
+            if (!car || !car->methods->impactEffects(car) || !car->methods->visible(car)) continue;
+            if (std::uint8_t(car->methods->command(car, 0x10000001)) && car->resetting) continue;
+            // A vehicle callback may replace the entry or its active effects.
+            if (i >= cars.count) break;
+            car = cars.entries[i];
+            auto* effects = car ? car->methods->impactEffects(car) : nullptr;
+            if (!effects) continue;
+            for (int j = 0; j < effects->effects.count; ++j)
+                DrawPhysicalFactoryFlare(effects->effects.entries[j]);
+        }
+    });
 }
+
 void __fastcall DrawGameWorld(std::int32_t vertexThreshold) { //004357bc
     auto& owner=GameWorldRenderingServices::Required();
     auto& scene=GameApplicationSceneServices::Required();
@@ -98,22 +120,10 @@ void __fastcall DrawGameWorld(std::int32_t vertexThreshold) { //004357bc
             float extents[4];
             dx9::Methods(*driver).GetWorldViewProjection(driver,&projection,extents);
             dx9::Methods(*driver).GetMatrixTransform(driver,2,&view);
-            foundation::PerspectiveFrustum frustum;
-            static_assert(offsetof(foundation::PerspectiveFrustum,halfWidth)==sizeof(NativeScoreTransform));
-            inverseWorldReflectionView(&view,reinterpret_cast<NativeScoreTransform*>(&frustum));
-            dx9::Methods(*driver).GetPerspective(driver,&scaleX,&scaleY,&frustum.nearDistance,&frustum.farDistance);
-            //00435D94..435DB6 keeps near live in x87 across both half-size stores.
-            float* destination=&frustum.halfWidth;
-            __asm {
-                fld frustum.nearDistance
-                fld scaleX
-                fdivr st(0),st(1)
-                mov eax,destination
-                fstp dword ptr [eax]
-                fld scaleY
-                fdivp st(1),st(0)
-                fstp dword ptr [eax+4]
-            }
+            auto frustum = reflectionFrustum(view);
+            dx9::Methods(*driver).GetPerspective(driver, &scaleX, &scaleY, &frustum.nearDistance, &frustum.farDistance);
+            frustum.halfWidth = frustum.nearDistance / scaleX;
+            frustum.halfHeight = frustum.nearDistance / scaleY;
             actual->RenderReflection(*identity,vertexThreshold,projection,extents,frustum);
         }
         actual->EndRender();

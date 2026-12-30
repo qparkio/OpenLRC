@@ -33,17 +33,15 @@ NativeGarageBitMask* ConstructNativeGarageBitMask(NativeGarageBitMask*, NativeSc
 bool ResizeNativeGarageBitMask(NativeGarageBitMask*, std::int32_t); //006e4eb0
 void ClearNativeGarageBitMask(NativeGarageBitMask*); //006e5188
 
-// 006e18cc: ECX box, EDX projection, twenty four-byte stack arguments,
-// RET50. Option bytes are read from the low byte of their native stack word.
-// The complete CPU implementation is compiled from the recovered x87 body;
-// texture/buffer virtual dispatch uses existing native Engine owners.
+// 006e18cc. The CPU paint pass addresses a DX9 texture or an in-memory
+// image. Face mode 1 accepts either winding, 2 and 3 select opposite sides.
 bool __fastcall NativeGarageRasterize(const NativeGarageBox*, const NativeScoreTransform*,
     const NativeGarageUvRect*, NativeGarageTexture* source, NativeGarageTexture* destination,
     NativeGarageMeshPart*, std::int32_t channelUsage, std::int32_t channelIndex,
-    std::uint8_t option18, std::uint8_t option1c, std::uint8_t option20,
-    const NativeGarageRgb*, std::uint8_t tintEnabled, std::uint8_t writeAlpha,
-    std::uint8_t usePixelMask, std::uint8_t unknown34, std::uint8_t unknown38,
-    void* initialPixels, std::int32_t initialPitch, std::int32_t samplingMode,
+    std::uint8_t modulate, std::uint8_t solid, std::uint8_t multiplyTint,
+    const NativeGarageRgb*, std::uint8_t blendAlpha, std::uint8_t singleSample,
+    std::uint8_t fullTriangle, std::uint8_t allowOverlap, std::uint8_t nearest,
+    void* initialPixels, std::int32_t initialPitch, std::int32_t faceMode,
     NativeGarageImage16*, NativeGarageBitMask*);
 
 }

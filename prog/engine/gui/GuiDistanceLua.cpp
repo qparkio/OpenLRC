@@ -243,21 +243,6 @@ int NewIndex(lua_State* state) { // 00817DB8
     return luaL_error(state, "can't set '%s' in class '%s'!", key ? key : "", ClassName);
 }
 enum class Operation { Add, Subtract, Multiply, Negate };
-// GuiTextArithmetic::Load accepts float only. Scalar #2 is a Lua double:
-// preserve the original FLD64 before using the shared Extended arithmetic.
-__declspec(noinline) text_arithmetic::Extended LoadScalar(double value) {
-    text_arithmetic::Extended result;
-    __asm fld value
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) float NegateCoefficient(float value) {
-    float result;
-    __asm fld value
-    __asm fchs
-    __asm fstp result
-    return result;
-}
 template<Operation operation> int Arithmetic(lua_State* state) {
     auto* left = readGuiDistanceLua(state, 1);
     WidgetGeometryExpression* right = nullptr;
@@ -289,8 +274,8 @@ template<Operation operation> int Arithmetic(lua_State* state) {
             result = text_arithmetic::Store(text_arithmetic::Subtract(text_arithmetic::Load(a), text_arithmetic::Load(right->*field.member)));
         else if constexpr (operation == Operation::Multiply)
             result = text_arithmetic::Store(text_arithmetic::Multiply(text_arithmetic::Load(a),
-                scalarRight ? LoadScalar(scalar) : text_arithmetic::Load(right->*field.member)));
-        else result = NegateCoefficient(a);
+                scalarRight ? scalar : text_arithmetic::Load(right->*field.member)));
+        else result = -a;
         guard.pointer->*field.member = result;
     }
     Wrap(state, guard.pointer, 0); guard.pointer = nullptr;

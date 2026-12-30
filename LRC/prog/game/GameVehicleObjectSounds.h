@@ -53,9 +53,7 @@ public:
 NativeVehicleObjectSound* ConstructVehicleObjectSound(NativeVehicleObjectSound*,
     NativeVehicleObjectSoundDefinition*); //00691614
 void DestroyVehicleObjectSound(NativeVehicleObjectSound*, std::uint32_t); //00690cd0/00690cf0
-//Native playback bodies are owned by the physical runtime. Each entry keeps
-//ECX as this and the observed stack convention, including the original
-//isPlaying error-suppression and callback channel-identity behavior.
+// The channel callback checks for stale completion before clearing the current channel.
 void __fastcall PlayVehicleObjectSound(NativeVehicleObjectSound*, void*, std::uint8_t paused); //00690d04 RET4
 void __fastcall PlayVehicleObjectSound3D(NativeVehicleObjectSound*, void*, float volume,
     const NativeScoreVector* position, const NativeScoreVector* velocity); //00690e20 RET0c

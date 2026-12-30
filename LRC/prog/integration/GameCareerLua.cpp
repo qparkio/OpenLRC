@@ -8,7 +8,6 @@
 #include "game/GameVehicleFactory.h"
 #include "game/LadaGameMode.h"
 #include "game/PlayerTab.h"
-#include "memory/MathCpuDispatch.h"
 #include "recovery/game_resources.h"
 #include <new>
 #include <utility>
@@ -308,61 +307,11 @@ int __fastcall simulateWin(NativeGameCareer* self, void*, lua_State*) { //004eaf
     return 0;
 }
 int __fastcall setStake(NativeGameCareer* self, void*, lua_State* state) { //004ec248
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        mov eax, self
-        fstp dword ptr [eax + 14h]
-    }
+    self->stake = static_cast<float>(lua_tonumber(state, 1));
     return 0;
 }
-double __cdecl careerPow(double base, double exponent) {
-    return math::PowDouble(GameCareerServices::Required().math, base, exponent);
-}
-int __fastcall stakeRate(NativeGameCareer* self, void*, lua_State* state) { //004ec264
-    const auto count = self->statistics.count;
-    if (count == 0) { lua_pushnumber(state, 1.0); return 1; }
-    std::uint32_t sum = 0;
-    std::int32_t index = 0;
-    for (; index < count; ++index)
-        sum += static_cast<std::uint32_t>(self->statistics.entries[index])
-            * (10u - static_cast<std::uint32_t>(index));
-    for (; index < 10; ++index)
-        sum += (static_cast<std::uint32_t>(index) & 1u)
-            * (10u - static_cast<std::uint32_t>(index));
-    const auto weighted = static_cast<std::int32_t>(sum);
-    const float middle = 27.5f, weight = 55.0f, divisor = 10.0f;
-    const double base = 10.0;
-    double exponent, result;
-    std::int32_t scaled;
-    std::uint16_t saved, truncating;
-    __asm {
-        fild weighted
-        fsubr middle
-        fdiv weight
-        fstp exponent
-        sub esp, 16
-        fld base
-        fstp qword ptr [esp]
-        fld exponent
-        fstp qword ptr [esp + 8]
-        call careerPow
-        add esp, 16
-        fmul base
-        fnstcw saved
-    }
-    truncating = saved | 0x0c00;
-    __asm {
-        fldcw truncating
-        fistp scaled
-        fldcw saved
-        fild scaled
-        fdiv divisor
-        fstp result
-    }
-    lua_pushnumber(state, result);
+int __fastcall stakeRate(NativeGameCareer* self, void*, lua_State* state) {
+    lua_pushnumber(state, self->StakeRate());
     return 1;
 }
 #define CAREER_METHOD(T, name, function) {name, reinterpret_cast<decltype(MethodRecord<T>::method)>(&function)}

@@ -57,8 +57,6 @@ struct GameProcessMovies::State final : resources::ManagedTextureServices {
     ScoreNativeTable<NativeOggVideo*> players{};
     ScoreNativeTable<float> weights{};
     std::int32_t textureSerial = 0;
-    std::uint32_t tablesInitialized = 0;
-    std::array<std::int32_t, 256> blue{}, greenU{}, greenV{}, red{}, luminance{};
     resources::ManagedTextureFactory* normalFactory = nullptr;
     resources::ManagedTextureFactory* embmFactory = nullptr;
     void* nameContext = nullptr;
@@ -76,7 +74,7 @@ struct GameProcessMovies::State final : resources::ManagedTextureServices {
     State(GameProcessFoundation& f, GameProcessInput& i, GameProcessVideo& v, GameProcessMovies& owner)
         : foundation(f), input(i), video(v), textures(*this),
           clock({v.CyclesPerMicrosecond(), v.ClockInitialized(), f.AnimationRandom()}),
-          ogg({players, weights, textureSerial, tablesInitialized, blue, greenU, greenV, red, luminance},
+          ogg({players, weights, textureSerial},
               f.Bridge(), clock, v.Driver().current, textures), reset{{&resetMethods}, &owner} {
         ogg.frameTextureContext = this;
         ogg.createFrameTexture = [](void* context, std::int32_t width, std::int32_t height,

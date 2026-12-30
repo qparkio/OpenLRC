@@ -45,8 +45,8 @@ const NativePhysicalSecondaryControllerMethods& PhysicalSecondaryBaseMethods(); 
 const NativePhysicalSecondaryControllerMethods& PhysicalSecondaryCarMethods(); //009c96e0
 const NativePhysicalSecondaryControllerMethods& PhysicalSecondaryFactoryMethods(); //009dc5c0
 
-// The original wrappers consume flags on the stack and use the any-memory
-// deleter only for flags&1. Member bodies retain their original FH3 maps.
+// A deleting destructor owns the allocation only when flags & 1 is set.
+// Member cleanup also runs for placement objects during exception unwinding.
 void __fastcall DestroyPhysicalObject(NativeScoreVehicle*, void*, std::uint32_t); //00471aa8
 void __fastcall DestroyPhysicalVehicle(NativeScoreVehicle*, void*, std::uint32_t); //0048e0c4
 void __fastcall DestroyPhysicalCar(NativeScoreVehicle*, void*, std::uint32_t); //0048e0e4

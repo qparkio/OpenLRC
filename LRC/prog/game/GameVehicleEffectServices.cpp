@@ -116,10 +116,10 @@ void GameVehicleEffectServices::AddToWorld(NativeVehicleEffectManager* manager,
         }
     }
     NativeVehicleEffectWorldRecord entry; //native leaves name[8..ff] unwritten
-    entry.field00 = 0;
+    entry.tag = nullptr;
     entry.entity = entity;
     entry.enabled = 1;
-    entry.field109 = entry.field10a = entry.field10b = 0;
+    entry.applyWorldTransform = entry.placed = entry.ownsEntity = 0;
     entry.transform = {{1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}};
     std::memcpy(entry.name, "Unknown", 8);
     state.world.append(entry);

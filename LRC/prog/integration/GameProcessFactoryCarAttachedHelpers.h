@@ -41,7 +41,7 @@ private:
     NativeVehicleImpactEffects* effects_;
     NativePhysicalCarPropertyStorage* property_;
     std::int32_t firstHelper_, endHelper_, firstShadow_, endShadow_, firstExhaust_, endExhaust_;
-    std::uint32_t previousProjector_, completedProjector_;
+    NativeDriverTransformOwner *previousProjector_, *completedProjector_;
     NativeDriverTransformOwner* driver_;
     NativeDriverTransformOwner* engine_;
     NativeDriverTransformOwner* exhaust_;

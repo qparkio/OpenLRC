@@ -1,6 +1,5 @@
 #pragma once
 #include "GameProcessVehicleEffectPBlocks.h"
-#include "game/GameGarageVisualServices.h"
 #include "include/native_dx9_buffer_dispatch.h"
 #include <memory>
 
@@ -10,7 +9,15 @@ class GameProcessVideo;
 class GameProcessVehicleEffectClasses;
 class GameProcessVehicleEffectPrototypes;
 struct NativeVehicleEffectRuntimeInterface;
-struct NativeVehicleEffectParticleRendererMethods {std::uintptr_t slots[14];};
+struct NativeVehicleEffectParticleRenderer;
+struct NativeVehicleEffectParticleRendererMethods {
+    using Renderer = NativeVehicleEffectParticleRenderer;
+    std::uintptr_t entity[10];
+    void (__thiscall* bind)(Renderer*, void*, int, int, std::uint32_t);
+    void (__thiscall* draw)(Renderer*, std::uint32_t, NativeVehicleEffectEntity*, std::uint32_t, int, int);
+    void (__thiscall* setLife)(Renderer*, float, float);
+    void (__thiscall* resetLife)(Renderer*);
+};
 struct NativeVehicleEffectParticleRenderer {
     const NativeVehicleEffectParticleRendererMethods* methods;
     const void* observerMethods; //secondary00A070E0, no backpointer word
@@ -20,21 +27,18 @@ struct NativeVehicleEffectParticleRenderer {
     std::int32_t count,stride;
     std::uint32_t mask;
 };
-//Exact0x30 group used by native73CB5C/73DD30. The vertex buffer belongs to
-//this captured array; the material pointer is borrowed for the render pass.
+// Groups own the vertex buffers and borrow their material during a pass.
+// The index buffer is shared by all groups, even with different formats.
+struct NativeVehicleEffectParticleMaterial;
 struct NativeVehicleEffectParticleBufferGroup {
-    NativeVehicleEffectEntity* material;
+    NativeVehicleEffectParticleMaterial* material;
     dagor_native::dx9::VertexBufferRecord* vertices;
     std::uint32_t vertexFlags;
-    std::int32_t stride,vertexCapacity,field14,field18,field1c,field20,field24;
-    std::uint8_t locked,untouched29[3];
+    int stride, quadCapacity, sequence, peak, queued;
+    bool locked;
     void* mappedVertices;
 };
 
-//Original renderer, scratch arrays, Bitarray, vertex/index buffers and complete
-//fourteen-slot entity/five-slot prototype. Draw uses the true original
-//73A500/73CB5C/73DD30 path and the SAME native Driver3d, never a substitute
-//dynamic shader buffer or a second texture/cache/material state.
 class GameProcessVehicleEffectParticleRenderer final {
 public:
     GameProcessVehicleEffectParticleRenderer(GameProcessFoundation&,
@@ -64,8 +68,6 @@ public:
     void Draw(NativeVehicleEffectParticleRenderer&,std::uint32_t flags,
         NativeVehicleEffectEntity* material,std::uint32_t sorted,
         std::int32_t framesWidth,std::int32_t framesHeight); //0073A500 actual RET14
-    GameProcessFoundation& Foundation()noexcept;
-    void* CanonicalCellAddress(std::uint32_t originalAddress);
 private:
     struct State;
     std::unique_ptr<State> state_;
@@ -74,6 +76,4 @@ static_assert(sizeof(NativeVehicleEffectParticleRenderer)==0x30);
 static_assert(offsetof(NativeVehicleEffectParticleRenderer,parameters)==0x1c);
 static_assert(offsetof(NativeVehicleEffectParticleRenderer,stride)==0x28);
 static_assert(sizeof(NativeVehicleEffectParticleRendererMethods)==0x38);
-static_assert(sizeof(NativeVehicleEffectParticleBufferGroup)==0x30);
-static_assert(offsetof(NativeVehicleEffectParticleBufferGroup,mappedVertices)==0x2c);
 }

@@ -115,10 +115,27 @@ struct RaceDialogFile {
     NativeScoreString filename;
 };
 static_assert(sizeof(RaceDialogFile)==0x14);
+void updateDialogTimestamp(RaceDialogFile& file) {
+    struct _stat32 info;
+    file.modified = _stat32(track_storage::Text(file.filename), &info) == 0 ?
+        static_cast<std::int32_t>(info.st_mtime) : 0;
+}
 gui::WidgetEventFallbackRecord*& root() {
     return raceWidgets.get<gui::WidgetEventFallbackRecord*, 0xc>();
 }
 lua_State*& script() {return raceWidgets.get<lua_State*, 0x10>();}
+}
+
+void InitializeGameRaceDialogFiles() {
+    auto& files = raceWidgets.get<ScoreNativeTable<RaceDialogFile>, 0x14>();
+    files.initialize(lrc_score_host::defaultAllocator);
+    track_storage::Initialize(raceWidgets.get<NativeScoreString, 0x24>(), true);
+}
+
+static void clearDialogFiles() {
+    auto& files = raceWidgets.get<ScoreNativeTable<RaceDialogFile>, 0x14>();
+    for (int i = 0; i < files.count; ++i) track_storage::Release(files.entries[i].filename);
+    files.release();
 }
 
 void ReleaseGameRaceGuiDialog() {
@@ -130,6 +147,13 @@ void ReleaseGameRaceGuiDialog() {
         GameProcessGui::Required().CloseScriptState(script());
         script()=nullptr;
     }
+}
+void ShutdownGameRaceGuiDialog() {
+    ReleaseGameRaceGuiDialog();
+    clearDialogFiles();
+    auto& name = raceWidgets.get<NativeScoreString, 0x24>();
+    track_storage::Release(name);
+    name = {};
 }
 void ClearGameRaceGuiDialog() { //005376c8, plain RET
     SetGameSceneActivation(raceShop.get<NativeReplaySceneActivation*, 0x2d8>());
@@ -148,15 +172,10 @@ void ReloadGameRaceGuiDialog() { //00538720, plain RET
     gui.AttachRoot(*root()); //main root's native+28 operation, canonical hierarchy
 
     auto& files=raceWidgets.get<ScoreNativeTable<RaceDialogFile>, 0x14>();
-    for(std::int32_t i=0;i<files.count;++i) {
-        struct _stat32 info;
-        auto& file=files.entries[i];
-        file.modified=_stat32(track_storage::Text(file.filename),&info)==0?
-            static_cast<std::int32_t>(info.st_mtime):0;
-    }
+    for (int i = 0; i < files.count; ++i) updateDialogTimestamp(files.entries[i]);
     auto& process=GameProcessGui::Required();
     script()=process.CreateScriptState();
-    constexpr const char* guiFile="scripts/luasys/gui.lua"; //0092ad4c
+    const char* guiFile = raceGuiScript;
     if(!dagor::script::loadGameLuaFile(process.Lua(),script(),guiFile))
         dagor::script::raiseGameLuaError(process.Lua(),script(),"can't load %s",guiFile);
     gui.PushRoot(script(),root());
@@ -171,6 +190,26 @@ void ReloadGameRaceGuiDialog() { //00538720, plain RET
     PauseGameScene();
     raceGameAudio.get<std::uint32_t>()=1;
     LrcLog("[RACE_DIALOG] Opened %s root=%p Lua=%p\n",file,root(),vm);
+}
+
+void OpenGameRaceGuiDialog(const char* filename) {
+    raceShop.get<NativeReplaySceneActivation*, 0x2d8>() = GameCurrentScene();
+    clearDialogFiles();
+    auto& files = raceWidgets.get<ScoreNativeTable<RaceDialogFile>, 0x14>();
+    auto& dialog = raceWidgets.get<NativeScoreString, 0x24>();
+    lrc_score_host::assignString(&dialog, filename);
+    auto watch = [&](const char* path) {
+        const int index = files.append({});
+        if (index < 0) throw std::bad_alloc();
+        auto& file = files.entries[index];
+        track_storage::Initialize(file.filename, true);
+        lrc_score_host::assignString(&file.filename, path);
+        updateDialogTimestamp(file);
+    };
+    watch(raceGuiScript);
+    watch(track_storage::Text(dialog));
+    ReloadGameRaceGuiDialog();
+    SetGameSceneActivation(nullptr);
 }
 }
 

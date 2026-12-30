@@ -40,10 +40,8 @@ void CheckCarTables(const NativePhysicalFactoryCar& car) {
             segment.bodyIndexAllocator, sizeof(std::int32_t));
     }
 }
-//00565840 allocates its temporary body-to-segment map at the INITIAL body
-//count. Reject incomplete prepared DATA before it could append a new mapped
-//point outside that map. Original body/wheel loading already supplies these
-//points. The original loader and its full FH3 unwind remain unchanged.
+// Reserve both the point and index snapshots for all possible additions,
+// including suspension helpers first encountered during this pass.
 std::int32_t CheckPointNames(const NativePhysicalFactoryCar& car, const foundation::DataBlock& wheel) {
     std::int32_t possibleAdded = 0;
     const auto& physical = car.base.base.base;
@@ -66,11 +64,6 @@ std::int32_t CheckPointNames(const NativePhysicalFactoryCar& car, const foundati
                 if (!std::strcmp(physical.bodies.entries[body].name, name.c_str())) present = true;
             }
             if (present || point->GetReal("mass", 0) == 0) continue;
-            const bool unlinked = !std::strcmp(prefix, "linkpt_c") || !std::strcmp(prefix, "linkpt_d");
-            const std::string suspension = std::string("suspension") + (suffix ? suffix : "");
-            for (auto segment = 0; !unlinked && segment < physical.segments.count; ++segment)
-                if (!std::strcmp(track_storage::Text(physical.segments.entries[segment].name), suspension.c_str()))
-                    throw std::logic_error("Factory body links require the original earlier loader's mapped suspension points");
             if (possibleAdded == (std::numeric_limits<std::int32_t>::max)() - physical.bodies.count)
                 throw std::logic_error("Factory geometry point count exceeds the native table range");
             ++possibleAdded;
@@ -141,7 +134,7 @@ struct FactoryCarBodyLinkStorage::State {
           completedBodies((static_cast<std::size_t>(previousBodyCount) + possibleAdded) * sizeof(NativeReplayBody)) {
         std::memcpy(previousBodies.data(), c.base.base.base.bodies.entries, previousBodies.size());
         indices.reserve(segmentCount);
-        for (auto at = 0; at < segmentCount; ++at) indices.emplace_back(segments[at], previousBodyCount);
+        for (auto at = 0; at < segmentCount; ++at) indices.emplace_back(segments[at], previousBodyCount + possibleAdded);
     }
     void Capture() noexcept {
         completedBodyCount = car->base.base.base.bodies.count;
@@ -211,7 +204,7 @@ struct FactoryCarSegmentGeometryStorage::State {
             indices.emplace_back(segments.entries[at], 0);
         }
         for (auto at = 0; at < constraintCount; ++at) std::memcpy(previousLengths[at].data(), &constraints[at].length, 4);
-        std::memcpy(previousCoefficient.data(), &segments.entries[0].coefficient19c, 4);
+        std::memcpy(previousCoefficient.data(), &segments.entries[0].remainingLife, 4);
     }
     void Capture() noexcept {
         for (std::size_t at = 0; at < previous.size(); ++at) {
@@ -219,7 +212,7 @@ struct FactoryCarSegmentGeometryStorage::State {
         }
         for (auto at = 0; at < constraintCount; ++at) std::memcpy(completedLengths[at].data(), &constraints[at].length, 4);
         completedSelected = car->base.base.base.replayParameter;
-        std::memcpy(completedCoefficient.data(), &indices[0].segment->coefficient19c, 4);
+        std::memcpy(completedCoefficient.data(), &indices[0].segment->remainingLife, 4);
     }
     void CheckLive() const {
         if (!links.HelperBodyLinksPrepared() || links.CarStorage() != car ||
@@ -227,7 +220,7 @@ struct FactoryCarSegmentGeometryStorage::State {
             car->base.base.base.setup != setup ||
             car->base.base.base.constraints.entries != constraints || car->base.base.base.constraints.count != constraintCount ||
             car->base.base.base.replayParameter != completedSelected ||
-            std::memcmp(completedCoefficient.data(), &indices[0].segment->coefficient19c, 4))
+            std::memcmp(completedCoefficient.data(), &indices[0].segment->remainingLife, 4))
             throw std::logic_error("Factory Geometry must clear before its same live Visual and BodyLinks leases");
         links.state_->CheckLive(false);
         for (std::size_t at = 0; at < previous.size(); ++at)
@@ -252,7 +245,7 @@ void FactoryCarSegmentGeometryStorage::Clear() {
     }
     for (auto at = 0; at < state.constraintCount; ++at) std::memcpy(&state.constraints[at].length, state.previousLengths[at].data(), 4);
     state.car->base.base.base.replayParameter = state.previousSelected;
-    std::memcpy(&state.indices[0].segment->coefficient19c, state.previousCoefficient.data(), 4);
+    std::memcpy(&state.indices[0].segment->remainingLife, state.previousCoefficient.data(), 4);
     state.links.state_->initializedGeometry = false;
     state.car = nullptr; state.prepared = false;
 }
@@ -326,7 +319,7 @@ std::unique_ptr<FactoryCarSegmentGeometryStorage> GameProcessFactoryCarGeometry:
     try {
         if (!VehicleSelectedSegment(reinterpret_cast<NativeScoreVehicle*>(&car)) && physical.segments.count) {
             car.base.base.base.replayParameter = 0;
-            std::memcpy(&physical.segments.entries[0].coefficient19c, &physical.field110, 4);
+            std::memcpy(&physical.segments.entries[0].remainingLife, &physical.remainingLife, 4);
         }
         for (auto at = 0; at < physical.segments.count; ++at)
             InitializePhysicalSegment(physical.segments.entries + at, nullptr, physical.bodies.entries);

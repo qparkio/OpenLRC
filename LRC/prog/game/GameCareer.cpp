@@ -5,8 +5,8 @@
 #include "TrackInfo.h"
 #include "integration/GameLuaStrings.h"
 #include "ScriptSys/ScriptRuntime.h"
-#include "memory/MathCpuDispatch.h"
-#include "integration/LrcLog.h"
+#include "memory/MathPowerDouble.h"
+#include "include/NumericConversion.h"
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -109,27 +109,6 @@ const foundation::DataBlock& childOrEmpty(const foundation::DataBlock& parent, c
     const auto* result = parent.GetBlockByName(name);
     return result ? *result : empty;
 }
-std::int32_t truncateRating(float value) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
-}
-float storedRating(std::int32_t value) {
-    float result;
-    __asm {
-        fild value
-        fstp result
-    }
-    return result;
-}
 void destroyRaces(ScoreNativeTable<NativeCareerRace>& table, bool releaseArray) {
     for (std::int32_t i = 0; i < table.count; ++i) table.entries[i].Destroy();
     if (releaseArray && table.entries) table.allocator->methods->release(table.allocator, table.entries);
@@ -148,38 +127,26 @@ void GameCareerServices::Activate() {
 }
 void GameCareerServices::Deactivate() noexcept { if (activeCareer == this) activeCareer = nullptr; }
 GameCareerServices& GameCareerServices::Required() {
-    if (!activeCareer) {
-        LrcLog("[WARN] GameCareerServices::Required() activeCareer is null - initializing default!\n");
-        static NativeGameCareer*& s_defCareer = racePlayers.get<NativeGameCareer*, 0x1e4>(); //shared with lifted original code
-        static std::uint32_t s_defClassification = 0;
-        static math::MathDispatchProvider s_defMath{
-            nullptr, &s_defClassification,
-            [](void*, std::uint32_t&) {},
-            [](void*, std::uint32_t, float v) { return v; },
-            [](void*, std::uint32_t, double v) { return v; },
-            [](void*, std::uint32_t, float a, float) { return a; },
-            [](void*, std::uint32_t, double a, double) { return a; },
-            [](void*, std::uint32_t, double v, int* e) { return std::frexp(v, e); },
-            [](void*, std::uint32_t, double v, int e) { return std::ldexp(v, e); }
-        };
-        static GameCareerServices s_defaultCareerService(s_defCareer, s_defMath);
-        s_defaultCareerService.Activate();
-    }
-    return *activeCareer;
+    if (activeCareer) return *activeCareer;
+    // A cold lookup must not occupy the active service slot or spin in the
+    // CPU dispatcher before the menu has attached its normal owner.
+    static std::uint32_t classification = 0;
+    static auto power = math::MakePowerDispatch(classification);
+    static GameCareerServices fallback(racePlayers.get<NativeGameCareer*, 0x1e4>(), power);
+    return fallback;
 }
 NativeGameCareer* NativeCareerOwner() { return GameCareerServices::Required().owner; }
 void InitializeGameCareer() {
     auto& pointer = GameCareerServices::Required().owner;
     if (pointer) return;
     auto* allocator = lrc_score_host::temporaryAllocator;
-    auto* result = static_cast<NativeGameCareer*>(allocator->methods->allocate(allocator, 0x38));
-    if (result) {
-        result->methods = &careerMethods;
-        result->statistics.initialize(lrc_score_host::scoreAllocator);
-        result->stages.initialize(lrc_score_host::scoreAllocator);
-    }
+    auto* result = static_cast<NativeGameCareer*>(allocator->methods->allocate(allocator, sizeof(NativeGameCareer)));
+    if (!result) throw std::bad_alloc();
+    result->methods = &careerMethods;
+    result->statistics.initialize(lrc_score_host::scoreAllocator);
+    result->stages.initialize(lrc_score_host::scoreAllocator);
     pointer = result;
-    result->ResetProgress(); //native also calls004ee264 after a failed allocation
+    result->ResetProgress();
 }
 void ClearCareerCurrentRace() { NativeCareerOwner()->currentRace = nullptr; }
 void LoadSavedCareer(const foundation::DataBlock& block) { NativeCareerOwner()->Load(block); }
@@ -242,7 +209,7 @@ void NativeCareerRace::Save(foundation::DataBlock& destination) const {
     conditions.SetReal("minStake", minimumStake);
     conditions.SetReal("maxStake", maximumStake);
     conditions.SetReal("cost", cost);
-    conditions.SetReal("winRating", storedRating(winRating));
+    conditions.SetReal("winRating", static_cast<float>(winRating));
     saveStringList(conditions.GetOrAddBlock("upgrades"), upgrades);
     saveStringList(conditions.GetOrAddBlock("textBonuses"), textBonuses);
     auto& prize = destination.GetOrAddBlock("prize");
@@ -267,7 +234,7 @@ void NativeCareerRace::Load(const foundation::DataBlock& source) {
     minimumStake = conditions.GetReal("minStake", 0);
     maximumStake = conditions.GetReal("maxStake", 0);
     cost = conditions.GetReal("cost", 0);
-    winRating = truncateRating(conditions.GetReal("winRating", 0));
+    winRating = TruncateToInt(conditions.GetReal("winRating", 0));
     clearStrings(upgrades);
     clearStrings(textBonuses);
     if (const auto* list = conditions.GetBlockByName("upgrades")) loadStringList(upgrades, *list, false);

@@ -79,7 +79,7 @@ struct GameProcessShaderMaterials::State {
         if (&UserPreferenceServices::Required().mathCpuClassification !=
             &state.foundation.MathCpuClassification())
             throw std::logic_error("Native shader powf requires UserPrefs bound to the canonical Foundation CPU classification");
-        return NativeGamePowFloat007abf20(base, exponent);
+        return NativeGamePowFloat(base, exponent);
     }
 
     static void exitSourcePool(void* context) {

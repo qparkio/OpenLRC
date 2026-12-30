@@ -1,11 +1,14 @@
 #include "GameGuiStandardStyles.h"
+#include "gui/WidgetGeometry.h"
+#include "gui/GuiTextArithmetic.h"
 #include "gui/GuiSliderRendererLua.h"
 #include "gui/StdGuiBoxVisualLua.h"
-#include "gui/WidgetGeometryExtended.h"
 #include "ScriptSys/ScriptRuntime.h"
 extern "C" {
 #include "ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
 }
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
@@ -14,7 +17,6 @@ namespace lrc::game {
 namespace {
 namespace math=gui::text_arithmetic;
 GameGuiStandardStyleServices* activeStyles;
-#include "GameGuiGeometryBodies.inc"
 void requireClass(GameGuiStandardStyleServices& self,gui::WidgetEventFallbackRecord& record,
     std::int32_t& classCell,const char* requested) {
     const auto id=classCell;self.nodes.handlerNames->AddRef(id);
@@ -62,8 +64,8 @@ bool inside(const gui::WidgetGeometryRectangle& rectangle,const std::array<float
     //unordered comparisons fail the half-open far edges. Keep extended sums.
     if(math::Greater(math::Load(rectangle.x),math::Load(point[0])))return false;
     if(math::Greater(math::Load(rectangle.y),math::Load(point[1])))return false;
-    if((math::Compare(math::AddMemory(math::Load(rectangle.x),rectangle.width),math::Load(point[0]))&0x4100)!=0)return false;
-    if((math::Compare(math::AddMemory(math::Load(rectangle.y),rectangle.height),math::Load(point[1]))&0x4100)!=0)return false;
+    if (!(double(rectangle.x) + rectangle.width > point[0])) return false;
+    if (!(double(rectangle.y) + rectangle.height > point[1])) return false;
     return true;
 }
 gui::StdGuiBoxVisual* box(GameGuiStandardStyleServices& self,std::uint32_t back,
@@ -149,7 +151,7 @@ void ConstructGameGuiTemporaryGeometry(gui::WidgetGeometryRecord& geometry) {
         std::memset(&expression->constant,0,0x1c);
         std::memset(expression->opaque20.data(),0,4); //byte+24 untouched
     }
-    native_geometry::computeGeometry(&geometry,nullptr,nullptr,nullptr);
+    gui::ComputeWidgetGeometry(geometry,nullptr,nullptr);
 }
 void DestroyGameGuiTemporaryGeometry(gui::WidgetGeometryRecord& geometry) {
     //Native destructor/FH3 chain: height,width,y,x, clear pointer before Release.
@@ -161,10 +163,41 @@ void DestroyGameGuiTemporaryGeometry(gui::WidgetGeometryRecord& geometry) {
 }
 void ComputeGameGuiGeometry(gui::WidgetGeometryRecord& geometry,
     const gui::WidgetGeometryMetrics* metrics,const gui::WidgetGeometryRectangle* parent) {
-    native_geometry::computeGeometry(&geometry,nullptr,metrics,parent);
+    gui::ComputeWidgetGeometry(geometry,metrics,parent);
 }
 void UpdateGameGuiSliderGeometry(NativeGameGuiSliderRecord& slider) {
-    native_geometry::updateSliderGeometry(&slider,nullptr);
+    auto& knob = slider.knob;
+    const auto& parent = slider.node.geometry.rectangle;
+    const auto* metrics = slider.node.metrics;
+    // Keep each expression's type and any owned reference. Only its seven
+    // coefficients are replaced when the handle is laid out.
+    for (auto* e : {&knob.x, &knob.y, &knob.width, &knob.height}) {
+        e->constant = e->metric2 = e->metric3 = e->metric0Percent = e->metric1Percent = 0;
+        e->parentWidthPercent = e->parentHeightPercent = 0;
+    }
+    knob.anchorFlags = 0;
+    knob.width.constant = parent.width;
+    knob.height.constant = parent.height;
+    const bool horizontal = slider.horizontal != 0;
+    const double length = horizontal ? parent.width : parent.height;
+    const double range = double(slider.maximum) - slider.minimum;
+    const double extent = std::abs(range);
+    double size = length, position = 0;
+    if (extent > 0 && slider.range <= extent && slider.page <= extent) {
+        const double minimum = horizontal
+            ? gui::EvaluateWidgetHorizontal(slider.minimumKnobSize, metrics, &parent)
+            : gui::EvaluateWidgetVertical(slider.minimumKnobSize, metrics, &parent);
+        const double fraction = (std::min)(1.0, slider.page / (extent + slider.range));
+        size = (std::max)(minimum, length * fraction);
+        position = (length - size) * ((double(slider.value) - slider.minimum) / range);
+    }
+    if (slider.dragging) {
+        const double delta = double(slider.dragPosition) - slider.dragStart;
+        position = delta < 0 ? 0 : (std::min)(delta, length - size);
+    }
+    (horizontal ? knob.x : knob.y).constant = float(position);
+    (horizontal ? knob.width : knob.height).constant = float(size);
+    gui::ComputeWidgetGeometry(knob, metrics, &parent);
 }
 void CopyGameGuiSliderGeometry(NativeGameGuiSliderRecord& slider,gui::WidgetGeometryRecord& out) {
     std::memcpy(&out.rectangle,&slider.knob.rectangle,16);
@@ -203,7 +236,7 @@ void GameGuiNodeListRenderer::Draw(gui::WidgetEventFallbackRecord& widget,events
     if(widget.firstVisual)drawVisual(widget.firstVisual,event,context);
     requireClass(services_,widget,services_.state.nodeListClass,"GuiNodeList");
     auto& list=services_.NodeList(widget);
-    const auto border=gui::EvaluateWidgetVerticalExtended(list.border,widget.metrics,&widget.geometry.rectangle);
+    const auto border=gui::EvaluateWidgetVertical(list.border,widget.metrics,&widget.geometry.rectangle);
     const auto& rectangle=widget.geometry.rectangle;
     gui::GuiTextRectangle clip{
         math::Store(math::AddMemory(border,rectangle.x)),math::Store(math::AddMemory(border,rectangle.y)),

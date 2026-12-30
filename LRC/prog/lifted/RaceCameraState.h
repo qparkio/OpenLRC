@@ -112,23 +112,11 @@ void __fastcall deleteWithBuffers(Byte* camera, void*, unsigned flags) {
     destroyRaceCamera(reinterpret_cast<CameraRecord*>(camera), nullptr, flags);
 }
 
-using lrc::game::inverseAxes;
-Transform inverseOf(const Transform& matrix) {
-    const auto* m = matrix.columns;
-    const auto inverse = inverseAxes(matrix);
-    Transform result;
-    for (int j = 0; j < 9; ++j) result.columns[j] = float(inverse[j]);
-    for (int row = 0; row < 3; ++row) {
-        const double x = result.columns[row];
-        const double y = row == 0 ? result.columns[3] : inverse[row+3];
-        result.columns[9+row] = float(-(x*m[9] + y*m[10] + inverse[row+6]*m[11]));
-    }
-    return result;
-}
+using lrc::game::InverseCameraTransform;
 template<bool InverseFirst>
 void __fastcall matrices(State* camera, void*, Transform* inverse, Transform* world) {
     if (!camera->inverseValid) {
-        camera->inverse = inverseOf(camera->transform);
+        camera->inverse = InverseCameraTransform(camera->transform);
         camera->inverseValid = 1;
     }
     if (InverseFirst) *inverse = camera->inverse;
@@ -137,7 +125,7 @@ void __fastcall matrices(State* camera, void*, Transform* inverse, Transform* wo
 }
 void __fastcall liveMatrices(State* camera, void*, Transform* inverse, Transform* world) {
     *world = camera->transform;
-    *inverse = inverseOf(camera->transform);
+    *inverse = InverseCameraTransform(camera->transform);
 }
 void __fastcall storedMatrices(State* camera, void*, Transform* inverse, Transform* world) {
     *inverse = camera->inverse;

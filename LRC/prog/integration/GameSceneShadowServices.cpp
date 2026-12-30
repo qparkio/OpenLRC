@@ -201,7 +201,7 @@ void GameSceneShadowServices::Activate() {
     if(activeRendererLeaf&&!sameRendererOwners(*this,*activeRendererLeaf))
         throw std::logic_error("Full scene shadows must borrow the canonical native renderer leaf cell and owners");
     activeShadows=this;
-    shadowEnabledCell=&physical.state.field00934848;
+    shadowEnabledCell=&physical.state.sceneShadowsEnabled;
     shadowHdrCell=&physical.cubemap.state.hdr;
     shadowRenderGateCell=&physical.applicationScene.state.renderGate;
     shadowScratchInitializedCell=&state.scratchInitialized;

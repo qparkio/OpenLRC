@@ -1049,7 +1049,7 @@ void GameProcessGui::Shutdown() {
     //Close the independent modal VM/root while their actual GUI owners still exist.
     if(s.shortcutDialog&&s.shortcutDialog->state.lua)ClearGameGuiShortcutDialog();
     ReleaseGameMenuVisualResources();
-    ReleaseGameRaceGuiDialog();
+    ShutdownGameRaceGuiDialog();
     s.primitives.reset();s.lifeBar.reset();s.minimap.reset(); //borrows the visual/picture contexts below
     // Native input workers read the same window registry. Pause and detach
     // their GUI clients before the original graph and its window records die.
@@ -1177,11 +1177,11 @@ extern "C" void __fastcall lrcHost_00694ca0(dagor_native::dx9::Texture2DRecord* 
 std::int32_t& GameProcessGui::DrawEventClass() noexcept {return state_->draw;} //009a1de0
 const dagor::script::GameLuaRegistrars& GameProcessGui::Registrars() noexcept {return state_->registrars;}
 GameMenuServices& GameProcessGui::Menu() noexcept {return *state_->menu;}
-void GameProcessGui::ComposeMinimap(NativeMinimapState cells,GameMinimapTraffic& traffic,std::uint32_t& mathCpu) {
+void GameProcessGui::ComposeMinimap(GameMinimapTraffic& traffic,std::uint32_t& mathCpu) {
     auto& s=*state_;
     if(!s.activated||!s.visuals)throw std::logic_error("Minimap composition needs the activated GUI visual context");
     if(s.minimap)throw std::logic_error("Minimap services are already composed");
-    s.minimap=std::make_unique<GameMinimapServices>(cells,GameFoundationBridge::Required(),*s.visuals,
+    s.minimap=std::make_unique<GameMinimapServices>(*s.visuals,
         s.drawing.Pictures(),s.textureSelection,traffic,mathCpu);
     s.minimap->Activate();
 }
@@ -1192,7 +1192,7 @@ void GameProcessGui::ComposeLifeBar() {
     s.primitives=std::make_unique<GameGuiDrawPrimitivesServices>(s.drawing.QuadPrimitives(),s.drawing.TextBindings(),
         s.primitiveTranslation,s.primitiveUnit);
     s.primitives->Activate();
-    s.lifeBar=std::make_unique<GameLifeBarServices>(GameFoundationBridge::Required(),*s.visuals,
+    s.lifeBar=std::make_unique<GameLifeBarServices>(*s.visuals,
         s.drawing.Pictures(),s.drawing.QuadPrimitives(),s.drawing.TextBindings(),s.textureSelection);
     s.lifeBar->Activate();
 }

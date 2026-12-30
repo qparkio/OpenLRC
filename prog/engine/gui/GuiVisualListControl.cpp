@@ -1,4 +1,8 @@
 #include "GuiVisualListControl.h"
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
+#include "../include/NumericConversion.h"
+#include <cmath>
 #include "GuiVisualListLayout.h"
 #include "GuiVisualListEventLua.h"
 #include "GuiVisualLua.h"
@@ -16,7 +20,7 @@ void RequireList(const GuiVisualListRecord& r) {
 }
 Extended Evaluate(GuiVisualListRecord& r, const WidgetGeometryExpression& expression) {
     // 005D904C/005D90D0 share term order and the verified 100 divisor.
-    return EvaluateWidgetVerticalExtended(expression, r.node.metrics, &r.node.geometry.rectangle);
+    return EvaluateWidgetVertical(expression, r.node.metrics, &r.node.geometry.rectangle);
 }
 bool NavigationKey(std::uint32_t key) {
     switch (key) {
@@ -34,23 +38,7 @@ float RepeatTime(const GuiVisualListRecord& r) {
 void SetRepeatTime(GuiVisualListRecord& r, float value) {
     std::memcpy(&r.state364, &value, sizeof(value));
 }
-Extended Absolute(Extended value) {
-    Extended result;
-    __asm fld tbyte ptr value
-    __asm fabs
-    __asm fstp tbyte ptr result
-    return result;
-}
-std::int32_t Truncate(Extended value) {
-    std::uint16_t saved, towardZero; std::int32_t result;
-    __asm fnstcw saved
-    towardZero = static_cast<std::uint16_t>(saved | 0x0c00);
-    __asm fldcw towardZero
-    __asm fld tbyte ptr value
-    __asm fistp result
-    __asm fldcw saved
-    return result;
-}
+
 bool ValidIndex(const GuiVisualListRecord& r, std::int32_t index) {
     return index >= 0 && index < r.items.storage.count;
 }
@@ -228,7 +216,7 @@ void GuiVisualListControl::UpdateScroll(float dt) {
     if (EqualOrUnordered(record_.scrollSpeed, 0)) { record_.currentScroll = target; return; }
     if (EqualOrUnordered(dt, 0)) return; // native cold 008C8791
     const auto difference = Subtract(Load(target), Load(record_.currentScroll));
-    const auto rate = AddMemory(Multiply(Absolute(difference), Load(record_.scrollSpeedRangeFactor)),
+    const auto rate = AddMemory(Multiply(std::abs(difference), Load(record_.scrollSpeedRangeFactor)),
         record_.scrollSpeed);
     const auto step = Multiply(rate, Load(dt));
     const auto negative = Subtract(Load(0), step);
@@ -329,7 +317,7 @@ std::int32_t GuiVisualListControl::HandleMouse(input::InputEvent& event) {
     // Native stores item evaluation to float, retains spacing evaluation until
     // division, then explicitly changes RC to truncation at 005F0AE5/0B32.
     const auto item = Store(Evaluate(record_, record_.fixedItemHeight));
-    auto index = Truncate(Divide(Load(coordinate), AddMemory(Evaluate(record_, record_.itemSpacing), item)));
+    auto index = TruncateToInt(Divide(Load(coordinate), AddMemory(Evaluate(record_, record_.itemSpacing), item)));
     if (record_.index35C >= 0 && index != record_.index35C) {
         auto replacement = std::max(index, 0);
         if (replacement >= record_.items.storage.count) replacement = record_.items.storage.count - 1;

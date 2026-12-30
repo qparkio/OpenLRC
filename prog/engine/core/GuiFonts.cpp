@@ -1,4 +1,5 @@
 #include "GuiFonts.h"
+#include "../include/NumericConversion.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -9,86 +10,26 @@ namespace {
 const dagor_native::dx9::DriverMethods& Driver(GuiFontContext& c) {
     return *reinterpret_cast<const dagor_native::dx9::DriverMethods*>(c.textures.driver->methods);
 }
-// These small x87 kernels preserve the original extended intermediates,
-// explicit single-precision stores, and current rounding-control bits.
-std::int32_t RoundedPixel(float coordinate,float scale) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float single;std::int32_t result;
-    __asm {fld coordinate}
-    __asm {fmul scale}
-    __asm {fstp single}
-    __asm {fld single}
-    __asm {fistp result}
-    return result;
-#else
-    const auto v=std::nearbyint(static_cast<float>(coordinate*scale));
-    return std::isfinite(v)&&v>=-2147483648.0&&v<=2147483647.0?std::int32_t(v):INT32_MIN;
-#endif
+// Screen positions round after the single-precision scale operation.
+// Spacing truncates the wider product instead.
+std::int32_t RoundedPixel(float coordinate, float scale) {
+    const float pixel = coordinate * scale;
+    return TruncateToInt(std::nearbyint(pixel));
 }
-std::int32_t TruncatedSpacing(float coordinate,float scale) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    unsigned short saved,truncate;std::int32_t result;
-    __asm {fld coordinate}
-    __asm {fmul scale}
-    __asm {fnstcw saved}
-    truncate=saved|0x0c00;
-    __asm {fldcw truncate}
-    __asm {fistp result}
-    __asm {fldcw saved}
-    return result;
-#else
-    const auto v=std::trunc(static_cast<double>(coordinate)*scale);
-    return std::isfinite(v)&&v>=-2147483648.0&&v<=2147483647.0?std::int32_t(v):INT32_MIN;
-#endif
+
+std::int32_t TruncatedSpacing(float coordinate, float scale) {
+    return TruncateToInt(double(coordinate) * scale);
 }
-std::int32_t ScaledLineHeight(std::int32_t metric,float extra) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float single;std::int32_t result;
-    __asm {fild metric}
-    __asm {fld1}
-    __asm {fadd extra}
-    __asm {fmulp st(1),st(0)}
-    __asm {fstp single}
-    __asm {fld single}
-    __asm {fistp result}
-    return result;
-#else
-    return RoundedPixel(static_cast<float>(metric),1.0f+extra);
-#endif
+
+std::int32_t ScaledLineHeight(std::int32_t metric, float extra) {
+    const float height = float(metric * (1.0 + extra));
+    return TruncateToInt(std::nearbyint(height));
 }
-void ViewportScale(GuiFontState& s,std::int32_t width,std::int32_t height) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    const float baseWidth=640,baseHeight=480;
-    float x,y,ix,iy;
-    __asm {fild width}
-    __asm {fdiv baseWidth}
-    __asm {fst x}
-    __asm {fld1}
-    __asm {fdivr st(1),st(0)}
-    __asm {fxch st(1)}
-    __asm {fstp ix}
-    __asm {fild height}
-    __asm {fdiv baseHeight}
-    __asm {fst y}
-    __asm {fdivp st(1),st(0)}
-    __asm {fstp iy}
-    s.scaleX=x;s.scaleY=y;s.inverseX=ix;s.inverseY=iy;
-#else
-    s.scaleX=float(double(width)/640);s.scaleY=float(double(height)/480);
-    s.inverseX=float(640.0/width);s.inverseY=float(480.0/height);
-#endif
+
+float LogicalCursor(std::int32_t pixels, float inverse) {
+    return float(double(pixels) * inverse);
 }
-float LogicalCursor(std::int32_t pixels,float inverse) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float result;
-    __asm {fild pixels}
-    __asm {fmul inverse}
-    __asm {fstp result}
-    return result;
-#else
-    return static_cast<float>(static_cast<double>(pixels)*inverse);
-#endif
-}
+
 ContainerAllocator& Strings(GuiFontContext& c) {
     if(!c.textures.allocators.currentStrings)
         throw BinaryFontUnsafeInput("native GUI font key has null String allocator");
@@ -115,6 +56,14 @@ bool SameName(const char* left,const char* right) {
     for(;;++left,++right){const auto a=lower(static_cast<unsigned char>(*left));
         const auto b=lower(static_cast<unsigned char>(*right));if(a!=b)return false;if(!a)return true;}
 }
+}
+void SetGuiFontScale(GuiFontState& s, std::int32_t width, std::int32_t height) {
+    const double x = double(width) / 640.0;
+    const double y = double(height) / 480.0;
+    s.scaleX = float(x);
+    s.scaleY = float(y);
+    s.inverseX = float(1.0 / x);
+    s.inverseY = float(1.0 / y);
 }
 void SetFontSpacing(GuiFontState& s,float value){s.spacing=TruncatedSpacing(value,s.scaleX);}
 void SetFontSecondarySpacing(GuiFontState& s,float value){s.secondarySpacing=TruncatedSpacing(value,s.scaleX);}
@@ -197,7 +146,7 @@ void InitializeGuiFonts(GuiFontState& s,GuiFontContext& c,const foundation::IniR
         entry.id=index;
         LoadFontTextures(entry.font,c.textures,"gui/system",std::int32_t(width),std::int32_t(height));
     }
-    ViewportScale(s,std::int32_t(width),std::int32_t(height));
+    SetGuiFontScale(s,std::int32_t(width),std::int32_t(height));
     s.extraScale=0;s.secondarySpacing=0;s.selectedIndex=0;s.selected=reinterpret_cast<GuiFontEntry*>(s.fonts.data);
     SetFontExtraScale(s,0);SetFontSpacing(s,0);ResetFontClip(s);
 }

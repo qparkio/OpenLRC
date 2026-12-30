@@ -38,6 +38,9 @@ public: using std::runtime_error::runtime_error;
 };
 
 void UnlockGuiFontVertices(GuiFontState&,GuiFontGlyphContext&); // 00693D2C
+void DrawGuiFontTextureQuad(GuiFontState& s, GuiFontDrawState& draw, GuiFontGlyphContext& c,
+    dagor_native::dx9::TextureResourceRecord* texture, float left, float top, float right, float bottom,
+    float baseU, float baseV, float axisXU, float axisXV, float axisYU, float axisYV); // 00694ca0
 void DrawGuiGlyph(GuiFontState&,GuiFontDrawState&,GuiFontGlyphContext&,
     std::uint32_t character); // 00695838, low unsigned byte
 void DrawGuiText(GuiFontState&,GuiFontDrawState&,GuiFontGlyphContext&,

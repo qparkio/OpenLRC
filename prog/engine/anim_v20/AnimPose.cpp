@@ -1,6 +1,6 @@
 #include "../include/anim_v20/AnimPose.h"
 #include "../include/anim_v20/AnimGraphControllers.h"
-#include "PostBlendReal.h"
+#include "AnimKeyMath.h"
 #include <stdexcept>
 
 namespace dagor::animation {
@@ -38,27 +38,9 @@ void PrepareAnimationPose(GraphControllerRegistry& graph,AnimationPoseBuffers& p
 
 bool ReadAnimationPoseTransform(const AnimationPoseBuffers& pose,int index,NodeTransform& output) {
     if(index<0 || index>=pose.names.Count() || !pose.active.at(index))return false;
-    detail::PostBlendPrecisionScope precision;
-    using Real=detail::PostBlendReal;
-    const auto position=pose.positions.at(index).values[0];
-    const auto scale=pose.scales.at(index).values[0];
-    const auto q=pose.rotations.at(index).values[0];
-    const Real x=q[0],y=q[1],z=q[2],w=q[3],ww=w*w;
-    // Unlike the post-blend quaternion helper, this body keeps W squared
-    // extended for all three diagonal entries. Output is copied only after
-    // every source channel has been read.
-    NodeTransform result{{
-        static_cast<float>((x*x-.5+ww)*2*scale[0]),
-        static_cast<float>((y*x+z*w)*2*scale[0]),
-        static_cast<float>((x*z-y*w)*2*scale[0]),
-        static_cast<float>((x*y-z*w)*2*scale[1]),
-        static_cast<float>((y*y-.5+ww)*2*scale[1]),
-        static_cast<float>((w*x+y*z)*2*scale[1]),
-        static_cast<float>((x*z+y*w)*2*scale[2]),
-        static_cast<float>((y*z-w*x)*2*scale[2]),
-        static_cast<float>((z*z-.5+ww)*2*scale[2]),
-        position[0],position[1],position[2]}};
-    output=result;return true;
+    output = keys::transform(pose.positions.at(index).values[0], pose.scales.at(index).values[0],
+                             pose.rotations.at(index).values[0]);
+    return true;
 }
 
 void ApplyAnimationPostBlend(GraphControllerRegistry& graph,AnimationState& state,GeometryNodeTree& tree) {

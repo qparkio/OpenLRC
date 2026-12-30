@@ -4,15 +4,14 @@
 #include "GameProcessVideo.h"
 #include "GameApplicationFrame.h"
 #include "GameConsoleCommandNames.h"
-#include "GameDebugDrawing.h"
+#include "GameEditorEnvironmentFrame.h"
+#include "game/GamePhysicalVector.h"
 #include "GameFlyScene.h"
 #include "game/LadaGameMode.h"
 #include "core/RecoveredAcceleratorRegistry.h"
 #include "core/ConsoleValues.h"
 #include "memory/MathCpuDispatch.h"
-#include "memory/MathFloatSineCosine.h"
 #include "memory/MathArctangent.h"
-#include "drv/input/RecoveredDirectInputMouse.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -23,133 +22,17 @@ namespace lrc::game {
 namespace {
 namespace dx=dagor_native::dx9;
 GameEditorEnvironmentRuntime* activeEditorRuntime=nullptr;
-NativeReplaySceneActivation** editorRuntimeCurrentScene=nullptr;
-NativeEditorViewportCameraContext** editorRuntimeCurrentViewport=nullptr;
-void** editorRuntimeStereoContext=nullptr;
-
 struct NativeEditorCollectedEvents {
     std::int32_t capacity,count;
     std::uint32_t* data;
     NativeScoreAllocator* allocator;
 };
 static_assert(sizeof(NativeEditorCollectedEvents)==16);
-//The original SEH temporary is inside the naked frame. Only its exception
-//cleanup is externalized: the same captured allocation is tracked here, not
-//copied into another owning Tab. The normal release remains at006f5903.
-struct CollectedEventLease {
-    NativeScoreAllocator* allocator=nullptr;
-    void* block=nullptr;
-    ~CollectedEventLease() {if(block)allocator->methods->release(allocator,block);}
-};
-thread_local CollectedEventLease* currentEventLease=nullptr;
 
-void __fastcall NativeEditorActModules(NativeGameRenderModules* p,void*) {ActGameRenderModules(*p);}
-void __fastcall NativeEditorPrepareModules(NativeGameRenderModules* p,void*,std::int32_t n) {PrepareGameRenderModules(*p,n);}
-void __fastcall NativeEditorDrawModules(NativeGameRenderModules* p,void*) {DrawGameRenderModules(*p);}
-void __cdecl NativeEditorDrawDebug() {DrawGameDebugGeometry();}
-__declspec(naked) NativeReplaySceneActivation* __cdecl NativeEditorCurrentScene() {
-    __asm {
-        mov eax,editorRuntimeCurrentScene
-        mov eax,[eax]
-        ret
-    }
-}
-__declspec(naked) NativeEditorCameraSource* __cdecl NativeEditorPrimaryCamera() {
-    __asm {
-        mov eax,editorRuntimeCurrentViewport
-        mov eax,[eax]
-        test eax,eax
-        jz editor_primary_return
-        mov eax,[eax+06ch]
-    editor_primary_return:
-        ret
-    }
-}
-__declspec(naked) NativeEditorCameraSource* __cdecl NativeEditorOverrideCamera() {
-    __asm {
-        mov eax,editorRuntimeCurrentViewport
-        mov eax,[eax]
-        test eax,eax
-        jz editor_override_return
-        mov eax,[eax+070h]
-    editor_override_return:
-        ret
-    }
-}
-std::uint32_t __fastcall NativeEditorSceneCamera(NativeReplaySceneActivation* p,void*,NativeScoreTransform* out) {
-    return GameExtendedSceneDispatch(*p).getCamera(p,out);
-}
-void __fastcall NativeEditorCollectAccelerators(NativeEditorCollectedEvents* out,void*) {
-    if(!currentEventLease)throw std::logic_error("Editor accelerator collection requires its native frame lease");
-    auto& runtime=GameEditorEnvironmentRuntime::Required();
-    auto& bridge=runtime.Bindings().consoleBindings.process.Bridge();
-    input::EventIdList view{{out->capacity,out->count,reinterpret_cast<unsigned char*>(out->data)},
-        &bridge.CapturedAllocator(out->allocator)};
-    const auto publish=[&] {
-        out->capacity=view.storage.capacity;out->count=view.storage.count;
-        out->data=reinterpret_cast<std::uint32_t*>(view.storage.data);
-        currentEventLease->allocator=out->allocator;currentEventLease->block=out->data;
-    };
-    try {input::CollectActiveAccelerators(runtime.Accelerators(),view);}
-    catch (...) {publish();throw;}
-    publish();
-}
-std::uint32_t __fastcall NativeEditorContainsAccelerator(const NativeEditorCollectedEvents* p,void*,std::uint32_t id) {
-    for(std::int32_t i=0;i<p->count;++i)if(p->data[i]==id)return 1;
-    return 0;
-}
-void __fastcall NativeEditorReleaseCollectedBlock(NativeScoreAllocator* a,void*,void* block) {
-    a->methods->release(a,block);
-    if(currentEventLease&&currentEventLease->block==block)currentEventLease->block=nullptr;
-}
-std::uint32_t __cdecl NativeEditorHasStereo() {return *editorRuntimeStereoContext!=nullptr;}
-void __fastcall NativeEditorStereoDraw(NativeGameEditorRenderCallback*,void*);
-[[noreturn]] void __cdecl UnavailableEditorViewportCacheBegin() {
-    throw std::logic_error("Editor multiple-viewport cache0075c208 is not composed");
-}
-[[noreturn]] void __cdecl UnavailableEditorViewportCacheEnd() {
-    throw std::logic_error("Editor multiple-viewport cache0075c3b4 is not composed");
-}
-[[noreturn]] std::uint32_t __fastcall UnavailableEditorViewportStart(void*,void*) {
-    throw std::logic_error("Editor viewport0075bd3c native0x8c owner is not composed");
-}
-[[noreturn]] void __fastcall UnavailableEditorViewportEnd(void*,void*) {
-    throw std::logic_error("Editor viewport0075c1d4 native0x8c owner is not composed");
-}
-float __cdecl NativeEditorSine(float value) {
-    auto& cpu=GameEditorEnvironmentRuntime::Required().Bindings().consoleBindings.process.MathCpuClassification();
-    if(math::SelectMathBackend(cpu)==math::MathBackend::Initialize)math::InitializeMathCpu(cpu);
-    std::uint32_t bits;std::memcpy(&bits,&value,4);
-    bits=math::SelectMathBackend(cpu)==math::MathBackend::Simd?math::SinFloatSimd(bits):math::SinFloatBaseline(bits);
-    std::memcpy(&value,&bits,4);return value;
-}
-void __fastcall NativeEditorBegin(NativeGameEditorEnvironment*,void*);
-void __fastcall NativeEditorRebuildTransform(NativeGameEditorEnvironment*,void*);
-void __fastcall NativeEditorDraw(NativeGameEditorEnvironment*,void*);
-void __fastcall NativeEditorBeforeRender(NativeGameEditorRenderCallback*,void*);
-void __fastcall NativeEditorAfterRender(NativeGameEditorRenderCallback*,void*);
-void __cdecl NativeEditorApplyFog();
-void __cdecl NativeEditorConfigureFog();
-void __stdcall NativeEditorSetPositionInverse(float,float,float);
-void __fastcall NativeEditorModuleBeforeFrame(NativeGameRenderModule*,void*,std::int32_t);
-void __fastcall NativeEditorModuleBeforeDraw(NativeGameRenderModule*,void*);
-void __fastcall NativeEditorModuleDraw(NativeGameRenderModule*,void*);
-void __stdcall NativeEditorDrawMarker(float,float,float,float,std::uint32_t);
-void __fastcall NativeEditorViewportBeforeDraw(const NativeScoreTransform*,const NativeScoreTransform*);
-void __fastcall NativeEditorViewportDraw(const NativeScoreTransform*,const NativeScoreTransform*);
-void __cdecl NativeEditorViewportBeforeFrame();
-#include "GameEditorEnvironmentFrameNative.inc"
-
-void __fastcall NativeEditorStereoDraw(NativeGameEditorRenderCallback* p,void*) {
-    const auto& settings=GameEditorEnvironmentRuntime::Required().Settings();
-    if(settings.stereoContext&&!settings.stereoSuppressed)
-        throw std::logic_error("Editor stereo00800ac8 requires its actual stereo/cutscene renderer");
-    NativeEditorBeforeRender(p,nullptr);NativeEditorAfterRender(p,nullptr); //00800ab6..ac4
-}
 void __fastcall painterBegin(NativeGameEditorEnvironment* p,void*) {GameEditorEnvironmentRuntime::Required().Begin(*p);}
-__declspec(naked) void __fastcall empty0(void*,void*) {__asm ret} //00453994
-__declspec(naked) void __fastcall empty1(void*,void*,std::uint32_t) {__asm ret 4} //004010c4
-__declspec(naked) void __fastcall empty2(void*,void*,std::uint32_t,std::uint32_t) {__asm ret 8} //0070310c
+void __fastcall empty0(void*, void*) {}
+void __fastcall empty1(void*, void*, std::uint32_t) {}
+void __fastcall empty2(void*, void*, std::uint32_t, std::uint32_t) {}
 void __fastcall painterDraw(NativeGameEditorEnvironment* p,void*) {GameEditorEnvironmentRuntime::Required().Draw(*p);}
 void __fastcall painterDestroy(NativeGameEditorEnvironment* p,void*,std::uint32_t flags) {
     GameProcessEditorEnvironment::Required().DestroyNativeController(p,flags);
@@ -176,23 +59,17 @@ struct EditorCallbackMethods {
     void (__thiscall* after)(NativeGameEditorRenderCallback*);
 };
 const EditorCallbackMethods editorCallbackTable{
-    reinterpret_cast<decltype(EditorCallbackMethods::before)>(NativeEditorBeforeRender),
-    reinterpret_cast<decltype(EditorCallbackMethods::after)>(NativeEditorAfterRender)};
+    reinterpret_cast<decltype(EditorCallbackMethods::before)>(editor_frame::BeforeRender),
+    reinterpret_cast<decltype(EditorCallbackMethods::after)>(editor_frame::AfterRender)};
 const char* __fastcall moduleName(NativeGameRenderModule*,void*) {return "editmode";}
 const NativeGameRenderModuleLifecycleMethods editorModuleTable{
-    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beforeFrame)>(NativeEditorModuleBeforeFrame),
+    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beforeFrame)>(editor_frame::BeforeFrame),
     reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beginFrame)>(empty1),
-    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beforeDraw)>(NativeEditorModuleBeforeDraw),
-    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::draw)>(NativeEditorModuleDraw),
+    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beforeDraw)>(editor_frame::BeforeDraw),
+    reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::draw)>(editor_frame::Draw),
     reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::beginTick)>(empty0),
     reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::act)>(empty0),
     reinterpret_cast<decltype(NativeGameRenderModuleLifecycleMethods::name)>(moduleName)};
-struct EditorModuleRecord {
-    NativeGameRenderModule prefix;
-    std::uint32_t words14[4];
-    std::uint8_t markerFrames,padding25[3];
-};
-static_assert(sizeof(EditorModuleRecord)==0x28&&offsetof(EditorModuleRecord,markerFrames)==0x24);
 static_assert(sizeof(EditorPainterMethods)==0x1c&&offsetof(EditorPainterMethods,destroy)==0x18);
 static_assert(sizeof(EditorCallbackMethods)==8);
 
@@ -235,7 +112,7 @@ void assignLocalized(NativeScoreString& out,const char* key) {
     } catch (...) {locale.release(locale.context,token);throw;}
     locale.release(locale.context,token);
 }
-std::uint32_t* __fastcall groupBase(input::AcceleratorGroupRecord*,void*,std::uint32_t* out) {*out=0xb65b0000;return out;}
+std::uint32_t* __fastcall groupBase(input::AcceleratorGroupRecord*,void*,std::uint32_t* out) {*out=editor_frame::acceleratorBase;return out;}
 void __fastcall groupScope(input::AcceleratorGroupRecord*,void*) {
     auto& l=localization();l.selectScope(l.context,"/accgrp",true);l.selectScope(l.context,"flymode",true);
 }
@@ -298,61 +175,11 @@ const NativeGameConsoleProcessorMethods editorConsoleTable{
 float bitsFloat(std::uint32_t bits) {float result;std::memcpy(&result,&bits,4);return result;}
 foundation::Color32 colorFromBits(std::uint32_t bits) {foundation::Color32 value;std::memcpy(&value,&bits,4);return value;}
 std::uint32_t colorBits(foundation::Color32 value) {std::uint32_t bits;std::memcpy(&bits,&value,4);return bits;}
-//006f89fe..8a4b plus006f8f7a..92: preserve the native x*x+y*y,
-//then+z*z order and its actual x87 stack, including the zero branch.
-void normalizeLight(NativeScoreVector& out,double z) {
-    auto* p=&out;const float zero=0.0f;
-    __asm {
-        mov ecx,p
-        fld qword ptr z
-        fld dword ptr [ecx]
-        fld st(0)
-        fmul st,st
-        fld dword ptr [ecx+4]
-        fld st(0)
-        fmul st,st
-        faddp st(2),st
-        fld st(3)
-        fmul st,st
-        faddp st(2),st
-        fxch st(1)
-        fsqrt
-        fld dword ptr zero
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jz editor_light_zero
-        fstp st(0)
-        fdiv st(2),st
-        fdiv st(1),st
-        fdivp st(3),st
-        jmp editor_light_store
-    editor_light_zero:
-        fstp st(4)
-        fstp st(2)
-        fstp st(1)
-        fstp st(0)
-        fld dword ptr zero
-        fld dword ptr zero
-        fxch st(2)
-        fxch st(1)
-    editor_light_store:
-        fxch st(1)
-        fstp dword ptr [ecx]
-        fstp dword ptr [ecx+4]
-        fstp dword ptr [ecx+8]
-    }
+void normalizeLight(NativeScoreVector& out, double z) {
+    out = vehicle_math::Vector{out.x, out.y, z}.unit().store();
 }
 float periodStep(double period) {
-    const auto numerator=bitsFloat(0x40c90fdb),denominator=100.0f;float result;
-    __asm {
-        fld qword ptr period
-        fmul dword ptr denominator
-        fld dword ptr numerator
-        fdivrp st(1),st
-        fstp result
-    }
-    return result;
+    return float(double(6.283185307179586f) / (100 * period));
 }
 }
 
@@ -363,10 +190,9 @@ struct GameEditorEnvironmentRuntime::State {
     std::array<std::uint8_t,256> pressedKeys{}; //the separate original009b28a0,notGUIbitset
     input::AcceleratorRuntime accelerators;
     input::AcceleratorStartupState acceleratorStartup{};
-    NativeScoreAllocator* nativeDefault=nullptr;
     foundation::ContainerAllocator* defaultView=nullptr;
     NativeGameConsoleProcessor* console=nullptr; //009a1ee4
-    EditorModuleRecord* module=nullptr; //009a1ee8
+    editor_frame::RenderModule* module=nullptr; //009a1ee8
     dx::Texture2DRecord* grid=nullptr; //009a1eec
     input::AcceleratorGroupRecord* group=nullptr; //009a1f7c
     bool initialized=false,shuttingDown=false;
@@ -433,7 +259,7 @@ struct GameEditorEnvironmentRuntime::State {
         if(!value.renderCallback||value.renderCallback->methods!=&editorCallbackTable||value.renderCallback->environment!=&value)
             throw std::logic_error("Editor painter has no genuine two-slot rendering callback");
     }
-    void BindCells();
+    bool beginning = false;
 };
 
 GameEditorEnvironmentRuntime::GameEditorEnvironmentRuntime(GameProcessEditorEnvironment& owner,
@@ -443,7 +269,9 @@ GameEditorEnvironmentRuntime::GameEditorEnvironmentRuntime(GameProcessEditorEnvi
         throw std::logic_error("Editor environment must borrow the sole Foundation and video driver");
     if(&GameEditorEnvironmentCameraServices::Required()!=&bindings.camera)
         throw std::logic_error("Editor camera bodies must have their same canonical active binding");
-    auto& state=*state_;state.BindCells();
+    auto& state = *state_;
+    auto& bridge = owner.Foundation().Bridge();
+    state.defaultView = &bridge.CapturedAllocator(bridge.DefaultAllocator());
     input::AcceleratorStartupBindings startup{&state,State::StartupAllocator,State::RegisterExit};
     input::InitializeAccelerators(state.accelerators,state.acceleratorStartup,startup);
     activeEditorRuntime=this;
@@ -484,7 +312,7 @@ void GameEditorEnvironmentRuntime::Initialize() {
         s.settings.ambientColor={static_cast<float>(ScoreIniReal(ini,"ambr",0.1f)),static_cast<float>(ScoreIniReal(ini,"ambg",0.17f)),static_cast<float>(ScoreIniReal(ini,"ambb",0.2f))};
         s.settings.backgroundColor=0xff000000u|static_cast<std::uint32_t>(ini.GetInt("backr",50))<<16|
             static_cast<std::uint32_t>(ini.GetInt("backg",150))<<8|static_cast<std::uint32_t>(ini.GetInt("backb",200));
-        NativeEditorConfigureFog();ini.Clear();
+        editor_frame::ConfigureFog(*this);ini.Clear();
         ini.LoadFileAndSelect("editor.cfg","grid",f.IniFiles());
         if(const auto* name=ini.GetString("tex"))s.grid=dx::LoadRendererTexture(s.bindings.video.Images(),name,0x481,0,1);
         s.settings.gridStep=static_cast<float>(ScoreIniReal(ini,"step",2));
@@ -517,7 +345,7 @@ void GameEditorEnvironmentRuntime::Initialize() {
         }
         auto config=s.Configuration();input::RegisterAcceleratorGroup(s.accelerators,config,s.group);s.groupRegistered=s.group!=nullptr;
         if(!s.module) {
-            s.module=static_cast<EditorModuleRecord*>(a->methods->allocate(a,0x28));
+            s.module=static_cast<editor_frame::RenderModule*>(a->methods->allocate(a, sizeof(editor_frame::RenderModule)));
             if(s.module) {
                 s.module->prefix.methods=reinterpret_cast<const NativeGameRenderModuleMethods*>(&editorModuleTable);
                 const std::int32_t priority=1000;const std::uint32_t flags=0x13;
@@ -534,7 +362,7 @@ void GameEditorEnvironmentRuntime::Release() {
     if(s.consoleRegistered){RemoveAndNotifyGameNativeConsoleProcessor(s.console);s.consoleRegistered=false;}
     if(s.moduleRegistered){RemoveGameRenderModule(s.bindings.camera.state.renderModules,&s.module->prefix);s.moduleRegistered=false;}
     if(s.groupRegistered) {
-        auto config=s.Configuration();input::UnregisterAcceleratorGroups(s.accelerators,config,0xb65b0000,true);s.groupRegistered=false;
+        auto config=s.Configuration();input::UnregisterAcceleratorGroups(s.accelerators,config,editor_frame::acceleratorBase,true);s.groupRegistered=false;
     }
     auto state=s.owner.CameraState();auto* controller=state.controller;
     if(reinterpret_cast<dx::VideoFramePainter*>(controller)==s.bindings.video.Painter())SetGameVideoFramePainter(nullptr);
@@ -555,19 +383,25 @@ void GameEditorEnvironmentRuntime::Shutdown() {
     s.shuttingDown=true;
 }
 void GameEditorEnvironmentRuntime::Begin(NativeGameEditorEnvironment& value) {
-    auto& s=*state_;s.Check();s.ValidateController(value);s.BindCells();
-    if(currentEventLease)throw std::logic_error("Nested editor native BeginFrame is not an original caller contract");
-    CollectedEventLease lease;currentEventLease=&lease;
-    try {NativeEditorBegin(&value,nullptr);}catch (...){currentEventLease=nullptr;throw;}
-    currentEventLease=nullptr;
+    auto& s = *state_;
+    s.Check();
+    s.ValidateController(value);
+    if (s.beginning) throw std::logic_error("Nested editor frame");
+    struct FrameGuard {
+        bool& active;
+        ~FrameGuard() { active = false; }
+    } guard{s.beginning};
+    s.beginning = true;
+    editor_frame::Begin(*this, value, *s.defaultView);
 }
 void GameEditorEnvironmentRuntime::Draw(NativeGameEditorEnvironment& value) {
-    auto& s=*state_;s.Check();s.ValidateController(value);s.BindCells();
+    auto& s=*state_;s.Check();s.ValidateController(value);
     if(s.settings.stereoContext&&!s.settings.stereoSuppressed)
         throw std::logic_error("Editor stereo00800ac8 full cutscene context is unresolved");
     if(!s.settings.stereoContext&&s.settings.viewportCount)
         throw std::logic_error("Editor multiple-viewport0075bd3c/0075c1d4/cache family is unresolved");
-    NativeEditorDraw(&value,nullptr);
+    editorCallbackTable.before(value.renderCallback);
+    editorCallbackTable.after(value.renderCallback);
 }
 void GameEditorEnvironmentRuntime::SetAngles(float h,float v) {
     auto& s=*state_;s.Check();if(auto* p=s.owner.CameraState().controller){p->horizontalAngle=h;p->verticalAngle=v;}
@@ -578,62 +412,8 @@ void GameEditorEnvironmentRuntime::SetPosition(float x,float y,float z) {
     //006f7c1c returns when null; only006f48e0 has a default-position branch.
 }
 void GameEditorEnvironmentRuntime::SetPositionAndInverse(float x,float y,float z) {
-    state_->Check();state_->BindCells();NativeEditorSetPositionInverse(x,y,z);
-}
-
-void GameEditorEnvironmentRuntime::State::BindCells() {
-    auto& camera=bindings.camera.state;auto& defaults=owner.Defaults();
-    nativeDefault=owner.Foundation().Bridge().DefaultAllocator();
-    defaultView=&owner.Foundation().Bridge().CapturedAllocator(nativeDefault);
-    editorRuntimeCurrentScene=&camera.currentScene;editorRuntimeCurrentViewport=&camera.currentViewport;
-    editorRuntimeStereoContext=&settings.stereoContext;
-    editorRuntimeModules=&camera.renderModules;
-    editorRuntimeSqrtMantissas=owner.Foundation().MathTables().SqrtMantissas().data();
-#define EDITOR_CELL(address,value) editorRuntimeCell##address=&(value)
-    EDITOR_CELL(0092CFEC,camera.farPlane);EDITOR_CELL(0092CFFC,camera.nearPlane);
-    EDITOR_CELL(0092D000,settings.fogStartFactor);EDITOR_CELL(0092D004,settings.fogDistance);
-    EDITOR_CELL(0092D17C,bindings.useFog);EDITOR_CELL(0092D310,settings.pointRadius);
-    EDITOR_CELL(0092D320,settings.flyInertia);EDITOR_CELL(0092D324,settings.superZoom);
-    EDITOR_CELL(0092D328,settings.maximumZoom);EDITOR_CELL(0092D32C,settings.stopInertia);
-    EDITOR_CELL(0092D330,settings.flySpeed);EDITOR_CELL(0092D33C,settings.turboSpeed);
-    EDITOR_CELL(0092D348,camera.overridePreparation);EDITOR_CELL(0092D34C,settings.pointPeriodStep);
-    EDITOR_CELL(0092D358,camera.perspective);EDITOR_CELL(0092D35C,camera.viewportScaleX);
-    EDITOR_CELL(0092D360,camera.viewportScaleY);
-    EDITOR_CELL(00979A2C,bindings.fogColor);EDITOR_CELL(00979A30,bindings.fogPipeline);
-    EDITOR_CELL(00979A34,bindings.appliedFogMode);EDITOR_CELL(00979A38,settings.appliedLinearFogStart);
-    EDITOR_CELL(00979A3C,settings.appliedLinearFogEnd);EDITOR_CELL(00979A40,bindings.appliedFogDensity);
-    EDITOR_CELL(009A1218,bindings.video.Globals().capability02000000);
-    EDITOR_CELL(009A1EC8,defaults.position.x);EDITOR_CELL(009A1ECC,defaults.position.y);
-    EDITOR_CELL(009A1ED0,defaults.position.z);EDITOR_CELL(009A1ED4,owner.CameraState().controller);
-    EDITOR_CELL(009A1ED8,settings.pointColors[0]);EDITOR_CELL(009A1EDC,settings.pointColors[1]);
-    EDITOR_CELL(009A1EE0,settings.backgroundColor);EDITOR_CELL(009A1F80,settings.positionFilter);
-    EDITOR_CELL(009A1F88,settings.viewportOriginX);EDITOR_CELL(009A1F8C,settings.viewportOriginY);
-    EDITOR_CELL(009B2D04,camera.currentViewport);EDITOR_CELL(009B2DE4,settings.viewportCount);
-    EDITOR_CELL(009B2DE8,settings.viewportData);EDITOR_CELL(009B560C,camera.driver);
-    EDITOR_CELL(009B5610,bindings.video.Globals().capabilityFlags2Bit3);
-    EDITOR_CELL(009B6A28,nativeDefault);EDITOR_CELL(009B8840,bindings.input.Mouse().state.buttons);
-#undef EDITOR_CELL
-    //The camera is the verified single0x6c object. These words are views into
-    //that same object, not independent camera/projection or shadow matrices.
-    auto* cameraBytes=reinterpret_cast<unsigned char*>(&camera.camera);
-    editorRuntimeCell009799C0=cameraBytes+0x00;editorRuntimeCell009799C4=cameraBytes+0x04;
-    editorRuntimeCell009799C8=cameraBytes+0x08;editorRuntimeCell009799CC=cameraBytes+0x0c;
-    editorRuntimeCell009799D0=cameraBytes+0x10;editorRuntimeCell009799D4=cameraBytes+0x14;
-    editorRuntimeCell009799D8=cameraBytes+0x18;editorRuntimeCell009799DC=cameraBytes+0x1c;
-    editorRuntimeCell009799E0=cameraBytes+0x20;editorRuntimeCell009799E4=cameraBytes+0x24;
-    editorRuntimeCell009799E8=cameraBytes+0x28;editorRuntimeCell009799EC=cameraBytes+0x2c;
-    editorRuntimeCell009799F0=cameraBytes+0x30;editorRuntimeCell009799F4=cameraBytes+0x34;
-    editorRuntimeCell009799F8=cameraBytes+0x38;editorRuntimeCell009799FC=cameraBytes+0x3c;
-    editorRuntimeCell00979A00=cameraBytes+0x40;editorRuntimeCell00979A04=cameraBytes+0x44;
-    editorRuntimeCell00979A08=cameraBytes+0x48;editorRuntimeCell00979A0C=cameraBytes+0x4c;
-    editorRuntimeCell00979A10=cameraBytes+0x50;editorRuntimeCell00979A14=cameraBytes+0x54;
-    editorRuntimeCell00979A18=cameraBytes+0x58;editorRuntimeCell00979A1C=cameraBytes+0x5c;
-    editorRuntimeCell00979A20=cameraBytes+0x60;editorRuntimeCell00979A24=cameraBytes+0x64;
-    editorRuntimeCell00979A28=cameraBytes+0x68;
-    editorRuntimeCell009A1ED9=reinterpret_cast<unsigned char*>(&settings.pointColors[0])+1;
-    editorRuntimeCell009A1EDA=reinterpret_cast<unsigned char*>(&settings.pointColors[0])+2;
-    editorRuntimeCell009A1EDD=reinterpret_cast<unsigned char*>(&settings.pointColors[1])+1;
-    editorRuntimeCell009A1EDE=reinterpret_cast<unsigned char*>(&settings.pointColors[1])+2;
+    state_->Check();
+    state_->owner.CameraState().SetPositionAndInverse({x, y, z});
 }
 
 namespace {
@@ -742,17 +522,12 @@ std::uint32_t GameEditorEnvironmentRuntime::Command(char* const* args,std::int32
             const auto g=static_cast<std::uint32_t>(console::ParseInteger(args[2]))&255u;
             const auto b=static_cast<std::uint32_t>(console::ParseInteger(args[3]))&255u;
             const auto a=count<5?255u:static_cast<std::uint32_t>(console::ParseInteger(args[4]));
-            s.settings.backgroundColor=r<<16|g<<8|b|a<<24;NativeEditorConfigureFog();
+            s.settings.backgroundColor=r<<16|g<<8|b|a<<24;editor_frame::ConfigureFog(*this);
         }
     } else if(is("edmode")) {
         if(count<2) {
             auto* source=OverrideGameEditorCameraSource();if(!source)source=PrimaryGameEditorCameraSource();
-            const char* name="<none>";
-            if(source) {
-                //Actual viewport source+04 name,not a semantic C++ vtable.
-                using Name=const char* (__thiscall*)(NativeEditorCameraSource*);
-                auto method=reinterpret_cast<const Name*>(source->methods)[1];name=method(source);
-            }
+            const char* name = source ? source->methods->name(source) : "<none>";
             console::PrintConsole(target,format,"\nCurrent mode: %s",name);
         } else throw std::logic_error("Editor edmode0075b8e4/0075b74c/0075b7b4 viewport registry is unresolved");
     } else if(is("fov")) {

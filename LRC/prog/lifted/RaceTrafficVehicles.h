@@ -48,19 +48,6 @@ void __fastcall setBonus(BonusState* self, void*, int id, Byte enabled, float va
         self->timers[id] = value;
     }
 }
-void __fastcall refreshTrafficBonus(int handle, int value, int count) {
-    auto* script = lrc::game::GameMenuScript();
-    if (!script) return;
-    lua_getglobal(script, "refreshHudBonus");
-    if (lua_type(script, -1) == LUA_TNIL) {
-        lua_pop(script, 1);
-        return;
-    }
-    lua_pushnumber(script, handle);
-    lua_pushnumber(script, value);
-    lua_pushnumber(script, count);
-    lua_call(script, 3, 0);
-}
 NativeGarageVisualResource* visual(const TrafficCarView* car) {
     auto* setup = readMember<NativeGarageVisualSetup*>(car->vehicle, 0x230);
     return setup ? setup->resource : nullptr;
@@ -104,7 +91,7 @@ const float* wheelCenter(const NativeScoreVehicle& car, bool front, int skip = 0
     const auto* wheels = reinterpret_cast<const NativePhysicalSceneWheel*>(car.wheels);
     for (int i = 0; i < car.wheelCount; ++i) {
         const auto& wheel = wheels[i];
-        if ((wheel.flag116 != 0) != front) continue;
+        if ((wheel.positiveOrientation != 0) != front) continue;
         if (skip > 0) { --skip; continue; }
         return car.segments[wheel.segmentIndex].localTransform.columns + 9;
     }
@@ -256,5 +243,4 @@ void __fastcall unbind(Registry* self, void*, Word key) {
         if (list.entries[i].key == key) list.erase(i);
 }
 } // namespace traffic
-using traffic::refreshTrafficBonus;
 } // namespace

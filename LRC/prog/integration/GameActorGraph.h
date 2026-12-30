@@ -58,11 +58,7 @@ struct NativeActorLinearController {
     ScoreNativeTable<NativeActorLinearChild> children; //+0c
     std::int32_t parameter; //+1c, type1
 };
-struct NativeActorRandomChild {
-    NativeActorAnimationNode* node;
-    float cumulativeProbability;
-    std::int32_t maximumRepeats;
-};
+using NativeActorRandomChild = NativeActorAnimationChoice;
 struct NativeActorRandomController {
     NativeActorAnimationNode node;
     ScoreNativeTable<NativeActorRandomChild> children; //+0c

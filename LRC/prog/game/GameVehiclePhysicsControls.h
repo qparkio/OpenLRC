@@ -47,7 +47,7 @@ void __fastcall SetPhysicalVehicleFlag300(NativeScoreVehicle*, void*, float unus
     std::uint8_t); //00492d58,RET08; observed field name until its semantics are established
 void __fastcall SetPhysicalVehicleResetRates(NativeScoreVehicle*, void*, float); //004a2074,RET04
 void __fastcall SetPhysicalVehicleResetRate(NativeScoreVehicle*, void*, std::int32_t,
-    float); //004a20d4,RET08; only negative indices are rejected by the original
+    float); //004a20d4,RET08; eight rates, negative index means no selection
 void __fastcall QueuePhysicalVehicleUpdate(NativeScoreVehicle*); //00487288,plainRET
 void __fastcall ActivatePhysicalVehicle(NativeScoreVehicle*); //00487390,vehicle slot+7c
 void __fastcall RemovePhysicalVehicleFromSpatialTree(NativeScoreVehicle*); //00473d80,plainRET

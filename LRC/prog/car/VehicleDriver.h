@@ -3,13 +3,17 @@
 #include "game/GamePlayerActors.h"
 
 struct NativeDriverTransformOwner {
-    std::uint8_t unknown00[0x30];
+    NativeScoreTransform localTransform;
     NativeScoreTransform driverTransform; // +30, 004a8184
 };
 struct NativeDriverControlState;
 struct NativeDriverControlStateMethods {
     std::uintptr_t unknown00[2];
     NativeScoreVehicleController* (__thiscall* controller)(NativeDriverControlState*); // +08
+    std::uintptr_t unknown0c;
+    void (__thiscall* start)(NativeDriverControlState*); // +10
+    std::uintptr_t unknown14;
+    void (__thiscall* advance)(NativeDriverControlState*, float); // +18
 };
 struct NativeDriverControlState {
     const NativeDriverControlStateMethods* methods;

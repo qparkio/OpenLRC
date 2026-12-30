@@ -36,6 +36,7 @@ public:
     NativeGameRenderModules& modules;
     const GameAudioImports& imports;
 };
+void ReleaseGamePauseFrame();
 void PauseGameScene();
 void RefreshGamePauseFrame();
 void __fastcall StopGameAudio(std::uint8_t releaseTexture); //00414c90,plainRET

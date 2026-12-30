@@ -1,35 +1,37 @@
 #pragma once
 #include "game/ScoreNativeStorage.h"
+#include "GameJoystickEffects.h"
 #include "recovery/foundation_datablock.h"
 struct lua_State;
 
 namespace lrc::game {
-struct NativeJoystickDevice;
 struct NativeJoystickState;
 struct NativeJoystickListener;
-struct NativeJoystickDeviceMethods {
-    const char* (__thiscall* name)(NativeJoystickDevice*); //+00,00409c88
-    const NativeJoystickState* (__thiscall* state)(NativeJoystickDevice*); //+04,00592d54
-    void (__thiscall* attachClient)(NativeJoystickDevice*,NativeJoystickListener*); //+08,00594268 RET04
-    NativeJoystickListener* (__thiscall* client)(NativeJoystickDevice*); //+0c,00401db0
-    void (__thiscall* detachClient)(NativeJoystickDevice*); //+10,00594298 RET0
-    const char* (__thiscall* buttonName)(NativeJoystickDevice*,std::int32_t); //+14,0059429c RET04
-    std::int32_t (__thiscall* axisCount)(NativeJoystickDevice*); //+18,00408338
-    const char* (__thiscall* axisName)(NativeJoystickDevice*, std::int32_t); //+1c,00408368
-    std::int32_t (__thiscall* hatCount)(NativeJoystickDevice*); //+20,00666108
-    const char* (__thiscall* hatName)(NativeJoystickDevice*,std::int32_t); //+24,00594318 RET04
-    std::int32_t (__thiscall* buttonId)(NativeJoystickDevice*,const char*); //+28,00594354 RET04
-    std::int32_t (__thiscall* axisId)(NativeJoystickDevice*, const char*); //+2c
-    std::int32_t (__thiscall* hatId)(NativeJoystickDevice*,const char*); //+30,00594474 RET04
-    void (__thiscall* setAxisRange)(NativeJoystickDevice*, std::int32_t, float, float); //+34,00408454 RET0c
-    std::uint8_t (__thiscall* button)(NativeJoystickDevice*,std::int32_t); //+38,00594554 RET04
-    float (__thiscall* axisPosition)(NativeJoystickDevice*, std::int32_t); //+3c,004083fc liveST0
-    std::int32_t (__thiscall* hatPosition)(NativeJoystickDevice*,std::int32_t); //+40,005945b0 RET04
-    // Four distinct force-effect allocation slots. Their complete native bodies
-    // and return cleanup are retained by GameHardwareInput's source table.
-    std::uintptr_t forceEffect44[4]; //+44..50
+struct NativeJoystickDevice {
+    virtual const char* name() const = 0;
+    virtual const NativeJoystickState* state() const = 0;
+    virtual void attachClient(NativeJoystickListener*) = 0;
+    virtual NativeJoystickListener* client() const = 0;
+    virtual int buttonCount() const = 0;
+    virtual const char* buttonName(int index) const = 0;
+    virtual int axisCount() const = 0;
+    virtual const char* axisName(int index) const = 0;
+    virtual int hatCount() const = 0;
+    virtual const char* hatName(int index) const = 0;
+    virtual int buttonId(const char* label) const = 0;
+    virtual int axisId(const char* label) const = 0;
+    virtual int hatId(const char* label) const = 0;
+    virtual void setAxisRange(int index, float minimum, float maximum) = 0;
+    virtual bool button(int index) const = 0;
+    virtual double axisPosition(int index) const = 0;
+    virtual int hatPosition(int index) const = 0;
+    virtual JoystickCondition* createCondition(int type, const NativePhysicalForceEffectDescription*) = 0;
+    virtual JoystickConstant* createConstant(const NativePhysicalForceEffectDescription*, float magnitude) = 0;
+    virtual JoystickPeriodic* createPeriodic(int type, const NativePhysicalForceEffectDescription*) = 0;
+    virtual JoystickRamp* createRamp(const NativePhysicalForceEffectDescription*, float start, float end) = 0;
+protected:
+    ~NativeJoystickDevice() = default;
 };
-struct NativeJoystickDevice { const NativeJoystickDeviceMethods* methods; };
 
 struct NativeJoystickParameters {
     std::int32_t steerId, brakeId, throttleId; //+00/+04/+08
@@ -43,6 +45,7 @@ struct NativeJoystickParameters {
     float brakeMin, brakeMax;                //+3c/+40
     std::uint8_t digitalGasBrake, digitalSteering; //+44/+45
     std::uint8_t unknown46[2];
+    void apply(NativeJoystickDevice&) const;
     void Load(const foundation::DataBlock&, NativeJoystickDevice*); //00408fcc
 };
 struct NativeJoystickConfig;
@@ -78,10 +81,3 @@ static_assert(offsetof(lrc::game::NativeJoystickParameters, singleBrakeThrottle)
 static_assert(sizeof(lrc::game::NativeJoystickConfig) == 0x60);
 static_assert(offsetof(lrc::game::NativeJoystickConfig, name) == 0x4c);
 static_assert(offsetof(lrc::game::NativeJoystickConfig, luaWrapperFlag) == 0x5c);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, axisId) == 0x2c);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, axisCount) == 0x18);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, axisName) == 0x1c);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, axisPosition) == 0x3c);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, setAxisRange) == 0x34);
-static_assert(offsetof(lrc::game::NativeJoystickDeviceMethods, forceEffect44) == 0x44);
-static_assert(sizeof(lrc::game::NativeJoystickDeviceMethods) == 0x54);

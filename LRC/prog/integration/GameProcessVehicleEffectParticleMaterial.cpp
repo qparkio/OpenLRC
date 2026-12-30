@@ -30,21 +30,13 @@ void FreeString(NativeScoreString& s){
     if(s.characters)s.allocator->methods->release(s.allocator,s.characters);
     s.characters=nullptr;s.capacity=s.count=0;
 }
-bool X87Equal(float left,float right){
-    unsigned char equal;
-    //Native fcomp/fnstsw/sahf/JE tests C3, including its unordered result.
-    __asm {
-        fld left
-        fcomp right
-        fnstsw ax
-        test ax,04000h
-        setnz equal
-    }
-    return equal!=0;
+// Unordered operands took the equal branch in the material comparison.
+bool sameBias(float a, float b) {
+    return !(a < b || a > b);
 }
 std::int32_t __fastcall Zero(void*,void*){return 0;} //007EF7E8
 std::int32_t __fastcall Zero8(void*,void*,std::uint32_t,std::uint32_t){return 0;} //0049627C
-void __fastcall Nothing4(void*,void*,std::uint32_t){} //004010C4
+void __fastcall StaticMaterialTick(Material*, void*, float) {}
 void __fastcall Nothing8(void*,void*,std::uint32_t,std::uint32_t){} //0070310C
 NativeVehicleEffectClassId* __fastcall ClassId(void*,void*,NativeVehicleEffectClassId* out){*out=ownClass;return out;}
 std::int32_t __fastcall IsClass(void*,void*,std::uint32_t first,std::uint32_t second){
@@ -69,9 +61,9 @@ std::int32_t __fastcall Equivalent(Material* m,void*,Material* other){
     GameProcessVehicleEffectParticleMaterial::Required().Validate(*m);
     if(!other)return 0;
     NativeVehicleEffectClassId id{};
-    reinterpret_cast<NativeVehicleEffectClassId*(__thiscall*)(Material*,NativeVehicleEffectClassId*)>(other->methods->slots[3])(other,&id);
+    reinterpret_cast<NativeVehicleEffectClassId*(__thiscall*)(Material*,NativeVehicleEffectClassId*)>(other->methods->entity[3])(other,&id);
     if(id.first!=ownClass.first||id.second!=ownClass.second)return 0;
-    return m->textureId==other->textureId&&X87Equal(m->depthBias,other->depthBias)
+    return m->textureId==other->textureId&&sameBias(m->depthBias,other->depthBias)
         &&m->depthWrite==other->depthWrite&&m->depthEnabled==other->depthEnabled
         &&m->blendMode==other->blendMode&&m->modulate2x==other->modulate2x; //005730D8 ignores frame/sort fields
 }
@@ -97,9 +89,13 @@ const NativeVehicleEffectParticleMaterialMethods materialMethods{{
     reinterpret_cast<std::uintptr_t>(&IsClass),reinterpret_cast<std::uintptr_t>(&Name),
     reinterpret_cast<std::uintptr_t>(&Write),reinterpret_cast<std::uintptr_t>(&Read),
     reinterpret_cast<std::uintptr_t>(&Zero8),reinterpret_cast<std::uintptr_t>(&Editor),
-    reinterpret_cast<std::uintptr_t>(&Begin),reinterpret_cast<std::uintptr_t>(&End),
-    reinterpret_cast<std::uintptr_t>(&Frames),reinterpret_cast<std::uintptr_t>(&Sorted),
-    reinterpret_cast<std::uintptr_t>(&Equivalent),reinterpret_cast<std::uintptr_t>(&Nothing4),
+    },
+    reinterpret_cast<decltype(materialMethods.begin)>(&Begin),
+    reinterpret_cast<decltype(materialMethods.end)>(&End),
+    reinterpret_cast<decltype(materialMethods.frames)>(&Frames),
+    reinterpret_cast<decltype(materialMethods.sorted)>(&Sorted),
+    reinterpret_cast<decltype(materialMethods.equivalent)>(&Equivalent),
+    reinterpret_cast<decltype(materialMethods.advance)>(&StaticMaterialTick), {
     reinterpret_cast<std::uintptr_t>(&Define),reinterpret_cast<std::uintptr_t>(&ReadProps),
     reinterpret_cast<std::uintptr_t>(&Apply),reinterpret_cast<std::uintptr_t>(&Changed),
     reinterpret_cast<std::uintptr_t>(&Nothing8),reinterpret_cast<std::uintptr_t>(&Initialize)}};
@@ -306,13 +302,13 @@ void GameProcessVehicleEffectParticleMaterial::Begin(const Material& m){
     if(m.blendMode==0)f.SetAlphaBlend(d,5,2);
     else if(m.blendMode==1)f.SetAlphaBlend(d,2,4);
     else if(m.blendMode==2)f.SetAlphaBlend(d,5,6);
-    if(!X87Equal(m.depthBias,0))f.SetDepthBias(d,m.depthBias);
+    if(!sameBias(m.depthBias,0))f.SetDepthBias(d,m.depthBias);
 }
 void GameProcessVehicleEffectParticleMaterial::End(const Material& m){
     Validate(m);auto* d=state_->Driver();const auto& f=dx9::Methods(*d);
     if(m.blendMode==0||m.blendMode==1)f.SetFogColor(d,state_->fogColor); //007784B0 canonical00979A2C
     if(m.depthEnabled){if(!m.depthWrite)f.EnableDepthWrite(d,1);}else f.EnableDepth(d,1);
-    f.SetCullMode(d,3);if(!X87Equal(m.depthBias,0))f.SetDepthBias(d,0);
+    f.SetCullMode(d,3);if(!sameBias(m.depthBias,0))f.SetDepthBias(d,0);
 }
 void GameProcessVehicleEffectParticleMaterial::BindEditorAccess(NativeVehicleEffectEditorAccess* borrowed)noexcept{state_->editor=borrowed;}
 void GameProcessVehicleEffectParticleMaterial::EnsureEditor(Material& m){

@@ -1,5 +1,8 @@
 #pragma once
+#include "game/GameSavedProfiles.h"
+#include "integration/GameRaceGuiDialog.h"
 #include "game/GameCarNetwork.h"
+#include "game/GameParticles.h"
 #include "RaceVehicleGeometry.h"
 #include "game/GameVehicleGroundTrace.h"
 #include "integration/GameNativeModules.h"
@@ -30,13 +33,12 @@ void* __fastcall queryTrafficInterface(void* self, void*, int type) {
 void applyTrafficLight(NativeGamePlayerActor* actor) {
     NativeScoreVector position;
     actor->methods->getPosition(actor, &position);
-    float coefficients[27];
-    using Sample = void (__fastcall*)(NativeScoreVector*, float*);
-    reinterpret_cast<Sample>(lrcFn_00422220)(&position, coefficients);
-    for (float& value : coefficients) value *= 2.0f;
+    NativeVehicleSceneLightOutput lighting;
+    lrc::game::QueryVehicleSceneLighting(&position, &lighting);
+    for (float& value : lighting.values) value *= 2.0f;
     NativeActorPresentationData data;
-    static_assert(sizeof(data) == sizeof(coefficients));
-    std::memcpy(&data, coefficients, sizeof(data));
+    static_assert(sizeof(data) == sizeof(lighting));
+    std::memcpy(&data, &lighting, sizeof(data));
     actor->methods->setPresentation(actor, &data);
 }
 void __fastcall updateTrafficLight(void* self, void*, const NativeScoreTransform* transform) {
@@ -93,15 +95,15 @@ template<bool invert>
 int __fastcall activeVehicle() {
     auto* car = raceEffects.get<NativeScoreVehicle*, 0xf8>();
     const bool active = car && car->gameOwner && readMember<Byte>(car->gameOwner, 0x11)
-        && reinterpret_cast<Byte (__cdecl*)()>(lrcTarget_0053ea18)();
+        && lrc::game::SavedProfileNetworkActive();
     return active != invert;
 }
 void __fastcall loadGameMenu() {
-    reinterpret_cast<void (__fastcall*)(const char*)>(lrcFn_00537df4)(raceText_resources_gui_scripts_race_gamemenu_gui);
+    lrc::game::OpenGameRaceGuiDialog(raceText_resources_gui_scripts_race_gamemenu_gui);
 }
 void __fastcall releaseModules() {
     resetRaceResources();
-    lrcTarget_00417328();
+    lrc::game::ReloadGameParticlesConfiguration();
     if (auto* owner = raceDialogs.get<void*, 0x1d4c>())
         reinterpret_cast<void (__thiscall*)(void*)>(lrcTarget_00659584)(owner);
 }

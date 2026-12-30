@@ -1,3 +1,13 @@
+#include "GamePhysicalMath.h"
+#include "GamePhysicalVector.h"
+#include "GameParticleMath.h"
+#include "car/VehicleDriver.h"
+#include "GameVehicleFactoryHelpers.h"
+#include "integration/GameApplicationSceneLoading.h"
+#include "integration/GameShaderMaterialSource.h"
+#include "integration/GameTrackCamera.h"
+#include "integration/GameIniFiles.h"
+#include <cfloat>
 #include "GameVehicleFlareRenderer.h"
 #include "GameLegacyMaterialTextures.h"
 #include "GameCubemap.h"
@@ -14,75 +24,95 @@ namespace {
 using namespace lrc;
 using namespace lrc::game;
 GameVehicleFlareServices* activeFlares;
-#include "GameVehicleFlareConstants.inc"
 
-void bindFlareReferences() {
-    auto& service = GameVehicleFlareServices::Required();
-    auto& render = GameCubemapServices::Required().state;
-    flareVertices = service.state.vertices;
-    flareReference0092a6e0 = &service.state.vertices[0].x;
-    flareReference0092a6e4 = &service.state.vertices[0].y;
-    flareReference0092a6e8 = &service.state.vertices[0].z;
-    flareReference0092a6f4 = &service.state.vertices[1].x;
-    flareReference0092a6f8 = &service.state.vertices[1].y;
-    flareReference0092a6fc = &service.state.vertices[1].z;
-    flareReference0092a708 = &service.state.vertices[2].x;
-    flareReference0092a70c = &service.state.vertices[2].y;
-    flareReference0092a710 = &service.state.vertices[2].z;
-    flareReference0092a71c = &service.state.vertices[3].x;
-    flareReference0092a720 = &service.state.vertices[3].y;
-    flareReference0092a724 = &service.state.vertices[3].z;
-    flareReference009799c0 = &render.camera.position.x;
-    flareReference009799c4 = &render.camera.position.y;
-    flareReference009799c8 = &render.camera.position.z;
-    auto* inverse = reinterpret_cast<std::uint8_t*>(&render.camera.inverse);
-    flareReference009799fc = inverse;
-    flareReference00979a00 = inverse + 4;
-    flareReference00979a04 = inverse + 8;
-    flareReference00979a08 = inverse + 12;
-    flareReference00979a0c = inverse + 16;
-    flareReference00979a10 = inverse + 20;
-    flareReference009b560c = &render.driver;
+// Cars configured from a DataBlock and legacy scene nodes share the same
+// angular, distance and fade rules. The two formats spell three keys differently.
+template<class Settings, class Real>
+void configureFlare(NativePhysicalFactoryFlare& flare, const Settings& settings, Real real,
+                    const char* farSizeKey, const char* fadeKey, const char* farRangeKey) {
+    auto angles = settings.GetPoint2("angles", {0,90});
+    constexpr float radians = .01745329252f;
+    const auto cosine = [](double angle) {
+        if (angle <= 0) return 1.f;
+        if (angle >= 3.14159274f) return -1.f;
+        return nativeCos(float(angle));
+    };
+    const double first = double(angles.x) * radians, second = double(angles.y) * radians;
+    flare.minimumAngleCosine = cosine(first >= second ? first : double(float(second)));
+    flare.maximumAngleCosine = cosine(float(first >= second ? second : first));
+    double size = real("size", .1f) * .5;
+    if (size <= 0) size = .01f;
+    flare.size = float(size);
+    const auto farSize = real(farSizeKey, float(size * 2)) * .5;
+    flare.farSize = farSize > 0 ? float(farSize) : .005f;
+    const double fade = real(fadeKey, 1);
+    flare.decay = fade == 0 ? float(fade) : float(1 / fade);
+    auto color = settings.GetColor("color", {255,255,255,255});
+    std::memcpy(&flare.color, &color, sizeof(color));
+    const auto farRange = real(farRangeKey, 50);
+    flare.farRange = farRange > 0 ? float(farRange) : 1;
+    double range = real("range", 100);
+    if (range <= 0) range = 1;
+    if (flare.farRange >= range) range = double(flare.farRange) + 1;
+    flare.range = float(range);
+    flare.rangeSquared = float(range * range);
+    flare.depthOffset = float(real("zofs", flare.size));
 }
-foundation::Vector2* __fastcall flareBlockPoint2(const foundation::DataBlock* self, void*,
-    foundation::Vector2* out, const char* name, const foundation::Vector2* fallback) {
-    *out = self->GetPoint2(name, *fallback);
-    return out;
-}
-float __fastcall flareBlockReal(const foundation::DataBlock* self, void*, const char* name,
-    float fallback) { return self->GetReal(name, fallback); }
-foundation::Color32* __fastcall flareBlockColor(const foundation::DataBlock* self, void*,
-    foundation::Color32* out, const char* name, std::uint32_t fallback) {
-    foundation::Color32 color;
-    std::memcpy(&color, &fallback, 4);
-    *out = self->GetColor(name, color);
-    return out;
-}
-float __cdecl flareCosine(float value) {
-    auto& classification = UserPreferenceServices::Required().mathCpuClassification;
-    auto backend = math::SelectMathBackend(classification);
-    if (backend == math::MathBackend::Initialize) {
-        math::InitializeMathCpu(classification);
-        backend = math::SelectMathBackend(classification);
+
+// Billboard vertices are emitted as a strip. Keep the resident UVs intact.
+// Only the first horizontal and last vertical components stay at full
+// precision through the first edge, as in the original camera calculation.
+bool prepareFlare(NativePhysicalFactoryFlare& flare, const NativeGameCamera& camera,
+                  NativePhysicalFlareVertex (&vertices)[4], std::uint32_t& color) {
+    using vehicle_math::Vector;
+    if (!(flare.intensity > 0)) return false;
+    if (flare.type != 4) {
+        if (!flare.helper) return false;
+        const auto* basis = flare.helper->driverTransform.columns;
+        flare.worldPosition = {basis[9], basis[10], basis[11]};
+        flare.worldDirection = {basis[6], basis[7], basis[8]};
     }
-    std::uint32_t bits;
-    std::memcpy(&bits, &value, 4);
-    bits = backend == math::MathBackend::Simd ? math::CosFloatSimd(bits) : math::CosFloatBaseline(bits);
-    std::memcpy(&value, &bits, 4);
-    return value; //the caller immediately FSTPfloat32 at00570de3/00570e21
-}
-__declspec(naked) void __fastcall flareNumeric(NativePhysicalFactoryFlare*, void*,
-    NativeDriverTransformOwner*, const foundation::DataBlock*) {
-    __asm {
-#include "GameVehicleFlareNumeric.inc"
+    const Vector offset = Vector(flare.worldPosition) - camera.position;
+    const auto squared = offset.squared();
+    if (!(squared < flare.rangeSquared) || !(squared > 0)) return false;
+    const double distance = std::sqrt(squared);
+    const Vector ray{offset.x / distance, float(offset.y / distance), float(offset.z / distance)};
+
+    float opacity = 1;
+    const float lower = flare.minimumAngleCosine;
+    const float upper = flare.maximumAngleCosine;
+    if (lower > -1 || upper > -1) {
+        const Vector direction = flare.worldDirection;
+        const float length = float(direction.length());
+        const Vector normal = length > 0 ? (direction / length).store() : NativeScoreVector{};
+        const double cosine = -normal.dot(ray);
+        if (!(cosine > lower)) return false;
+        if (cosine < upper) opacity = float((cosine - lower) / (double(upper) - lower));
     }
+
+    const float radius = float((double(flare.farSize) - flare.size) * distance / flare.farRange + flare.size);
+    if (distance > flare.farRange)
+        opacity = float(opacity * ((flare.range - distance) / (double(flare.range) - flare.farRange)));
+    const Vector center = Vector(flare.worldPosition) - ray * flare.depthOffset;
+    const auto* axes = camera.inverse.columns;
+    const Vector right{double(axes[0]) * radius, float(double(axes[1]) * radius), float(double(axes[2]) * radius)};
+    const Vector up{float(double(axes[3]) * radius), float(double(axes[4]) * radius), double(axes[5]) * radius};
+    const Vector leftEdge = center - right;
+    const Vector rightEdge = Vector(center.store()) + right.store();
+    auto write = [&](int index, Vector position) {
+        auto& vertex = vertices[index];
+        vertex.x = float(position.x);
+        vertex.y = float(position.y);
+        vertex.z = float(position.z);
+    };
+    write(0, leftEdge + up);
+    write(1, {leftEdge.x - up.x, leftEdge.y - up.y, float(leftEdge.z) - up.z});
+    write(2, rightEdge + up);
+    write(3, {rightEdge.x - up.x, rightEdge.y - up.y, float(rightEdge.z) - up.z});
+    color = (flare.color & 0x00ffffffu) | (PhysicalColorByte(double(opacity) * flare.intensity) << 24);
+    return true;
 }
-__declspec(naked) void __fastcall flareDraw(NativePhysicalFactoryFlare*, void*,
-    float, float, float, float, float, float) {
-    __asm {
-#include "GameVehicleFlareDraw.inc"
-    }
-}
+
 void __fastcall flareDelete(NativePhysicalFactoryFlare* self, void*, std::uint32_t flags) {
     DestroyPhysicalFactoryFlare(self, flags);
 }
@@ -152,17 +182,18 @@ NativePhysicalFactoryFlare* ConstructPhysicalFactoryFlare(NativePhysicalFactoryF
     NativeDriverTransformOwner* helper, const foundation::DataBlock& block) {
     self->methods = &flareBaseMethods;
     self->helper = nullptr;
-    self->fadeWeight = 1;
-    self->inverseFadeTime = 0;
+    self->intensity = 1;
+    self->decay = 0;
     self->textureOwner = nullptr;
-    self->textureId = -1;
-    self->field6c = -1;
-    //00570cdc does not initialize+6a or the position/direction words+20..34.
+    self->textureId = self->reflectionTextureId = -1;
+    self->type = -1;
+    // Both texture IDs must be safe to release if a configuration key is absent.
     try {
         self->methods = &flareDerivedMethods;
-        for (std::int32_t at = 0; at != 6; ++at) self->words08[at] = 0;
+        self->offset = self->direction = {};
         self->helper = helper;
-        flareNumeric(self, nullptr, helper, &block);
+        auto real = [&](const char* key, float fallback) { return block.GetReal(key, fallback); };
+        configureFlare(*self, block, real, "farSize", "fadeTime", "farRange");
         FlareName name;
         name.assign(block.GetStr("mtex", ""), false);
         if (std::strcmp(track_storage::Text(name.value), "") != 0) {
@@ -193,23 +224,97 @@ const NativePhysicalFactoryFlareMethods& PhysicalFactoryFlareBaseMethods() {
 void __fastcall DestroyPhysicalFactoryFlareMembers(NativePhysicalFactoryFlare* self) {
     destroyFlareBase(self);
 }
-void DrawPhysicalFactoryFlare(NativePhysicalFactoryFlare* self, float a, float b, float c,
-    float d, float e, float f) {
-    bindFlareReferences();
-    flareDraw(self, nullptr, a, b, c, d, e, f); //the originalRET18 body ignores the six words
+void DrawPhysicalFactoryFlare(NativePhysicalFactoryFlare* flare) {
+    if (!flare) return;
+    auto& vertices = GameVehicleFlareServices::Required().state.vertices;
+    auto& render = GameCubemapServices::Required().state;
+    std::uint32_t color;
+    if (!prepareFlare(*flare, render.camera, vertices, color)) return;
+    auto*& driver = render.driver;
+    dagor_native::dx9::Methods(*driver).SetTextureFactor(driver, color);
+    dagor_native::dx9::Methods(*driver).BindTexture(driver, 0, flare->textureOwner);
+    dagor_native::dx9::Methods(*driver).DrawUP(driver, 5, 2, vertices, sizeof(vertices[0]));
 }
-__declspec(naked) void __fastcall DrawPhysicalFactoryFlareNative(
-    NativePhysicalFactoryFlare*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) {
-    __asm {
-        PUSH ECX
-        PUSH EDX
-        CALL bindFlareReferences
-        POP EDX
-        POP ECX
-        JMP flareDraw
+namespace {
+void appendLight(NativeVehicleImpactEffects& effects, NativeGameSectorNode& node,
+                 NativeDriverTransformOwner* helper, int type) {
+    auto& list = effects.effects;
+    const int index = list.append(nullptr);
+    if (index < 0) throw std::bad_alloc();
+    auto* allocator = lrc_score_host::temporaryAllocator;
+    auto* flare = static_cast<NativeVehicleImpactEffect*>(
+        allocator->methods->allocate(allocator, sizeof(NativeVehicleImpactEffect)));
+    if (!flare) throw std::bad_alloc();
+    list.entries[index] = flare;
+    flare->methods = &PhysicalFactoryFlareBaseMethods();
+    flare->helper = helper;
+    flare->offset = flare->direction = {};
+    flare->intensity = type == 4 ? 0.f : 1.f;
+    flare->decay = 0;
+    flare->textureOwner = nullptr;
+    flare->textureId = flare->reflectionTextureId = -1;
+    flare->type = type;
+    foundation::IniReader ini;
+    ini.LoadTextAndSelect(node.script, "flare");
+    auto real = [&](const char* key, float fallback) { return ScoreIniReal(ini, key, fallback); };
+    configureFlare(*flare, ini, real, "farsize", "fadetime", "farrange");
+    if (node.material) {
+        auto* material = node.material->methods->identity(node.material, 0);
+        if (material) {
+            flare->textureId = std::int16_t(material->methods->textureToken(material, 0));
+            flare->reflectionTextureId = std::int16_t(material->methods->textureToken(material, 1));
+            if (material->methods->sourceType(material) == 3) {
+                float rgba[4];
+                std::memcpy(rgba, material->parameterWords, sizeof(rgba));
+                flare->color = (PhysicalColorByte(rgba[3]) << 24) | (PhysicalColorByte(rgba[0]) << 16) |
+                               (PhysicalColorByte(rgba[1]) << 8) | PhysicalColorByte(rgba[2]);
+            }
+        }
     }
+    const auto texture = [](std::int16_t id) {
+        return AcquireLegacyMaterialTexture2D(std::uint16_t(id), 0, 1);
+    };
+    flare->textureOwner = texture(flare->textureId);
+    if (flare->textureOwner) configureFlareTexture(flare->textureOwner, flare);
+    if (auto* reflection = texture(flare->reflectionTextureId)) configureFlareTexture(reflection);
 }
+
+NativePhysicalHelperBounds shadowBounds(const NativeGameSectorGeometry& geometry) {
+    NativePhysicalHelperBounds box{{FLT_MAX, FLT_MAX, FLT_MAX}, {-FLT_MAX, -FLT_MAX, -FLT_MAX}};
+    auto expand = [](float& low, float& high, float value) {
+        if (value < low) low = value;
+        if (value > high) high = value;
+    };
+    for (int i = 0; i < geometry.positions.count; ++i) {
+        const auto& p = geometry.positions.entries[i];
+        expand(box.minimum.x, box.maximum.x, p.x);
+        expand(box.minimum.y, box.maximum.y, p.y);
+        expand(box.minimum.z, box.maximum.z, p.z);
+    }
+    return box;
+}
+} // namespace
+
+std::uint32_t __fastcall AttachPhysicalEffectNode(NativeVehicleImpactEffects* effects, void*,
+        NativeGameSectorNode* node, NativeDriverTransformOwner* helper, const char* name, std::uint32_t) {
+    if (!std::strncmp(name, "flare_brake", 11)) appendLight(*effects, *node, helper, 0);
+    else if (!std::strncmp(name, "flare_reverse", 13)) appendLight(*effects, *node, helper, 1);
+    else if (!std::strncmp(name, "flare_headlight", 15)) appendLight(*effects, *node, helper, 2);
+    else if (!std::strncmp(name, "new_proj_head", 13)) effects->projectorNode = helper;
+    else if (!std::strncmp(name, "flare_sidelight", 15)) appendLight(*effects, *node, helper, 3);
+    else if (!_stricmp(name, "flare_laserhit")) {
+        for (int i = 0; i < 5; ++i) appendLight(*effects, *node, helper, 4);
+    } else if (!std::strncmp(name, "proj_headlight", 14)) return 1;
+    else if (!std::strncmp(name, "proj_shadow_box", 10)) {
+        if (auto* geometry = GameSectorNodeGeometry(node)) {
+            const auto bounds = shadowBounds(*geometry);
+            AddPhysicalShadowHelper(effects, nullptr, helper, &bounds);
+        }
+    } else if (!std::strncmp(name, "exhaust", 7)) AddPhysicalExhaustHelper(effects, nullptr, helper);
+    else return node->object && node->object->methods->isClass(node->object, 3);
+    return 1;
+}
+
 void BeginPhysicalFactoryFlares() {
     //Reload the canonical driver and its methods before each virtual call.
 #define FLARE_DRIVER(method, ...) do { \

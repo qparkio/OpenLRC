@@ -41,11 +41,14 @@ set(LRC_SOURCES
     # Game Flow & Mechanics
     game/EndRace.cpp
     game/GamePlayer.cpp
+    game/GameCarNetwork.cpp
     game/GameCarPlayer.cpp
     game/GameLocalCarPlayer.cpp
     game/GameCarPlayerClasses.cpp
     game/GameCarPlayerPaths.cpp
     game/GameCarPathRegistry.cpp
+    game/GameCarPathSegments.cpp
+    game/GameCarPathGeneration.cpp
     game/GameAIPlayer.cpp
     game/GameAIBehavior.cpp
     game/GameAIPathPlanner.cpp
@@ -70,9 +73,23 @@ set(LRC_SOURCES
     game/GameVehiclePhysicalStorage.cpp
     game/GameVehiclePhysicalLifecycle.cpp
     game/GameVehiclePhysicalMethods.cpp
+    game/GameVehiclePhysicalCallbacks.cpp
+    game/GameVehiclePhysicalCollision.cpp
+    game/GameVehiclePhysicalRender.cpp
+    game/GameVehiclePhysicalDamage.cpp
+    game/GameVehiclePhysicalReset.cpp
+    game/GameVehiclePhysicalStep.cpp
+    game/GameVehiclePhysicalInertia.cpp
+    game/GameVehiclePhysicalFrame.cpp
+    game/GameVehiclePhysicalAudio.cpp
+    game/GameVehiclePhysicalImpact.cpp
+    game/GameVehiclePhysicalParticles.cpp
+    game/GameVehiclePhysicalUpdate.cpp
+    game/GameVehiclePhysicalDisplay.cpp
+    game/GameVehiclePhysicalShadows.cpp
+    game/GameVehiclePhysicalLoader.cpp
+    game/GameVehiclePhysicalSolver.cpp
     game/GameVehiclePhysicalRuntime.cpp
-    game/GameVehiclePhysicalRuntimeBindings.cpp
-    game/GameNativeMemoryWriter.cpp
     game/GamePhysicalIniBindings.cpp
     game/GameVehicleCarStorage.cpp
     game/GameVehicleAttachedEffects.cpp
@@ -174,7 +191,7 @@ set(LRC_SOURCES
     game/GameGaussianServices.cpp
     game/GameHdrWaterServices.cpp
     integration/GameApplicationModules.cpp
-    integration/GameApplicationParticleStubs.cpp
+    integration/GameProcessVehicleEffectComposition.cpp
     integration/GameNativeModules.cpp
     integration/GameNativeShaderBuffer.cpp
     integration/GameGuiInputHub.cpp
@@ -190,7 +207,7 @@ set(LRC_SOURCES
     integration/GameApplicationPalette.cpp
     integration/GameApplicationSceneLoading.cpp
     integration/GameApplicationSceneLoadingAliases.cpp
-    integration/GameApplicationSceneLoadingStubs.cpp
+    integration/GameScenePhysicalEffects.cpp
     integration/GameSceneFileServices.cpp
     integration/GameSceneFileOwner.cpp
     integration/GameSceneFileNode.cpp
@@ -230,6 +247,9 @@ set(LRC_SOURCES
     integration/GameNativeNoise.cpp
     integration/GameProcessInput.cpp
     integration/GameProcessHardwareInput.cpp
+    integration/GameJoystickRegistry.cpp
+    integration/GameJoystickDevice.cpp
+    integration/GameJoystickEffects.cpp
     integration/GameSceneShadowServices.cpp
     integration/GameNativeVertexData.cpp
     integration/GameProcessVideo.cpp
@@ -280,11 +300,11 @@ set(LRC_SOURCES
     integration/GamePhysicalSceneCamera.cpp
     integration/GameEditorEnvironmentCameraBodies.cpp
     integration/GameEditorEnvironmentRuntime.cpp
+    integration/GameEditorEnvironmentFrame.cpp
     integration/GameProcessSceneLoadingEngine.cpp
     integration/GameSceneEffectResources.cpp
     integration/GameProcessHostMath.cpp
     integration/GameState.cpp
-    integration/GameLiftedHostLibrary.cpp
     integration/GameLiftedGlobalNames.cpp
     integration/GameLiftedResources.cpp
     integration/GameLiftedRaceServices.cpp
@@ -459,40 +479,29 @@ set(LRC_SOURCES
     integration/GameReplayLua.cpp
     integration/GameDeferredActions.cpp
     integration/GameInitialization.cpp
-    game/GameVehicleLoaderHandlers.asm
-    game/GameVehiclePhysicalLifecycleHandlers.asm
-    game/GameVehiclePhysicalRuntimeHandlers.asm
-    game/GameNativeMemoryWriterHandlers.asm
     GameLighting2DHandlers.asm
     GamePostFXHandlers.asm
     GameRefTexHandlers.asm
-    integration/GameTrackCameraHandlers.asm
     integration/GameShaderMaterialSourceHandlers.asm
     integration/GameMaterialDescriptionHandlers.asm
     integration/GameShaderMaterialBridgeHandlers.asm
-    game/GameParticlesHandlers.asm
     game/GameGaussianHandlers.asm
     game/GameHdrWaterHandlers.asm
     integration/GameSceneFlareHandlers.asm
     integration/GameSceneFileOwnerHandlers.asm
     integration/GamePortalVisibilityHandlers.asm
-    SparkTrailsHandlers.asm
-    integration/GameFrameCaptureHandlers.asm
     integration/GameRenderCacheHandlers.asm
     integration/GameSceneShadowsHandlers.asm
     integration/GameShaderMeshBridgeHandlers.asm
     integration/GameShaderMeshPackingHandlers.asm
     integration/GameNativeVertexDataHandlers.asm
-    integration/GameHardwareInputHandlers.asm
-    game/GameVehicleEngineSoundHandlers.asm
-    game/GameVehicleWheelEffectHandlers.asm
     game/GameLegacyTextureFactoryHandlers.asm
     game/GameLegacyTextureScriptHandlers.asm
 )
 
 add_library(LRC_Core STATIC ${LRC_SOURCES})
 target_compile_options(LRC_Core PRIVATE "$<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>")
-target_link_libraries(LRC_Core PUBLIC ws2_32 winmm)
+target_link_libraries(LRC_Core PUBLIC ws2_32 winmm dxguid)
 
 target_include_directories(LRC_Core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}

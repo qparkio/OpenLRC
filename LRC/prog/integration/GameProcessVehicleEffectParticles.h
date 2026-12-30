@@ -6,6 +6,7 @@ namespace lrc::game {
 class GameProcessFoundation;
 class GameProcessVehicleEffectPrototypes;
 struct NativeVehicleEffectRuntimeInterface;
+struct NativeVehicleEffectCurve;
 
 // Secondary observer00/04 is separate from the entity's primary table.
 // Both entries are real: changed RET4 and command RET8, including the literal
@@ -20,25 +21,74 @@ struct NativeVehicleEffectParticleObserver {
 };
 struct NativeVehicleEffectDustSystem {
     NativeVehicleEffectParticleObserver observer;
-    void* particles;
+    float* distances;
     float maximumLife,gravity,viscosity,rotationViscosity,randomSpeed,spawnDistance;
     float normalVelocity,rotationSpeed;
     std::int32_t count,frame;
     NativeVehicleEffectPropertyBlockData* properties;
-    void* alphaCurve;
-    void* sizeCurve;
+    NativeVehicleEffectCurve* alphaCurve;
+    NativeVehicleEffectCurve* sizeCurve;
 };
 struct NativeVehicleEffectSplashSystem {
     NativeVehicleEffectParticleObserver observer;
-    void* particles;
+    float* distances;
     float maximumLife,gravity,viscosity,rotationViscosity,randomSpeed;
-    float field20,spawnDistance,normalVelocity,rotationSpeed;
+    float normalSpread,spawnDistance,normalVelocity,rotationSpeed;
     std::int32_t count,frame;
     NativeVehicleEffectPropertyBlockData* properties;
-    void* alphaCurve;
-    void* sizeCurve;
-    std::uint32_t field44;
+    NativeVehicleEffectCurve* alphaCurve;
+    NativeVehicleEffectCurve* sizeCurve;
 };
+namespace vehicle_particles {
+struct Orientation { float x, y, z, w; };
+
+// Shared prefix consumed by SimpleParticleRenderer. The mask tells it
+// whether a frame number follows the orientation.
+struct Sprite {
+    NativeScoreVector position;
+    float size;
+    std::uint32_t color;
+    float life;
+    Orientation rotation;
+};
+struct DustParticle {
+    Sprite sprite;
+    NativeScoreVector velocity;
+    float angle, spin;
+    std::uint8_t alpha;
+};
+struct TrailParticle {
+    Sprite sprite;
+    int frame;
+    NativeScoreVector velocity;
+    float angle, spin;
+    std::uint8_t alpha;
+    NativeVehicleEffectDustSystem* system;
+    NativeScoreVector center;
+};
+struct SplashParticle {
+    Sprite sprite;
+    int frame;
+    NativeScoreVector velocity, spray;
+    float angle, spin;
+    std::uint8_t alpha;
+    NativeVehicleEffectSplashSystem* system;
+    NativeScoreVector center;
+};
+struct TrashParticle {
+    Sprite sprite;
+    int frame;
+    NativeScoreVector velocity, angularVelocity;
+    float gravity, viscosity, angularViscosity;
+};
+
+static_assert(sizeof(Sprite) == 0x28);
+static_assert(sizeof(DustParticle) == 0x40);
+static_assert(sizeof(TrailParticle) == 0x54);
+static_assert(sizeof(SplashParticle) == 0x60);
+static_assert(sizeof(TrashParticle) == 0x50);
+} // namespace vehicle_particles
+
 struct NativeVehicleEffectParticleEntityPrefix {
     const NativeVehicleEffectEntityMethods* methods;
     NativeVehicleEffectManager* manager;
@@ -48,7 +98,7 @@ struct NativeVehicleEffectAdvancedDust {
     NativeVehicleEffectParticleEntityPrefix prefix;
     NativeVehicleEffectDustSystem small,large;
     NativeVehicleEffectEntity* material;
-    void* particles;
+    vehicle_particles::TrailParticle* particles;
     std::int32_t count,activeCount;
     NativeVehicleEffectPropertyBlockData* emitter;
     NativeVehicleEffectPropertyBlockData* system;
@@ -60,10 +110,10 @@ struct NativeVehicleEffectDust {
     NativeVehicleEffectParticleEntityPrefix prefix;
     float maximumLife,gravity,viscosity,rotationViscosity,randomSpeed,field24;
     float normalVelocity,rotationSpeed;
-    void* particles;
+    vehicle_particles::DustParticle* particles;
     std::int32_t count,activeCount;
-    void* alphaCurve;
-    void* sizeCurve;
+    NativeVehicleEffectCurve* alphaCurve;
+    NativeVehicleEffectCurve* sizeCurve;
     NativeVehicleEffectEntity* material;
     NativeVehicleEffectPropertyBlockData* emitter;
     NativeVehicleEffectPropertyBlockData* system;
@@ -73,7 +123,8 @@ struct NativeVehicleEffectDust {
 struct NativeVehicleEffectSplash {
     NativeVehicleEffectParticleEntityPrefix prefix;
     NativeVehicleEffectSplashSystem small;
-    void* particles;
+    NativeVehicleEffectEntity* material;
+    vehicle_particles::SplashParticle* particles;
     std::int32_t count,activeCount;
     NativeVehicleEffectPropertyBlockData* emitter;
     NativeVehicleEffectPropertyBlockData* system;
@@ -83,7 +134,7 @@ struct NativeVehicleEffectSplash {
 };
 struct NativeVehicleEffectTrash {
     NativeVehicleEffectParticleEntityPrefix prefix;
-    void* particles;
+    vehicle_particles::TrashParticle* particles;
     std::int32_t count,activeCount;
     NativeVehicleEffectEntity* material;
     NativeVehicleEffectPropertyBlockData* emitter;
@@ -123,14 +174,16 @@ public:
     std::int32_t Write(const NativeVehicleEffectEntity&,foundation::FileHandle&);
     void EnsureEditor(NativeVehicleEffectEntity&); //005750DC, real borrowed interface+04
     NativeScoreString& Texture(NativeVehicleEffectEntity&);
-    void* CanonicalCellAddress(std::uint32_t originalAddress); //only native mutable operands
+    std::uint32_t& RandomSeed();
+    NativeScoreTransform InverseView(NativeVehicleEffectParticleFamily) const;
 private:
     struct State;
     std::unique_ptr<State> state_;
 };
 static_assert(sizeof(NativeVehicleEffectParticleObserver)==8);
 static_assert(sizeof(NativeVehicleEffectDustSystem)==0x40);
-static_assert(sizeof(NativeVehicleEffectSplashSystem)==0x48);
+static_assert(sizeof(NativeVehicleEffectSplashSystem)==0x44);
+static_assert(offsetof(NativeVehicleEffectSplash,material)==0x54);
 static_assert(offsetof(NativeVehicleEffectSplashSystem,properties)==0x38);
 static_assert(sizeof(NativeVehicleEffectAdvancedDust)==0xc0);
 static_assert(offsetof(NativeVehicleEffectAdvancedDust,emitter)==0xa0);

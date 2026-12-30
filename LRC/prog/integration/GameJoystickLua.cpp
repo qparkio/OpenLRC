@@ -69,62 +69,30 @@ std::int32_t __fastcall configSet(NativeJoystickConfig* self, void*, lua_State* 
 }
 std::int32_t __fastcall deviceAxisCount(NativeJoystickDeviceWrapper* self, void*, lua_State* state) { //00408338
     auto* device = self->device;
-    lua_pushnumber(state, static_cast<double>(device->methods->axisCount(device)));
+    lua_pushnumber(state, static_cast<double>(device->axisCount()));
     return 1;
 }
 std::int32_t __fastcall deviceAxisName(NativeJoystickDeviceWrapper* self, void*, lua_State* state) { //00408368
     const auto index = lua_numbers::Truncate(state, 1);
     auto* device = self->device;
-    lua_pushstring(state, device->methods->axisName(device, index));
+    lua_pushstring(state, device->axisName(index));
     return 1;
 }
 std::int32_t __fastcall deviceAxisId(NativeJoystickDeviceWrapper* self, void*, lua_State* state) { //004083bc
     const auto* name = lua_tostring(state, 1);
     auto* device = self->device;
-    lua_pushnumber(state, static_cast<double>(device->methods->axisId(device, name)));
+    lua_pushnumber(state, static_cast<double>(device->axisId(name)));
     return 1;
 }
 std::int32_t __fastcall deviceAxisPosition(NativeJoystickDeviceWrapper* self, void*, lua_State* state) { //004083fc
     const auto index = lua_numbers::Truncate(state, 1);
     auto* device = self->device;
-    double position;
-    //The native +3c result is live ST0; do not add a float32 store before the
-    //original FSTP double used by lua_pushnumber.
-    __asm {
-        mov ecx, device
-        mov eax, [ecx]
-        push index
-        call dword ptr [eax + 3ch]
-        fstp position
-    }
-    lua_pushnumber(state, position);
+    lua_pushnumber(state, device->axisPosition(index));
     return 1;
-}
-void applyAxisRange(NativeJoystickDevice* device, std::int32_t axis, const float* range) {
-    //004085a0..ef pushes raw float words. Preserve signalling-NaN payloads and
-    //avoid an unobserved x87 load/store while forwarding the hardware range.
-    __asm {
-        mov eax, range
-        push dword ptr [eax + 4]
-        push dword ptr [eax]
-        push axis
-        mov ecx, device
-        mov edx, [ecx]
-        call dword ptr [edx + 34h]
-    }
 }
 std::int32_t __fastcall deviceApplyParameters(NativeJoystickDeviceWrapper* self, void*, lua_State* state) { //00408454
     auto* config = argument<NativeJoystickConfig>(state, 1, "JoystickParams");
-    if (config) {
-        auto& params = config->parameters;
-        applyAxisRange(self->device, params.steerId, &params.steerMin);
-        if (params.singleBrakeThrottle) {
-            applyAxisRange(self->device, params.brakeId, &params.btMin);
-        } else {
-            applyAxisRange(self->device, params.brakeId, &params.brakeMin);
-            applyAxisRange(self->device, params.throttleId, &params.throttleMin);
-        }
-    }
+    if (config) config->parameters.apply(*self->device);
     return 0;
 }
 template<class T> using LuaMethod = std::int32_t (__thiscall*)(T*, lua_State*);

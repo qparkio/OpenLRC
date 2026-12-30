@@ -51,6 +51,7 @@ void __stdcall StepPhysicalWorld(float deltaTime); //00474448,RET04; ECX is not 
 void __fastcall StepPhysicalVehicle(NativeScoreVehicle* unusedVehicle, void*,
     float deltaTime); //ABI adapter used by the original Dynamics caller
 void __fastcall RecomputePhysicalVehicle(NativeScoreVehicle*); //0048796c
+void PlaceSleepingPhysicalObject(NativeScoreVehicle*);
 void __fastcall InsertPhysicalVehicleInSpatialTree(NativeScoreVehicle*); //00472968
 void __fastcall SetPhysicalVehicleFlag800(NativeScoreVehicle*); //0047281c
 void __fastcall PlacePhysicalVehicle(NativeScoreVehicle*, void*,

@@ -1,4 +1,8 @@
 #include "GuiVisualListLayout.h"
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
+#include <cmath>
+#include "../include/NumericConversion.h"
 #include "GuiVisualLua.h"
 #include "GuiRendererFactory.h"
 #include <algorithm>
@@ -8,32 +12,15 @@
 namespace lrc::gui {
 namespace {
 using namespace text_arithmetic;
-// Small rounding primitives only; layout/ownership/control flow stays C++.
-std::int32_t FloorInteger(Extended value) {
-    std::uint16_t saved,down;std::int32_t result;
-    __asm fnstcw saved
-    down=static_cast<std::uint16_t>((saved&~0x0c00)|0x0400);
-    __asm fld tbyte ptr value
-    __asm fldcw down
-    __asm fistp result
-    __asm fldcw saved
-    return result;
+std::int32_t FloorInteger(double value) {
+    return TruncateToInt(std::floor(value));
 }
 float RoundRectangle(float value) {
-    auto extended=AddMemory(Load(value),0.5f);
-    std::uint16_t saved,down;
-    __asm fnstcw saved
-    down=static_cast<std::uint16_t>((saved&~0x0c00)|0x0400);
-    __asm fld tbyte ptr extended
-    __asm fldcw down
-    __asm frndint
-    __asm fldcw saved
-    __asm fstp value
-    return value;
+    return float(std::floor(double(value) + 0.5));
 }
 float Eval(GuiVisualListRecord& r,const WidgetGeometryExpression& e) {
     // 005D904C and 005D90D0 have the same term order; both divisors are 100.
-    return Store(EvaluateWidgetVerticalExtended(e,r.node.metrics,&r.node.geometry.rectangle));
+    return Store(EvaluateWidgetVertical(e,r.node.metrics,&r.node.geometry.rectangle));
 }
 struct Measures {float item,border,spacing,available;};
 Measures Measure(GuiVisualListRecord& r) {
@@ -90,8 +77,8 @@ void UpdateGuiVisualListRange(GuiVisualListCore& core,float extent,float availab
 }
 Extended GuiVisualListContentExtent(GuiVisualListCore& core) {
     auto& r=core.record();const auto item=Eval(r,r.fixedItemHeight);
-    (void)EvaluateWidgetVerticalExtended(r.borderSize,r.node.metrics,&r.node.geometry.rectangle);
-    const auto spacing=EvaluateWidgetVerticalExtended(r.itemSpacing,r.node.metrics,&r.node.geometry.rectangle);
+    (void)EvaluateWidgetVertical(r.borderSize,r.node.metrics,&r.node.geometry.rectangle);
+    const auto spacing=EvaluateWidgetVertical(r.itemSpacing,r.node.metrics,&r.node.geometry.rectangle);
     const auto extent=Subtract(Multiply(AddMemory(spacing,item),FromInteger(r.items.storage.count)),spacing);
     // Native max(0,extent): ordered 0>extent substitutes zero, NaN keeps extent.
     return Greater(Load(0),extent)?Load(0):extent;

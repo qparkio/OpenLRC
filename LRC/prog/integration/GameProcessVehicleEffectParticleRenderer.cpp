@@ -5,10 +5,11 @@
 #include "GameProcessVehicleEffectPrototypes.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessVideo.h"
-#include "game/GameGarageRasterizer.h"
+#include "GameVehicleEffectGeometry.h"
+#include "GameProcessVehicleEffectParticleMaterial.h"
 #include "game/ScoreNativeString.h"
 #include "recovery/foundation_file_streams.h"
-#include <cstdarg>
+#include <string>
 #include <cstring>
 #include <limits>
 #include <new>
@@ -25,22 +26,10 @@ template<unsigned Offset,class Result=void,class... Args> Result Prop(Block& b,A
     return reinterpret_cast<Result(__thiscall*)(Block*,Args...)>(b.methods->slots[Offset/4])(&b,args...);
 }
 void Assign(NativeScoreString& out,const char* text){lrc_score_host::assignString(&out,text);if(!out.characters||out.count!=static_cast<std::int32_t>(std::strlen(text)+1))throw std::bad_alloc();}
-void* __cdecl FxParticleRenderCellAddress(std::uint32_t address){return GameProcessVehicleEffectParticleRenderer::Required().CanonicalCellAddress(address);}
-//006e4eb0: ECX=Bitarray, stack=count, RET04. EDX is not the count.
-bool __fastcall FxParticleRenderResizeBits(NativeGarageBitMask* value,void*,std::int32_t bits){return ResizeNativeGarageBitMask(value,bits);}
-void* __cdecl FxParticleRenderMemset(void* p,std::int32_t value,std::uint32_t bytes){return std::memset(p,value,bytes);}
-std::int32_t __fastcall FxParticleRenderInsertArray(void** entries,std::int32_t* capacity,
-    std::int32_t* count,NativeScoreAllocator* allocator,std::int32_t at,std::int32_t added,
-    std::int32_t bytes,const void* items,std::int32_t growth){return lrc_score_host::insertArray(entries,capacity,count,allocator,at,added,bytes,items,growth);}
-void __fastcall FxParticleRenderContext(const char* source,std::int32_t line){
-    GameProcessVehicleEffectParticleRenderer::Required().Foundation().Diagnostics().SetContext(source,line);
+void __fastcall DrawParticles(Renderer* renderer, void*, std::uint32_t flags, NativeVehicleEffectEntity* material,
+                              std::uint32_t sorted, int width, int height) {
+    GameProcessVehicleEffectParticleRenderer::Required().Draw(*renderer, flags, material, sorted, width, height);
 }
-void __cdecl FxParticleRenderFatal(const char* format,...){
-    va_list args;va_start(args,format);
-    GameProcessVehicleEffectParticleRenderer::Required().Foundation().Diagnostics().VFatal(1,format,reinterpret_cast<const unsigned char*>(args));
-    va_end(args);
-}
-#include "GameVehicleEffectParticleRendererNative.inc"
 void __fastcall Destroy(Renderer* r,void*,std::uint32_t flags){GameProcessVehicleEffectParticleRenderer::Required().Destroy(r,flags);}
 Renderer* __fastcall Clone(Renderer* r,void*){return GameProcessVehicleEffectParticleRenderer::Required().Create(r);}
 void __fastcall Release(Renderer* r,void*){GameProcessVehicleEffectParticleRenderer::Required().Destroy(r,1);}
@@ -70,7 +59,12 @@ const NativeVehicleEffectParticleRendererMethods rendererMethods{{
     (std::uintptr_t)&Destroy,(std::uintptr_t)&Clone,(std::uintptr_t)&Release,
     (std::uintptr_t)&ClassId,(std::uintptr_t)&IsClass,(std::uintptr_t)&Name,
     (std::uintptr_t)&Write,(std::uintptr_t)&Read,(std::uintptr_t)&Zero8,(std::uintptr_t)&EnsureEditor,
-    (std::uintptr_t)&BindData,(std::uintptr_t)&FxParticleRenderNative0073a500,(std::uintptr_t)&SetLife,(std::uintptr_t)&ResetLife}};
+    },
+    reinterpret_cast<decltype(rendererMethods.bind)>(&BindData),
+    reinterpret_cast<decltype(rendererMethods.draw)>(&DrawParticles),
+    reinterpret_cast<decltype(rendererMethods.setLife)>(&SetLife),
+    reinterpret_cast<decltype(rendererMethods.resetLife)>(&ResetLife)
+};
 void __fastcall PrototypeDestroy(NativeVehicleEffectPrototype* p,void*,std::uint32_t flags){
     p->methods=reinterpret_cast<const NativeVehicleEffectPrototypeMethods*>(0x009ddfc8);if(flags&1u)GameFoundationBridge::Required().ReleaseAnyMemory(p);
 }
@@ -78,9 +72,280 @@ NativeVehicleEffectEntity* __fastcall PrototypeCreate(NativeVehicleEffectPrototy
 const NativeVehicleEffectPrototypeMethods prototypeMethods{
     (std::uintptr_t)&PrototypeDestroy,reinterpret_cast<decltype(prototypeMethods.name)>(&Name),(std::uintptr_t)&ClassId,
     reinterpret_cast<decltype(prototypeMethods.isClass)>(&IsClass),reinterpret_cast<decltype(prototypeMethods.create)>(&PrototypeCreate)};
-struct RawTab{std::int32_t capacity,count;void* entries;NativeScoreAllocator* allocator;};
-static_assert(sizeof(RawTab)==0x10);
-}
+} // namespace
+
+namespace particle_renderer {
+using Group = NativeVehicleEffectParticleBufferGroup;
+using Material = NativeVehicleEffectParticleMaterial;
+
+struct Device {
+    Driver* driver;
+    Word pipeline;
+    bool rangeFog;
+    bool swapRedBlue;
+
+    const dx9::DriverMethods& api() const { return dx9::Methods(*driver); }
+
+    [[noreturn]] void error(const char* operation) const {
+        const auto* detail = api().GetDriverDiagnostic(driver);
+        throw std::runtime_error(std::string(operation) + (detail ? std::string(": ") + detail : ""));
+    }
+};
+
+struct Batches {
+    ScoreNativeTable<Visible> visible{};
+    ScoreNativeTable<int> order{};
+    ScoreNativeTable<Group> groups{};
+    dx9::IndexBufferRecord* indices = nullptr;
+    dx9::VertexBufferRecord* boundVertices = nullptr;
+    Material* currentMaterial = nullptr;
+    Word vertexFlags = 0;
+    int indexCapacity = 0, batchCount = 0;
+    bool savedRangeFog = false, rangeFog = false;
+
+    void initialize(NativeScoreAllocator* scratch, NativeScoreAllocator* permanent) {
+        visible.initialize(scratch);
+        order.initialize(scratch);
+        groups.initialize(permanent);
+    }
+
+    void release(bool driverAvailable) {
+        if (driverAvailable) {
+            if (indices) dx9::ReleaseBufferResource(indices);
+            for (int i = 0; i < groups.count; ++i) {
+                auto& group = groups.entries[i];
+                if (group.vertices) dx9::ReleaseBufferResource(group.vertices);
+            }
+        }
+        groups.release();
+        order.release();
+        visible.release();
+        indices = nullptr;
+        boundVertices = nullptr;
+        currentMaterial = nullptr;
+        indexCapacity = batchCount = 0;
+        vertexFlags = 0;
+    }
+
+    void begin(Device device) {
+        if (!indices) return;
+        device.api().SetIndices(device.driver, indices, 0);
+        currentMaterial = nullptr;
+        vertexFlags = 0;
+        boundVertices = nullptr;
+        savedRangeFog = rangeFog = device.rangeFog;
+        device.api().EnableLighting(device.driver, 0);
+    }
+
+    void setMaterial(Material* next) {
+        if (currentMaterial == next) return;
+        if (currentMaterial) currentMaterial->methods->end(currentMaterial);
+        currentMaterial = nullptr;
+        if (next) next->methods->begin(next);
+        currentMaterial = next;
+    }
+
+    void setFormat(Device device, Word flags) {
+        if (flags == vertexFlags) return;
+        const bool world = !(flags & 4);
+        const auto& api = device.api();
+        api.EnableClipping(device.driver, world);
+        if (device.pipeline) api.SetFogPipeline(device.driver, world ? device.pipeline : 0);
+        if (savedRangeFog) {
+            rangeFog = world;
+            api.EnableRangeFog(device.driver, rangeFog);
+        }
+        api.SetFixedVertexFormat(device.driver, flags);
+        vertexFlags = flags;
+        boundVertices = nullptr;
+    }
+
+    void ensureIndices(Device device, int capacity) {
+        if (capacity <= indexCapacity) return;
+        auto* next = device.api().CreateIndexBuffer(device.driver, 12 * capacity, 0);
+        if (!next) device.error("Cannot create particle index buffer");
+        const auto* methods = static_cast<const dx9::IndexBufferMethods*>(next->vtableIdentity);
+        void* mapped = nullptr;
+        if (!methods->Lock16(next, 0, 0, &mapped, 4) || !mapped) {
+            dx9::ReleaseBufferResource(next);
+            device.error("Cannot map particle indices");
+        }
+        auto* out = static_cast<std::uint16_t*>(mapped);
+        for (int i = 0; i < capacity; ++i)
+            for (int offset : {0, 1, 2, 2, 1, 3}) *out++ = std::uint16_t(i * 4 + offset);
+        if (!methods->Unlock(next)) {
+            dx9::ReleaseBufferResource(next);
+            device.error("Cannot upload particle indices");
+        }
+        if (indices) dx9::ReleaseBufferResource(indices);
+        indices = next;
+        indexCapacity = capacity;
+    }
+
+    void reserve(Device device, Group& group, int requested) {
+        // Capacities are in quads. A buffer owns four vertices per quad.
+        const int capacity = ((std::min)(requested, 3072) / 64 + 1) * 64;
+        ensureIndices(device, capacity);
+        if (capacity > group.quadCapacity) {
+            auto* next = device.api().CreateVertexBuffer(device.driver, group.vertexFlags,
+                                                          capacity * 4 * group.stride, 0x60);
+            if (!next) device.error("Cannot create particle vertex buffer");
+            if (group.vertices) dx9::ReleaseBufferResource(group.vertices);
+            group.vertices = next;
+            group.quadCapacity = capacity;
+        }
+        device.api().SetIndices(device.driver, indices, 0);
+        boundVertices = nullptr;
+    }
+
+    void submit(Device device, Group& group) {
+        if (!group.locked) return;
+        const auto* methods = static_cast<const dx9::VertexBufferMethods*>(group.vertices->vtableIdentity);
+        methods->Unlock(group.vertices);
+        group.locked = false;
+        group.mappedVertices = nullptr;
+        const int count = group.queued;
+        group.queued = 0;
+        setMaterial(group.material);
+        setFormat(device, group.vertexFlags);
+        if (boundVertices != group.vertices) {
+            device.api().SetVertexSource(device.driver, 0, group.vertices, group.stride);
+            boundVertices = group.vertices;
+        }
+        device.api().DrawIndexed(device.driver, 4, 0, count * 4, 0, count * 2);
+        methods->Swap(group.vertices);
+    }
+
+    void flush(Device device) {
+        if (!groups.count) return;
+        const bool forward = groups.entries[groups.count - 1].sequence > groups.entries[0].sequence;
+        for (int i = 0; i < groups.count; ++i) {
+            auto& group = groups.entries[forward ? i : groups.count - 1 - i];
+            submit(device, group);
+            if (group.peak > group.quadCapacity) reserve(device, group, group.peak);
+        }
+        batchCount = 0;
+    }
+
+    void restore(Device device) {
+        setMaterial(nullptr);
+        boundVertices = nullptr;
+        const auto& api = device.api();
+        if (savedRangeFog != rangeFog) api.EnableRangeFog(device.driver, device.rangeFog);
+        api.EnableLighting(device.driver, 1);
+        api.EnableClipping(device.driver, 1);
+        if ((vertexFlags & 4) && device.pipeline) api.SetFogPipeline(device.driver, device.pipeline);
+        vertexFlags = 0;
+    }
+
+    void end(Device device) {
+        try {
+            flush(device);
+        } catch (...) {
+            restore(device);
+            throw;
+        }
+        restore(device);
+    }
+
+    Group& select(Device device, Material* material, const Layout& layout, int count) {
+        Group* fallback = nullptr;
+        for (int i = 0; i < groups.count; ++i) {
+            auto& group = groups.entries[i];
+            if (group.vertexFlags != layout.format) continue;
+            if (!group.locked || (group.material && material &&
+                    group.material->methods->equivalent(group.material, material))) {
+                group.material = material;
+                return group;
+            }
+            if (!fallback || !group.material) fallback = &group;
+        }
+        if (fallback) {
+            submit(device, *fallback);
+            if (count > fallback->quadCapacity) reserve(device, *fallback, count);
+            fallback->material = material;
+            return *fallback;
+        }
+        Group fresh{};
+        fresh.material = material;
+        fresh.vertexFlags = layout.format;
+        fresh.stride = layout.vertexBytes;
+        const auto index = groups.append(fresh);
+        try {
+            reserve(device, groups.entries[index], (std::max)(count, 1536));
+        } catch (...) {
+            auto* vertices = groups.entries[index].vertices;
+            if (vertices) dx9::ReleaseBufferResource(vertices);
+            --groups.count;
+            throw;
+        }
+        return groups.entries[index];
+    }
+
+    Byte* map(Device device, Group& group, int remaining, int& count) {
+        if (group.queued == group.quadCapacity) submit(device, group);
+        count = (std::min)(remaining, group.quadCapacity - group.queued);
+        if (!group.locked) {
+            const auto* methods = static_cast<const dx9::VertexBufferMethods*>(group.vertices->vtableIdentity);
+            const auto bytes = group.material ? 0 : count * 4 * group.stride;
+            if (!methods->Lock(group.vertices, 0, bytes, &group.mappedVertices, 0x14) || !group.mappedVertices)
+                device.error("Cannot map particle vertices");
+            group.sequence = batchCount++;
+            group.locked = true;
+        }
+        group.peak = (std::max)(group.peak, remaining);
+        Byte* out = static_cast<Byte*>(group.mappedVertices) + group.queued * 4 * group.stride;
+        group.queued += count;
+        return out;
+    }
+
+    void draw(Device device, const Renderer& r, Word flags, Material* material, bool sorted, int width, int height) {
+        if (!r.data || r.count <= 0) return;
+        if (material) {
+            if (!material->methods->frames(material, &width, &height)) width = height = 1;
+            sorted = material->methods->sorted(material) != 0;
+        } else {
+            setMaterial(nullptr);
+        }
+        const Layout layout(r, flags, width, height);
+        const Projection projection(device.driver, layout.world());
+        // Reserve once for the frame. Only visible records enter the sort.
+        if (std::size_t(r.count) > (std::numeric_limits<std::size_t>::max)() / sizeof(Visible) - 8 ||
+            std::size_t(r.count) > (std::numeric_limits<std::size_t>::max)() / std::size_t(r.stride))
+            throw std::bad_array_new_length();
+        visible.count = 0;
+        visible.appendUninitialized(r.count);
+        visible.count = 0;
+        const auto* record = static_cast<const Byte*>(r.data);
+        for (int i = 0; i < r.count; ++i, record += r.stride) {
+            if (!layout.enabled(r, record)) continue;
+            Visible item{record};
+            if (projection.project(item, layout, r.defaultSize)) visible.append(item);
+        }
+        if (!visible.count) return;
+        if (sorted) {
+            order.count = 0;
+            order.appendUninitialized(visible.count);
+            for (int i = 0; i < visible.count; ++i) order.entries[i] = i;
+            sortBackToFront(order.entries, visible.count, visible.entries);
+        }
+        auto& group = select(device, material, layout, visible.count);
+        int start = 0;
+        while (start < visible.count) {
+            int count;
+            auto* out = map(device, group, visible.count - start, count);
+            for (int i = start; i < start + count; ++i) {
+                const auto& item = visible.entries[sorted ? order.entries[i] : i];
+                writeQuad(out, layout, projection, item, r.defaultSize, device.swapRedBlue);
+                out += layout.vertexBytes * 4;
+            }
+            start += count;
+        }
+        if (!material) submit(device, group);
+    }
+};
+} // namespace particle_renderer
+
 struct GameProcessVehicleEffectParticleRenderer::State {
     struct Entry{Renderer* value;bool live;};
     struct ExitTicket{State* owner=nullptr;};
@@ -88,16 +353,8 @@ struct GameProcessVehicleEffectParticleRenderer::State {
     GameProcessVehicleEffectClasses& classes;GameProcessVehicleEffectPrototypes& prototypes;
     GameProcessVideo& video;std::uint32_t& appliedFog;
     NativeVehicleEffectRuntimeInterface* interfaceValue=nullptr;
-    RawTab scratch[5]; //009B26A8/B8/C8/D8/E8, native counts/capacities preserved by assembly
-    NativeGarageBitMask bits; //009B26F8
-    ScoreNativeTable<NativeVehicleEffectParticleBufferGroup> groups; //009B2708
-    std::uint32_t savedRangeFog=0,appliedRangeFog=0; //009B2718/1C
-    dagor_native::dx9::IndexBufferRecord* indices=nullptr;std::int32_t indexCapacity=0; //009B2720/24
-    NativeVehicleEffectPrototype prototype{&prototypeMethods}; //009B2758
-    NativeVehicleEffectEntity* currentMaterial=nullptr; //009B275C, borrowed
-    std::uint32_t vertexFlags=0,currentGroup=0,batchCount=0; //009B2760/64/68
-    float* sortDepth=nullptr; //009B276C borrowed from scratch
-    std::uint8_t useDynamicBuffers=1; //0092D528 pinned PE byte1
+    particle_renderer::Batches batches;
+    NativeVehicleEffectPrototype prototype{&prototypeMethods};
     std::vector<Entry> entries;bool active=false,exitInstalled=false,retired=false;
     ExitTicket* ticket=nullptr;
     State(GameProcessFoundation& f,GameProcessVehicleEffectPBlocks& b,GameProcessVehicleEffectClasses& c,
@@ -109,20 +366,14 @@ struct GameProcessVehicleEffectParticleRenderer::State {
             ||&GameProcessVehicleEffectClasses::Required()!=&classes||&GameProcessVehicleEffectPrototypes::Required()!=&prototypes)
             throw std::logic_error("Original particle renderer owners are absent or replaced");
     }
-    void Driver()const{Require();auto* d=video.Driver().current;if(!d||!d->methods)throw std::logic_error("Original particle renderer requires genuine Driver3d009B560C");}
-    void FreeTab(RawTab& tab){if(tab.entries)tab.allocator->methods->release(tab.allocator,tab.entries);tab.entries=nullptr;tab.count=tab.capacity=0;}
-    void ReleaseBuffers(){
-        //0073E89C +0073E8B8 before the five array/Bitarray CRT destructors.
-        //The original Driver-null guard intentionally skips virtual releases.
-        if(video.Driver().current&&indices)dagor_native::dx9::ReleaseBufferResource(indices);
-        indices=nullptr;indexCapacity=0;
-        for(std::int32_t n=0;n<groups.count;++n){auto& g=groups.entries[n];if(video.Driver().current&&g.vertices)dagor_native::dx9::ReleaseBufferResource(g.vertices);g.vertices=nullptr;g.vertexCapacity=0;}
-        groups.release();
-        FreeTab(scratch[4]);FreeTab(scratch[2]);
-        if(bits.words)bits.allocator->methods->release(bits.allocator,bits.words);bits.words=nullptr;bits.wordCapacity=bits.bitCount=0;
-        FreeTab(scratch[3]);FreeTab(scratch[1]);FreeTab(scratch[0]);
-        currentMaterial=nullptr;sortDepth=nullptr;
+    particle_renderer::Device device() const {
+        Require();
+        auto* driver = video.Driver().current;
+        if (!driver || !driver->methods) throw std::logic_error("Particle renderer requires an active driver");
+        const auto& globals = video.VideoModule().globals;
+        return {driver, appliedFog, globals.capability02000000 != 0, globals.capabilityFlags2Bit3 != 0};
     }
+    void ReleaseBuffers() { batches.release(video.Driver().current != nullptr); }
     static void Exit(void* context){std::unique_ptr<ExitTicket> done(static_cast<ExitTicket*>(context));if(done->owner){auto& s=*done->owner;s.ticket=nullptr;if(!s.retired)s.ReleaseBuffers();PrototypeDestroy(&s.prototype,nullptr,0);}}
 };
 GameProcessVehicleEffectParticleRenderer::GameProcessVehicleEffectParticleRenderer(GameProcessFoundation& f,
@@ -134,8 +385,7 @@ void GameProcessVehicleEffectParticleRenderer::Activate(){
     if(activeRenderer&&activeRenderer!=this)throw std::logic_error("Canonical particle renderer already exists");if(s.active)return;
     s.active=true;activeRenderer=this;
     try{s.Require();auto* m2=s.foundation.Bridge().RequiredManager2Allocator();
-        s.groups.initialize(s.foundation.Bridge().RequiredScoreAllocator());
-        for(auto& t:s.scratch)t={0,0,nullptr,m2};ConstructNativeGarageBitMask(&s.bits,m2);
+        s.batches.initialize(m2, s.foundation.Bridge().RequiredScoreAllocator());
         s.prototype.methods=&prototypeMethods;
         if(!s.exitInstalled){auto exits=s.foundation.Exits();if(!exits.add)throw std::logic_error("Particle renderer CRT exit bridge is absent");
             auto ticket=std::make_unique<State::ExitTicket>();ticket->owner=&s;exits.add(exits.context,&State::Exit,ticket.get());s.ticket=ticket.release();s.exitInstalled=true;}
@@ -176,31 +426,22 @@ void GameProcessVehicleEffectParticleRenderer::Destroy(Renderer* r,std::uint32_t
 std::int32_t GameProcessVehicleEffectParticleRenderer::Read(Renderer& r,foundation::FileHandle& f){Validate(r);return state_->blocks.Read(*r.parameters,f);}
 std::int32_t GameProcessVehicleEffectParticleRenderer::Write(const Renderer& r,foundation::FileHandle& f){Validate(r);return state_->blocks.Write(*r.parameters,f);}
 void GameProcessVehicleEffectParticleRenderer::EnsureEditor(Renderer& r){Validate(r);auto* i=state_->interfaceValue;if(!i||!i->methods||!i->methods->ensureEditor)throw std::logic_error("Original particle renderer editor singleton is absent");i->methods->ensureEditor(i,r.parameters);}
-void GameProcessVehicleEffectParticleRenderer::Begin(){state_->Driver();FxParticleRenderNative0073dc4c();}
-void GameProcessVehicleEffectParticleRenderer::Flush(){state_->Driver();FxParticleRenderNative0073dd30();}
-void GameProcessVehicleEffectParticleRenderer::End(){state_->Driver();FxParticleRenderNative0073dc9c();}
-void GameProcessVehicleEffectParticleRenderer::Draw(Renderer& r,std::uint32_t flags,NativeVehicleEffectEntity* material,
-    std::uint32_t sorted,std::int32_t width,std::int32_t height){Validate(r);state_->Driver();
-    reinterpret_cast<void(__thiscall*)(Renderer*,std::uint32_t,NativeVehicleEffectEntity*,std::uint32_t,std::int32_t,std::int32_t)>(&FxParticleRenderNative0073a500)(&r,flags,material,sorted,width,height);
+void GameProcessVehicleEffectParticleRenderer::Begin() {
+    state_->batches.begin(state_->device());
 }
-GameProcessFoundation& GameProcessVehicleEffectParticleRenderer::Foundation()noexcept{return state_->foundation;}
-void* GameProcessVehicleEffectParticleRenderer::CanonicalCellAddress(std::uint32_t address){
-    auto& s=*state_;s.Require();
-    if(address>=0x009b26a8&&address<=0x009b26f4){auto offset=address-0x009b26a8;return reinterpret_cast<unsigned char*>(s.scratch)+offset;}
-    if(address>=0x009b26f8&&address<=0x009b2704)return reinterpret_cast<unsigned char*>(&s.bits)+(address-0x009b26f8);
-    if(address>=0x009b2708&&address<=0x009b2714)return reinterpret_cast<unsigned char*>(&s.groups)+(address-0x009b2708);
-    switch(address){
-    case 0x0092d528:return &s.useDynamicBuffers;
-    case 0x00979a30:return &s.appliedFog;
-    case 0x009a1218:return &s.video.VideoModule().globals.capability02000000;
-    case 0x009b2718:return &s.savedRangeFog;case 0x009b271c:return &s.appliedRangeFog;
-    case 0x009b2720:return &s.indices;case 0x009b2724:return &s.indexCapacity;
-    case 0x009b275c:return &s.currentMaterial;case 0x009b2760:return &s.vertexFlags;
-    case 0x009b2764:return &s.currentGroup;case 0x009b2768:return &s.batchCount;
-    case 0x009b276c:return &s.sortDepth;
-    case 0x009b560c:return &s.video.Driver().current;
-    case 0x009b5610:return &s.video.VideoModule().globals.capabilityFlags2Bit3;
-    default:throw std::logic_error("Particle renderer operand has no verified canonical owner cell");}
+
+void GameProcessVehicleEffectParticleRenderer::Flush() {
+    state_->batches.flush(state_->device());
 }
+
+void GameProcessVehicleEffectParticleRenderer::End() {
+    state_->batches.end(state_->device());
 }
-#include "GameProcessVehicleEffectParticleRenderer.lifted_thunks.inc"
+
+void GameProcessVehicleEffectParticleRenderer::Draw(Renderer& r, std::uint32_t flags,
+        NativeVehicleEffectEntity* material, std::uint32_t sorted, std::int32_t width, std::int32_t height) {
+    Validate(r);
+    state_->batches.draw(state_->device(), r, flags, reinterpret_cast<NativeVehicleEffectParticleMaterial*>(material),
+                         std::uint8_t(sorted) != 0, width, height);
+}
+} // namespace lrc::game

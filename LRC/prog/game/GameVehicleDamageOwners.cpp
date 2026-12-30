@@ -139,11 +139,11 @@ VehicleScoreDamage* ConstructVehicleScoreDamage(VehicleScoreDamage* self,
 }
 
 void DestroyVehicleDamageGroup(NativeVehicleDamageGroup* self, std::uint32_t flags) {
-    DestroyPhysicalDamageGroup(self, nullptr, flags); //complete004c7244 with native FH3 cleanup
+    DestroyPhysicalDamageGroup(self, nullptr, flags);
 }
 
 void DestroyVehicleScoreDamage(VehicleScoreDamage* self, std::uint32_t flags) {
-    DestroyPhysicalDamageMembers(self); //complete004c759c and all four native unwind states
+    DestroyPhysicalDamageMembers(self);
     if (flags & 1u) lrc_score_host::releaseAnyMemory(self);
 }
 

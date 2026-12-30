@@ -67,7 +67,7 @@ void PreparePhysicalFactoryBodyWheelStorage(NativePhysicalFactoryCar* self) {
     auto& state = GameVehicleFactory::Required().state;
     self->base.base.base.ground = CreateVehicleGroundCollectionClone(state.groundMeshes, state.groundRevision);
     LoadPhysicalFactoryConfiguration(self);
-    self->base.base.base.field110 = self->base.base.base.field114;
+    self->base.base.base.remainingLife = self->base.base.base.initialLife;
     LoadPhysicalFactorySegments(self, ProfileObject(*self->segmentDefinition));
     LoadPhysicalFactoryWheels(self, ProfileObject(*self->wheelDefinition));
 }
@@ -119,8 +119,8 @@ void PreparePhysicalFactoryCar(NativePhysicalFactoryCar* self) {
     auto* vehicle = reinterpret_cast<NativeScoreVehicle*>(self);
     if (!VehicleSelectedSegment(vehicle) && self->base.base.base.segments.count != 0) {
         self->base.base.base.replayParameter = 0;
-        std::memcpy(&self->base.base.base.segments.entries[0].coefficient19c,
-            &self->base.base.base.field110, 4); //native MOV copies the stored word without conversion
+        std::memcpy(&self->base.base.base.segments.entries[0].remainingLife,
+            &self->base.base.base.remainingLife, 4); //native MOV copies the stored word without conversion
     }
     for (std::int32_t at = 0; at < self->base.base.base.segments.count; ++at) {
         InitializePhysicalSegment(self->base.base.base.segments.entries + at, nullptr,

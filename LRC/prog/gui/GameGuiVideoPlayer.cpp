@@ -1,4 +1,5 @@
 #include "GameGuiVideoPlayer.h"
+#include "include/native_dx9_texture_objects.h"
 #include "integration/GameGuiControlNodes.h"
 #include "integration/GameFoundationBridge.h"
 #include "integration/GameLuaStrings.h"
@@ -40,35 +41,35 @@ struct ConsumedHandlerId {
         if(id!=-1)GameGuiVideoServices::Required().state.handlerClasses->Release(id);
     }
 };
-void guiVideoEndDrawing() {
-    auto& s=GameGuiVideoServices::Required();s.drawing.endDrawing(s.drawing.context);
-}
-gui::GuiTextRectangle* guiVideoClip() {
-    return &gui::GetGuiClipRectangle(GameGuiVideoServices::Required().renderer);
-}
-void guiVideoPrepareFont() {
-    auto& q=*GameGuiVideoServices::Required().textureQuads;
-    fonts::PrepareGuiFontDrawing(q.fonts,q.fontDraw,q.glyphs.drawing);
-}
-void __stdcall guiVideoColor(std::uint32_t color) {
-    auto& q=*GameGuiVideoServices::Required().textureQuads;
-    fonts::SetGuiFontColor(q.fontDraw,q.glyphs.drawing,color);
-}
-void __fastcall guiVideoBeginDrawing(std::int32_t first,std::int32_t second) {
-    auto& s=GameGuiVideoServices::Required();s.drawing.beginDrawing(s.drawing.context,first,second);
-}
-#include "GameGuiVideoKernels.inc"
-std::int32_t drawVideo(void* object,events::EventRecord& event,events::EventHubStorage& sender) {
-    auto& services=GameGuiVideoServices::Required();
-    if(services.hostDrawFrame) {
-        auto& self=*static_cast<NativeGuiVideoPlayer*>(object);
-        if(self.player) {
-            auto* frame=self.player->methods->frame(self.player,nullptr);
-            services.hostDrawFrame(services.hostDrawContext,frame,self.node.geometry.rectangle);
-        }
+std::int32_t drawVideo(void* object, events::EventRecord&, events::EventHubStorage&) {
+    auto& services = GameGuiVideoServices::Required();
+    auto& self = *static_cast<NativeGuiVideoPlayer*>(object);
+    if (!self.player) return 0;
+    auto* frame = self.player->methods->frame(self.player, nullptr);
+    const auto& rect = self.node.geometry.rectangle;
+    if (services.hostDrawFrame) {
+        services.hostDrawFrame(services.hostDrawContext, frame, rect);
         return 0;
     }
-    return guiVideoDrawKernel(static_cast<NativeGuiVideoPlayer*>(object),nullptr,&event,&sender);
+
+    auto& drawing = services.drawing;
+    drawing.endDrawing(drawing.context);
+    struct ResumeGui {
+        gui::WidgetLayoutContext& layout;
+        ~ResumeGui() noexcept(false) { layout.beginDrawing(layout.context, 0, 0); }
+    } resume{drawing};
+    const auto& clip = gui::GetGuiClipRectangle(services.renderer);
+    const float width = clip.right - clip.left, height = clip.bottom - clip.top;
+    if (!(width > 0 && height > 0)) return 0;
+    auto& q = *services.textureQuads;
+    fonts::PrepareGuiFontDrawing(q.fonts, q.fontDraw, q.glyphs.drawing);
+    fonts::SetGuiFontColor(q.fontDraw, q.glyphs.drawing, frame ? 0xffffffffu : 0xff000000u);
+    const auto x = [&](double value) { return float(value * 640 / width); };
+    const auto y = [&](double value) { return float(value * 480 / height); };
+    fonts::DrawGuiFontTextureQuad(q.fonts, q.fontDraw, q.glyphs, frame,
+        x(rect.x), y(rect.y), x(double(rect.x) + rect.width), y(double(rect.y) + rect.height),
+        0, 0, 1, 0, 0, 1);
+    return 0;
 }
 bool widgetCapacity(void* p,void* block,std::uint32_t bytes) {
     auto& original=static_cast<GameGuiVideoServices*>(p)->nodes.events.bindings;

@@ -50,13 +50,13 @@ inline void __fastcall remove(Manager*, void*, Entity* entity) {
     auto& world = Services::Required().state.world;
     for (int i = 0; i < world.count; ++i) {
         if (world.entries[i].entity != entity) continue;
-        auto tagAt = [&]() { return reinterpret_cast<NativeGamePortalVisibilityTag*>(world.entries[i].field00); };
+        auto tagAt = [&]() { return world.entries[i].tag; };
         if (auto* tag = tagAt()) {
             UnregisterGamePortalVisibilityTag(tag);
             if (i >= world.count || world.entries[i].entity != entity) return;
             if (auto* remaining = tagAt()) {
                 remaining->methods->destroy(remaining, 1);
-                world.entries[i].field00 = 0;
+                world.entries[i].tag = nullptr;
             }
         }
         world.erase(i);
@@ -92,13 +92,13 @@ inline void place(Record& entry, const NativeScoreTransform& pose) {
         return std::sqrt(squared);
     };
     constexpr double tolerance = 0.0001;
-    entry.field10a = 1;
+    entry.placed = 1;
     if (length(0) >= tolerance || length(3) >= tolerance || length(6) >= tolerance)
-        entry.field109 = !entity->methods->applyTransform(entity, &pose);
+        entry.applyWorldTransform = !entity->methods->applyTransform(entity, &pose);
     else if (length(9) > tolerance)
-        entry.field109 = !entity->methods->applyTranslation(entity, p[9], p[10], p[11]);
+        entry.applyWorldTransform = !entity->methods->applyTranslation(entity, p[9], p[10], p[11]);
     else
-        entry.field10a = entry.field109 = 0;
+        entry.placed = entry.applyWorldTransform = 0;
 }
 
 inline Entity* spawn(Manager* manager, const Arguments& args, const NativeScoreTransform* transform) {
@@ -127,7 +127,7 @@ inline Entity* spawn(Manager* manager, const Arguments& args, const NativeScoreT
     entity->methods->setTexture(entity, &args.texture);
     Record record{};
     record.entity = entity;
-    record.enabled = record.field10b = 1;
+    record.enabled = record.ownsEntity = 1;
     record.transform = identity;
     std::strncpy(record.name, text(args.path), sizeof(record.name) - 1);
     if (transform) place(record, *transform);

@@ -36,38 +36,12 @@ std::int64_t SignedDifference(std::uint64_t a, std::uint64_t b) {
     std::memcpy(&result, &bits, sizeof(result));
     return result;
 }
-std::int32_t EstimateRate(std::int64_t cycles,std::int64_t ticks,std::int64_t frequency,std::int32_t previous){
-    //Three signed FILD64 operands; elapsed stays extended across the compare
-    //and second division. Neither MSVC long double nor two double quotients
-    //preserve this contract. This narrow kernel uses no original code bytes.
-#if defined(_MSC_VER) && defined(_M_IX86)
-    const double million=1000000.0,zero=0.0;
-    unsigned short oldControl,truncatingControl;
-    __asm {
-        fild ticks
-        fild frequency
-        fdivp st(1),st(0)
-        fmul million
-        fcom zero
-        fnstsw ax
-        sahf
-        jbe keep_previous
-        fild cycles
-        fdiv st(0),st(1)
-        fnstcw oldControl
-        mov ax,oldControl
-        or ax,0c00h
-        mov truncatingControl,ax
-        fldcw truncatingControl
-        fistp previous
-        fldcw oldControl
-    keep_previous:
-        fstp st(0)
-    }
-    return previous<1?1:previous;
-#else
-#error Renderer calibration currently requires the proven MSVC x86 x87 kernel.
-#endif
+std::int32_t EstimateRate(std::int64_t cycles, std::int64_t ticks,
+                          std::int64_t frequency, std::int32_t previous) {
+    if (ticks <= 0 || frequency <= 0) return previous > 0 ? previous : 1;
+    const double microseconds = double(ticks) / frequency * 1.0e6;
+    const double rate = cycles / microseconds;
+    return rate >= 1.0 && rate < 2147483648.0 ? static_cast<std::int32_t>(rate) : 1;
 }
 }
 void ConnectRendererDiagnostics(RendererDiagnostics& out,lrc::foundation::EngineDiagnostics& diagnostics){out={&diagnostics,SetContext,FatalText,FatalPair};}
@@ -117,7 +91,7 @@ void ReleaseRendererTexture(Texture2DRecord* texture){if(texture)texture->method
 void CalibrateRendererClock(RendererCalibration& r) {
     if (r.initialized) return;
     r.initialized = 1;
-    std::int64_t frequency, startCounter, endCounter;
+    std::int64_t frequency{}, startCounter{}, endCounter{};
     r.platform.Frequency(frequency);
     const auto startCycles = r.platform.Cycles();
     r.platform.Counter(startCounter);
@@ -168,8 +142,16 @@ void InitializeRendererModule(RendererModuleRuntime& r) {
     r.timingMarker2 = -1;
 }
 void ShutdownRendererModule(RendererModuleRuntime& r){ShutdownDebugRenderer(r.resources);}
-void Win32RendererCalibrationPlatform::Frequency(std::int64_t& value){::QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER*>(&value));}
+void Win32RendererCalibrationPlatform::Frequency(std::int64_t& value) {
+    LARGE_INTEGER frequency{};
+    ::QueryPerformanceFrequency(&frequency);
+    value = frequency.QuadPart;
+}
 std::uint64_t Win32RendererCalibrationPlatform::Cycles(){return __rdtsc();}
-void Win32RendererCalibrationPlatform::Counter(std::int64_t& value){::QueryPerformanceCounter(reinterpret_cast<LARGE_INTEGER*>(&value));}
+void Win32RendererCalibrationPlatform::Counter(std::int64_t& value) {
+    LARGE_INTEGER ticks{};
+    ::QueryPerformanceCounter(&ticks);
+    value = ticks.QuadPart;
+}
 std::uint32_t Win32RendererCalibrationPlatform::Milliseconds(){return ::timeGetTime();}
 } //namespace dagor_native::dx9

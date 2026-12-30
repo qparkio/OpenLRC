@@ -92,6 +92,7 @@ struct NamedSelection {
     NativeScoreAllocator* allocator;
     int selection;
 };
+int __fastcall selectionCount(const NamedSelection* item) { return item->count; }
 using Channels = ScoreNativeTable<Action*>;
 struct ActorMethods {
     const int* (__thiscall* classId)(Actor*);

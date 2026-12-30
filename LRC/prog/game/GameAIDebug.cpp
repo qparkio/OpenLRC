@@ -152,7 +152,7 @@ std::uint32_t __fastcall AIControlDebug(std::uint32_t event, gui::ScreenLogEntry
     setDebugColor(*owner, *entry);
     auto& base = owner->base;
     auto* vehicle = base.vehicle;
-    const float transfer = VehicleTransferValue(vehicle, nullptr, vehicle->transferNode);
+    const float transfer = float(VehicleTransferValue(vehicle, nullptr, vehicle->transferNode));
     const float angularSpeed = transfer * vehicle->replayMultiplier;
     const auto& v = vehicle->velocity;
     const float speed = float(std::sqrt(double(v.z) * v.z + (double(v.y) * v.y + double(v.x) * v.x)));
@@ -160,8 +160,8 @@ std::uint32_t __fastcall AIControlDebug(std::uint32_t event, gui::ScreenLogEntry
     const auto& body = *reinterpret_cast<const NativePhysicalVehicleStorage*>(base.vehicle);
     const auto torque = EvaluatePhysicalVehicleTorque(base.vehicle, nullptr, angularSpeed);
     aiFormatDebugEntry(entry, 0x100, "%s: v=%.f, pos = %.f, %.f / g=%.1f, b=%.1f, hb=%d, wa=%.f / e: %.f | %.f",
-        debugName(*owner), double(speed) * 3.6f, along, base.roadPosition90, body.resetValue, body.resetRates[0],
-        int(body.field4d8), double(body.turning.field2a8) * 57.295776f, double(angularSpeed) * 60 / 6.2831855f, torque);
+        debugName(*owner), double(speed) * 3.6f, along, base.mainRoadPosition, body.resetValue, body.resetRates[0],
+        int(body.field4d8), double(body.turning.steeringAngle) * 57.295776f, double(angularSpeed) * 60 / 6.2831855f, torque);
     return 1;
 }
 }

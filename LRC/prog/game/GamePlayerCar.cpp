@@ -5,6 +5,7 @@
 #include "ScoreReplayServices.h"
 #include "GameGarageVisualServices.h"
 #include "GameVehicleFactory.h"
+#include "GameVehiclePhysicsWorld.h"
 #include "car/VehicleScoreDamage.h"
 #include "integration/GameFoundationBridge.h"
 #include "integration/GameDataBlockFiles.h"
@@ -69,18 +70,9 @@ struct GarageFormattedString {
     GarageFormattedString& operator=(const GarageFormattedString&) = delete;
 };
 
-__declspec(naked) float __cdecl garageVelocity(float) {
-    // 004cd502: the float32 literal is divided in ST0, before the field store.
-    __asm {
-        fld dword ptr [esp + 4]
-        push 040666666h
-        fdiv dword ptr [esp]
-        add esp, 4
-        ret
-    }
-}
+constexpr float kmPerHourPerMeterPerSecond = 3.6f;
 void loadDynamicData(NativeGarageDynamicData& data, const foundation::DataBlock& block) {
-    data.velocity = garageVelocity(block.GetReal("vel", 0.0f));
+    data.velocity = block.GetReal("vel", 0.0f) / kmPerHourPerMeterPerSecond;
     data.acceleration = block.GetReal("acc", 0.0f);
     data.control = block.GetReal("ctrl", 0.0f);
     data.mass = block.GetReal("mass", 0.0f);
@@ -104,15 +96,6 @@ void loadGearBox(NativeScoreCar& car, const foundation::DataBlock& block) {
     }
 }
 
-__declspec(naked) float __cdecl garageVelocityForSave(float) {
-    __asm {
-        fld dword ptr [esp + 4]
-        push 040666666h
-        fmul dword ptr [esp]
-        add esp, 4
-        ret
-    }
-}
 void saveGearBox(const NativeScoreCar& car, foundation::DataBlock& block) {
     const bool custom = car.haveCustomGearBox && car.gearCount > 0 &&
                         static_cast<unsigned>(car.gearCount) <= std::size(car.gears);
@@ -652,6 +635,18 @@ void GamePlayerCarServices::RegisterConstructedVehicle(NativeScoreVehicle* vehic
     if (state_.allVehicles.append(vehicle) < 0) throw std::bad_alloc();
     vehicle->flags250 |= 0x100u;
 }
+void GamePlayerCarServices::RegisterSleepingVehicle(NativeScoreVehicle* vehicle) {
+    const auto at = state_.registeredVehicles.append(vehicle);
+    if (at < 0) throw std::bad_alloc();
+    try {
+        PlaceSleepingPhysicalObject(vehicle);
+    } catch (...) {
+        RemoveSpatialVehicle(vehicle);
+        state_.registeredVehicles.erase(at);
+        throw;
+    }
+}
+
 void GamePlayerCarServices::RegisterActiveVehicle(NativeScoreVehicle* vehicle) {
     const auto index = state_.registeredVehicles.append(vehicle);
     if (index < 0) {
@@ -914,7 +909,7 @@ bool SaveCarConfiguration(NativeScoreCar* car, foundation::DataBlock* block) {
     saveGearBox(*car, block->GetOrAddBlock("gbox"));
     if (car->haveDynamicData) {
         auto& dynamic = block->GetOrAddBlock("dynData");
-        dynamic.SetReal("vel", garageVelocityForSave(car->dynamicData.velocity));
+        dynamic.SetReal("vel", car->dynamicData.velocity * kmPerHourPerMeterPerSecond);
         dynamic.SetReal("acc", car->dynamicData.acceleration);
         dynamic.SetReal("ctrl", car->dynamicData.control);
         dynamic.SetReal("mass", car->dynamicData.mass);
@@ -970,17 +965,7 @@ void RandomizeGarageUpgrades(NativeGarageUpgrades& upgrades, NativeScoreEquipmen
         const auto levels = tuner->methods->upgradeLevelCount(tuner, record.upgradeIndex);
         if (levels <= 1) continue;
         const auto draw = std::rand();
-        const float threshold = 10922.0f; //original008fbfd4, compared before rounding tofloat
-        std::uint8_t select;
-        __asm {
-            fild draw
-            fmul probability
-            fcomp threshold
-            fnstsw ax
-            sahf
-            seta select
-        }
-        if (select) record.ownedLevel = 1 + std::rand() % (levels - 1);
+        if (double(draw) * probability > 10922.0f) record.ownedLevel = 1 + std::rand() % (levels - 1);
     }
 
     foundation::DataBlock presets;

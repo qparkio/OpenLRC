@@ -257,7 +257,7 @@ void __stdcall AdvanceGameDynamicScene(float deltaTime) { //004071f8
         if (!entry.actor) { entry.enabled = 0; continue; }
         entry.enabled = paths->orderedCheckpoints
             ? static_cast<std::uint8_t>(i == car->rankingCounter)
-            : static_cast<std::uint8_t>(car->table48.entries[i] == 0);
+            : static_cast<std::uint8_t>(car->visitedCheckpoints.entries[i] == 0);
         if (entry.enabled) {
             auto* actor = entry.actor;
             actor->methods->advance(actor, state.elapsed);
@@ -267,7 +267,7 @@ void __stdcall AdvanceGameDynamicScene(float deltaTime) { //004071f8
         state.finishActor->enabled = 0;
         if (NativeTrackCatalog().getCurrentRace() && !car->scorePaused) {
             auto* race = NativeTrackCatalog().getCurrentRace();
-            if ((race->laps <= 0 || race->laps == car->mode38) && car->path &&
+            if ((race->laps <= 0 || race->laps == car->currentLap) && car->path &&
                 finishPathWindow(car->path->length, car->pathParameter))
                 state.finishActor->enabled = 1;
         }

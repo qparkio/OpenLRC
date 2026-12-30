@@ -6,24 +6,13 @@
 #include "GameTrackCamera.h"
 #include "game/GameVehiclePhysicalRuntime.h"
 #include "lifted/Lifted_race.h"
-#include <cstring>
+#include "game/GameReplayOrientation.h"
+#include "game/GameReplayPose.h"
 #include <stdexcept>
 
-extern "C" void lrcFn_004c27d0();
-extern "C" void lrcFn_004b73b8();
-
-//These existing recovered bodies retain ECX/RET04 despite the generated
-//declaration spelling. Reuse their real gate/name lookup, not another registry.
-namespace lrc::game::physical_native {
-void __cdecl Native006e0890();
-void __cdecl Native006dfdb8();
-}
 
 namespace lrc::game {
 namespace {
-NativeScoreVehicle** physicalCameraVehicleCell;
-NativeReplaySceneGate* physicalCameraGate;
-
 void CheckTransformWriter(const void* object) {
     if(!object)return;
     //Borrowed+1c writer ABI, shared by the genuine animation/driver stage.
@@ -33,56 +22,80 @@ void CheckTransformWriter(const void* object) {
         throw std::logic_error("PhysicalScene camera requires the actual native transform writer+1c");
 }
 
-NativeReplaySceneGroup* __fastcall physicalCameraFindController(NativeReplaySceneGate* gate,
-    void*,NativeReplayCameraController* controller) {
-    if(gate!=physicalCameraGate)
-        throw std::logic_error("PhysicalScene camera lookup requires the canonical replay gate00931420");
-    if(gate->groupCount>0 && !gate->groups)
-        throw std::logic_error("PhysicalScene camera gate has no actual group storage");
-    //The native lookup invokes only the first stage's queryController+08.
-    //Check that required interface without evaluating it a second time.
-    if(controller)for(std::int32_t i=0;i<gate->groupCount;++i) {
-        const auto* group=gate->groups[i];
-        if(!group || group->count<=0)continue;
-        if(!group->entries)
-            throw std::logic_error("PhysicalScene camera group has no actual stage storage");
-        const auto* first=group->entries[0];
-        if(first && (!first->methods || !first->methods->queryController))
-            throw std::logic_error("PhysicalScene camera stage has no native controller query+08");
-    }
-    return reinterpret_cast<NativeReplaySceneGroup*(__thiscall*)(NativeReplaySceneGate*,
-        NativeReplayCameraController*)>(&physical_native::Native006e0890)(gate,controller);
-}
-NativeReplaySceneStage* __fastcall physicalCameraFindStart(NativeReplaySceneGroup* group,
-    void*,const char* name) {
-    //00494097 dereferences the matched group unconditionally. Make an absent
-    //genuine controller group an explicit boundary before writing the camera.
-    if(!group)
-        throw std::logic_error("PhysicalScene camera has no genuine current-vehicle controller group");
-    if(group->count>0 && !group->entries)
-        throw std::logic_error("PhysicalScene camera start lookup has no actual stage storage");
-    for(std::int32_t i=0;i<group->count;++i)if(!group->entries[i])
-        throw std::logic_error("PhysicalScene camera start lookup contains an absent stage");
-    auto* stage=reinterpret_cast<NativeReplaySceneStage*(__thiscall*)(NativeReplaySceneGroup*,
-        const char*)>(&physical_native::Native006dfdb8)(group,name);
-    CheckTransformWriter(stage);
-    return stage;
+using Transform = NativeScoreTransform;
+
+Transform blendedCamera(const Transform& from, const Transform& to, float t, OrientationSource first) {
+    NativeReplaySample start{}, end{};
+    EncodeReplayPose(start, from, first);
+    EncodeReplayPose(end, to, OrientationSource::CameraTarget);
+    ReplayPose pose(start);
+    pose.blend(end, t, ReplayPose::Basis::Camera);
+    return pose.matrix();
 }
 
-#include "GamePhysicalSceneCameraNative.inc"
+void readTransform(void* writer, Transform& output) {
+    auto* camera = static_cast<NativeTrackCameraAnimation*>(writer);
+    CheckTransformWriter(camera);
+    Transform inverse{};
+    camera->methods->transform(camera, &inverse, &output);
+}
 
-//Pointer bindings only, not copied native state. A nested call or exception
-//restores the caller's binding; this stage allocates no owned resource.
-struct PhysicalCameraBindingLease {
-    NativeScoreVehicle** previousVehicle=physicalCameraVehicleCell;
-    NativeReplaySceneGate* previousGate=physicalCameraGate;
-    PhysicalCameraBindingLease(NativeScoreVehicle*& vehicle,NativeReplaySceneGate& gate) noexcept {
-        physicalCameraVehicleCell=&vehicle;physicalCameraGate=&gate;
+NativeReplaySceneStage* startingCamera(NativeReplaySceneGate& gate, NativeScoreVehicle& vehicle) {
+    if (gate.groupCount > 0 && !gate.groups) throw std::logic_error("Missing camera groups");
+    for (int i = 0; i < gate.groupCount; ++i) {
+        auto* group = gate.groups[i];
+        if (!group || !group->count) continue;
+        if (!group->entries) throw std::logic_error("Missing camera stages");
+        auto* first = group->entries[0];
+        if (first && (!first->methods || !first->methods->queryController))
+            throw std::logic_error("Missing camera controller query");
     }
-    ~PhysicalCameraBindingLease() {
-        physicalCameraVehicleCell=previousVehicle;physicalCameraGate=previousGate;
+    auto* controller = reinterpret_cast<NativeReplayCameraController*>(&vehicle.controller);
+    auto* group = FindCameraGroup(&gate, nullptr, controller);
+    return group ? FindNamedCameraStage(group, nullptr, "start") : nullptr;
+}
+
+void sceneCamera(NativePhysicalSceneStorage& scene, Transform& output, NativeScoreVehicle*& current,
+                 NativeReplaySceneGate& gate, const NativeGameCarNetwork& network) {
+    auto* catalog = static_cast<NativeTrackCameraCatalog*>(scene.cameraCatalog);
+    if (catalog && catalog->poses.count && current && current->resetting) {
+        output = scene.cameraTransform;
+        return;
     }
-};
+    if (current && network.countdown > 1) {
+        if (auto* start = startingCamera(gate, *current)) {
+            readTransform(start, output);
+            if (network.countdown < 3 && scene.sceneContext) {
+                Transform chase = output;
+                readTransform(scene.sceneContext, chase);
+                const float weight = float((double(network.countdown) - 1) * .5);
+                output = blendedCamera(chase, output, weight, OrientationSource::Countdown);
+            }
+            return;
+        }
+    }
+
+    if (current && current->driverControlState && current->gestureStage) {
+        readTransform(current->driverControlState, output);
+        // The driver can change the active view from its transform callback.
+        if (current && scene.sceneContext && (current->gestureStage == 1 || current->gestureStage == 3)) {
+            const double duration = current->gestureDelay;
+            const double progress = duration > 0 ? current->gestureElapsed / duration : 1;
+            float weight = progress > 1 ? 1.f : float(progress);
+            if (current->gestureStage == 3) weight = 1.f - weight;
+            Transform chase = output;
+            readTransform(scene.sceneContext, chase);
+            output = blendedCamera(chase, output, weight, OrientationSource::Recorded);
+        }
+        return;
+    }
+    if (scene.sceneContext) {
+        readTransform(scene.sceneContext, output);
+        const auto* p = output.columns + 9;
+        SetPhysicalSceneEnvironmentPosition006F48E0(p[0], p[1], p[2]);
+    }
+}
+
 bool HasPendingChase3Reset(const NativeTrackCameraAnimation& animation) noexcept {
     return reinterpret_cast<const std::uint8_t*>(&animation)[0xf9]!=0;
 }
@@ -99,9 +112,7 @@ void EvaluateNewlySelectedCarView(NativePhysicalSceneStorage& scene,NativeReplay
        &runtime.state.replayGate!=&gate || !vehicle || vehicle->resetting ||
        ScoreReplayServices::Required().PlaybackEnabled())
         return;
-    std::int32_t mode=0;
-    std::memcpy(&mode,vehicle->unknown994,sizeof(mode));
-    if(mode!=0)return;
+    if (vehicle->gestureStage) return;
 
     // Releasing rear view restores the group entry. Resolve it before drawing
     // because the gate can still cache the previous stage pointer.
@@ -110,9 +121,9 @@ void EvaluateNewlySelectedCarView(NativePhysicalSceneStorage& scene,NativeReplay
     const auto advance=reinterpret_cast<std::uintptr_t>(animation->methods->advance);
     // Chase2 and Fixed evaluate on activation. Chase3 already tracks its reset.
     // Publish the fresh pose before drawing, including the native countdown blend.
-    if(advance==reinterpret_cast<std::uintptr_t>(&lrcFn_004b73b8) ||
+    if(advance==reinterpret_cast<std::uintptr_t>(lrcVt_009cb564[6]) ||
        advance==reinterpret_cast<std::uintptr_t>(&UpdateFixedRaceCamera) ||
-       (advance==reinterpret_cast<std::uintptr_t>(&lrcFn_004c27d0) && HasPendingChase3Reset(*animation)))
+       (advance==reinterpret_cast<std::uintptr_t>(lrcVt_009cb644[6]) && HasPendingChase3Reset(*animation)))
         animation->methods->advance(animation,0.f);
 }
 }
@@ -151,7 +162,7 @@ void __stdcall BlendPhysicalSceneCamera00495220(NativeScoreTransform* out,
     const NativeScoreTransform* first,const NativeScoreTransform* second,float fraction) {
     if(!out || !first || !second)
         throw std::invalid_argument("Native physical camera blend requires three actual transform buffers");
-    physicalCameraBlendNative(out,first,second,fraction);
+    *out = blendedCamera(*first, *second, fraction, OrientationSource::Recorded);
 }
 
 std::uint32_t __fastcall GetPhysicalSceneCamera00493FAC(NativePhysicalSceneStorage* scene,
@@ -171,21 +182,15 @@ std::uint32_t __fastcall GetPhysicalSceneCamera00493FAC(NativePhysicalSceneStora
        &runtime.state.replayGate!=&selection.gate ||
        CurrentGameCarNetwork()!=&runtime.state.carNetwork)
         throw std::logic_error("PhysicalScene camera requires the same canonical scene, vehicle, gate and CarNetwork cells");
-    CheckTransformWriter(scene->sceneContext);
-    auto* vehicle=controls.CurrentVehicle();
-    std::int32_t mode=0;
-    if(vehicle) {
-        std::memcpy(&mode,vehicle->unknown994,sizeof(mode)); //00495112,+994 mode
-        if(mode!=0)CheckTransformWriter(vehicle->driverControlState);
-    }
-    PhysicalCameraBindingLease binding(controls.CurrentVehicle(),selection.gate);
+    auto* vehicle = controls.CurrentVehicle();
+    const auto mode = vehicle ? vehicle->gestureStage : 0;
     bool carCamera=false;
     if(vehicle && mode==0 && !vehicle->resetting &&
        runtime.state.carNetwork.countdown<=1.f &&
        scene->sceneContext==&selection.gate && !ScoreReplayServices::Required().PlaybackEnabled()) {
         auto* animation=reinterpret_cast<NativeTrackCameraAnimation*>(CurrentGameCameraStage(&selection.gate));
         carCamera=animation && animation->methods &&
-            reinterpret_cast<std::uintptr_t>(animation->methods->advance)==reinterpret_cast<std::uintptr_t>(&lrcFn_004c27d0);
+            reinterpret_cast<std::uintptr_t>(animation->methods->advance)==reinterpret_cast<std::uintptr_t>(lrcVt_009cb644[6]);
         // Input can switch stages after the previous camera advances. Apply the
         // new stage's pending reset at zero elapsed time before the renderer
         // reads its pose. The advance identity proves this exact native layout.
@@ -194,7 +199,7 @@ std::uint32_t __fastcall GetPhysicalSceneCamera00493FAC(NativePhysicalSceneStora
             animation->methods->advance(animation,0.f);
         }
     }
-    const auto result=physicalCameraNative(scene,nullptr,out); //complete native no-FH body
-    return result;
+    sceneCamera(*scene, *out, controls.CurrentVehicle(), selection.gate, runtime.state.carNetwork);
+    return 1;
 }
 }

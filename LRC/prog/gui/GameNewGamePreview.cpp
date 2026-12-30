@@ -1,4 +1,6 @@
-﻿#include <cstdio>
+﻿#include "game/ScoreAffineTransform.h"
+#include <algorithm>
+#include <climits>
 #include "GameNewGamePreview.h"
 #include "GameCarViewer.h"
 #include "game/GameTrackStorage.h"
@@ -12,49 +14,74 @@
 namespace lrc::game {
 namespace {
 GameNewGamePreviewServices* activePreview = nullptr;
-NativeNewGamePreviewPosition** previewScratchPositionCell;
-using PreviewControllerCompare = std::int32_t (__fastcall*)(
-    NativePreviewCameraController* const*, NativePreviewCameraController* const*);
-std::int32_t __fastcall previewControllerCompare(NativePreviewCameraController* const* left,
-    NativePreviewCameraController* const* right) {
-    const auto rightPriority = (*right)->methods->priority(*right);
-    const auto leftPriority = (*left)->methods->priority(*left);
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(rightPriority) -
-                                    static_cast<std::uint32_t>(leftPriority));
+using Controller = NativePreviewCameraController;
+using Controllers = ScoreNativeTable<Controller*>;
+
+int compareControllers(void*, const void* left, const void* right) {
+    auto* a = *static_cast<Controller* const*>(left);
+    auto* b = *static_cast<Controller* const*>(right);
+    const auto second = b->methods->priority(b);
+    const auto first = a->methods->priority(a);
+    return int(unsigned(second) - unsigned(first));
 }
-int compareControllerRecords(void* context, const void* left, const void* right) {
-    return (*static_cast<PreviewControllerCompare*>(context))(
-        static_cast<NativePreviewCameraController* const*>(left),
-        static_cast<NativePreviewCameraController* const*>(right));
-}
-void __fastcall previewSortControllers(NativePreviewCameraController** records, std::int32_t count,
-    std::uint32_t stride, PreviewControllerCompare compare) {
-    foundation::SortRecords(records, count, stride, compareControllerRecords, &compare);
-}
-std::int32_t __fastcall previewInsertArray(void** entries, std::int32_t* capacity,
-    std::int32_t* count, NativeScoreAllocator* allocator, std::int32_t at,
-    std::int32_t added, std::int32_t bytes, const void* values, std::int32_t growth) {
-    return lrc_score_host::insertArray(entries, capacity, count, allocator, at, added, bytes, values, growth);
-}
-float __cdecl previewAtanFloat(float value) {
-    return math::AtanFloat(GameCarViewerServices::Required().math, value);
-}
-void* __cdecl previewCopyBytes(void* destination, const void* source, std::uint32_t bytes) {
-    return std::memcpy(destination, source, bytes);
-}
-alignas(8) const double previewProjectionOne = 1.0; //008fc688
-__declspec(naked) float __stdcall previewAtanScale(float) {
-    __asm {
-        fld qword ptr [previewProjectionOne]
-        fdiv dword ptr [esp + 4]
-        sub esp, 4
-        fstp dword ptr [esp]
-        call previewAtanFloat
-        add esp, 4
-        ret 4
+
+void appendControllers(Controllers& table, const Controllers& extra) {
+    if (extra.count <= 0) return;
+    if (!extra.entries || extra.count > INT_MAX / int(sizeof(Controller*)) - 15 - table.count)
+        throw std::length_error("Invalid preview camera list");
+    const int required = table.count + extra.count;
+    if (required > table.capacity) {
+        const auto capacity = (required + 15) & ~15;
+        auto* allocator = table.allocator;
+        auto** entries = static_cast<Controller**>(allocator->methods->reallocate(
+            allocator, table.entries, capacity * sizeof(Controller*)));
+        if (!entries) {
+            const int at = lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries),
+                &table.capacity, &table.count, allocator, table.count, extra.count,
+                sizeof(Controller*), extra.entries, 16);
+            if (at < 0) throw std::bad_alloc();
+            return;
+        }
+        table.entries = entries;
+        table.capacity = allocator->methods->blockSize(allocator, entries) / sizeof(Controller*);
     }
+    std::copy_n(extra.entries, extra.count, table.entries + table.count);
+    table.count = required;
 }
-#include "GameNewGamePreviewMath.inc"
+
+Controller* chooseController(NativeNewGamePreviewPosition& position) {
+    const auto& list = position.controllers;
+    if (!list.count) return nullptr;
+
+    // Keep an active camera on equal priority. An unavailable higher-priority
+    // candidate must not interrupt a still-valid transition.
+    auto* first = list.entries[0];
+    auto* current = position.selected;
+    bool higher = !current;
+    if (current) {
+        const auto priority = first->methods->priority(first);
+        higher = priority > current->methods->priority(current);
+    }
+    if (higher && first->methods->available(first)) return first;
+    for (int i = 0; i < list.count; ++i)
+        if (list.entries[i] == current && current->methods->available(current)) return current;
+    for (int i = 0; i < list.count; ++i) {
+        auto* controller = list.entries[i];
+        if (controller->methods->available(controller)) return controller;
+    }
+    return nullptr;
+}
+
+void advancePreviewPosition(NativeScoreVector& current, const NativeScoreVector& destination,
+        float deltaTime, float speed) {
+    const double limit = double(speed)*deltaTime;
+    const auto advance = [&](float from, float to) {
+        const double delta = double(to) - from;
+        return float(from + (delta > limit ? limit : (delta < -limit ? -limit : delta)));
+    };
+    current = {advance(current.x, destination.x), advance(current.y, destination.y),
+               advance(current.z, destination.z)};
+}
 }
 GameNewGamePreviewServices::GameNewGamePreviewServices(NativeNewGamePreviewState state,
     GameFoundationBridge& foundation) noexcept : state(state), foundation(foundation) {}
@@ -62,12 +89,10 @@ GameNewGamePreviewServices::~GameNewGamePreviewServices() { Deactivate(); }
 void GameNewGamePreviewServices::Activate() {
     if (activePreview && activePreview != this) throw std::logic_error("New game preview already composed");
     activePreview = this;
-    previewScratchPositionCell = &state.cameraScratchPosition;
 }
 void GameNewGamePreviewServices::Deactivate() noexcept {
     if (activePreview != this) return;
     activePreview = nullptr;
-    previewScratchPositionCell = nullptr;
 }
 GameNewGamePreviewServices& GameNewGamePreviewServices::Required() {
     if (!activePreview) throw std::logic_error("New game preview services are not active");
@@ -157,20 +182,38 @@ void RenderNewGamePreview() {
 std::uint32_t __fastcall EvaluateNewGamePreviewCamera(NativeNewGamePreviewObject* object, void*,
     NativeNewGamePreviewPosition* position, float deltaTime, const char* name,
     NativeScoreTransform* transform, float* scale) {
-    GameNewGamePreviewServices::Required().state.cameraScratchPosition = position;
-    NativeScoreVector cameraPosition;
-    float orientation[4];
-    const auto result = previewDispatch(object, nullptr, position, deltaTime, name,
-                                       &cameraPosition, orientation, scale);
-    if (!static_cast<std::uint8_t>(result)) return 0;
-    previewPoseMatrix(&cameraPosition, orientation, transform);
+    if (!object || !position || !transform || !scale) return 0;
+    auto& scratch = GameNewGamePreviewServices::Required().state.cameraScratchPosition;
+    scratch = position;
+    auto& list = position->controllers;
+    list.count = 0;
+    for (int i = 0; i < object->count; ++i) {
+        const auto& record = object->entries[i];
+        if (record.type == 3 && !_stricmp(track_storage::Text(record.name), name ? name : ""))
+            appendControllers(list, record.controllers);
+    }
+    if (list.count > 1)
+        foundation::SortRecords(list.entries, list.count, sizeof(Controller*), compareControllers);
+    scratch = position;
+    auto* controller = chooseController(*position);
+    scratch = position;
+    if (!controller) {
+        position->selected = nullptr;
+        return 0;
+    }
+    if (position->selected != controller) controller->methods->reset(controller);
+    position->selected = controller;
+    NativeScoreVector center{};
+    float q[4]{};
+    controller->methods->evaluate(controller, deltaTime, &position->value, &center, q, scale);
+    *transform = QuaternionTransform(center, q[0], q[1], q[2], q[3]);
     return 1;
 }
 void AdvanceNewGamePreview(float deltaTime) {
     auto& state = GameNewGamePreviewServices::Required().state;
     if (!state.object || !state.position) return;
     if (state.carSelect) { AdvanceCarViewer(deltaTime); return; }
-    advancePreviewPosition(&state.current, &state.destination, deltaTime, state.movementSpeed);
+    advancePreviewPosition(state.current, state.destination, deltaTime, state.movementSpeed);
     std::memcpy(&state.position->value, &state.current, 12); //006f15d8
     const auto* name = state.menu.characters && state.menu.count > 0 ? state.menu.characters : "";
     state.cameraAvailable = static_cast<std::uint8_t>(EvaluateNewGamePreviewCamera(
@@ -183,12 +226,13 @@ std::uint32_t __fastcall GetNewGamePreviewTransform(NativeScoreTransform* result
     std::memcpy(result, &state.cameraTransform, sizeof(*result));
     auto& projection = GameCarViewerServices::Required().state;
     std::memcpy(&projection.perspectiveScale, &state.cameraScale, 4);
-    projection.projectionHalfFov = previewAtanScale(state.cameraScale);
+    projection.projectionHalfFov = math::AtanFloat(GameCarViewerServices::Required().math,
+        float(1.0 / state.cameraScale));
     return 1;
 }
 void JumpCarViewerToDestination() {
     auto* viewer = GameNewGamePreviewServices::Required().state.carViewer;
-    if (viewer) std::memcpy(&viewer->current, &viewer->destination, 12);
+    if (viewer) viewer->targetAngles = viewer->originAngles;
 }
 void __fastcall SetNewGamePreviewPosition(const NativeScoreVector* value, std::uint8_t setDestination) {
     auto& state = GameNewGamePreviewServices::Required().state;
@@ -209,12 +253,7 @@ void SetNewGamePreviewMenu(const char* name) {
     const auto previousCarSelect = state.carSelect;
     state.carSelect = _stricmp(track_storage::Text(state.menu), "CarSelect") == 0;
     if (_stricmp(track_storage::Text(state.menu), "Statistics") == 0) {
-        auto character = lrc_score_players::SelectedCharacter();
-        float stored;
-        __asm {
-            fild character
-            fstp stored
-        }
+        const float stored = float(lrc_score_players::SelectedCharacter());
         if (state.object && state.position) {
             state.current.x = stored;
             state.current.y = state.current.z = 0.0f;

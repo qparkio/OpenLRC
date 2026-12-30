@@ -63,7 +63,7 @@ struct TgaOutputFiles {
 };
 TgaOutputFiles StdioTgaOutputFiles();
 // 00715E3C. Input is top-down BGRA with a signed byte stride. Native output is
-// bottom-up, 32-bit, eight alpha bits. Write/close return values are ignored.
+// bottom-up, 32-bit, eight alpha bits. A short write or a failed close returns false.
 bool WriteTgaFile(TgaOutputFiles, const char*, const void* pixels,
                  std::int32_t width, std::int32_t height, std::int32_t stride);
 } // namespace dagor_native::dx9

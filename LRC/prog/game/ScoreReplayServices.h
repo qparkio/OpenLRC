@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ScoreGameplayContext.h"
+#include "GamePhysicalCapsule.h"
 #include "ScoreVehicleResetServices.h"
 #include "memory/Dlmalloc.h"
 #include "recovery/foundation_diagnostics.h"
@@ -55,7 +56,7 @@ struct NativeReplayKey {
 };
 
 struct NativeReplayBody {
-    char name[32]; //physical point loader copies the configured name with native strcpy
+    char name[32]; // NUL-terminated physical point name
     NativeScoreVector position;       // +20, 00482614 / 00470df0
     NativeScoreVector previous;       // +2c, 00482614
     float weight;                    // +38
@@ -63,8 +64,6 @@ struct NativeReplayBody {
 };
 
 struct NativeReplayBasisIndices { std::int32_t first, second, third; };
-struct NativePhysicalSegmentElement;
-struct NativePhysicalSegmentMaterial;
 struct NativeReplaySegmentTransformOwner {
     std::uint8_t unknown00[0x1c];
     NativeScoreTransform transform; // +1c, 0045f99c: parent segment placement
@@ -95,24 +94,19 @@ struct NativeReplaySegment {
     float inverseWeight;             // +e0, 00487ac4
     std::int32_t wheelIndex;          // +e4, 0050b07c
     NativeScoreVector minimum, maximum; //+e8/+f4,FLT_MAX/-FLT_MAX
-    std::uint8_t unknown100[0x24];
-    NativeScoreVector capsuleStart, capsuleEnd, capsuleDelta;
-    NativeScoreVector capsuleAxis, capsuleProjection;
-    float capsuleRadius, capsuleRadiusSquared, capsuleLength, capsuleLengthSquared;
-    std::uint8_t unknown170[0x10];
-    NativeScoreVector minimum180, maximum18c;
-    std::uint32_t* link198; //00563fb1 stores the physical owner+108 address
-    float coefficient19c; //ctor1;00560175 copies the physical owner+110 word
-    std::uint8_t flag1a0;
+    NativePhysicalSegmentElement capsule; //+100, segment-wide bound in the same format as elements
+    std::uint32_t* collisionMask; //00563fb1 stores the physical owner+108 address
+    float remainingLife; //ctor1;00560175 copies the physical owner+110 word
+    std::uint8_t skipContacts;
     std::uint8_t unknown1a1[3];
     std::int32_t visualNode;          // +1a4, 0045f99c
 };
 
 struct NativeReplayTransferNode {
-    std::uint8_t unknown00[8];
+    std::int32_t index, reserved;
     std::int32_t left;                // +08
     std::int32_t right;               // +0c
-    std::uint8_t unknown10;
+    std::uint8_t kind;
     std::uint8_t leftKind;            // +11: 1 wheel, 2 nested node
     std::uint8_t rightKind;           // +12: 0 left only, 1 wheel, 2 nested
     std::uint8_t unknown13;
@@ -208,11 +202,18 @@ struct NativeReplaySceneActivation { const NativeReplaySceneActivationMethods* m
 struct NativeReplaySceneStage;
 struct NativeReplayCameraController;
 struct NativeReplaySceneStageMethods {
-    std::uintptr_t unknown00[2];
+    std::uintptr_t unknown00;
+    void (__thiscall* forward04)(NativeReplaySceneStage*, std::uint32_t);
     NativeReplayCameraController* (__thiscall* queryController)(NativeReplaySceneStage*); //+08,006dfd80
     void (__thiscall* release)(NativeReplaySceneStage*); //+0c,006dfd78 tail dispatch
     void (__thiscall* start)(NativeReplaySceneStage*); // +10 in 0050a4a5
     void (__thiscall* stop)(NativeReplaySceneStage*); //+14,006e053c/006e0628
+    void (__thiscall* forward18)(NativeReplaySceneStage*, std::uint32_t);
+    void (__thiscall* forward1C)(NativeReplaySceneStage*, std::uint32_t, std::uint32_t);
+    void (__thiscall* forward20)(NativeReplaySceneStage*, std::uint32_t);
+    std::uintptr_t unknown24[2];
+    std::uint8_t (__thiscall* showsController)(NativeReplaySceneStage*, NativeScoreVehicleController*); //+2c
+    void (__thiscall* forward30)(NativeReplaySceneStage*);
 };
 struct NativeReplaySceneStage {
     const NativeReplaySceneStageMethods* methods;
@@ -221,11 +222,7 @@ struct NativeReplaySceneStage {
     NativeScoreString name; //+18,006dfdb8; only this observed prefix is declared
 };
 
-struct NativeReplaySceneGroup {
-    std::int32_t capacity;            //+00,006dfc6c native owning Tab
-    std::int32_t count;                // +04, 006e0264
-    NativeReplaySceneStage** entries;  // +08
-    NativeScoreAllocator* allocator;  //+0c,006dfc6c releases entries through+24
+struct NativeReplaySceneGroup : ScoreNativeTable<NativeReplaySceneStage*> {
     std::int32_t selected;             // +10
 };
 struct NativeReplaySceneGate {
@@ -286,6 +283,7 @@ public:
     bool RecordingEnabled() const override;                     // 0050c9a0
     void Emit(std::uint32_t, const void*, std::int32_t) override; // 0050c9f4
     NativeScoreVector* VehiclePosition(NativeScoreVehicle*, NativeScoreVector*) override; // 0048297c
+    NativeScoreVector RecordedPosition(NativeScoreVehicle*) const;
     bool PlaybackEnabled() const noexcept;                      // 0050c980
     bool PlaybackSceneActive() const noexcept;                  // 005098f4, cached command-line mode
     NativeReplaySample* Sample(std::int32_t frame, NativeScoreVehicle*,
@@ -332,7 +330,7 @@ bool PlaybackSceneActive(); //005098f4, delegates to the native replay state own
 // These source thunks preserve native thiscall registers and live x87 ST0.
 // The unused second register keeps transferNode on the native stack slot.
 NativeReplaySegment* __fastcall VehicleSelectedSegment(NativeScoreVehicle*); //0048acb8
-float __fastcall VehicleTransferValue(NativeScoreVehicle*, void*, std::int32_t); //004a7784
+double __fastcall VehicleTransferValue(NativeScoreVehicle*, void*, std::int32_t); //004a7784
 void __fastcall VehicleBodyTransform(NativeReplaySegment*, void*, NativeScoreTransform*,
     const NativeReplayBody*); //00470df0, exact live x87 composition
 void __fastcall VehicleWeightedState(NativeScoreVehicle*, void*, NativeScoreVector*,
@@ -364,12 +362,8 @@ static_assert(offsetof(NativeReplaySegment, bodyIndexCount) == 0x7c);
 static_assert(offsetof(NativeReplaySegment, elementCount) == 0x8c);
 static_assert(offsetof(NativeReplaySegment, captureTransform) == 0xa8);
 static_assert(offsetof(NativeReplaySegment, minimum) == 0xe8);
-static_assert(offsetof(NativeReplaySegment, capsuleStart) == 0x124);
-static_assert(offsetof(NativeReplaySegment, capsuleAxis) == 0x148);
-static_assert(offsetof(NativeReplaySegment, capsuleRadius) == 0x160);
-static_assert(offsetof(NativeReplaySegment, capsuleLength) == 0x168);
-static_assert(offsetof(NativeReplaySegment, minimum180) == 0x180);
-static_assert(offsetof(NativeReplaySegment, coefficient19c) == 0x19c);
+static_assert(offsetof(NativeReplaySegment, capsule) == 0x100);
+static_assert(offsetof(NativeReplaySegment, remainingLife) == 0x19c);
 static_assert(offsetof(NativeReplaySegment, captureTransform) == 0xa8);
 static_assert(offsetof(NativeReplaySegment, weight) == 0xdc);
 static_assert(offsetof(NativeReplaySegment, inverseWeight) == 0xe0);
@@ -399,6 +393,9 @@ static_assert(offsetof(NativeReplayStorage, initialPoses) == 0x88);
 static_assert(sizeof(NativeReplayTagStatistic) == 8);
 static_assert(offsetof(NativeReplaySceneActivationMethods, activate) == 0x08);
 static_assert(offsetof(NativeReplaySceneActivationMethods, deactivate) == 0x0c);
+static_assert(sizeof(NativeReplaySceneStageMethods) == 0x34);
+static_assert(offsetof(NativeReplaySceneStageMethods, showsController) == 0x2c);
+static_assert(sizeof(NativeReplaySceneGroup) == 0x14);
 static_assert(offsetof(NativeReplaySceneStageMethods, start) == 0x10);
 static_assert(offsetof(NativeReplaySceneGroup, selected) == 0x10);
 static_assert(offsetof(NativeReplaySceneGate, groups) == 0x30);

@@ -7,6 +7,7 @@
 #include "GameTrackCameraSelection.h"
 #include "game/GamePlayer.h"
 #include "game/GameVehicleFactoryHelpers.h"
+#include "game/GameVehiclePhysicalDamage.h"
 #include "game/GameVehicleWheelEffects.h"
 #include "recovery/streaming.h"
 #include "GameRacePhysicalSceneServices.h"
@@ -40,7 +41,6 @@
 #include <cmath>
 #include <cstddef>
 
-extern "C" void lrcExp_004c98f4();
 
 namespace lrc::game {
 namespace {
@@ -307,32 +307,18 @@ NativeScoreVehicle* RecordedVehicle(const NativeReplayStorage& storage, int inde
     return cars.entries && index < cars.count ? cars.entries[index] : nullptr;
 }
 
-void ResetWindows(NativePhysicalCarPropertyStorage& property) {
-    for (auto& window : property.windows) {
-        if (window.state == -1) continue;
-        window.state = 0;
-        for (int i = 0; i < 3; ++i) {
-            if (window.visualNames[i] < 0) continue;
-            auto* car = reinterpret_cast<NativePhysicalCarStorage*>(property.vehicle);
-            auto* setup = static_cast<NativeGarageVisualSetup*>(car->base.base.setup);
-            SetPhysicalVisualNodeExcluded(setup->resource, nullptr, window.visualNames[i], i != 0);
-        }
-    }
-}
-
 void ResetRecordedVehicle(NativeScoreVehicle& vehicle) {
     vehicle.methods->activate(&vehicle);
     if (auto* driver = vehicle.driver)
         driver->methods->distances(driver, raceReplayDistance, raceReplayDistance);
     auto& car = reinterpret_cast<NativePhysicalCarStorage&>(vehicle);
     if (car.property) {
-        ResetWindows(*car.property);
-        using Apply = void (__thiscall*)(NativePhysicalCarPropertyStorage*, int, int);
-        reinterpret_cast<Apply>(lrcExp_004c98f4)(car.property, 1, 2);
+        for (int i = 0; i < 4; ++i) SetPhysicalWindow(car.property, nullptr, i, 0);
+        SetPhysicalWindow(car.property, nullptr, 1, 2);
     }
     ResetPhysicalWheelEffects();
     vehicle.resetting = 0;
-    car.base.field300 = 0;
+    car.base.boostRequested = 0;
     car.fields5ec[0] = car.fields5ec[1] = car.fields5ec[2] = 0;
 }
 } // namespace

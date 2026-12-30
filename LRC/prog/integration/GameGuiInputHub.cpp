@@ -176,21 +176,9 @@ void ProcessGameGuiDoubleClick(NativeGameGuiInputHub* hub,std::int32_t* action,
     std::uint32_t* lastTime,const input::GuiMouseCoordinates* point,
     const std::int32_t* down,const std::int32_t* doubleDown,
     const std::int32_t* doubleUp,std::uint8_t* flag) { //005cb4bc,RET1c
-    float distanceSquared;
-    __asm {
-        mov eax,point
-        mov ecx,hub
-        fld dword ptr [eax]
-        fsub dword ptr [ecx+4ch]
-        fld dword ptr [eax+4]
-        fxch st(1)
-        fmul st(0),st(0)
-        fxch st(1)
-        fsub dword ptr [ecx+50h]
-        fmul st(0),st(0)
-        faddp st(1),st(0)
-        fstp distanceSquared
-    }
+    const double dx = double(point->x) - hub->lastX;
+    const double dy = double(point->y) - hub->lastY;
+    const float distanceSquared = float(dx * dx + dy * dy);
     const auto now=timeGetTime(); //00793d3c; no engine elapsed-time baseline
     const auto elapsed=static_cast<std::int32_t>(now-*lastTime); //native signed CMP
     auto& owner=GameGuiInputHubServices::Required();

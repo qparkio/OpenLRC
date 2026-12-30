@@ -165,11 +165,7 @@ struct GameProcessMenuGame::State {
           visuals({palette, vinyls, reinterpret_cast<NativeGarageModeOwner*&>(mode),
             lowTextureQuality, vinylDirectory, vinylConfiguration, decalMaskInitialized, decalMask},
             memory.Bridge(), shaderNames, dxt, videoMovies.Textures()) {
-        careerMath.classification = &memory.MathCpuClassification();
-        careerMath.initialize = [](void*, std::uint32_t& classification) { math::InitializeMathCpu(classification); };
-        // Original CPU dispatch selects the transferred x87/SSE2 power body.
-        // Both nonempty career history and race-result calculation use it.
-        careerMath.binaryDouble = &math::PowDoubleDispatch;
+        careerMath = math::MakePowerDispatch(memory.MathCpuClassification());
         movies.SetAudio(audioState, imports);
     }
     void ReleaseOwnedStorage() {

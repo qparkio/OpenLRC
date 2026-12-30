@@ -22,13 +22,13 @@ void loadPair(const foundation::DataBlock& parent,const char* name,float& first,
 }
 struct GameProcessWheelEffects::Storage {
     GameProcessFoundation& foundation;
-    float field1a20=0,field1a24=0,pressureMinimum=0,pressureMaximum=0; //BSS
+    float minimumLength=0,maximumLength=0,pressureMinimum=0,pressureMaximum=0; //BSS
     std::int32_t vertexCount=0,frames=0;
     ScoreNativeTable<NativeWheelEffectStorage*> freeStorage{},allStorage{};
     ScoreNativeTable<NativeWheelEffect*> effects{};
     std::int32_t vertexLimit=8000,storageLimit=100; //PE0092a7b8/c8
-    float verticalOffset=wordFloat(0x3d75c28f),halfWidth=wordFloat(0x3eb33333);
-    float textureScale=wordFloat(0x3b03126f),finalizeTime=wordFloat(0x3f000000);
+    float verticalOffset=wordFloat(0x3d75c28f),width=wordFloat(0x3eb33333);
+    float spacing=wordFloat(0x3b03126f),finalizeTime=wordFloat(0x3f000000);
     float visibleDistance=wordFloat(0x42c80000);
     std::uint8_t currentEnabled=1,otherEnabled=1,colorInitialized=0;
     float currentPower=wordFloat(0x3f800000),otherPower=wordFloat(0x3f800000);
@@ -40,8 +40,8 @@ struct GameProcessWheelEffects::Storage {
     GameVehicleWheelEffects owner;
     bool active=false,initialized=false,exitsRegistered=false;
     explicit Storage(GameProcessFoundation& memory):foundation(memory),
-        owner({field1a20,field1a24,vertexCount,frames,freeStorage,pressureMinimum,pressureMaximum,
-            allStorage,effects,vertexLimit,verticalOffset,halfWidth,textureScale,storageLimit,finalizeTime,
+        owner({minimumLength,maximumLength,vertexCount,frames,freeStorage,pressureMinimum,pressureMaximum,
+            allStorage,effects,vertexLimit,verticalOffset,width,spacing,storageLimit,finalizeTime,
             colorInitialized,colorMinimum,colorMaximum}) {}
     void Check() const {
         if(!active||!initialized) throw std::logic_error("The canonical process wheel-effect storage is not active");
@@ -153,8 +153,8 @@ void GameProcessWheelEffects::LoadConfiguration(const foundation::DataBlock& sou
             s.horizontalAngle=visual->GetReal("horizontal",s.horizontalAngle);
             s.verticalAngle=visual->GetReal("vertical",s.verticalAngle);
         }
-        s.halfWidth=visual->GetReal("width",s.halfWidth);
-        loadPair(*visual,"length",s.field1a20,s.field1a24);
+        s.width=visual->GetReal("width",s.width);
+        loadPair(*visual,"length",s.minimumLength,s.maximumLength);
         s.storageLimit=visual->GetInt("maxTrackCount",s.storageLimit);
         s.visibleDistance=visual->GetReal("maxVisibleDist",s.visibleDistance);
     }
@@ -162,7 +162,7 @@ void GameProcessWheelEffects::LoadConfiguration(const foundation::DataBlock& sou
     if(const auto* texture=source.GetBlockByName("Texture")) {
         if(const auto* name=texture->GetStr("name",nullptr)) s.textureName=name;
         s.frames=texture->GetInt("frames",s.frames);
-        s.textureScale=texture->GetReal("spacing",s.textureScale);
+        s.spacing=texture->GetReal("spacing",s.spacing);
     }
 }
 const char* GameProcessWheelEffects::TextureName() const noexcept {

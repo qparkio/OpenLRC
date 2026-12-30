@@ -7,6 +7,9 @@
 #include "TrackInfo.h"
 #include "integration/GameFoundationBridge.h"
 #include "recovery/foundation_datablock.h"
+#include <algorithm>
+#include <climits>
+#include <new>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -52,39 +55,6 @@ struct NativeParameterModeMethods {
     void (__thiscall* disable)(NativeGarageMaterialController*); // +44
 };
 static_assert(offsetof(NativeParameterModeMethods, enable) == 0x40);
-
-float __fastcall propertyReal(const foundation::DataBlock* block, const char* name, float fallback) {
-    return block->GetReal(name, fallback);
-}
-static const char breakDamageKey[] = "break_damage";
-static const char noneDamageKey[] = "none_damage";
-// Preserve the live ST0 returned by GetReal: the original stores breakDamage
-// without popping it, then doubles that same value for the next fallback.
-__declspec(naked) void __fastcall configureWindowDamage(const foundation::DataBlock*, float*, float*) {
-    __asm {
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        MOV EBX,ECX
-        MOV ESI,EDX
-        MOV EDI,dword ptr [ESP + 0x10]
-        PUSH 0x40400000
-        MOV EDX,offset breakDamageKey
-        CALL propertyReal
-        FST dword ptr [ESI]
-        FADD ST(0),ST(0)
-        SUB ESP,4
-        FSTP dword ptr [ESP]
-        MOV ECX,EBX
-        MOV EDX,offset noneDamageKey
-        CALL propertyReal
-        FSTP dword ptr [EDI]
-        POP EDI
-        POP ESI
-        POP EBX
-        RET 4
-    }
-}
 
 }
 
@@ -161,8 +131,30 @@ void ConfigureFactoryVehicleDamage(VehicleScoreDamage* self, const foundation::D
     }
     if (const auto* windows = block.GetBlockByName("windows")) {
         auto& state = GameVehicleFactory::Required().state;
-        configureWindowDamage(windows, &state.windowBreakDamage, &state.windowNoneDamage);
+        state.windowBreakDamage = windows->GetReal("break_damage", 3);
+        state.windowNoneDamage = windows->GetReal("none_damage", 2 * state.windowBreakDamage);
     }
+}
+
+void BindFactoryDamageVisual(VehicleScoreDamage* self, NativeGarageVisualResource* visual) {
+    self->visualResource = visual;
+    self->mesh = reinterpret_cast<NativeVehicleDamageMesh*>(visualView(visual).mesh);
+    const auto count = self->mesh->methods->beginUpdate(self->mesh);
+    if (count < 0 || count > INT_MAX / int(sizeof(float)))
+        throw std::runtime_error("Invalid vehicle damage mesh size");
+    if (self->nodeDamageCapacity < count) {
+        auto* heap = self->nodeDamageAllocator;
+        auto* entries = static_cast<float*>(heap->methods->reallocate(heap, self->nodeDamage,
+                                                                      count * sizeof(float)));
+        if (!entries) throw std::bad_alloc();
+        self->nodeDamage = entries;
+        self->nodeDamageCapacity = heap->methods->blockSize(heap, entries) / sizeof(float);
+    }
+    self->nodeDamageCount = count;
+    // Reload the mesh after each callback but stay inside this allocation.
+    for (int i = 0; i < self->mesh->methods->beginUpdate(self->mesh) && i < count; ++i)
+        self->nodeDamage[i] = 0;
+    BuildVehicleDamageGroups(self);
 }
 
 VehicleScoreDamage* ConstructFactoryVehicleDamage(VehicleScoreDamage* self,
@@ -170,25 +162,7 @@ VehicleScoreDamage* ConstructFactoryVehicleDamage(VehicleScoreDamage* self,
     ConstructVehicleScoreDamage(self, 0, nullptr);
     try {
     self->methods = &PhysicalFactoryDamageMethods();
-    self->visualResource = visual;
-    self->mesh = reinterpret_cast<NativeVehicleDamageMesh*>(visualView(visual).mesh);
-    const auto count = self->mesh->methods->beginUpdate(self->mesh);
-    if (self->nodeDamageCapacity < count) {
-        auto* allocator = self->nodeDamageAllocator;
-        auto* entries = static_cast<float*>(allocator->methods->reallocate(allocator,
-            self->nodeDamage, count * 4));
-        const auto bytes = allocator->methods->blockSize(allocator, entries);
-        if (entries) {
-            self->nodeDamageCount = count;
-            self->nodeDamageCapacity = bytes >> 2;
-            self->nodeDamage = entries;
-        }
-    } else self->nodeDamageCount = count;
-    // The native loop uses mesh count even if growth failed, and reloads the
-    // mesh/virtual count after each store. Retain that allocation contract.
-    for (std::int32_t i = 0; i < self->mesh->methods->beginUpdate(self->mesh); ++i)
-        self->nodeDamage[i] = 0;
-    BuildVehicleDamageGroups(self);
+    BindFactoryDamageVisual(self, visual);
     const auto* propertyName = GameVehicleFactory::Required().state.propertyName;
     auto& empty = GamePlayerCarServices::Required().EmptyBlock();
     const auto* properties = ProfileObject(*definition).GetBlockByName(propertyName);

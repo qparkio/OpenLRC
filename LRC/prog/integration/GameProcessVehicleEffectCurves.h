@@ -5,9 +5,43 @@
 namespace lrc::game {
 class GameProcessFoundation;
 struct NativeVehicleEffectCurvePoint { float x,y; };
-// Actual00A0D3E0: 30 callable x86 thiscall entries. Slots retain their original
-// individual signatures/RET widths; they are not one uniform callback type.
-struct NativeVehicleEffectCurveMethods { std::uintptr_t slots[30]; };
+struct NativeVehicleEffectCurve;
+// Keep the 30 original thiscall entries in order. Effects borrow this
+// interface from their parameter block and do not own the curve.
+struct NativeVehicleEffectCurveMethods {
+    using Curve = NativeVehicleEffectCurve;
+    using Point = NativeVehicleEffectCurvePoint;
+    float (__thiscall* evaluate)(Curve*, float);
+    void (__thiscall* setBounds)(Curve*, float, float, float, float);
+    void (__thiscall* getBounds)(Curve*, float*, float*, float*, float*);
+    void (__thiscall* setScale)(Curve*, float, float);
+    void (__thiscall* getScale)(Curve*, float*, float*);
+    void (__thiscall* setTranslation)(Curve*, float, float);
+    Point* (__thiscall* getTranslation)(Curve*, Point*);
+    void (__thiscall* setCubic)(Curve*, int);
+    int (__thiscall* isCubic)(Curve*);
+    void (__thiscall* setMethod)(Curve*, int);
+    int (__thiscall* getMethod)(Curve*);
+    void (__thiscall* setOffset)(Curve*, int);
+    int (__thiscall* getOffset)(Curve*);
+    int (__thiscall* size)(Curve*);
+    Point* (__thiscall* getPoint)(Curve*, Point*, int);
+    int (__thiscall* movePoint)(Curve*, int, float, float);
+    int (__thiscall* insertPoint)(Curve*, int, float, float);
+    int (__thiscall* addPoint)(Curve*, float, float);
+    int (__thiscall* appendPoint)(Curve*, float, float);
+    void (__thiscall* erasePoint)(Curve*, int);
+    void (__thiscall* clearPoints)(Curve*);
+    int (__thiscall* presetCurve)(Curve*, int);
+    int (__thiscall* parseCurve)(Curve*, const NativeScoreString*);
+    NativeScoreString* (__thiscall* serializeCurve)(Curve*, NativeScoreString*);
+    void (__thiscall* setLocks)(Curve*, unsigned);
+    unsigned (__thiscall* getFlags)(Curve*);
+    void (__thiscall* setView)(Curve*, float, const Point*);
+    void (__thiscall* getView)(Curve*, float*, Point*);
+    void (__thiscall* fitView)(Curve*, float);
+    void (__thiscall* destroyCurve)(Curve*, unsigned);
+};
 struct NativeVehicleEffectCurve {
     const NativeVehicleEffectCurveMethods* methods;
     float minimumX,maximumX,minimumY,maximumY;
@@ -19,7 +53,7 @@ struct NativeVehicleEffectCurve {
     std::uint8_t untouched4d[3];
     std::uint32_t flags;
     float periodYOffset;
-    std::int32_t periodPointCount,periodFirstPoint; //ctor leaves these untouched
+    std::int32_t periodPointCount,periodFirstPoint;
     float viewScale,viewX,viewY;
 };
 

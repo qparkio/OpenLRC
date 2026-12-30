@@ -7,53 +7,7 @@ namespace {
 GameProcessPhysicalSceneEnvironmentReads* activeEnvironmentReads=nullptr;
 NativeGameEditorEnvironment** environmentReadControllerCell=nullptr;
 
-//Only the absolute cell operand is relocated. The load/store order also
-//preserves the original behavior when output pointers alias controller words.
-__declspec(naked) void __fastcall readAnglesNative(float*,float*) {
-    __asm {
-        PUSH ebp
-        MOV ebp,environmentReadControllerCell
-        MOV ebp,dword ptr [ebp]
-        TEST ebp,ebp
-        JE noController
-        MOV eax,dword ptr [ebp+06ch]
-        MOV dword ptr [ecx],eax
-        MOV ecx,dword ptr [ebp+070h]
-        MOV dword ptr [edx],ecx
-        POP ebp
-        RET
-    noController:
-        XOR eax,eax
-        MOV dword ptr [edx],eax
-        MOV dword ptr [ecx],eax
-        POP ebp
-        RET
-    }
-}
-__declspec(naked) NativeScoreVector* __fastcall readPositionNative(NativeScoreVector*) {
-    __asm {
-        MOV edx,ecx
-        MOV eax,environmentReadControllerCell
-        MOV eax,dword ptr [eax]
-        TEST eax,eax
-        JE noController
-        MOV ecx,dword ptr [eax+0b0h]
-        MOV dword ptr [edx],ecx
-        MOV ecx,dword ptr [eax+0b4h]
-        MOV dword ptr [edx+4],ecx
-        MOV eax,dword ptr [eax+0b8h]
-        MOV dword ptr [edx+8],eax
-        MOV eax,edx
-        RET
-    noController:
-        XOR eax,eax
-        MOV dword ptr [edx],eax
-        MOV dword ptr [edx+4],eax
-        MOV dword ptr [edx+8],eax
-        MOV eax,edx
-        RET
-    }
-}
+
 }
 GameProcessPhysicalSceneEnvironmentReads::GameProcessPhysicalSceneEnvironmentReads(
     GameProcessEditorEnvironment& owner) noexcept:owner_(owner) {}
@@ -92,11 +46,21 @@ NativeScoreVector& GameProcessPhysicalSceneEnvironmentReads::ReadPosition(Native
 void __fastcall ReadPhysicalSceneEnvironmentAngles006F7C48(float* horizontal,float* vertical) {
     GameProcessPhysicalSceneEnvironmentReads::Required().CheckBinding();
     if(!horizontal||!vertical)throw std::invalid_argument("Environment angle getters require two valid output pointers");
-    readAnglesNative(horizontal,vertical);
+    if (const auto* controller = *environmentReadControllerCell) {
+        *horizontal = controller->horizontalAngle;
+        *vertical = controller->verticalAngle;
+    } else {
+        *vertical = *horizontal = 0;
+    }
 }
 NativeScoreVector* __fastcall ReadPhysicalSceneEnvironmentPosition006F4748(NativeScoreVector* output) {
     GameProcessPhysicalSceneEnvironmentReads::Required().CheckBinding();
     if(!output)throw std::invalid_argument("Environment position getter requires a valid output pointer");
-    return readPositionNative(output);
+    if (const auto* controller = *environmentReadControllerCell) {
+        output->x = controller->position.x;
+        output->y = controller->position.y;
+        output->z = controller->position.z;
+    } else *output = {};
+    return output;
 }
 }

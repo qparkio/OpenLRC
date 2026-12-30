@@ -32,11 +32,11 @@ struct NativePhysicalCarResetStorage {
 };
 struct NativePhysicalCarAuxiliary {
     NativeScoreVehicle* vehicle; //004c5158,allocation0x1c
-    std::int32_t field04;
-    std::uint32_t field08;
-    std::uint8_t field0c;
+    float countdown;
+    float stationaryTime;
+    std::uint8_t pending;
     std::uint8_t unknown0d[3];
-    std::uint32_t fields10[3];
+    NativeScoreVector lastPosition;
 };
 struct NativePhysicalSteeringConfiguration {
     float lowVelocity, highVelocity; //vehicle+79c/7a0
@@ -61,7 +61,8 @@ struct NativePhysicalCarStorage {
     NativeScoreVehicleController secondaryController; //+5b4
     std::uint32_t field5b8;
     std::int32_t deviceNames[12]; //+5bc, native GlobalNameMap handles
-    std::uint32_t fields5ec[10];
+    std::uint32_t fields5ec[9];
+    float energy; //+610
     ScoreNativeTable<NativeVehicleDamageParameter> parameters; //+614
     ScoreNativeTable<NativeScoreVector> sourceValues; //+624
     ScoreNativeTable<NativeScoreString> overrideNames; //+634
@@ -92,9 +93,15 @@ struct NativePhysicalCarStorage {
     std::uint32_t scratchFields[2];
     std::uint8_t driftEnabled;
     std::uint8_t unknown911[3];
-    float driftParameters[8]; //+914..930
-    std::uint32_t fields934[3];
-    std::uint8_t field940, field941;
+    struct DriftParameters {
+        float sideSpeed, steeringLimit, yawLimit;
+        float friction, correction, gasLimit, impactLimit;
+    } drift;
+    std::uint8_t drifting;
+    std::uint8_t unknown931[3];
+    std::uint32_t fields934[2];
+    float offRoadTime; //+93c
+    std::uint8_t touchingResetSurface, controlsDisabled;
     std::uint8_t unknown942[2];
     NativeScoreString cameraConfig; //+944
     std::uint32_t driverFields954[6];
@@ -105,20 +112,20 @@ struct NativePhysicalCarStorage {
     NativeScoreVector driverVelocity;
     NativeDriverControlState* driverControlState;
     float driverControlValue;
-    std::uint32_t fields994[2];
-    float field99c;
+    int gestureStage;
+    float gestureElapsed, gestureDelay;
     std::uint32_t field9a0;
     std::uint8_t unknown9a4[0x14];
     NativePhysicalCarAuxiliary* field9b8;
-    std::int32_t field9bc;
-    std::uint32_t field9c0;
+    std::int32_t resetRoad;
+    float resetRoadParameter;
     NativeScoreVector minimum9c4;
-    std::uint32_t field9d0;
+    float invertedTime;
     NativeDriverTransformOwner* driverTransform;
     NativeGamePlayerActor* driver;
     NativeScoreTransform transform9dc;
     NativeScoreVehicle* resetAttacker;
-    float fieldsA10[2];
+    float groundCheckTime, groundCheckInterval; //+a10,+a14
     NativeVehicleScenePresentation* alternateScene;
     std::uint8_t fielda1c, fielda1d;
     std::uint8_t unknowna1e[2];
@@ -153,7 +160,7 @@ static_assert(offsetof(NativePhysicalWindowStorage, normal) == 0x1c);
 static_assert(offsetof(NativePhysicalCarPropertyStorage, windows) == 0x04);
 static_assert(sizeof(NativePhysicalCarResetStorage) == 0xf4);
 static_assert(sizeof(NativePhysicalCarAuxiliary) == 0x1c);
-static_assert(offsetof(NativePhysicalCarAuxiliary, fields10) == 0x10);
+static_assert(offsetof(NativePhysicalCarAuxiliary, lastPosition) == 0x10);
 static_assert(sizeof(NativePhysicalSteeringConfiguration) == 0x64);
 static_assert(sizeof(NativePhysicalCarStorage) == 0xa20);
 static_assert(offsetof(NativePhysicalCarStorage, controller) == 0x5b0);
@@ -174,3 +181,9 @@ static_assert(offsetof(NativePhysicalCarStorage, minimum9c4) == 0x9c4);
 static_assert(offsetof(NativePhysicalCarStorage, driverTransform) == 0x9d4);
 static_assert(offsetof(NativePhysicalCarStorage, transform9dc) == 0x9dc);
 static_assert(offsetof(NativePhysicalCarStorage, alternateScene) == 0xa18);
+
+static_assert(offsetof(NativePhysicalCarStorage, energy) == 0x610);
+static_assert(offsetof(NativePhysicalCarStorage, drifting) == 0x930);
+static_assert(offsetof(NativePhysicalCarStorage, offRoadTime) == 0x93c);
+static_assert(offsetof(NativePhysicalCarStorage, gestureStage) == 0x994);
+static_assert(offsetof(NativePhysicalCarStorage, invertedTime) == 0x9d0);

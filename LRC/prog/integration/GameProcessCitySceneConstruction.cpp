@@ -38,40 +38,16 @@ template<class T>bool SameTable(const ScoreNativeTable<T>& first,const ScoreNati
 }
 }
 
-//Original0065d02c with only934f54 relocated. Preserve original null-path
-//EAX0/EDX/TEST flags around the captured-pointer lookup and member store.
-__declspec(naked) void __fastcall SetNativeCitySceneProgress(NativeCityShaderSceneMemberData*,
-    void*,NativeGameMaterialElementProgress*){
-    __asm {
-        mov eax,dword ptr [esp+4]
-        test eax,eax
-        jnz selected
-        push edx
-        mov edx,dword ptr [canonicalDefaultProgress]
-        mov dword ptr [ecx+038h],edx
-        pop edx
-        ret 4
-    selected:
-        mov dword ptr [ecx+038h],eax
-        ret 4
-    }
+void __fastcall SetNativeCitySceneProgress(NativeCityShaderSceneMemberData* scene,
+    void*, NativeGameMaterialElementProgress* progress) {
+    scene->progress = progress ? progress : reinterpret_cast<NativeGameMaterialElementProgress*>(canonicalDefaultProgress);
 }
 
-__declspec(naked) dx::TextureResourceRecord* __fastcall GetNativeCitySceneLightmap(
-    const NativeCityShaderSceneMemberData*,void*,std::int32_t){
-    __asm {
-        mov eax,dword ptr [esp+4]
-        test eax,eax
-        jl absent
-        cmp eax,dword ptr [ecx+018h]
-        jge absent
-        mov edx,dword ptr [ecx+01ch]
-        mov eax,dword ptr [edx+eax*4]
-        ret 4
-    absent:
-        xor eax,eax
-        ret 4
-    }
+dx::TextureResourceRecord* __fastcall GetNativeCitySceneLightmap(
+    const NativeCityShaderSceneMemberData* scene, void*, std::int32_t index) {
+    const auto& maps = scene->lightmaps;
+    if (index < 0 || index >= maps.count || !maps.entries) return nullptr;
+    return maps.entries[index];
 }
 
 struct GameProcessCitySceneConstruction::State {

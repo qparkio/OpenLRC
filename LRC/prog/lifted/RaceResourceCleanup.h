@@ -31,14 +31,6 @@ void __cdecl releaseEditorTable() {
     raceEditor.get<ScoreNativeTable<unsigned char>, 0x18>().release();
 }
 
-void __fastcall deleteRaceFileOutput(RaceFileOutput* output, void*, unsigned flags) {
-    output->methods = lrcVt_009d28c8;
-    if (output->file) closeResourceFile(reinterpret_cast<void**>(output->file));
-    output->file = nullptr;
-    output->methods = lrcVt_00a0fb4c;
-    output->blocks.release();
-    if (flags & 1) lrc_score_host::releaseAnyMemory(output);
-}
 NativeGarageVinylRegistry* __cdecl raceVinylRegistry() {
     auto& current = raceVinyls.get<NativeGarageVinylRegistry*, 0x84>();
     if (!current) current = lrc::game::GameGarageVisualServices::Required().VinylRegistry();

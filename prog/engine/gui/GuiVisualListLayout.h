@@ -1,6 +1,7 @@
 #pragma once
+#include "WidgetGeometry.h"
+#include "GuiTextArithmetic.h"
 #include "GuiVisualListCore.h"
-#include "WidgetGeometryExtended.h"
 namespace lrc::gui {
 // Actual 005EF0E4 +C4 layout with helpers 005EF954 / 005EFA08.
 // Receives the registered full-record core, never a tag-recast base Node.

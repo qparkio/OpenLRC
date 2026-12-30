@@ -2,180 +2,152 @@
 #include "GameApplicationSceneLoading.h"
 #include "gui/GameCarViewer.h"
 #include "game/GameTrackStorage.h"
-#include "game/GameVehicleNativeException.h"
-#include "game/GameVehiclePhysicalLifecycle.h"
+#include "game/GamePhysicalVector.h"
+#include "game/GameReplayOrientation.h"
+#include "game/ScoreAffineTransform.h"
 #include "recovery/foundation_file_streams.h"
+#include <algorithm>
+#include <climits>
 #include <cstring>
 #include <new>
-
-extern "C" {
-void __cdecl lrcTrackCameraHandler006edd6c();
-void __cdecl lrcTrackCameraHandler006e79cc();
-void __cdecl lrcTrackCameraHandler006e84d8();
-void __cdecl lrcTrackCameraHandler006f05d0();
-}
+#include <string>
+#include <vector>
 
 namespace lrc::game {
 namespace {
-using lrc_score_host::defaultAllocator;
 using lrc_score_host::scoreAllocator;
-using lrc_score_host::stringAllocator;
-const char cameraEmptyText[]=""; //009bc520
-const char cameraAnywhereText[]="anywhere"; //00a01850
-const char cameraAnywhereCapitalText[]="Anywhere"; //00a01894
 
-// This token adapts precisely the two stream slots used by the camera
-// kernels. The semantic ByteInput is borrowed, never overlaid as an old
-// native input object or duplicated into another stream.
-struct SemanticCameraInput : NativeCameraInput {
-    foundation::ByteInput* source;
+template<class T> T* allocateCameraStorage(NativeScoreAllocator* allocator, unsigned count) {
+    if (!count) return nullptr;
+    if (count > INT_MAX / sizeof(T)) throw foundation::StreamError("Invalid camera array size");
+    auto* p = allocator->methods->allocate(allocator, count * sizeof(T));
+    if (!p) throw std::bad_alloc();
+    return static_cast<T*>(p);
+}
+
+template<class T> T& nextEntry(ScoreNativeTable<T>& table) {
+    if (table.count < 0 || table.count >= INT_MAX / int(sizeof(T)) - 8)
+        throw foundation::StreamError("Invalid camera catalog size");
+    const auto at = table.appendUninitialized(1);
+    if (at < 0) throw std::bad_alloc();
+    return *::new(table.entries + at) T{};
+}
+
+// Register the zeroed object with the catalog before following a stream or
+// allocating its children. The catalog then owns every partial read as well.
+template<class T> T* addController(ScoreNativeTable<T*>& list, NativeScoreAllocator* allocator) {
+    auto& slot = nextEntry(list);
+    slot = ::new(allocateCameraStorage<T>(allocator, 1)) T{};
+    return slot;
+}
+struct CameraLoad {
+    NativeTrackCameraCatalog& catalog;
+    bool complete = false;
+    explicit CameraLoad(NativeTrackCameraCatalog& target) : catalog(target) {
+        ClearGameTrackCameraCatalog(catalog);
+    }
+    ~CameraLoad() { if (!complete) ClearGameTrackCameraCatalog(catalog); }
 };
-void __fastcall readInput(NativeCameraInput* input,void*,void* target,std::int32_t bytes) {
-    static_cast<SemanticCameraInput*>(input)->source->Read(target,bytes);
-}
-void __fastcall seekInput(NativeCameraInput* input,void*,std::int32_t delta) {
-    GameApplicationWorldServices::Required().engine.SeekInputRelative(
-        *static_cast<SemanticCameraInput*>(input)->source,delta);
-}
-const NativeCameraInputMethods inputMethods={0,
-    reinterpret_cast<decltype(inputMethods.read)>(&readInput),{0,0,0},
-    reinterpret_cast<decltype(inputMethods.seekRelative)>(&seekInput)};
-static_assert(offsetof(NativeCameraInputMethods,read)==0x04);
-static_assert(offsetof(NativeCameraInputMethods,seekRelative)==0x14);
 
-struct NativeCameraPoseCollection {
-    ScoreNativeTable<std::int32_t> records;
-    NativeTrackCameraPoseController* controller;
-    std::uint8_t field14;
-    std::uint8_t untouched15[3];
+double cameraTanDouble(double angle) {
+    return math::TanDouble(GameCarViewerServices::Required().math, angle);
+}
+float cameraTanFloat(float angle) {
+    return math::TanFloat(GameCarViewerServices::Required().math, angle);
+}
+
+void __fastcall evaluatePool(NativePreviewCameraController* base, void*, float time,
+        const NativeScoreVector*, NativeScoreVector* eye, float* orientation, float* lens) {
+    auto& pool = *static_cast<NativeTrackCameraPoolController*>(base);
+    auto* animation = pool.selected;
+    animation->methods->advance(animation, time);
+    // Advancing the animation can select a different track.
+    animation = pool.selected;
+    NativeScoreTransform inverse{}, pose{};
+    animation->methods->transform(animation, &inverse, &pose);
+    NativeReplaySample sample{};
+    EncodeReplayPose(sample, pose, OrientationSource::Pool);
+    *eye = sample.position;
+    std::copy_n(sample.quaternion, 4, orientation);
+    *lens = pool.lens;
+}
+
+float poolLens(float degrees) {
+    return float(1.0 / cameraTanDouble(CarViewerRadians(degrees) * .5));
+}
+void setFollowScale(NativeTrackCameraPoseController* pose, float scale) {
+    for (unsigned i = 0; i < pose->count; ++i) {
+        auto& follow = pose->keys[i].lens30;
+        const double scaled = double(follow) * scale;
+        follow = !(scaled >= 0) ? 0.f : scaled > 1 ? 1.f : float(scaled);
+    }
+}
+void setFollow(NativeTrackCameraPoseController* pose, float follow) {
+    const float value = follow < 0 ? 0.f : follow < 1 ? follow : 1.f;
+    for (unsigned i = 0; i < pose->count; ++i) pose->keys[i].lens30 = value;
+}
+void setFov(NativeTrackCameraPoseController* pose, float fov) {
+    const float lens = poolLens(fov);
+    for (unsigned i = 0; i < pose->count; ++i) pose->keys[i].lens2C = lens;
+}
+
+struct CameraBounds {
+    using Vector = vehicle_math::Vector;
+    Vector low{FLT_MAX, FLT_MAX, FLT_MAX};
+    Vector high{-FLT_MAX, -FLT_MAX, -FLT_MAX};
+    void include(Vector point) {
+        low.x = std::min(low.x, point.x);
+        low.y = std::min(low.y, point.y);
+        low.z = std::min(low.z, point.z);
+        high.x = std::max(high.x, point.x);
+        high.y = std::max(high.y, point.y);
+        high.z = std::max(high.z, point.z);
+    }
+    NativeScoreVector center() const { return ((high + low) * .5).store(); }
+    Vector halfExtent() const { return (high - low) * .5; }
 };
-static_assert(sizeof(NativeCameraPoseCollection)==0x18);
 
-void __cdecl cameraDeleteAny(void* storage) { //00401000
-    GameFoundationBridge::Required().ReleaseAnyMemory(storage);
+NativeCameraBox cameraBox(const NativeScoreTransform& world, const ScoreNativeTable<NativeScoreVector>& points) {
+    CameraBounds bounds;
+    for (int i = 0; i < points.count; ++i) bounds.include(points.entries[i]);
+    const auto radius = bounds.halfExtent().store();
+    const auto center = TransformLocalPoint(world, bounds.center());
+    auto pose = world;
+    pose.columns[9] = center.x;
+    pose.columns[10] = center.y;
+    pose.columns[11] = center.z;
+    return {InverseCameraTransform(pose), {radius.x, radius.y, radius.z}};
 }
-void __fastcall cameraFreeAny(void* storage) { //007a792c
-    GameFoundationBridge::Required().ReleaseAnyMemory(storage);
+
+NativeCameraSphere cameraSphere(const NativeScoreTransform& world, const ScoreNativeTable<NativeScoreVector>& points) {
+    using namespace vehicle_math;
+    CameraBounds bounds;
+    const auto translation = axis(world, 3);
+    for (int i = 0; i < points.count; ++i)
+        bounds.include((rotate(world, points.entries[i]) + translation).store());
+    if (bounds.low.x > bounds.high.x || bounds.low.y > bounds.high.y || bounds.low.z > bounds.high.z) {
+        const double radius = (axis(world, 0) + translation).length();
+        return {translation.store(), float(radius), float(radius * radius)};
+    }
+    const double radius = bounds.halfExtent().length() * .57735026f;
+    return {bounds.center(), float(radius), float(radius * radius)};
 }
-void __fastcall cameraDestroyString(NativeScoreString* text) { //00402470
-    track_storage::Release(*text);
+
+core::CameraPoseKey staticCameraKey(NativeScoreTransform pose, float radians, float follow) {
+    NativeReplaySample sample{};
+    EncodeReplayPose(sample, pose, OrientationSource::TrackKey);
+    core::CameraPoseKey key{};
+    std::copy_n(sample.quaternion, 4, key.orientation.begin());
+    key.position = key.distancePosition = {sample.position.x, sample.position.y, sample.position.z};
+    key.unspecified28 = 0x3f800000u;
+    key.lens2C = float(1.0 / cameraTanFloat(radians * .5f));
+    key.lens30 = follow;
+    return key;
 }
-void __fastcall cameraDestroyTab(const ScoreNativeTable<std::uint8_t>* table) { //0044301c
-    if (table->entries) table->allocator->methods->release(table->allocator,table->entries);
-}
-NativeScoreString* __fastcall cameraAssignSourceString(NativeScoreString* target,void*,
-    const NativeScoreString* source) { //005a131c,RET04
-    lrc_score_host::assignString(target,track_storage::Text(*source));
-    return target;
-}
-void* __cdecl cameraAllocate(std::uint32_t bytes,NativeScoreAllocator* memory) { //0065f48c
-    return memory->methods->allocate(memory,bytes);
-}
-std::uint32_t __fastcall cameraReadWord(NativeCameraInput* input) { //006f0460
-    std::uint32_t result;
-    input->methods->read(input,&result,4);
-    return result;
-}
-double __fastcall cameraReadFloat(NativeCameraInput* input) { //006f0474,FLD32/ST0
-    float result;
-    input->methods->read(input,&result,4);
-    return result;
-}
-} //private stream adapters
-NativeScoreString* __fastcall ReadGameCameraString(NativeCameraInput* input,void*,
-    NativeScoreString* result) { //006a03f4,RET04
-    track_storage::Initialize(*result,true);
-    try {
-        const auto length=cameraReadWord(input);
-        const auto required=static_cast<std::int32_t>(length+1u);
-        if (required<=result->capacity) {
-            result->count=required;
-        } else {
-            auto* memory=result->allocator;
-            auto* replacement=static_cast<char*>(memory->methods->reallocate(
-                memory,result->characters,required));
-            const auto capacity=memory->methods->blockSize(memory,replacement);
-            if (replacement) {
-                result->count=required;
-                result->capacity=capacity;
-                result->characters=replacement;
-            }
-        }
-        input->methods->read(input,result->characters,static_cast<std::int32_t>(length));
-        if (length&3u) input->methods->seekRelative(input,4-static_cast<std::int32_t>(length&3u));
-        result->characters[length]=0;
-        return result;
-    } catch (...) { track_storage::Release(*result); throw; }
-}
-namespace {
-ScoreNativeTable<std::uint8_t>* __fastcall cameraInitializeTab(
-    ScoreNativeTable<std::uint8_t>* table,void*,NativeScoreAllocator* memory) { //006b0594
-    table->initialize(memory);
-    return table;
-}
-NativeCameraPoseCollection* __fastcall cameraConstructCollection(NativeCameraPoseCollection* value) {
-    value->records.initialize(defaultAllocator); //006f0488,direct009b6a28
-    value->controller=nullptr;
-    value->field14=0;
-    return value;
-}
-void __fastcall cameraDestroyCollection(NativeCameraPoseCollection* value,void*,std::uint32_t flags) {
-    if (value->records.entries) value->records.allocator->methods->release(
-        value->records.allocator,value->records.entries); //006e72a8
-    if (flags&1u) cameraFreeAny(value);
-}
-NativeTrackCameraPoseController* __fastcall cameraConstructPose(NativeTrackCameraPoseController* value) {
-    InitializeGameTrackCameraPose(*value); //006f04a4
-    return value;
-}
-void* __cdecl cameraAllocateKeys(std::uint32_t bytes) { //006f04d8,direct009b6a38
-    auto* memory=GameFoundationBridge::Required().TemporaryAllocator();
-    return memory->methods->allocate(memory,bytes);
-}
-void __fastcall cameraLoadPoseKeys(NativeTrackCameraPoseController* value,void*,NativeCameraInput* input) {
-    //006f04e8 publishes the new pointer before either following read; the
-    //temporary allocation frame is already disarmed when Read can throw.
-    input->methods->read(input,&value->count,4);
-    const auto requested=value->count*52u;
-    value->keys=static_cast<core::CameraPoseKey*>(cameraAllocateKeys(requested));
-    const auto readBytes=value->count*52u; //reloaded after the allocator callback
-    input->methods->read(input,value->keys,static_cast<std::int32_t>(readBytes));
-    input->methods->read(input,&value->flags,4);
-    value->borrowedBuffers=0;
-}
-void __fastcall cameraClearCatalog(NativeTrackCameraCatalog* value) {
-    ClearGameTrackCameraCatalog(*value);
-}
-std::int32_t __fastcall cameraInsertArray(void** entries,std::int32_t* capacity,
-    std::int32_t* count,NativeScoreAllocator* memory,std::int32_t at,std::int32_t added,
-    std::int32_t stride,const void* source,std::int32_t growth) {
-    return lrc_score_host::insertArray(entries,capacity,count,memory,at,added,stride,source,growth);
-}
-NativeScoreAllocator* __cdecl cameraRequiredStrings() {
-    return GameFoundationBridge::Required().RequiredStringAllocator();
-}
-char* __fastcall cameraDuplicateString(const char* text,NativeScoreAllocator* memory) {
-    if (!text) return nullptr; //007a7e74
-    const auto bytes=static_cast<std::uint32_t>(std::strlen(text)+1);
-    auto* copy=static_cast<char*>(memory->methods->allocate(memory,bytes));
-    if (copy) std::memcpy(copy,text,bytes);
-    return copy;
-}
-double __cdecl cameraTanDouble(double value) {
-    return math::TanDouble(GameCarViewerServices::Required().math,value);
-}
-float __cdecl cameraTanFloat(float value) {
-    return math::TanFloat(GameCarViewerServices::Required().math,value);
-}
-void* __cdecl cameraCopyMemory(void* target,const void* source,std::uint32_t bytes) {
-    return std::memcpy(target,source,bytes);
-}
-std::int32_t __cdecl cameraCompareStrings(const char* left,const char* right) {
-    return ::_stricmp(left,right);
-}
+
 void __fastcall resetPool(NativePreviewCameraController* value,void*) { //006e7424
     auto* animation=static_cast<NativeTrackCameraPoolController*>(value)->selected;
-    animation->methods->reset(animation);
+    if (animation) animation->methods->reset(animation);
 }
 std::int32_t __fastcall poolIdentifier(NativePreviewCameraController* value,void*) { //004dfdb4
     return static_cast<NativeTrackCameraPoolController*>(value)->identifier;
@@ -187,312 +159,278 @@ std::uint8_t __fastcall poolAvailable(NativePreviewCameraController* value,void*
     auto* pool=static_cast<NativeTrackCameraPoolController*>(value);
     return pool->object&&pool->selected;
 }
-NativeTrackCameraPoolController* __fastcall cameraConstructPool(
-    NativeTrackCameraPoolController* value,void*,const char* name) { //006ed81c
-    value->methods=&GameTrackCameraPoolMethods();
-    track_storage::Initialize(value->name,true);
-    try {
-        value->object=nullptr;
-        value->selected=nullptr;
-        lrc_score_host::assignString(&value->name,name);
-        value->identifier=-1;
-        value->priority=0;
-        return value; //lens is assigned by each actual loader, not by this constructor
-    } catch (...) { track_storage::Release(value->name); throw; }
-}
 
-// Complete stream, geometry, pool evaluation and x87 parameter bodies. The
-// corresponding original ownership maps execute source funclets in these
-// frames; all calls and literals refer to the same compiled owners.
-void cameraNative006edd6c();
-void cameraNative006e7430();
-void cameraNative006e79cc();
-void cameraNative006e84d8();
-void cameraNative006f05d0();
-void cameraNative006e7f68();
-void cameraNative006e84b0();
-void cameraNative006e8a74();
-void cameraNative006ed6f4();
-void cameraNative006ed754();
-void cameraNative006ed7b4();
-#include "GameTrackCameraBodies.inc"
-#include "GameTrackCameraUnwindActions.inc"
-#include "GameTrackCameraUnwindInfo.inc"
-
-NativePreviewCameraControllerMethods poolMethods={
+NativePreviewCameraControllerMethods poolMethods = {
     reinterpret_cast<decltype(poolMethods.reset)>(&resetPool),
-    reinterpret_cast<decltype(poolMethods.evaluate)>(&cameraNative006e7430),
+    reinterpret_cast<decltype(poolMethods.evaluate)>(&evaluatePool),
     reinterpret_cast<std::uintptr_t>(&poolIdentifier),
     reinterpret_cast<decltype(poolMethods.priority)>(&poolPriority),
-    reinterpret_cast<decltype(poolMethods.available)>(&poolAvailable)};
-
-struct CameraStringLifetime {
-    NativeScoreString& value;
-    bool pending=true;
-    ~CameraStringLifetime() { if (pending) track_storage::Release(value); }
-    void Release() { pending=false; track_storage::Release(value); }
+    reinterpret_cast<decltype(poolMethods.available)>(&poolAvailable)
 };
-void constructText(NativeScoreString& value,const char* text,bool required) {
-    track_storage::Initialize(value,required);
-    try { lrc_score_host::assignString(&value,text); }
-    catch (...) { track_storage::Release(value); throw; }
+
+NativeTrackCameraPoolController* addPool(NativeTrackCameraCatalog& catalog, const char* name) {
+    auto* pool = addController(catalog.pools, scoreAllocator);
+    pool->methods = &poolMethods;
+    track_storage::Initialize(pool->name, true);
+    lrc_score_host::assignString(&pool->name, name);
+    pool->identifier = -1;
+    return pool;
 }
 
-struct NativeCameraAreaDescriptor;
-struct NativeCameraAreaMethods {
-    std::int32_t (__thiscall* visit)(NativeCameraAreaDescriptor*,NativeGameSectorNode*);
-};
-struct NativeCameraAreaDescriptor {
-    const NativeCameraAreaMethods* methods;
-    NativeTrackCameraCatalog* catalog;
-    NativeScoreString sourceName;
-    NativeScoreString destinationName;
-};
-static_assert(sizeof(NativeCameraAreaDescriptor)==0x28);
-const NativeCameraAreaMethods boxMethods={reinterpret_cast<decltype(boxMethods.visit)>(&cameraNative006e79cc)};
-const NativeCameraAreaMethods sphereMethods={reinterpret_cast<decltype(sphereMethods.visit)>(&cameraNative006e84d8)};
-void constructArea(NativeCameraAreaDescriptor& value,const NativeCameraAreaMethods& methods,
-    NativeTrackCameraCatalog& catalog,const char* source,const char* destination) {
-    value.methods=&methods;
-    value.catalog=&catalog;
-    track_storage::Initialize(value.sourceName,false); //006ed030/006ed270,direct strings
-    try {
-        if (source) lrc_score_host::assignString(&value.sourceName,source);
-        track_storage::Initialize(value.destinationName,false);
-        try { if (destination) lrc_score_host::assignString(&value.destinationName,destination); }
-        catch (...) { track_storage::Release(value.destinationName); throw; }
-    } catch (...) { track_storage::Release(value.sourceName); throw; }
+NativePreviewCameraRecord& addPlacement(NativeTrackCameraCatalog& catalog, const char* name, int type) {
+    auto& record = nextEntry<NativePreviewCameraRecord>(catalog);
+    record.controllers.initialize(scoreAllocator);
+    record.type = type;
+    record.sphere = {{}, -1, -1};
+    track_storage::Initialize(record.name, true);
+    lrc_score_host::assignString(&record.name, name);
+    return record;
 }
-void destroyArea(NativeCameraAreaDescriptor& value) { //006ed1d4/006ed414
-    CameraStringLifetime source{value.sourceName};
-    track_storage::Release(value.destinationName);
-    source.Release();
-}
-struct AreaLifetime {
-    NativeCameraAreaDescriptor& value;
-    ~AreaLifetime() { destroyArea(value); }
-};
-std::uint8_t visitSectorNodes(NativeGameSectorNode* node,NativeCameraAreaDescriptor& descriptor,
-    NativeGameSectorNode** result) { //006d7240,RET08
-    const auto disposition=descriptor.methods->visit(&descriptor,node);
-    if (result) *result=nullptr;
-    if (disposition==-1) {
-        if (result) *result=node;
-        return 1;
-    }
-    if (disposition==1&&result) *result=node;
-    auto limit=node->children.count;
-    for (std::int32_t index=0;index<limit;++index) {
-        auto* child=node->children.entries[index];
-        if (child) {
-            NativeGameSectorNode* matched;
-            if (visitSectorNodes(child,descriptor,&matched)) {
-                if (result) *result=matched;
-                return 1;
-            }
-            limit=node->children.count;
+
+void visitSectorNodes(NativeGameSectorNode* node, NativeTrackCameraCatalog& catalog,
+                      const char* source, const char* target, int type) {
+    if (!node) return;
+    if (node->name && !::_stricmp(node->name, source)) {
+        if (const auto* mesh = GameSectorNodeGeometry(node)) {
+            auto& record = addPlacement(catalog, target, type);
+            if (type == 0) record.box = cameraBox(node->world, mesh->positions);
+            else record.sphere = cameraSphere(node->world, mesh->positions);
         }
     }
-    return 0;
+    for (int i = 0; i < node->children.count; ++i)
+        visitSectorNodes(node->children.entries[i], catalog, source, target, type);
 }
 
-void copyPlacement(NativePreviewCameraRecord& target,const NativePreviewCameraRecord& source) {
-    track_storage::CopyConstruct(target.name,source.name);
-    try {
-        std::memcpy(target.untouched10,source.untouched10,sizeof(target.untouched10));
-        target.type=source.type;
-        target.controllers.initialize(source.controllers.allocator);
-        if (source.controllers.count) {
-            auto* memory=source.controllers.allocator;
-            auto* values=static_cast<NativePreviewCameraController**>(memory->methods->allocate(
-                memory,static_cast<std::uint32_t>(source.controllers.count)*4u));
-            const auto bytes=memory->methods->blockSize(memory,values);
-            target.controllers.entries=values;
-            if (!values) return;
-            target.controllers.capacity=bytes>>2;
-        }
-        target.controllers.count=source.controllers.count;
-        if (source.controllers.count) std::memcpy(target.controllers.entries,source.controllers.entries,
-            static_cast<std::uint32_t>(source.controllers.count)*4u);
-    } catch (...) { track_storage::Release(target.name); throw; }
-}
-void appendPlacement(NativeTrackCameraCatalog& table,const NativePreviewCameraRecord& source) {
-    auto at=table.count;
-    const auto required=at+1;
-    if (table.capacity>=required) {
-        table.count=required;
-    } else {
-        const auto requested=required>table.capacity+8?required:table.capacity+8;
-        auto* previous=table.entries;
-        const auto fits=table.allocator->methods->hasCapacity(table.allocator,previous,
-            static_cast<std::uint32_t>(requested)*0x60u);
-        const auto bytes=table.allocator->methods->blockSize(table.allocator,previous);
-        if (fits) {
-            at=table.count;
-            table.capacity=bytes/0x60u;
-            table.entries=reinterpret_cast<NativePreviewCameraRecord*>(static_cast<std::uintptr_t>(fits));
-            ++table.count;
-        } else {
-            at=lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries),&table.capacity,
-                &table.count,table.allocator,table.count,1,0x60,&source,8);
-            if (at<0) return;
-        }
+void linkByName(NativeTrackCameraCatalog& catalog, const char* area,
+                NativePreviewCameraController* controller) {
+    for (int i = catalog.count - 1; i >= 0; --i) {
+        auto& placement = catalog.entries[i];
+        if (!::_stricmp(track_storage::Text(placement.name), area))
+            nextEntry(placement.controllers) = controller;
     }
-    auto* entry=table.entries+at;
-    if (entry) copyPlacement(*entry,source);
-}
-void appendNamedPlacement(NativeTrackCameraCatalog& catalog,const foundation::DataBlock& block,
-    const NativeScoreString& prefix,std::int32_t type) {
-    NativePreviewCameraRecord placement;
-    track_storage::Initialize(placement.name,true);
-    placement.controllers.initialize(scoreAllocator);
-    struct RecordLifetime {
-        NativePreviewCameraRecord& value;
-        ~RecordLifetime() { DestroyGameTrackCameraRecord(&value,nullptr); }
-    } placementLifetime{placement};
-    const std::uint32_t sentinel=0xbf800000u;
-    std::memcpy(placement.untouched10+0x0c,&sentinel,4); //+1c
-    std::memcpy(placement.untouched10+0x10,&sentinel,4); //+20
-    {
-        NativeScoreString name;
-        constructText(name,block.GetStr("name",""),true);
-        CameraStringLifetime nameLifetime{name};
-        NativeScoreString combined;
-        track_storage::ConcatConstruct(combined,prefix,name);
-        CameraStringLifetime combinedLifetime{combined};
-        cameraAssignSourceString(&placement.name,nullptr,&combined);
-    }
-    placement.type=type;
-    appendPlacement(catalog,placement);
 }
 
-NativeTrackCameraFile* constructCameraFile(NativeTrackCameraFile* value,const char* filename) {
-    auto& foundation=GameFoundationBridge::Required();
-    auto* handle=foundation.Files().Open(filename,0x11); //006ed4b0
+
+bool loadCameraFile(NativeTrackCameraFile& file, const char* filename) {
+    auto& files = GameFoundationBridge::Required().Files();
+    auto* handle = files.Open(filename, 0x11);
+    if (!handle) return false;
     foundation::FileInput input(handle);
-    struct CloseBeforeInput {
+    struct CloseFile {
         foundation::FileSystemRegistry& files;
-        foundation::FileHandle*& handle;
-        ~CloseBeforeInput() { if (handle) { files.Close(handle); handle=nullptr; } }
-    } closer{foundation.Files(),handle};
-    if (!handle) {
-        value->names=nullptr;
-        value->keys=nullptr;
-        value->controllers=nullptr;
-        value->count=0;
-        return value;
+        foundation::FileHandle* handle;
+        ~CloseFile() { files.Close(handle); }
+    } closer{files, handle};
+    struct Header { std::uint32_t magic, version, bytes, controllers, names, keys; } header;
+    input.Read(&header, sizeof(header));
+    if (header.magic != 0x4d414361u || header.version != 0x100u || header.bytes != sizeof(header)
+            || !header.controllers || !header.names) return false;
+
+    using Controller = NativeTrackCameraPoseController;
+    if (header.controllers > (INT_MAX - sizeof(unsigned)) / sizeof(Controller))
+        throw foundation::StreamError("Invalid camera controller count");
+    // The catalog destructor reads this count just before the array. Update
+    // it after each successful initialization for exception-safe cleanup.
+    auto* cookie = allocateCameraStorage<unsigned>(scoreAllocator,
+        1 + header.controllers * (sizeof(Controller) / sizeof(unsigned)));
+    *cookie = 0;
+    file.controllers = reinterpret_cast<Controller*>(cookie + 1);
+    for (; *cookie < header.controllers; ++*cookie) {
+        auto* controller = ::new(file.controllers + *cookie) Controller{};
+        InitializeGameTrackCameraPose(*controller);
+        controller->borrowedBuffers = 1;
     }
-    struct Header { std::uint32_t magic,version,bytes,controllers,names,keys; } header;
-    input.Read(&header,0x18);
-    if (header.magic!=0x4d414361u||header.version!=0x100u||header.bytes!=0x18u) {
-        value->names=nullptr;
-        value->keys=nullptr;
-        value->controllers=nullptr;
-        value->count=0;
-        return value;
+    file.names = allocateCameraStorage<char>(scoreAllocator, header.names);
+    file.keys = allocateCameraStorage<core::CameraPoseKey>(scoreAllocator, header.keys);
+    input.Read(file.names, header.names);
+    if (header.keys) input.Read(file.keys, header.keys * sizeof(*file.keys));
+    for (unsigned i = 0; i < header.controllers; ++i) {
+        struct Entry { unsigned name, count, keys, flags; } entry;
+        input.Read(&entry, sizeof(entry));
+        if (entry.name >= header.names || !std::memchr(file.names + entry.name, 0, header.names - entry.name)
+                || entry.keys > header.keys || entry.count > header.keys - entry.keys)
+            throw foundation::StreamError("Invalid camera file entry");
+        auto& controller = file.controllers[i];
+        controller.name = file.names + entry.name;
+        controller.keys = file.keys ? file.keys + entry.keys : nullptr;
+        controller.count = entry.count;
+        controller.flags = entry.flags;
     }
-    value->count=header.controllers;
-    auto* cookie=static_cast<std::uint32_t*>(scoreAllocator->methods->allocate(scoreAllocator,
-        header.controllers*0x3cu+4u));
-    NativeTrackCameraPoseController* controllers=nullptr;
-    if (cookie) {
-        *cookie=header.controllers;
-        controllers=reinterpret_cast<NativeTrackCameraPoseController*>(cookie+1);
-        std::uint32_t constructed=0;
-        try {
-            for (;constructed<header.controllers;++constructed) {
-                ::new(controllers+constructed) NativeTrackCameraPoseController;
-                InitializeGameTrackCameraPose(controllers[constructed]);
-            }
-        } catch (...) {
-            DestroyPhysicalArray(controllers,0x3c,constructed,
-                reinterpret_cast<NativePhysicalElementDestructor>(&DestroyGameTrackCameraPose));
-            throw; //the original constructor iterator does not free this array cookie
-        }
-    }
-    value->controllers=controllers;
-    value->names=static_cast<char*>(scoreAllocator->methods->allocate(scoreAllocator,header.names));
-    value->keys=static_cast<core::CameraPoseKey*>(scoreAllocator->methods->allocate(scoreAllocator,header.keys*52u));
-    input.Read(value->names,static_cast<std::int32_t>(header.names));
-    input.Read(value->keys,static_cast<std::int32_t>(header.keys*52u));
-    for (std::uint32_t index=0;index<header.controllers;++index) {
-        struct Entry { std::uint32_t name,count,keys,flags; } entry;
-        auto* controller=value->controllers+index; //captured before this read, as006ed605
-        input.Read(&entry,0x10);
-        controller->name=value->names+entry.name;
-        controller->keys=value->keys+entry.keys;
-        controller->count=entry.count;
-        controller->flags=entry.flags;
-        controller->borrowedBuffers=1;
-    }
-    return value;
+    file.count = header.controllers;
+    return true;
 }
 
-void linkController(NativeTrackCameraCatalog& catalog,const foundation::DataBlock& block,
-    std::int32_t areaId,NativePreviewCameraController* controller) {
-    for (std::int32_t parameter=0;parameter<block.ParamCount();++parameter) {
-        if (block.FindName(block.ParamName(parameter))!=areaId||
-            block.GetParamType(parameter)!=foundation::ParamType::String) continue;
-        const auto* area=block.GetStr(parameter);
-        for (auto index=catalog.count-1;index>=0;--index) {
-            auto& placement=catalog.entries[index];
-            if (!::_stricmp(track_storage::Text(placement.name),area)) placement.controllers.append(controller);
-        }
-    }
+void linkController(NativeTrackCameraCatalog& catalog, const foundation::DataBlock& block,
+                    int areaId, NativePreviewCameraController* controller) {
+    for (int i = 0; i < block.ParamCount(); ++i)
+        if (block.FindName(block.ParamName(i)) == areaId &&
+            block.GetParamType(i) == foundation::ParamType::String)
+            linkByName(catalog, block.GetStr(i), controller);
 }
-void setFollowScale(NativeTrackCameraPoseController* value,float scale) {
-    reinterpret_cast<void (__thiscall*)(NativeTrackCameraPoseController*,float)>(
-        &cameraNative006ed6f4)(value,scale);
-}
-void setFollow(NativeTrackCameraPoseController* value,float follow) {
-    reinterpret_cast<void (__thiscall*)(NativeTrackCameraPoseController*,float)>(
-        &cameraNative006ed754)(value,follow);
-}
-void setFov(NativeTrackCameraPoseController* value,float fov) {
-    reinterpret_cast<void (__thiscall*)(NativeTrackCameraPoseController*,float)>(
-        &cameraNative006ed7b4)(value,fov);
-}
-float poolLens(float fov) {
-    const std::uint32_t pi=0x40490fdbu;
-    const double degrees=180.0,half=0.5,one=1.0;
-    double argument;
-    __asm {
-        fld fov
-        fmul dword ptr [pi]
-        fdiv qword ptr [degrees]
-        fmul qword ptr [half]
-        fstp qword ptr [argument]
-    }
-    const auto tangent=cameraTanDouble(argument);
-    float result;
-    __asm {
-        fld qword ptr [tangent]
-        fdivr qword ptr [one]
-        fstp dword ptr [result]
-    }
-    return result;
-}
-}
+} // namespace
 
 NativePreviewCameraControllerMethods& GameTrackCameraPoolMethods() { return poolMethods; }
-std::uint8_t LoadGameTrackCameraBinary(NativeTrackCameraCatalog& catalog,foundation::ByteInput& input) {
-    SemanticCameraInput token{{&inputMethods},&input};
-    return reinterpret_cast<std::uint8_t (__thiscall*)(NativeTrackCameraCatalog*,NativeCameraInput*)>(
-        &cameraNative006edd6c)(&catalog,&token);
+
+
+// The scene flare reader also uses the padded string prefix.
+NativeScoreString* __fastcall ReadGameCameraString(NativeCameraInput* input, void*, NativeScoreString* result) {
+    track_storage::Initialize(*result, true);
+    try {
+        std::uint32_t length;
+        input->methods->read(input, &length, 4);
+        if (length >= INT_MAX) throw foundation::StreamError("Invalid camera string length");
+        const auto size = length + 1;
+        auto* heap = result->allocator;
+        result->characters = allocateCameraStorage<char>(heap, size);
+        result->capacity = heap->methods->blockSize(heap, result->characters);
+        result->count = size;
+        if (length) input->methods->read(input, result->characters, length);
+        if (length & 3) input->methods->seekRelative(input, 4 - (length & 3));
+        result->characters[length] = 0;
+        return result;
+    } catch (...) {
+        track_storage::Release(*result);
+        throw;
+    }
+}
+
+namespace {
+template<class T> T readValue(foundation::ByteInput& input) {
+    T value;
+    input.Read(&value, sizeof(value));
+    return value;
+}
+std::string readName(foundation::ByteInput& input, bool padded) {
+    auto length = readValue<unsigned>(input);
+    if (length >= INT_MAX) throw foundation::StreamError("Invalid camera name length");
+    std::string name;
+    char buffer[512];
+    const int padding = padded ? (4 - (length & 3)) & 3 : 0;
+    while (length) {
+        const auto n = std::min<unsigned>(length, sizeof(buffer));
+        input.Read(buffer, n);
+        name.append(buffer, n);
+        length -= n;
+    }
+    if (padding) input.Read(buffer, padding);
+    return name;
+}
+
+struct CameraLink {
+    NativeTrackCameraPoseController* pose;
+    int area;
+};
+
+bool loadBinaryCameras(NativeTrackCameraCatalog& catalog, foundation::ByteInput& input) {
+    if (readValue<unsigned>(input) != 0x20050523u) return false;
+    const auto count = readValue<int>(input);
+    if (count < 0 || count > INT_MAX / int(sizeof(int))) return false;
+    // IDs in the file include camera records. Only area IDs may be referenced.
+    // Postpone the numeric links so cameras can precede their areas.
+    std::vector<int> areas;
+    std::vector<CameraLink> links;
+    int anywhere = -1;
+    int identifier = 0;
+    for (int i = 0; i < count; ++i) {
+        const int type = readValue<int>(input);
+        areas.push_back(-1);
+        if (type == 4) {
+            auto* pool = addPool(catalog, readName(input, true).c_str());
+            pool->identifier = identifier++;
+            pool->lens = poolLens(readValue<float>(input));
+            pool->priority = readValue<int>(input);
+            const int areaCount = readValue<int>(input);
+            if (areaCount < 0) return false;
+            for (int j = 0; j < areaCount; ++j) {
+                const auto area = readName(input, true);
+                if (anywhere < 0 && !::_stricmp(area.c_str(), "anywhere")) {
+                    anywhere = catalog.count;
+                    addPlacement(catalog, "anywhere", 2);
+                }
+                linkByName(catalog, area.c_str(), pool);
+            }
+            continue;
+        }
+        // Other record kinds are marker words with no payload.
+        if (type < 0 || type > 2) continue;
+        if (readValue<unsigned>(input) != 0x05051514u) return false;
+        const auto name = readName(input, false);
+        const auto world = readValue<NativeScoreTransform>(input);
+        const auto extent = readValue<NativeScoreVector>(input);
+        if (type == 0) {
+            areas.back() = catalog.count;
+            auto& box = addPlacement(catalog, name.c_str(), 0);
+            box.box = {InverseCameraTransform(world), {extent.x, extent.y, extent.z}};
+        } else if (type == 2) {
+            areas.back() = catalog.count;
+            auto& sphere = addPlacement(catalog, name.c_str(), 1);
+            sphere.sphere = {{world.columns[9], world.columns[10], world.columns[11]},
+                             extent.x, extent.x * extent.x};
+        } else {
+            auto* heap = GameFoundationBridge::Required().TemporaryAllocator();
+            auto* pose = addController(catalog.poses, heap);
+            InitializeGameTrackCameraPose(*pose);
+            pose->identifier = identifier++;
+            pose->name = allocateCameraStorage<char>(lrc_score_host::stringAllocator, name.size() + 1);
+            std::memcpy(pose->name, name.c_str(), name.size() + 1);
+
+            const int areaCount = readValue<int>(input);
+            if (areaCount < 0 || areaCount > INT_MAX / int(sizeof(CameraLink))) return false;
+            for (int j = 0; j < areaCount; ++j) {
+                const int area = readValue<int>(input);
+                if (area < 0 || area >= count) return false;
+                links.push_back({pose, area});
+            }
+            const auto radians = readValue<float>(input);
+            const auto follow = readValue<float>(input);
+            pose->priority = readValue<int>(input);
+            pose->nearestSegment = readValue<std::uint8_t>(input);
+            const int mode = readValue<int>(input);
+            readValue<std::uint8_t>(input);
+            if (readValue<std::uint8_t>(input)) links.push_back({pose, -1});
+            if (readValue<int>(input)) {
+                pose->count = readValue<unsigned>(input);
+                if (pose->count > INT_MAX / sizeof(core::CameraPoseKey)) return false;
+                pose->keys = allocateCameraStorage<core::CameraPoseKey>(heap, pose->count);
+                if (pose->count) input.Read(pose->keys, pose->count * sizeof(*pose->keys));
+                pose->flags = readValue<unsigned>(input);
+            } else {
+                pose->count = 1;
+                pose->keys = allocateCameraStorage<core::CameraPoseKey>(heap, 1);
+                *pose->keys = staticCameraKey(world, radians, mode == 2 ? follow : 0.f);
+            }
+            if (pose->count == 1) pose->nearestSegment = 0;
+        }
+    }
+
+    for (const auto& link : links) {
+        if (link.area < 0 && anywhere < 0) {
+            anywhere = catalog.count;
+            addPlacement(catalog, "anywhere", 2);
+        }
+        const int index = link.area < 0 ? anywhere : areas[link.area];
+        if (index < 0) return false;
+        nextEntry(catalog.entries[index].controllers) = link.pose;
+    }
+    return true;
+}
+} // namespace
+
+std::uint8_t LoadGameTrackCameraBinary(NativeTrackCameraCatalog& catalog, foundation::ByteInput& input) {
+    CameraLoad load(catalog);
+    load.complete = loadBinaryCameras(catalog, input);
+    return load.complete;
 }
 
 std::uint8_t LoadGameTrackCameraDescription(NativeTrackCameraCatalog& catalog,
     const foundation::DataBlock& definitions) { //006eb838
-    ClearGameTrackCameraCatalog(catalog);
-    NativeScoreString prefix;
-    track_storage::Initialize(prefix,true);
-    CameraStringLifetime prefixLifetime{prefix};
+    CameraLoad load(catalog);
     auto& engine=GameApplicationSceneLoadingServices::Required().engine;
     auto& foundation=GameFoundationBridge::Required();
     for (std::int32_t areaIndex=0;areaIndex<definitions.BlockCount();++areaIndex) {
         const auto& area=*definitions.GetBlock(areaIndex);
         if (::_stricmp(area.BlockName(),"area")) continue;
-        lrc_score_host::assignString(&prefix,area.GetStr("prefix",""));
+        const std::string prefix = area.GetStr("prefix", "");
         const auto* filename=area.GetStr("dag",nullptr);
         NativeGameSectorTree tree;
         engine.InitializeSectorTree(tree);
@@ -511,25 +449,14 @@ std::uint8_t LoadGameTrackCameraDescription(NativeTrackCameraCatalog& catalog,
         for (std::int32_t index=0;index<area.BlockCount();++index) {
             const auto& block=*area.GetBlock(index);
             const auto* name=block.BlockName();
-            if (!::_stricmp(name,"box")||!::_stricmp(name,"sphere")) {
-                const auto* source=block.GetStr("src_name","");
-                NativeCameraAreaDescriptor descriptor;
-                {
-                    NativeScoreString target;
-                    constructText(target,block.GetStr("name",""),true);
-                    CameraStringLifetime targetLifetime{target};
-                    NativeScoreString combined;
-                    track_storage::ConcatConstruct(combined,prefix,target);
-                    CameraStringLifetime combinedLifetime{combined};
-                    constructArea(descriptor,!::_stricmp(name,"box")?boxMethods:sphereMethods,
-                        catalog,source,track_storage::Text(combined));
-                }
-                AreaLifetime descriptorLifetime{descriptor};
-                visitSectorNodes(tree.root,descriptor,nullptr);
-            } else if (!::_stricmp(name,"anywhere")) {
-                appendNamedPlacement(catalog,block,prefix,2);
-            } else if (!::_stricmp(name,"event")) {
-                appendNamedPlacement(catalog,block,prefix,3);
+            const std::string target = prefix + block.GetStr("name", "");
+            if (!::_stricmp(name, "box") || !::_stricmp(name, "sphere")) {
+                visitSectorNodes(tree.root, catalog, block.GetStr("src_name", ""), target.c_str(),
+                                 !::_stricmp(name, "box") ? 0 : 1);
+            } else if (!::_stricmp(name, "anywhere")) {
+                addPlacement(catalog, target.c_str(), 2);
+            } else if (!::_stricmp(name, "event")) {
+                addPlacement(catalog, target.c_str(), 3);
             }
         }
     }
@@ -539,16 +466,12 @@ std::uint8_t LoadGameTrackCameraDescription(NativeTrackCameraCatalog& catalog,
         if (::_stricmp(block.BlockName(),"camera")) continue;
         const auto* path=block.GetStr("cam",nullptr);
         if (!path) { block.BlockName(); continue; }
-        auto* file=static_cast<NativeTrackCameraFile*>(scoreAllocator->methods->allocate(scoreAllocator,0x10));
-        if (file) {
-            ::new(file) NativeTrackCameraFile;
-            constructCameraFile(file,path);
-        }
-        if (file->count==0) {
-            if (file) DestroyGameTrackCameraFile(file,nullptr,1);
+        auto* file = addController(catalog.files, scoreAllocator);
+        if (!loadCameraFile(*file, path)) {
+            --catalog.files.count;
+            DestroyGameTrackCameraFile(file, nullptr, 1);
             continue;
         }
-        catalog.files.append(file);
         for (std::int32_t index=0;index<block.BlockCount();++index) {
             const auto& description=*block.GetBlock(index);
             const auto* name=description.BlockName();
@@ -578,17 +501,12 @@ std::uint8_t LoadGameTrackCameraDescription(NativeTrackCameraCatalog& catalog,
             const auto& description=*block.GetBlock(index);
             const auto areaId=description.FindName("area");
             if (areaId<0) continue;
-            auto* pool=static_cast<NativeTrackCameraPoolController*>(scoreAllocator->methods->allocate(scoreAllocator,0x28));
-            if (pool) {
-                ::new(pool) NativeTrackCameraPoolController;
-                cameraConstructPool(pool,nullptr,description.BlockName());
-            }
+            auto* pool = addPool(catalog, description.BlockName());
             const auto fov=description.GetReal("fov",-1.0f);
             if (fov<=0.0f) std::memcpy(&pool->lens,&GameCarViewerServices::Required().state.perspectiveScale,4);
             else pool->lens=poolLens(fov);
             pool->priority=description.GetInt("priority",0);
             linkController(catalog,description,areaId,pool);
-            catalog.pools.append(pool);
         }
     }
     std::int32_t identifier=0;
@@ -603,10 +521,12 @@ std::uint8_t LoadGameTrackCameraDescription(NativeTrackCameraCatalog& catalog,
     }
     for (std::int32_t index=0;index<catalog.pools.count;++index)
         catalog.pools.entries[index]->identifier=identifier++;
+    load.complete = true;
     return 1;
 }
-__declspec(naked) NativeGameSectorGeometry* __fastcall GameSectorNodeGeometry(NativeGameSectorNode*) {
-    __asm { jmp cameraNative006e84b0 }
+
+NativeGameSectorGeometry* __fastcall GameSectorNodeGeometry(NativeGameSectorNode* node) {
+    if (!node || !node->object || !node->object->methods->isClass(node->object, 2)) return nullptr;
+    return node->object->geometry;
 }
 }
-#include "GameTrackCameraLoading.lifted_thunks.inc"

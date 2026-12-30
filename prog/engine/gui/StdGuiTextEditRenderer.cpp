@@ -1,4 +1,5 @@
 #include "StdGuiTextEditRenderer.h"
+#include <cmath>
 #include "GuiTextArithmetic.h"
 #include <cstring>
 #include <stdexcept>
@@ -7,17 +8,7 @@ namespace a=text_arithmetic;
 namespace {
 float Sum(float x,float y){return a::Store(a::Add(a::Load(x),a::Load(y)));}
 float Difference(float x,float y){return a::Store(a::Subtract(a::Load(x),a::Load(y)));}
-float FloorExtended(a::Extended value) {
-    unsigned short saved,down;float result;
-    __asm fnstcw saved
-    down=static_cast<unsigned short>((saved&~0x0c00u)|0x0400u);
-    __asm fldcw down
-    __asm fld tbyte ptr value
-    __asm frndint
-    __asm fldcw saved
-    __asm fstp result
-    return result;
-}
+float FloorExtended(double value) { return float(std::floor(value)); }
 }
 StdGuiTextEditRenderer::StdGuiTextEditRenderer(foundation::DObjectRegistry& objects,
     GuiTextEditRendererServices& services,std::uint8_t cursor)
@@ -80,7 +71,7 @@ void StdGuiTextEditRenderer::Draw(WidgetEventFallbackRecord& widget,events::Even
                 caretWidth=Difference(measured.right,measured.left);}
             const auto required=a::Add(a::Subtract(a::Load(cursorBounds.right),a::Load(cursorBounds.left)),a::Load(caretWidth));
             // Native jae exits for available width >= required; unordered continues.
-            if(!(a::Compare(a::Load(width),required)&0x0100)||first>=count-2)break;
+            if(width >= required||first>=count-2)break;
             const auto next=first+4;
             commit(next<count-1?next:count-2);
         }

@@ -1,18 +1,45 @@
 #pragma once
 #include "ScoreGameplayNative.h"
+#include <cstddef>
 
-struct NativeScorePathSegment;
-struct NativeScorePathSegmentMethods {
-    std::uintptr_t unknown00;
-    float (__thiscall* length)(NativeScorePathSegment*); // +04
-    std::uintptr_t unknown08[5];
-    float (__thiscall* curvature)(NativeScorePathSegment*, float); // +1c
+struct NativeCarPathWidth { float first, second; };
+
+// Keep the original x86 dispatch order and output buffers. An obstacle
+// group identifies the source segment even after a line has been split.
+struct NativeScorePathSegment {
+    static void* operator new(std::size_t);
+    static void operator delete(void*) noexcept;
+    virtual ~NativeScorePathSegment() = default;
+    virtual float length() const = 0;
+    virtual void position(NativeScoreVector* output, float distance) const = 0;
+    virtual void tangent(NativeScoreVector* output, float distance) const = 0;
+    virtual void direction(NativeScoreVector* output, float distance) const = 0;
+    virtual float closestParameter(const NativeScoreVector* point) const = 0;
+    virtual void width(NativeCarPathWidth* output, float distance) const = 0;
+    virtual float curvature(float distance) const = 0;
+    virtual void split(float distance, NativeScorePathSegment** first, NativeScorePathSegment** second) const = 0;
+    virtual int obstacleGroup() const { return index; }
+    virtual void setIndex(int value) { index = value; }
+    virtual void draw() const = 0;
+
+    NativeScoreVector positionAt(float distance) const {
+        NativeScoreVector point;
+        position(&point, distance);
+        return point;
+    }
+    NativeCarPathWidth widthAt(float distance) const {
+        NativeCarPathWidth result;
+        width(&result, distance);
+        return result;
+    }
+    int index = -1;
 };
-struct NativeScorePathSegment { const NativeScorePathSegmentMethods* methods; };
+static_assert(sizeof(NativeScorePathSegment) == 8);
 struct NativeScorePath {
     ScoreNativeTable<NativeScorePathSegment*> segments; // +00
     ScoreNativeTable<float> distances; // +10, segment start distances
     float length; // +20
+    int segmentAt(int hint, float distance) const;
     float __thiscall curvature(std::int32_t hint, float distance); // 0043d314, live ST0
 };
 
@@ -56,12 +83,11 @@ struct NativeScoreRoadResetArea {
     std::uint8_t untouched0d[3];
 };
 struct NativeScoreRoadRegistry {
-    ScoreNativeTable<NativeScoreRoadResetArea> resetAreas; //+00,stride0x10 from *_reset.blk
+    ScoreNativeTable<NativeScoreRoadResetArea> resetAreas; //+00,stride0x10 from reset.blk
     ScoreNativeTable<NativeScoreRoad*> roads; // +10
     NativeScoreRoad* defaultRoad; // +20, roadId < 1
     ScoreNativeTable<NativeScoreRoadConnection> field24; //+24,stride0x24,00457950
-    float defaultLeftWidth; //+34,loader stores -abs(configured width)
-    float defaultRightWidth; //+38,loader stores abs(configured width)
+    NativeScoreRoadWidths defaultWidths; // +34/+38
     float startParameter; //+3c,FSTP0045a66a;not an integer/ready flag
 
     void initialize(NativeScoreAllocator*); // 00458e14; preserves defaultRoad
@@ -93,13 +119,9 @@ public:
 private:
     NativeScoreRoadRegistry& registry_;
 };
-// The spline branch calls owner +34 and retains its live x87 result throughout
-// wrap/clamp/segment selection. The return remains in ST0 for caller comparisons.
-float __fastcall RoadSplineCurvature(NativeScoreSpline*, NativeScoreModifierOwner*);
-float __fastcall RoadSplineDebugCurvature(NativeScoreSpline*, NativeScoreModifierOwner*); // 004d86f7..89fa
+double __fastcall RoadSplineCurvature(NativeScoreSpline*, NativeScoreModifierOwner*);
 }
 
-static_assert(offsetof(NativeScorePathSegmentMethods, curvature) == 0x1c);
 static_assert(sizeof(NativeScorePath) == 0x24);
 static_assert(offsetof(NativeScorePath, length) == 0x20);
 static_assert(sizeof(NativeScoreSplineSegment) == 0x38);

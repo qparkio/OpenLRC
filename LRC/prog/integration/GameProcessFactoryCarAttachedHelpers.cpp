@@ -8,10 +8,7 @@
 
 namespace lrc::game {
 namespace {
-// Native Tabs record floor(blockSize/stride) after growth. Under-recording a
-// shadow Tab's capacity can enter EXE004631fa's bool-to-pointer store, which
-// is unreachable with this original invariant. Reject damaged DATA before
-// invoking either loader; do not alter the original allocator ABI or leaf.
+// Verify the borrowed buffers before appending any helper records.
 void CheckNativeTab(std::int32_t capacity, std::int32_t count, const void* entries,
     NativeScoreAllocator* allocator, std::uint32_t stride) {
     if (!allocator || !allocator->methods || !allocator->methods->blockSize ||

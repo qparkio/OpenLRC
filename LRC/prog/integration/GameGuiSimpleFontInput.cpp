@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "GameGuiSimpleFontInput.h"
 #include "GameGuiManager.h"
 #include "GameGuiHotkeys.h"
@@ -73,16 +74,7 @@ struct CursorMethods {
 const CursorMethods& cursorDispatch(NativeMenuDialog* value) {
     return *reinterpret_cast<const CursorMethods*>(value->methods);
 }
-std::int32_t truncateToInteger(math::Extended value) {
-    std::uint16_t previous,current;std::int32_t result;
-    __asm fnstcw previous
-    current=static_cast<std::uint16_t>(previous|0x0c00u);
-    __asm fldcw current
-    __asm fld tbyte ptr value
-    __asm fistp result
-    __asm fldcw previous
-    return result;
-}
+
 std::int32_t signedBits(std::uint32_t bits) {std::int32_t result;std::memcpy(&result,&bits,4);return result;}
 void __fastcall frameUpdate(NativeGameGuiSimpleFontInput* self,void*,std::int32_t value) {
     UpdateGameGuiSimpleFontInput(self,nullptr,value);
@@ -233,12 +225,12 @@ void InitializeGameGuiSimpleFontInput() { //705184
     auto runtime=windows.Runtime(*self.state.window);
     events::AppendEventHandler(self.state.window->hub.before,secondary,forwardSimpleFont,8,runtime.bindings);
     auto& parameters=GameGuiRendererServices::Required().state.parameters;
-    self.state.window->metrics.values[0]=truncateToInteger(gui::GetGuiViewportWidth(parameters));
-    self.state.window->metrics.values[1]=truncateToInteger(gui::GetGuiViewportHeight(parameters));
+    self.state.window->metrics.values[0]=TruncateToInt(gui::GetGuiViewportWidth(parameters));
+    self.state.window->metrics.values[1]=TruncateToInt(gui::GetGuiViewportHeight(parameters));
     gui::GuiTextPoint metrics;
     gui::GetGuiTextFontMetrics(GameGuiFontServices::Required().state.fonts,metrics,-1);
-    self.state.window->metrics.values[2]=truncateToInteger(math::Load(metrics.x));
-    self.state.window->metrics.values[3]=truncateToInteger(math::Load(metrics.y));
+    self.state.window->metrics.values[2]=TruncateToInt(math::Load(metrics.x));
+    self.state.window->metrics.values[3]=TruncateToInt(math::Load(metrics.y));
     SetGameMouseBounds(0,0,self.state.window->metrics.values[0]-1,self.state.window->metrics.values[1]-1);
     self.state.root=self.state.window->root;
     {events::EventRecord event;events::InitializeEvent(event,self.state.coordinateEvent,*eventNames());

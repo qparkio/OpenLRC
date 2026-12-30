@@ -1,4 +1,5 @@
 #include "GameCareer.h"
+#include "include/NumericConversion.h"
 #include "GamePlayer.h"
 #include "GamePlayerCar.h"
 #include "GameTrackStorage.h"
@@ -21,104 +22,30 @@ bool contains(const ScoreNativeTable<const char*>& table, const char* value) {
         if (_stricmp(table.entries[i], value) == 0) return true;
     return false;
 }
-std::int32_t truncate(float value) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
-}
-std::int32_t truncateSum(float first, float second) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncating = saved | 0x0c00;
-    __asm {
-        fld first
-        fadd second
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
-}
 std::int32_t add(std::int32_t a, std::int32_t b) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(a) + static_cast<std::uint32_t>(b));
 }
 std::int32_t subtract(std::int32_t a, std::int32_t b) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(a) - static_cast<std::uint32_t>(b));
 }
-double __cdecl careerPower(double base, double exponent) {
-    return math::PowDouble(GameCareerServices::Required().math, base, exponent);
-}
-float stakeMultiplier(const ScoreNativeTable<std::uint8_t>& history) {
-    if (!history.count) return 1.0f;
-    std::uint32_t weighted = 0;
-    std::int32_t i = 0;
-    for (; i < history.count; ++i)
-        weighted += static_cast<std::uint32_t>(history.entries[i]) * (10u - static_cast<std::uint32_t>(i));
-    for (; i < 10; ++i)
-        weighted += (static_cast<std::uint32_t>(i) & 1u) * (10u - static_cast<std::uint32_t>(i));
-    const auto sum = static_cast<std::int32_t>(weighted);
-    const float center = 27.5f, divisor = 55.0f, tenth = 10.0f;
-    const double ten = 10.0;
-    double exponent;
-    float result;
-    std::int32_t truncated;
-    std::uint16_t saved, truncating;
-    __asm {
-        fild sum
-        fsubr center
-        fdiv divisor
-        fstp exponent
-        fnstcw saved
-    }
-    truncating = saved | 0x0c00;
-    __asm {
-        sub esp, 16
-        fld ten
-        fstp qword ptr [esp]
-        fld exponent
-        fstp qword ptr [esp+8]
-        call careerPower
-        add esp, 16
-        fmul ten
-        fldcw truncating
-        fistp truncated
-        fldcw saved
-        fild truncated
-        fdiv tenth
-        fstp result
-    }
-    return result;
-}
-//004eb41d compares the live x87 product before the binary32 local store.
-float scaleStake(float multiplier, float stake, bool& show) {
-    const float one = 1.0f;
-    std::uint8_t orderedAtLeastOne;
-    float result;
-    __asm {
-        fld multiplier
-        fmul stake
-        fcom one
-        fnstsw ax
-        sahf
-        setae orderedAtLeastOne
-        fstp result
-    }
-    show = orderedAtLeastOne != 0;
-    return result;
-}
 void awardString(ScoreNativeTable<NativeScoreString>& table, const char* name) {
     if (contains(table, name)) return;
     AppendCareerAwardString(table, name);
 }
+}
+
+double NativeGameCareer::StakeRate() const {
+    if (!statistics.count) return 1.0;
+    // Newer wins weigh more. Fill a short history with alternating results.
+    std::uint32_t weighted = 0;
+    std::int32_t i = 0;
+    for (; i < statistics.count; ++i)
+        weighted += statistics.entries[i] * (10u - static_cast<std::uint32_t>(i));
+    for (; i < 10; ++i)
+        if (i & 1) weighted += 10u - static_cast<std::uint32_t>(i);
+    const double exponent = (27.5 - static_cast<std::int32_t>(weighted)) / 55.0;
+    const auto power = math::PowDouble(GameCareerServices::Required().math, 10.0, exponent);
+    return TruncateToInt(power * 10.0) / 10.0;
 }
 
 void NativeCareerStage::MissingUpgrades(ScoreNativeTable<const char*>& missing) const {
@@ -159,7 +86,7 @@ void NativeCareerRace::WriteResult(foundation::DataBlock& result, std::uint8_t a
     if (player->rankingField < 3) {
         const auto prize = (&prizeMoney.x)[player->rankingField - 1];
         if (prize > 0.0f) {
-            if (apply) player->money = add(player->money, truncate(prize));
+            if (apply) player->money = add(player->money, TruncateToInt(prize));
             result.SetReal("prizeMoney", prize);
         }
     }
@@ -179,8 +106,8 @@ void NativeCareerRace::WriteResult(foundation::DataBlock& result, std::uint8_t a
 }
 void NativeGameCareer::ChargeRaceEntry() {
     auto* player = lrc_score_players::getLocalPlayer();
-    player->money = subtract(player->money, truncate(stake));
-    player->money = subtract(player->money, truncate(currentRace->cost));
+    player->money = subtract(player->money, TruncateToInt(stake));
+    player->money = subtract(player->money, TruncateToInt(currentRace->cost));
 }
 void RecordCareerWin(ScoreNativeTable<std::uint8_t>& history, std::uint8_t won) {
     if (history.count >= 9) {
@@ -232,7 +159,7 @@ void NativeGameCareer::WriteRaceResult(foundation::DataBlock& result, std::uint8
         if (player->penaltyCharge > 0.0f) {
             result.SetReal("penaltyCharge", player->penaltyCharge);
             if (apply) {
-                player->money = subtract(player->money, truncate(player->penaltyCharge));
+                player->money = subtract(player->money, TruncateToInt(player->penaltyCharge));
                 player->penaltyCharge = 0.0f;
             }
         }
@@ -288,10 +215,12 @@ void NativeGameCareer::WriteRaceResult(foundation::DataBlock& result, std::uint8
         missing.release();
         const std::uint8_t won = player->rankingField == 1 && !player->cancelledRace;
         if (won) {
-            bool show;
-            const auto prize = scaleStake(stakeMultiplier(statistics), stake, show);
-            if (show) result.SetReal("stakePrize", prize);
-            if (apply) player->money = add(player->money, truncateSum(stake, prize));
+            // Compare before rounding the prize to the saved binary32 value.
+            const float rate = static_cast<float>(StakeRate());
+            const double scaled = double(rate) * stake;
+            const float prize = static_cast<float>(scaled);
+            if (scaled >= 1.0) result.SetReal("stakePrize", prize);
+            if (apply) player->money = add(player->money, TruncateToInt(double(stake) + prize));
         }
         if (apply) {
             RecordCareerWin(statistics, won);

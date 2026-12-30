@@ -1,11 +1,14 @@
 #include "GameDynamicActors.h"
 #include "GameRaceComposition.h"
+#include "GameRacePlayerVehicleBindings.h"
 #include "GameLiftedTraffic.h"
 #include "GameRaceTraffic.h"
 
 #include "GameApplicationWorld.h"
 #include "GameState.h"
 #include "GameRaceModuleState.h"
+#include "GameCurrentScene.h"
+#include "GameAudioScene.h"
 #include "GameReplayEffects.h"
 #include "GameProcessCameraGate.h"
 #include "GameProcessFoundation.h"
@@ -34,25 +37,144 @@
 #include "../lifted/Lifted_race.h"
 #include <cstring>
 
-// 00406781: bind the game thread before calling the traffic DLL's cdecl entry point.
-extern "C" void __cdecl lrcInitTraffic(void* host,int mode,const char* config) {
-    using Init=void (__cdecl*)(void*,int,const char*);
-    lrc::game::BindGameTrafficHornThread();
-    raceProcess.get<Init, 0x4>()(host,mode,config);
+#include "GameIniFiles.h"
+#include "GameNativeConsoleProcessors.h"
+#include "game/GameCareer.h"
+#include "game/GameTrackStorage.h"
+#include "game/GameCarPlayer.h"
+#include "game/LadaGameMode.h"
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+#include <windows.h>
+
+namespace lrc::game::traffic {
+namespace {
+struct Obstacle {
+    void** methods;
+    NativeScoreVehicle* vehicle;
+};
+static_assert(sizeof(PlayerVehicle) == 0x50 && offsetof(PlayerVehicle, flags) == 0x4c);
+static_assert(sizeof(Obstacle) == 8);
+
+template<class T> T* allocate() {
+    auto* heap = raceEditor.get<NativeScoreAllocator*, 0x4438>();
+    auto* data = heap->methods->allocate(heap, sizeof(T));
+    if (!data) throw std::bad_alloc();
+    return new(data) T{};
 }
+
+Host* makeHost() {
+    auto* host = allocate<Host>();
+    auto* heap = raceEditor.get<NativeScoreAllocator*, 0x4430>();
+    host->methods = lrcVt_009bc4c0;
+    host->drivers.initialize(heap);
+    host->objects.initialize(heap);
+    host->cars.initialize(heap);
+    host->extra.initialize(heap);
+    for (auto& table : host->scratch) table.initialize(heap);
+    try {
+        using namespace lrc_score_players;
+        for (int i = 0; i < getActivePlayerCount(); ++i) {
+            auto* player = getActivePlayer(i);
+            const int slot = host->objects.append(nullptr);
+            auto* car = allocate<PlayerVehicle>();
+            host->objects.entries[slot] = car;
+            car->methods = lrcVt_009bc410;
+            car->vehicle = PhysicalPlayerVehicle(player);
+            car->type = player == getLocalPlayer() ? 2 : 4;
+            std::fill_n(car->timers, 8, -1.0f);
+        }
+        auto& vehicles = raceVehiclePhysics.get<ScoreNativeTable<NativeScoreVehicle*>, 0xc>();
+        for (int i = 0; i < vehicles.count; ++i) {
+            auto* vehicle = vehicles.entries[i];
+            if (vehicle->methods->command(vehicle, 0x10000001) & 0xff) continue;
+            const int slot = host->extra.append(nullptr);
+            auto* obstacle = allocate<Obstacle>();
+            host->extra.entries[slot] = obstacle;
+            obstacle->methods = lrcVt_009bc3f8;
+            obstacle->vehicle = vehicles.entries[i];
+        }
+    } catch (...) {
+        destroyHost(*host);
+        throw;
+    }
+    return host;
+}
+
+bool bindModule() {
+    auto& module = raceProcess.get<HMODULE>();
+    if (module) return true;
+    char filename[MAX_PATH]{};
+    const auto length = GetModuleFileNameA(nullptr, filename, MAX_PATH);
+    if (length > 8 && length < MAX_PATH && !_stricmp(filename + length - 8, "-dev.exe"))
+        module = LoadLibraryA("GameTraffic-dev.dll");
+    if (!module) module = LoadLibraryA("GameTraffic.dll");
+    if (!module) return false;
+    using Version = int (__cdecl*)();
+    const auto version = reinterpret_cast<Version>(GetProcAddress(module, "get_traffic_version"));
+    if (!version || version() != 8) {
+        FreeLibrary(module);
+        module = nullptr;
+        throw std::runtime_error("GameTraffic.dll requires interface version 8");
+    }
+    raceProcess.get<FARPROC, 0x04>() = GetProcAddress(module, "init_traffic");
+    raceProcess.get<FARPROC, 0x08>() = GetProcAddress(module, "close_traffic");
+    raceProcess.get<FARPROC, 0x0c>() = GetProcAddress(module, "act_traffic");
+    raceProcess.get<FARPROC, 0x10>() = GetProcAddress(module, "traffic_process_console_command");
+    raceProcess.get<FARPROC, 0x14>() = GetProcAddress(module, "render_traffic");
+    raceProcess.get<FARPROC, 0x18>() = GetProcAddress(module, "traffic_on_game_event");
+    return true;
+}
+
+std::string configFile() {
+    auto* mode = racePlayers.get<NativeLadaGameMode*, 0x1c0>();
+    if (mode->methods->startup(mode) == 1) {
+        GameIniFiles files(GameFoundationBridge::Required().Files());
+        foundation::IniReader settings;
+        settings.LoadFileAndSelect(raceSettingsFile, "game", files);
+        return settings.GetString("traffic_cfg", "");
+    }
+    auto* career = racePlayers.get<NativeGameCareer*, 0x1e4>();
+    if (!career || !career->currentRace) return {};
+    const auto& race = *career->currentRace;
+    return track_storage::Text(raceShop.get<std::uint8_t, 0x138>()
+        ? race.freeRideTrafficConfig : race.trafficConfig);
+}
+
+int trafficMode(const NativeScoreRace* race) {
+    if (!race) return -1;
+    switch (race->mode) {
+    case 0: return 0;
+    case 5: return 2;
+    case 7: return 1;
+    default: return -1;
+    }
+}
+} // namespace
+
+void reloadDefinitions() {
+    if (!bindModule()) return;
+    current() = makeHost();
+    if (raceProcess.get<FARPROC, 0x10>())
+        RegisterGameNativeConsoleProcessor(&raceProcess.get<NativeGameConsoleProcessor, 0x20>());
+    using Init = void (__cdecl*)(void*, int, const char*);
+    if (auto init = raceProcess.get<Init, 4>()) {
+        auto* race = NativeTrackCatalog().getCurrentRace();
+        const auto config = configFile();
+        BindGameTrafficHornThread();
+        init(current(), trafficMode(race), config.c_str());
+    }
+    raceProcess.get<int, 0x58>() = 0;
+}
+} // namespace lrc::game::traffic
 
 namespace lrc::game {
 namespace {
-void RebuildNativePlayerVehicles(std::uint8_t mode) { //004db3d4, native CL = mode
-    __asm { movzx ecx, mode
-            call lrcFn_004db3d4 }
-}
-
-//Backend bodies reconstructed by lifting the original machine code (see tools/lift).
-class LiftedRaceBackend final : public GameRaceSessionBackend {
+class RaceSessionBackend final : public GameRaceSessionBackend {
 public:
-    void RebuildPlayerVehicles(std::uint8_t mode) override { RebuildNativePlayerVehicles(mode); }
-    void ReloadTrafficDefinitions() override { __asm call lrcFn_004061fc }
+    void RebuildPlayerVehicles(std::uint8_t mode) override { RebuildRaceVehicles(mode); }
+    void ReloadTrafficDefinitions() override { traffic::reloadDefinitions(); }
     void PrepareTrafficActors() override { traffic::prepareActors(); }
     void ClearTrafficActors() override { traffic::clearActors(); }
     void InitializeCheckpointActors() override { lrc::game::InitializeCheckpointActors(); }
@@ -163,7 +285,7 @@ public:
         player->setCharacter(character);
     }
     void SelectPlayer(std::int32_t index) override { lrc_score_players::SelectPlayer(index); }
-    void RebuildWorld(bool mode) override { RebuildNativePlayerVehicles(static_cast<std::uint8_t>(mode)); }
+    void RebuildWorld(bool mode) override { RebuildRaceVehicles(static_cast<std::uint8_t>(mode)); }
     void SpawnVehicle(NativeScorePlayer* player, bool visible) override {
         // 004f5710 exposes the character actor after the vehicle rebuild.
         player->setActorsVisible(static_cast<std::uint8_t>(visible));
@@ -181,15 +303,27 @@ ScoreReplayWorldServices& GameCommandLineReplayWorld() {
     return world;
 }
 
+namespace {
+bool raceModulesReady = false;
+
 void InitializeRaceModules() {
-    static const bool ready = [] {
-        race_modules::initScene();
-        race_modules::initDialogs();
-        race_modules::initPause();
-        race_modules::initEndRace();
-        return true;
-    }();
-    (void)ready;
+    if (raceModulesReady) return;
+    race_modules::initScene();
+    race_modules::initDialogs();
+    race_modules::initPause();
+    race_modules::initEndRace();
+    raceModulesReady = true;
+}
+}
+
+void ShutdownRaceModules() {
+    if (!raceModulesReady) return;
+    auto& finish = raceReplay.get<NativeReplaySceneActivation, 0x1a0>();
+    if (GameCurrentScene() == &finish) SetGameSceneActivation(nullptr);
+    if (reinterpret_cast<const void*>(finish.methods) == lrcVt_009d32f8)
+        GameExtendedSceneDispatch(finish).destroy(&finish, 0);
+    ReleaseGamePauseFrame();
+    raceModulesReady = false;
 }
 
 void ModeOwnerCall0050dde4() {
@@ -234,7 +368,7 @@ void ComposeRaceSession(GameRaceCompositionInputs& in) {
         placements, racePlacementMode);
     physicalScene.ActivateBindings();
 
-    static LiftedRaceBackend backend;
+    static RaceSessionBackend backend;
     static GameRaceSessionServices session(in.process, GameModeServices::Required(), in.world,
         in.environment, in.controls, in.gate, in.physical, in.replay, lifecycle, DefaultReplayHandlers(), in.screenLog,
         physicalScene, reinterpret_cast<NativeReplaySceneActivation&>(in.controls.SceneStorage()), backend);

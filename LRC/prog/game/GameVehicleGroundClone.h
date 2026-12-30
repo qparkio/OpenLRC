@@ -16,8 +16,17 @@ struct NativeVehicleGroundClone {
     NativeScoreVector minimum, maximum;
 };
 struct NativeVehicleGroundCloneRecord {
-    std::uint8_t unknown00[0x80]; //007dbb82 reserves records with stride0x80
+    const std::uint32_t* packedTriangle; // points into a mesh leaf, including its flags
+    std::int32_t prepared; // 0 normal only, 1 triangle plane, 2 edge planes
+    NativeScoreVector normal;
+    NativeScoreVector center;
+    NativeScoreVector vertices[3];
+    float radius, radiusSquared;
+    float plane;
+    float edgePlanes[3];
+    NativeScoreVector inward[3];
 };
+static_assert(offsetof(NativeVehicleGroundCloneRecord, inward) == 0x5c);
 struct NativeVehicleGroundMeshClone {
     NativeVehicleGroundClone base; //methods00a10614
     ScoreNativeTable<NativeVehicleGroundCloneRecord> records; //+20
@@ -35,6 +44,12 @@ struct NativeVehicleGroundCollectionClone {
 };
 
 namespace lrc::game {
+void RefreshVehicleGroundCollection(NativeVehicleGroundCollectionClone&, NativeVehicleGroundMeshes&,
+    std::int32_t revision);
+NativeVehicleGroundCollectionClone* __cdecl CreatePhysicalGroundCache();
+void __fastcall GatherPhysicalGround(NativeVehicleGroundCollectionClone*, const NativeScoreBoundingBox*);
+float __fastcall TracePhysicalGroundCache(const NativePhysicalSegmentElement*, NativeScoreVector* onElement,
+    NativeScoreVector* onTriangle, NativeScoreVector* normal, NativeVehicleGroundCollectionClone*, int* material);
 NativeVehicleGroundMeshClone* CreateVehicleGroundMeshClone(NativeVehicleGroundMesh*); //007db6d0
 NativeVehicleGroundCollectionClone* CreateVehicleGroundCollectionClone(
     NativeVehicleGroundMeshes&, std::int32_t& revision); //006d46dc, actual source+20

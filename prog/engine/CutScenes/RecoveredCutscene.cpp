@@ -1,4 +1,4 @@
-#include "CutsceneDrawingArithmetic.h"
+#include "../gui/GuiTextArithmetic.h"
 #include "RecoveredCutscene.h"
 #include "../recovery/foundation_datablock.h"
 
@@ -270,7 +270,7 @@ bool CameraActor::update(CameraAction& a, float elapsed, float dt) { a.update(st
 bool CameraActor::finish(CameraAction& a) { a.finish(state); return true; }
 
 CubicSegment CubicSegment::fromBezier(Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
-    using namespace drawing_arithmetic;
+    using namespace gui::text_arithmetic;
     const auto three = Load(3.0f);
     const auto six = Load(6.0f);
     const float start[] = {a.x, a.y, a.z};
@@ -282,7 +282,7 @@ CubicSegment CubicSegment::fromBezier(Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
         const auto startTimesThree = Multiply(Load(start[component]), three);
         const auto firstTimesThree = Multiply(Load(firstControl[component]), three);
         const auto secondTimesThree = Multiply(Load(secondControl[component]), three);
-        auto coefficient = SubtractMemory(firstTimesThree, start[component]);
+        auto coefficient = firstTimesThree - start[component];
         coefficient = Subtract(coefficient, secondTimesThree);
         cubic[component] = Store(AddMemory(coefficient, end[component]));
 

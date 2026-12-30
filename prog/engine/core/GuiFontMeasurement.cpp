@@ -5,39 +5,8 @@ namespace lrc::fonts {
 namespace {
 std::int32_t Add(std::int32_t a,std::int32_t b){return std::int32_t(std::uint32_t(a)+std::uint32_t(b));}
 std::int32_t Negate(std::int32_t a){return std::int32_t(0u-std::uint32_t(a));}
-float PixelFloat(std::int32_t integer){
-#if defined(_MSC_VER)&&defined(_M_IX86)
-    float result;
-    __asm{fild integer}
-    __asm{fstp result}
-    return result;
-#else
-    return float(integer);
-#endif
-}
-float LogicalPixel(std::int32_t pixels,float inverse){
-#if defined(_MSC_VER)&&defined(_M_IX86)
-    float result;
-    __asm{fild pixels}
-    __asm{fmul inverse}
-    __asm{fstp result}
-    return result;
-#else
-    return float(double(pixels)*inverse);
-#endif
-}
-float ScaleBound(float value,float inverse){
-#if defined(_MSC_VER)&&defined(_M_IX86)
-    float result;
-    __asm{fld inverse}
-    __asm{fld value}
-    __asm{fmul st(0),st(1)}
-    __asm{fstp result}
-    __asm{fstp st(0)}
-    return result;
-#else
-    return value*inverse;
-#endif
+float LogicalPixel(std::int32_t pixels, float inverse) {
+    return float(double(pixels) * inverse);
 }
 const Glyph& Character(const GuiFontEntry& entry,std::uint32_t character){
     // Native callers supply a byte-addressable glyph table; glyph count is
@@ -54,8 +23,8 @@ void Include(FontBounds& box,const FontBounds& glyph){
     if(!(box.bottom>=glyph.bottom))box.bottom=glyph.bottom;
 }
 void ConvertBounds(const GuiFontState& state,FontBounds& box){
-    box.left=ScaleBound(box.left,state.inverseX);box.right=ScaleBound(box.right,state.inverseX);
-    box.top=ScaleBound(box.top,state.inverseY);box.bottom=ScaleBound(box.bottom,state.inverseY);
+    box.left *= state.inverseX; box.right *= state.inverseX;
+    box.top *= state.inverseY; box.bottom *= state.inverseY;
 }
 void AccumulateCharacter(const GuiFontState& state,const GuiFontEntry* entry,unsigned char character,
         std::int32_t& x,std::int32_t& y,FontBounds& box){
@@ -64,7 +33,7 @@ void AccumulateCharacter(const GuiFontState& state,const GuiFontEntry* entry,uns
     const auto left=hasTexture?Add(x,glyph.x0):x;
     const auto top=Add(y,hasTexture?std::min<std::int32_t>(glyph.y0,0):Negate(std::int32_t(entry->font.metrics[2])));
     const auto right=Add(x,hasTexture?glyph.x1:glyph.advance);
-    FontBounds rectangle{PixelFloat(left),PixelFloat(top),PixelFloat(right),PixelFloat(y)};
+    FontBounds rectangle{float(left),float(top),float(right),float(y)};
     x=Add(Add(x,state.spacing),glyph.advance);Include(box,rectangle);
 }
 }

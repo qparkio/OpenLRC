@@ -43,7 +43,7 @@ public:
     GameMenuServices& Menu() noexcept;
     //Minimap services (0053a594 family) need this owner's visual Lua context, picture
     //catalog and texture bindings. The minimap cells and traffic producer belong to Main.
-    void ComposeMinimap(NativeMinimapState,GameMinimapTraffic&,std::uint32_t& mathCpu);
+    void ComposeMinimap(GameMinimapTraffic&,std::uint32_t& mathCpu);
     void ComposeLifeBar(); //HUD life bar visual services
     void ComposeConsole(console::ConsoleDisplayState&,console::ConsoleHistoryContext&,
         console::ConsoleControlsContext&,console::CommandDispatcher&);

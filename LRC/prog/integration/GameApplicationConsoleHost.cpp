@@ -179,7 +179,7 @@ struct GameApplicationConsoleHost::State final : core::ApplicationCommandService
         foundation::AssignStringStorage(output.bytes, *output.allocator, statistics.CStr());
     }
 
-    float Power(float base, float exponent) override {return NativeGamePowFloat007abf20(base, exponent);}
+    float Power(float base, float exponent) override {return NativeGamePowFloat(base, exponent);}
 
     void ConvertCharacter(std::uint32_t codePage, std::uint8_t byte) override {
         const auto input = static_cast<char>(byte);

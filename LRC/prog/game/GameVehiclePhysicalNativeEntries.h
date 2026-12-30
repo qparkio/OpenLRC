@@ -1,74 +1,30 @@
 #pragma once
 
+#include "GameVehicleCarStorage.h"
+
 //Internal compiled entrypoints preserve original ECX/EDX/stack conventions.
 //Only opaque native table entries use the generic declaration. Public calls
 //have their typed wrappers in GameVehiclePhysicalMethods/Runtime headers.
 namespace lrc::game::physical_native {
-void __cdecl Native004010c0();
-void __cdecl Native004010c4();
-void __cdecl Native00453994();
-void __cdecl Native00461034();
-void __cdecl Native00462b44();
-void __cdecl Native00465fdc();
-void __cdecl Native00467284();
-void __cdecl Native00472060();
-void __cdecl Native00472084();
-void __cdecl Native004720a8();
-void __cdecl Native00476a7c();
-void __cdecl Native004773ec();
-void __cdecl Native00477460();
-void __cdecl Native004782f0();
-void __cdecl Native0047876c();
-void __cdecl Native0047927c();
-void __cdecl Native00483118();
-void __cdecl Native00483710();
-void __cdecl Native00483bc0();
-void __cdecl Native00483e0c();
-void __cdecl Native00483e1c();
-void __cdecl Native0048511c();
-void __cdecl Native00485150();
-void __cdecl Native0048635c();
-void __cdecl Native004863a8();
-void __cdecl Native00487bc4();
-void __cdecl Native00487c6c();
-void __cdecl Native004881f0();
-void __cdecl Native004884b8();
-void __cdecl Native00489850();
-void __cdecl Native00489d3c();
-void __cdecl Native0048ace0();
-void __cdecl Native0048d318();
-void __cdecl Native0048f1f8();
-void __cdecl Native0048f210();
-void __cdecl Native0048f218();
-void __cdecl Native0048fd6c();
-void __cdecl Native0048fd74();
-void __cdecl Native0048fda8();
-void __cdecl Native00492ed0();
-void __cdecl Native0049627c();
-void __cdecl Native0049dae4();
-void __cdecl Native0049dc94();
-void __cdecl Native0049dd58();
-void __cdecl Native0049ea98();
-void __cdecl Native0049f564();
-void __cdecl Native0049f710();
-void __cdecl Native004a0c2c();
-void __cdecl Native004a0efc();
-void __cdecl Native004a240c();
-void __cdecl Native004a244c();
-void __cdecl Native004a24e0();
-void __cdecl Native004a3970();
-void __cdecl Native004a39ac();
-void __cdecl Native004a39f8();
-void __cdecl Native004a3b34();
-void __cdecl Native004a65a8();
-void __cdecl Native004a6e44();
-void __cdecl Native004a81bc();
-void __cdecl Native004a8214();
-void __cdecl Native004a828c();
-void __cdecl Native004a82ac();
-void __cdecl Native004a82b8();
-void __cdecl Native004a8ba4();
-void __cdecl Native004a8c88();
-void __cdecl Native00525288();
-void __cdecl Native007ef7e8();
+extern "C" void __stdcall lrcPhysicalIgnoreTwo(std::uint32_t, std::uint32_t);
+extern "C" void __stdcall lrcPhysicalIgnoreThree(std::uint32_t, std::uint32_t, std::uint32_t);
+extern "C" void __stdcall lrcPhysicalIgnoreOne(std::uint32_t);
+extern "C" void __cdecl lrcPhysicalIgnoreEvent();
+extern "C" NativeScoreVector* __fastcall lrcPhysicalVelocity(
+    NativeScoreVehicle* vehicle, void*, NativeScoreVector* output);
+extern "C" NativeScoreVector* __fastcall lrcPhysicalAngularVelocity(
+    NativePhysicalObjectStorage* object, void*, NativeScoreVector* output);
+extern "C" NativeScoreModifierOwner* __fastcall lrcPhysicalSetOwner(
+    NativeScoreVehicle* vehicle, void*, NativeScoreModifierOwner* owner);
+extern "C" std::int32_t* __stdcall lrcPhysicalNoMaterial(
+    std::uint32_t, std::uint32_t, std::int32_t* material);
+extern "C" int __fastcall lrcPhysicalHasSetup(NativePhysicalObjectStorage* object);
+extern "C" int __stdcall lrcPhysicalVehicleCommand(std::uint32_t code);
+extern "C" NativeVehicleImpactEffects* __fastcall lrcPhysicalImpactEffects(NativePhysicalCarStorage* car);
+extern "C" int __stdcall lrcPhysicalCarCommand(std::uint32_t code);
+extern "C" int __stdcall lrcPhysicalRejectOne(std::uint32_t);
+extern "C" int __stdcall lrcPhysicalRejectThree(std::uint32_t, std::uint32_t, std::uint32_t);
+extern "C" int __stdcall lrcPhysicalRejectTwo(std::uint32_t, std::uint32_t);
+extern "C" int __cdecl lrcPhysicalTrue();
+extern "C" int __cdecl lrcPhysicalFalse();
 }

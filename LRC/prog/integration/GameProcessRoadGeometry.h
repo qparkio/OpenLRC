@@ -6,6 +6,7 @@
 namespace lrc::game {
 class GameProcessFoundation;
 struct NativeGameSectorNode;
+void LoadRaceRoads(NativeScoreRoadRegistry&, const foundation::IniSection&);
 NativeScoreRoad* __fastcall ConstructGameRoad00458340(NativeScoreRoad*,void*,NativeScoreRoadRegistry*);
 void __stdcall ConfigureGameRoadDataBlock00457844(const foundation::IniSection*,NativeScoreProfileBlock*);
 std::uint32_t __fastcall FindGameRoadStart004570d0(NativeScoreRoadRegistry*,void*,

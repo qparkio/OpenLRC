@@ -1,4 +1,5 @@
 #include "GuiTextSizeLua.h"
+#include "../include/NumericConversion.h"
 #include <stdexcept>
 extern "C" {
 #include "../ScriptSys/vendor/lua-5.0.2/include/lauxlib.h"
@@ -6,17 +7,7 @@ extern "C" {
 namespace lrc::gui {
 namespace {
 char contextKey;
-std::int32_t Truncate(double value) {
-    std::uint16_t saved,truncated;
-    std::int32_t result;
-    __asm fnstcw saved
-    truncated=static_cast<std::uint16_t>(saved|0x0c00);
-    __asm fld value
-    __asm fldcw truncated
-    __asm fistp result
-    __asm fldcw saved
-    return result;
-}
+
 void RequireServices(GuiTextSizeLuaContext& context) {
     if(!context.comparison.compare || context.measurement.fonts.catalog.count<=0 ||
        !context.measurement.fonts.catalog.data)
@@ -39,7 +30,7 @@ int guiGetTextSizeLua(lua_State* state) {
     // strings and absent/non-numeric kern therefore retain Lua 5 conversion.
     const char* name=lua_tostring(state,1);
     const char* text=lua_tostring(state,2);
-    const auto kern=Truncate(lua_tonumber(state,3));
+    const auto kern=TruncateToInt(lua_tonumber(state,3));
     auto& context=guiTextSizeLuaContext(state);RequireServices(context);
     // Native passes null to CRT name comparison on this invalid boundary.
     // Reject unsafe input explicitly; do not claim native invalid-name parity.

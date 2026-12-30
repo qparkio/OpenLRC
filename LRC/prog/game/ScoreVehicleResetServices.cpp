@@ -63,7 +63,7 @@ void ScoreVehicleResetServices::ResetVehicle(NativeScoreVehicle* target, NativeS
     if (auto* sink = target->resetEventSink) sink->methods->emit(sink, 2, 0);
     // The native tail requires a game owner even though the flag store above
     // is guarded. Do not turn this contract into an offline-success fallback.
-    target->gameOwner->resetElapsed = 0.0f;
+    target->gameOwner->durability = 0.0f;
     if (telemetry_.RecordingEnabled()) {
         const std::int32_t payload[2]{0, telemetry_.VehicleIndex(target)};
         telemetry_.Emit(0x6c707865u, payload, sizeof(payload)); // "expl"

@@ -13,6 +13,33 @@ struct ScoreTimedValue {
     float grow;
     float fall;
     float value;
+
+    void clamp() noexcept {
+        const float minimum = upper > lower ? lower : upper;
+        const float maximum = lower > upper ? lower : upper;
+        if (!(value >= minimum)) value = minimum;
+        else if (value > maximum) value = upper >= lower ? upper : lower;
+    }
+
+    void advance(float dt, bool falling) noexcept {
+        if (!(dt > 0 || dt < 0)) return;
+        value = float((falling ? -double(dt) * fall : double(grow) * dt) + value);
+        clamp();
+    }
+
+    // Two-wheel rewards and pressure decay test the unrounded update when
+    // neither bound was selected. The bounds themselves use the stored float.
+    double advanceLive(float dt, bool falling) noexcept {
+        if (!(dt > 0 || dt < 0)) return value;
+        const double next = falling ? value + -double(dt) * fall : double(grow) * dt + value;
+        value = float(next);
+        if (!(value >= (upper > lower ? lower : upper)))
+            value = lower >= upper ? upper : lower;
+        else if (value > (lower > upper ? lower : upper))
+            value = lower > upper ? lower : upper;
+        else return next;
+        return value;
+    }
 };
 
 struct ScoreJumpModifier {

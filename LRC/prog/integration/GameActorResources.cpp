@@ -1,4 +1,7 @@
 #include "GameActorResources.h"
+#include "GameActorStorage.h"
+#include <memory>
+#include <new>
 #include "GameFoundationBridge.h"
 #include "recovery/foundation.h"
 #include <cstring>
@@ -53,56 +56,44 @@ template<class T> struct LocalTable {
     ~LocalTable() { if (value.entries) value.allocator->methods->release(value.allocator, value.entries); }
     LocalTable(const LocalTable&) = delete;
     void Reserve(std::int32_t count) {
+        if (unsigned(count) > INT32_MAX / sizeof(T)) throw std::bad_alloc();
         if (count <= value.capacity) return;
         auto* allocator = value.allocator;
         auto* replacement = static_cast<T*>(allocator->methods->reallocate(allocator, value.entries,
-            bytesFor(static_cast<std::uint32_t>(count), sizeof(T))));
-        const auto bytes = allocator->methods->blockSize(allocator, replacement); //also onNULL
-        if (replacement) { value.capacity = bytes / sizeof(T); value.entries = replacement; }
+            count * sizeof(T)));
+        if (!replacement) throw std::bad_alloc();
+        value.capacity = allocator->methods->blockSize(allocator, replacement) / sizeof(T);
+        value.entries = replacement;
     }
     void Resize(std::int32_t count) {
-        //005b66c4 retains old count and storage when reallocate returnsNULL.
-        if (count <= value.capacity) { value.count = count; return; }
-        auto* allocator = value.allocator;
-        auto* replacement = static_cast<T*>(allocator->methods->reallocate(allocator, value.entries,
-            bytesFor(static_cast<std::uint32_t>(count), sizeof(T))));
-        const auto bytes = allocator->methods->blockSize(allocator, replacement);
-        if (replacement) { value.capacity = bytes / sizeof(T); value.entries = replacement; value.count = count; }
+        Reserve(count);
+        value.count = count;
     }
     void Append(const T& item) {
-        if (value.count + 1 > value.capacity) {
-            auto* allocator = value.allocator;
-            const auto requested = ((value.count + 8) / 8) * 8;
-            auto* replacement = static_cast<T*>(allocator->methods->reallocate(allocator, value.entries,
-                bytesFor(static_cast<std::uint32_t>(requested), sizeof(T))));
-            const auto bytes = allocator->methods->blockSize(allocator, replacement);
-            if (!replacement) {
-                lrc_score_host::insertArray(reinterpret_cast<void**>(&value.entries), &value.capacity,
-                    &value.count, value.allocator, value.count, 1, sizeof(T), &item, 8);
-                return;
-            }
-            value.capacity = bytes / sizeof(T); value.entries = replacement;
-        }
-        std::memcpy(value.entries + value.count, &item, sizeof(T));
-        ++value.count;
+        AppendActorRecord(value, item, 8);
     }
 };
 void replaceGroupArray(NativeActorAnimationChannel*& array, std::int32_t& count, std::int32_t added) {
-    //The three resource Tab-like pairs have no stored allocator/capacity.
-    if (array) {
-        auto* allocator = lrc_score_host::scoreAllocator;
-        allocator->methods->release(allocator, array);
+    if (unsigned(added) > INT32_MAX / sizeof(NativeActorAnimationChannel)) throw std::bad_alloc();
+    auto* heap = lrc_score_host::scoreAllocator;
+    NativeActorAnimationChannel* next = nullptr;
+    if (added) {
+        next = static_cast<NativeActorAnimationChannel*>(allocate(heap, added * sizeof(*next)));
+        if (!next) throw std::bad_alloc();
+        std::memset(next, 0, added * sizeof(*next));
     }
-    array = nullptr;
+    if (array) heap->methods->release(heap, array);
     count = added;
-    if (added > 0) array = static_cast<NativeActorAnimationChannel*>(allocate(
-        lrc_score_host::scoreAllocator, bytesFor(static_cast<std::uint32_t>(added), 0x14)));
+    array = next;
 }
 void allocateChannel(NativeActorAnimationChannel& channel, std::int32_t count, NativeScoreAllocator* allocator) {
-    channel.tracks = static_cast<NativeActorAnimationTrack*>(allocate(allocator, bytesFor(count, 0x0c)));
-    channel.names = static_cast<const char**>(allocate(allocator, bytesFor(count, 4)));
-    channel.weights = static_cast<float*>(allocate(allocator, bytesFor(count, 4)));
-    channel.count = count; //after allthree allocation callbacks
+    if (unsigned(count) > INT32_MAX / sizeof(NativeActorAnimationTrack)) throw std::bad_alloc();
+    if (!count) return;
+    channel.tracks = static_cast<NativeActorAnimationTrack*>(allocate(allocator, count * sizeof(*channel.tracks)));
+    channel.names = static_cast<const char**>(allocate(allocator, count * sizeof(*channel.names)));
+    channel.weights = static_cast<float*>(allocate(allocator, count * sizeof(*channel.weights)));
+    if (!channel.tracks || !channel.names || !channel.weights) throw std::bad_alloc();
+    channel.count = count;
 }
 void clearChannel(NativeActorAnimationChannel& channel) {
     if (channel.tracks) {
@@ -122,17 +113,12 @@ void clearChannel(NativeActorAnimationChannel& channel) {
     }
     channel.count = 0; //semantic retained; each pointer clears after the release callback
 }
-void initializeChannel(NativeActorAnimationChannel& channel) {
-    channel.tracks = nullptr; channel.count = 0; channel.names = nullptr;
-    channel.semantic = 0;
-    //005b6550/005b86e0 never initialize channel.weights (+38/+4c/+60).
-}
 void initializeResourceFields(NativeActorAnimationResource& value, bool velocity) {
     value.vectorChannels = nullptr; value.vectorChannelCount = 0;
     value.quaternionChannels = nullptr; value.quaternionChannelCount = 0;
     value.scalarChannels = nullptr; value.scalarChannelCount = 0;
     value.labels = nullptr; value.labelCount = 0;
-    initializeChannel(value.position); initializeChannel(value.scale); initializeChannel(value.rotation);
+    value.position = value.scale = value.rotation = {};
     value.backingData = nullptr; value.source = nullptr;
     if (velocity) { zeroTrack(value.linearVelocity); zeroTrack(value.angularVelocity); }
 }
@@ -153,11 +139,16 @@ const NativeActorReferenceMethods resourceMethods{
     reinterpret_cast<decltype(NativeActorReferenceMethods::isClass)>(&resourceIsClass),
     reinterpret_cast<decltype(NativeActorReferenceMethods::className)>(&resourceClassName)
 }; //actual table009e37c0
-void finishLabels(NativeActorAnimationResource& value, std::uint8_t* data) {
-    for (std::int32_t at = 0; at < value.labelCount; ++at) {
-        auto& label = value.labels[at];
-        label.name = reinterpret_cast<char*>(reinterpret_cast<std::uintptr_t>(label.name) +
-                                             reinterpret_cast<std::uintptr_t>(data));
+const char* animationName(const std::uint8_t* data, unsigned size, unsigned offset) {
+    if (offset >= size || !std::memchr(data + offset, 0, size - offset))
+        throw std::runtime_error("Invalid animation name");
+    return reinterpret_cast<const char*>(data + offset);
+}
+void finishLabels(NativeActorAnimationResource& value, std::uint8_t* data, unsigned size) {
+    for (int i = 0; i < value.labelCount; ++i) {
+        auto& label = value.labels[i];
+        const auto offset = reinterpret_cast<std::uintptr_t>(label.name);
+        label.name = const_cast<char*>(animationName(data, size, offset));
     }
     for (std::int32_t at = 0; at < value.labelCount; ++at) {
         auto* name = value.labels[at].name;
@@ -168,7 +159,8 @@ void finishLabels(NativeActorAnimationResource& value, std::uint8_t* data) {
 }
 void selectChannel(NativeActorAnimationChannel& target, NativeActorAnimationChannel* source,
                    NativeScoreAllocator* allocator) {
-    if (!source) return; //missing common semantic leaves the old descriptor untouched
+    clearChannel(target);
+    if (!source) return;
     const auto count = source->count;
     allocateChannel(target, count, allocator);
     for (auto at = count - 1; at >= 0; --at) {
@@ -178,23 +170,33 @@ void selectChannel(NativeActorAnimationChannel& target, NativeActorAnimationChan
     }
     target.semantic = source->semantic;
 }
+bool readAnimationData(NativeActorAnimationResource& value, lrc::foundation::FileInput& input,
+                       NativeScoreAllocator* allocator, std::uint64_t bytes, unsigned labels) {
+    if (bytes > INT32_MAX || labels > INT32_MAX / sizeof(NativeActorAnimationLabel)) return false;
+    value.backingData = allocate(allocator, bytes ? unsigned(bytes) : 1);
+    if (!value.backingData) throw std::bad_alloc();
+    input.Read(value.backingData, int(bytes));
+    if (labels) {
+        const auto size = labels * sizeof(NativeActorAnimationLabel);
+        value.labels = static_cast<NativeActorAnimationLabel*>(allocate(lrc_score_host::scoreAllocator, size));
+        if (!value.labels) throw std::bad_alloc();
+        value.labelCount = int(labels);
+        input.Read(value.labels, int(size));
+    }
+    return true;
+}
 std::uint8_t load200(NativeActorAnimationResource& value, lrc::foundation::FileInput& input,
     NativeScoreAllocator* allocator, const ResourceHeader& header) {
     ResourceHeader200 storage;
     input.Read(&storage, 0x14); //extended header is consumed before header-size validation
     if (header.bytes != 0x24) return 0;
-    const auto dataBytes = storage.nameBytes + storage.timeCount * 4 + storage.keyBytes;
-    value.backingData = allocate(allocator, dataBytes);
-    input.Read(value.backingData, static_cast<std::int32_t>(dataBytes));
-    const auto labelCount = storage.labelCount;
-    auto* labels = static_cast<NativeActorAnimationLabel*>(allocate(lrc_score_host::scoreAllocator, labelCount * 8));
-    value.labels = labels;
-    value.labelCount = labelCount;
-    input.Read(labels, static_cast<std::int32_t>(labelCount * 8));
+    const auto bytes = storage.nameBytes + storage.timeCount * 4ull + storage.keyBytes;
+    if (!readAnimationData(value, input, allocator, bytes, storage.labelCount)) return 0;
     auto* const data = static_cast<std::uint8_t*>(value.backingData);
     for (auto left = static_cast<std::int32_t>(storage.typeCount); --left >= 0;) {
         ResourceTypeHeader200 type;
         input.Read(&type, 0x10);
+        if (type.keyByteOffset > storage.keyBytes || type.timeIndex > storage.timeCount) return 0;
         auto* keyBase = data + storage.nameBytes + storage.timeCount * 4 + type.keyByteOffset;
         auto* timeBase = data + storage.nameBytes + type.timeIndex * 4;
         NativeActorAnimationChannel** channels;
@@ -203,7 +205,8 @@ std::uint8_t load200(NativeActorAnimationResource& value, lrc::foundation::FileI
         if (type.type == vectorType) { channels = &value.vectorChannels; count = &value.vectorChannelCount; stride = 0x30; }
         else if (type.type == quaternionType) { channels = &value.quaternionChannels; count = &value.quaternionChannelCount; stride = 0x40; }
         else if (type.type == scalarType) { channels = &value.scalarChannels; count = &value.scalarChannelCount; stride = 0x10; }
-        else continue; //original does not consume an unknown group's payload
+        else return 0;
+        if (*channels || type.channelCount > INT32_MAX / sizeof(NativeActorAnimationChannel)) return 0;
         const auto channelCount = type.channelCount;
         replaceGroupArray(*channels, *count, static_cast<std::int32_t>(channelCount));
         LocalTable<std::int32_t> keyCounts(lrc_score_host::defaultAllocator);
@@ -222,8 +225,10 @@ std::uint8_t load200(NativeActorAnimationResource& value, lrc::foundation::FileI
             channel.semantic = semantic;
             allocateChannel(channel, nodeCount, allocator);
             for (std::uint32_t node = 0; node < nodeCount; ++node) {
-                channel.names[node] = reinterpret_cast<const char*>(data + static_cast<std::uint32_t>(nameOffsets.value.entries[node]));
+                channel.names[node] = animationName(data, storage.nameBytes, nameOffsets.value.entries[node]);
                 const auto keys = keyCounts.value.entries[node];
+                if (keys < 0 || keyOffset + unsigned(keys) > storage.timeCount - type.timeIndex ||
+                    keyOffset + unsigned(keys) > (storage.keyBytes - type.keyByteOffset) / stride) return 0;
                 channel.tracks[node].count = keys;
                 channel.tracks[node].keys.raw = keyBase + keyOffset * stride;
                 channel.tracks[node].ticks = reinterpret_cast<std::int32_t*>(timeBase + keyOffset * 4);
@@ -232,7 +237,7 @@ std::uint8_t load200(NativeActorAnimationResource& value, lrc::foundation::FileI
             }
         } //temporary tables destruct weights,names,keycounts, using their captured allocators
     }
-    finishLabels(value, data);
+    finishLabels(value, data, storage.nameBytes);
     SelectNativeActorAnimationCommonChannels(value, allocator);
     return 1;
 }
@@ -247,20 +252,22 @@ std::uint32_t prepareLegacyGroups(NativeActorAnimationChannel*& array, std::int3
         allocateChannel(capturedArray[group], nodes, allocator);
         keys += descriptions.entries[group].keyCount;
         const auto semantic = array[group].semantic;
+        if (semantic == linearSemantic || semantic == angularSemantic) array[group].weights[0] = 1;
         if (semantic == linearSemantic)
-            array[group].names[0] = duplicateName(linearVelocityName, allocator);
+            array[group].names[0] = linearVelocityName;
         else if (semantic == angularSemantic)
-            array[group].names[0] = duplicateName(angularVelocityName, allocator);
+            array[group].names[0] = angularVelocityName;
     }
     return keys;
 }
 void loadLegacyNodes(NativeActorAnimationChannel* channel, const LegacyNode* nodes,
     std::uint8_t* data, std::uint8_t* keys, std::uint8_t* times, std::uint32_t stride,
-    std::uint32_t& keyOffset, std::uint32_t& timeOffset) {
+    std::uint32_t& keyOffset, std::uint32_t& timeOffset, unsigned nameBytes, unsigned keyCount) {
     if (!channel) return;
     for (std::int32_t node = 0; node < channel->count; ++node) {
         const auto& source = nodes[node];
-        channel->names[node] = reinterpret_cast<const char*>(data + source.nameOffset);
+        if (source.keyCount > keyCount - keyOffset) throw std::runtime_error("Invalid animation key count");
+        channel->names[node] = animationName(data, nameBytes, source.nameOffset);
         channel->tracks[node].keys.raw = keys + keyOffset * stride;
         channel->tracks[node].ticks = reinterpret_cast<std::int32_t*>(times + timeOffset * 4);
         channel->tracks[node].count = source.keyCount;
@@ -278,6 +285,7 @@ std::uint8_t load150(NativeActorAnimationResource& value, lrc::foundation::FileI
         input.SeekRelative(-8); //old header consumed8 payload bytes above
     }
     if (header.version != 0x150 || header.bytes != 0x38) return 0;
+    if (std::uint64_t(storage.positionKeys) + storage.scaleKeys > INT32_MAX / 48) return 0;
     LocalTable<LegacyChannel> vectors(lrc_score_host::defaultAllocator);
     if (storage.positionKeys) vectors.Append({positionSemantic, storage.positionKeys, storage.positionNodes});
     if (storage.scaleKeys) vectors.Append({scaleSemantic, storage.scaleKeys, storage.scaleNodes});
@@ -289,14 +297,12 @@ std::uint8_t load150(NativeActorAnimationResource& value, lrc::foundation::FileI
     const auto vectorKeys = prepareLegacyGroups(value.vectorChannels, value.vectorChannelCount, vectors.value, allocator);
     const auto quaternionKeys = prepareLegacyGroups(value.quaternionChannels, value.quaternionChannelCount, quaternions.value, allocator);
     const auto scalarKeys = prepareLegacyGroups(value.scalarChannels, value.scalarChannelCount, scalars.value, allocator);
-    const auto labelCount = storage.labelCount;
-    value.labels = static_cast<NativeActorAnimationLabel*>(allocate(lrc_score_host::scoreAllocator, labelCount * 8));
-    value.labelCount = labelCount;
-    const auto timeCount = storage.positionKeys + storage.scaleKeys + storage.rotationKeys;
-    const auto dataBytes = vectorKeys * 0x30 + quaternionKeys * 0x40 + scalarKeys * 4 + timeCount * 4 + storage.nameBytes;
-    value.backingData = allocate(allocator, dataBytes);
-    input.Read(value.backingData, static_cast<std::int32_t>(dataBytes));
-    input.Read(value.labels, static_cast<std::int32_t>(storage.labelCount * 8));
+    const auto timeCount = std::uint64_t(vectorKeys) + quaternionKeys + scalarKeys;
+    const auto bytes = vectorKeys * 48ull + quaternionKeys * 64ull + scalarKeys * 4ull +
+                       timeCount * 4 + storage.nameBytes;
+    if (storage.linearVelocityKeys > storage.positionKeys ||
+        storage.angularVelocityKeys > storage.positionKeys - storage.linearVelocityKeys ||
+        !readAnimationData(value, input, allocator, bytes, storage.labelCount)) return 0;
     auto* const data = static_cast<std::uint8_t*>(value.backingData);
     auto* const timeBase = data + storage.nameBytes;
     auto* const positionBase = timeBase + timeCount * 4;
@@ -322,20 +328,23 @@ std::uint8_t load150(NativeActorAnimationResource& value, lrc::foundation::FileI
     auto largest = storage.positionNodes;
     if (largest < storage.scaleNodes) largest = storage.scaleNodes;
     if (largest < storage.rotationNodes) largest = storage.rotationNodes;
-    auto* nodes = static_cast<LegacyNode*>(allocate(lrc_score_host::defaultAllocator, largest * 0x0c));
-    input.Read(nodes, static_cast<std::int32_t>(storage.positionNodes * 0x0c));
-    loadLegacyNodes(FindNativeActorAnimationChannel(value.vectorChannels, value.vectorChannelCount, positionSemantic),
-        nodes, data, positionBase, timeBase, 0x30, positionOffset, timeOffset);
-    input.Read(nodes, static_cast<std::int32_t>(storage.scaleNodes * 0x0c));
+    LocalTable<LegacyNode> nodes(lrc_score_host::defaultAllocator);
+    nodes.Resize(largest);
+    auto readNodes = [&](NativeActorAnimationChannel* channel, unsigned count, std::uint8_t* keys,
+                         unsigned stride, unsigned& offset, unsigned total) {
+        if (count) input.Read(nodes.value.entries, count * sizeof(LegacyNode));
+        loadLegacyNodes(channel, nodes.value.entries, data, keys, timeBase, stride,
+                        offset, timeOffset, storage.nameBytes, total);
+    };
+    readNodes(FindNativeActorAnimationChannel(value.vectorChannels, value.vectorChannelCount, positionSemantic),
+              storage.positionNodes, positionBase, 48, positionOffset, storage.positionKeys);
     std::uint32_t scaleOffset = 0;
-    loadLegacyNodes(FindNativeActorAnimationChannel(value.vectorChannels, value.vectorChannelCount, scaleSemantic),
-        nodes, data, scaleBase, timeBase, 0x30, scaleOffset, timeOffset);
-    input.Read(nodes, static_cast<std::int32_t>(storage.rotationNodes * 0x0c));
+    readNodes(FindNativeActorAnimationChannel(value.vectorChannels, value.vectorChannelCount, scaleSemantic),
+              storage.scaleNodes, scaleBase, 48, scaleOffset, storage.scaleKeys);
     std::uint32_t rotationOffset = 0;
-    loadLegacyNodes(FindNativeActorAnimationChannel(value.quaternionChannels, value.quaternionChannelCount, rotationSemantic),
-        nodes, data, rotationBase, timeBase, 0x40, rotationOffset, timeOffset);
-    finishLabels(value, data);
-    lrc_score_host::releaseAnyMemory(nodes); //after label rebasing/trimming, before count comparison
+    readNodes(FindNativeActorAnimationChannel(value.quaternionChannels, value.quaternionChannelCount, rotationSemantic),
+              storage.rotationNodes, rotationBase, 64, rotationOffset, quaternionKeys);
+    finishLabels(value, data, storage.nameBytes);
     if (positionOffset != storage.positionKeys || scaleOffset != storage.scaleKeys || rotationOffset != storage.rotationKeys)
         return 0; //partially populated owner remains; native caller may ignore this result
     SelectNativeActorAnimationCommonChannels(value, allocator);
@@ -362,30 +371,6 @@ void maskGroups(NativeActorAnimationResource& target, NativeActorAnimationChanne
         }
         targetArray[group].semantic = sourceArray[group].semantic;
     }
-}
-std::int32_t appendCacheRecord(ScoreNativeTable<NativeActorAnimationCacheRecord>& table) {
-    const auto needed = table.count + 1;
-    std::int32_t at;
-    if (needed <= table.capacity) { at = table.count; table.count = needed; }
-    else {
-        const auto requested = needed > table.capacity + 0x200 ? needed : table.capacity + 0x200;
-        auto* allocator = table.allocator;
-        auto* const old = table.entries;
-        const auto available = allocator->methods->hasCapacity(allocator, old, bytesFor(requested, 8));
-        const auto bytes = allocator->methods->blockSize(allocator, old);
-        if (available) {
-            //005b6350 MOVZX EBX,BL then MOV[009332e8],EBX: native publishes1.
-            at = table.count;
-            table.capacity = bytes / 8;
-            table.entries = reinterpret_cast<NativeActorAnimationCacheRecord*>(std::uintptr_t{1});
-            table.count = at + 1;
-            throw std::runtime_error("native A2D cache publishes pointer1 after hasCapacity");
-        }
-        at = lrc_score_host::insertArray(reinterpret_cast<void**>(&table.entries), &table.capacity,
-            &table.count, table.allocator, table.count, 1, 8, nullptr, 0x200);
-    }
-    if (at >= 0) table.entries[at].filename = nullptr; //constructor never writes resource+4
-    return at; //negative insert result still reaches original out-of-array access at caller
 }
 struct FileCloser {
     lrc::foundation::FileHandle* handle;
@@ -480,7 +465,7 @@ void SelectNativeActorAnimationCommonChannels(NativeActorAnimationResource& valu
 }
 std::uint8_t LoadNativeActorAnimationResource(NativeActorAnimationResource& value, foundation::FileInput& input,
     NativeScoreAllocator* allocator) {
-    if (value.source) return 0;
+    if (value.source || value.backingData) return 0;
     ResourceHeader header;
     input.Read(&header, 0x10);
     if (header.magic != 0x4d494e41) return 0; //"ANIM"
@@ -528,16 +513,25 @@ NativeActorAnimationResource* __fastcall LoadNativeActorAnimation(const char* fi
     foundation::FileInput input(handle);
     FileCloser close{handle}; //close before the FileInput block-stack destructor, including unwind
     if (!handle) return nullptr;
-    const auto at = appendCacheRecord(cache);
-    if (at < 0) throw std::runtime_error("native A2D cache insertion failed before indexed write");
-    cache.entries[at].filename = duplicateName(filename, lrc_score_host::scoreAllocator);
-    auto* value = static_cast<NativeActorAnimationResource*>(allocate(lrc_score_host::scoreAllocator, 0x88));
-    if (value) ConstructNativeActorAnimationResource(value);
-    cache.entries[at].resource = value;
-    AddActorReference(&cache.entries[at].resource->reference);
-    LoadNativeActorAnimationResource(*cache.entries[at].resource, input, lrc_score_host::scoreAllocator); //return ignored
-    AddActorReference(&cache.entries[at].resource->reference);
-    return cache.entries[at].resource;
+    auto* allocator = lrc_score_host::scoreAllocator;
+    auto* value = static_cast<NativeActorAnimationResource*>(
+        allocate(allocator, sizeof(NativeActorAnimationResource)));
+    if (!value) return nullptr;
+    auto destroy = [](NativeActorAnimationResource* resource) {
+        DestroyNativeActorAnimationResource(resource, 1);
+    };
+    std::unique_ptr<NativeActorAnimationResource, decltype(destroy)> resource(
+        ConstructNativeActorAnimationResource(value), destroy);
+    if (!LoadNativeActorAnimationResource(*value, input, allocator)) return nullptr;
+    auto release = [](char* text) { lrc_score_host::releaseAnyMemory(text); };
+    std::unique_ptr<char, decltype(release)> name(duplicateName(filename, allocator), release);
+    if (!name) return nullptr;
+
+    const int at = AppendActorSlot(cache, 0x200);
+    cache.entries[at] = {name.release(), resource.release()};
+    AddActorReference(&value->reference); // cache
+    AddActorReference(&value->reference); // caller
+    return value;
 }
 NativeActorAnimationResource* __fastcall LoadMaskedNativeActorAnimation(const char* filename,
     const foundation::NameMap32* mask) {

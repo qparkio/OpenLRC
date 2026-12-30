@@ -1,6 +1,6 @@
 #pragma once
 #include "RaceNetworkPackets.h"
-#include "game/GameNativeMemoryWriter.h"
+#include "recovery/foundation.h"
 #include "game/GameVehiclePhysicsWorld.h"
 #include "game/GameCarPlayer.h"
 #include "game/PlayerTab.h"
@@ -23,7 +23,7 @@ struct Snapshot {
     NativeScoreVector velocity, angularVelocity;
     float wheels[4];
     ScoreSnapshot score;
-    float resetElapsed;
+    float durability;
     int knockouts;
     float raceScore;
 };
@@ -97,11 +97,11 @@ float unpackControl(std::int16_t value) { return static_cast<float>(value / 3276
 Snapshot capture(NativeScorePlayer& player, NativeScoreVehicle& car) {
     Snapshot state{};
     const auto& physics = reinterpret_cast<const NativePhysicalVehicleStorage&>(car);
-    state.controls[0] = packControl(physics.turning.field2a8);
+    state.controls[0] = packControl(physics.turning.steeringAngle);
     state.controls[1] = packControl(physics.resetValue);
-    state.controls[2] = packControl(physics.turning.field2b8);
-    state.controls[3] = packControl(physics.turning.field2b0);
-    state.flags = (physics.field300 ? 1 : 0) | ((car.flags250 & 1) << 1);
+    state.controls[2] = packControl(physics.turning.jump);
+    state.controls[3] = packControl(physics.turning.roll);
+    state.flags = (physics.boostRequested ? 1 : 0) | ((car.flags250 & 1) << 1);
     state.torqueBoost = physics.torqueBoost;
     state.velocity = car.velocity;
     state.angularVelocity = physics.base.angularVelocity;
@@ -111,7 +111,7 @@ Snapshot capture(NativeScorePlayer& player, NativeScoreVehicle& car) {
     }
     player.score->getSnapshot(&state.score);
     if (auto* live = player.liveCar) {
-        state.resetElapsed = live->resetElapsed;
+        state.durability = live->durability;
         state.knockouts = live->knockoutCount;
         state.raceScore = live->raceModeScore;
     }
@@ -119,11 +119,11 @@ Snapshot capture(NativeScorePlayer& player, NativeScoreVehicle& car) {
 }
 void apply(NativeScorePlayer& player, NativeScoreVehicle& car, const Snapshot& state) {
     auto& physics = reinterpret_cast<NativePhysicalVehicleStorage&>(car);
-    physics.turning.field2a8 = unpackControl(state.controls[0]);
+    physics.turning.steeringAngle = unpackControl(state.controls[0]);
     physics.resetValue = unpackControl(state.controls[1]);
-    physics.turning.field2b8 = unpackControl(state.controls[2]);
-    physics.turning.field2b0 = unpackControl(state.controls[3]);
-    physics.field300 = state.flags & 1;
+    physics.turning.jump = unpackControl(state.controls[2]);
+    physics.turning.roll = unpackControl(state.controls[3]);
+    physics.boostRequested = state.flags & 1;
     physics.torqueBoost = state.torqueBoost;
     car.velocity = state.velocity;
     physics.base.angularVelocity = state.angularVelocity;
@@ -135,7 +135,7 @@ void apply(NativeScorePlayer& player, NativeScoreVehicle& car, const Snapshot& s
     else car.methods->activate(&car);
     player.score->mergeSnapshot(&state.score);
     if (auto* live = player.liveCar) {
-        live->resetElapsed = state.resetElapsed;
+        live->durability = state.durability;
         live->knockoutCount = state.knockouts;
         live->raceModeScore = state.raceScore;
     }
@@ -151,25 +151,19 @@ void transmit() {
     interval = 0;
     module.forceSend = 0;
 
-    lrc::game::NativeGeneralSaveWriter writer{};
-    lrc::game::ConstructGeneralSaveWriter(&writer, nullptr, raceEditor.get<NativeScoreAllocator*, 0x4428>(),
-        0x4000, 0x4000);
-    struct Cleanup {
-        lrc::game::NativeGeneralSaveWriter* writer;
-        ~Cleanup() { lrc::game::DestroyGeneralSaveWriter(writer); }
-    } cleanup{&writer};
-    lrc::game::GameGeneralSaveOutput stream(writer);
+    lrc::foundation::MemoryOutput stream(0x4000, 0x4000);
     const Packet header{0, 0xffffff00u, 0x80c, raceSelection, 0, clockTick()};
     const auto state = capture(*player, *car);
     stream.Write(&header, sizeof(header));
     stream.Write(&state, sizeof(state));
     for (int i = car->bodyCount - 1; i >= 0; --i)
         stream.Write(&car->bodies[i].position, 2 * sizeof(NativeScoreVector));
-    sendNodeDamage(car->scoreDamage, nullptr, &writer);
-    sendRaceDevices(car, nullptr, &writer);
-    const int size = lrc::game::GeneralSaveWriterLength(&writer) - 8;
-    std::memcpy(writer.data, &size, sizeof(size));
-    lrc::game::SendActiveNetworkDatagram(writer.data);
+    sendNodeDamage(car->scoreDamage, stream);
+    sendRaceDevices(car, stream);
+    const int size = stream.Length() - 8;
+    stream.SeekTo(0);
+    stream.Write(&size, sizeof(size));
+    lrc::game::SendActiveNetworkDatagram(stream.Data());
 }
 
 // Check the complete variable-size payload before changing the remote car.

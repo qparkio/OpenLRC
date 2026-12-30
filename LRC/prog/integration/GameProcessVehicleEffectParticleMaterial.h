@@ -7,8 +7,18 @@
 namespace lrc::game {
 class GameProcessFoundation;
 class GameProcessVehicleEffectPrototypes;
-struct NativeVehicleEffectParticleMaterialMethods { std::uintptr_t slots[22]; };
 struct NativeVehicleEffectParticleMaterial;
+struct NativeVehicleEffectParticleMaterialMethods {
+    using Material = NativeVehicleEffectParticleMaterial;
+    std::uintptr_t entity[10];
+    void (__thiscall* begin)(Material*);
+    void (__thiscall* end)(Material*);
+    int (__thiscall* frames)(Material*, int*, int*);
+    std::uint32_t (__thiscall* sorted)(Material*);
+    int (__thiscall* equivalent)(Material*, Material*);
+    void (__thiscall* advance)(Material*, float);
+    std::uintptr_t properties[6];
+};
 struct NativeVehicleEffectParticleMaterialObserver {
     const NativeVehicleEffectPropertyObserverMethods* methods; //009DE020,00574D78
     NativeVehicleEffectParticleMaterial* owner;

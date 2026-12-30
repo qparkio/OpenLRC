@@ -17,11 +17,6 @@ using Block=NativeVehicleEffectPropertyBlockData;
 using Property=NativeVehicleEffectProperty;
 GameProcessVehicleEffectPBlocks* activePBlocks=nullptr;
 const char* Text(const NativeScoreString& s){return s.characters&&s.count>0?s.characters:"";}
-template<unsigned Offset,class Result=void,class... Args>
-Result CurveCall(NativeVehicleEffectCurve& c,Args... args){
-    return reinterpret_cast<Result(__thiscall*)(NativeVehicleEffectCurve*,Args...)>(
-        c.methods->slots[Offset/4])(&c,args...);
-}
 void RequireGameController(const Block& b){
     //Literal007760E4 does nothing for the original game null-controller path.
     //A DATA controller is not a live method table or a deferred GUI owner.
@@ -94,7 +89,7 @@ NativeVehicleEffectCurve* __fastcall GetCurve(Block* b,void*,std::uint32_t id){
     auto* p=FindType(*b,id,10);return p?reinterpret_cast<NativeVehicleEffectCurve*>(p->value[0]):nullptr;
 }
 std::int32_t __fastcall EvaluateCurve(Block* b,void*,std::uint32_t id,float input,float* out){
-    auto* c=GetCurve(b,nullptr,id);if(!c)return 0;*out=CurveCall<0x00,float>(*c,input);return 1;
+    auto* c=GetCurve(b,nullptr,id);if(!c)return 0;*out=c->methods->evaluate(c,input);return 1;
 }
 std::int32_t __fastcall SetBool(Block* b,void*,std::uint32_t id,std::int32_t value){
     const std::uint32_t bits=static_cast<std::uint8_t>(value);return SetValue<8,4>(*b,id,&bits);
@@ -118,9 +113,9 @@ std::int32_t __fastcall SetCurve(Block* b,void*,std::uint32_t id,NativeVehicleEf
     auto* target=GetCurve(b,nullptr,id);if(!target)return 0;if(target==source)return 1;
     RequireGameController(*b);
     if(!source)throw std::logic_error("Native PBlock SetCurve requires a genuine curve value");
-    ScoreLocalString encoded;CurveCall<0x5c,NativeScoreString*>(*source,&encoded.value);
+    ScoreLocalString encoded;source->methods->serializeCurve(source,&encoded.value);
     //Native00776488 deliberately ignores parser's result after real serialization.
-    CurveCall<0x58,std::int32_t>(*target,&encoded.value);return 1;
+    target->methods->parseCurve(target,&encoded.value);return 1;
 }
 void __fastcall BindObserver(Block* b,void*,void* observer){
     GameProcessVehicleEffectPBlocks::Required().Validate(*b);
@@ -235,7 +230,7 @@ std::int32_t GameProcessVehicleEffectPBlocks::Write(const Block& b,foundation::F
             ScoreLocalString encoded;const char* text;
             if(p.type==10){auto* curve=reinterpret_cast<NativeVehicleEffectCurve*>(p.value[0]);
                 if(!curve)throw std::logic_error("PBlock serialization requires its owned genuine curve");
-                CurveCall<0x5c,NativeScoreString*>(*curve,&encoded.value);text=Text(encoded.value);
+                curve->methods->serializeCurve(curve,&encoded.value);text=Text(encoded.value);
             }else text=p.value[0]?reinterpret_cast<const char*>(p.value[0]):"";
             const auto length=static_cast<std::int32_t>(std::strlen(text));
             if(!WriteBytes(f,&length,4)||(length&&!WriteBytes(f,text,length)))return 0;
@@ -292,7 +287,7 @@ std::int32_t GameProcessVehicleEffectPBlocks::Read(Block& b,foundation::FileHand
                 }
                 auto* curve=reinterpret_cast<NativeVehicleEffectCurve*>(p->value[0]);
                 if(!curve)throw std::logic_error("Native PBlock reader requires its genuine owned curve");
-                CurveCall<0x58,std::int32_t>(*curve,&text.value); //literal reader ignores parse return
+                curve->methods->parseCurve(curve,&text.value); //literal reader ignores parse return
             }
         }else if(type==5){
             NativeVehicleEffectClassId classId{};if(!ReadBytes(f,&classId,8))return 0;

@@ -290,7 +290,7 @@ void __fastcall BeginGameGuiDrawing(std::int32_t width,std::int32_t height) {
     const auto selectedHeight=height!=0?math::FromInteger(height):viewportHeight;
     state.parameters.scale.x=math::Store(selectedWidth);state.parameters.scale.y=math::Store(selectedHeight);
     const auto zero=math::Load(0.f);
-    const auto equalsZero=[](math::Extended value) {return (math::Compare(value,math::Load(0.f))&0x4000)!=0;};
+    const auto equalsZero=[](math::Extended value) {return math::EqualOrUnordered(value, math::Load(0.f));};
     const auto projectionX=equalsZero(selectedWidth)?viewportWidth:math::Divide(viewportWidth,selectedWidth);
     const auto projectionY=equalsZero(selectedHeight)?viewportHeight:math::Divide(viewportHeight,selectedHeight);
     state.parameters.projection.left=math::Store(projectionX);state.parameters.projection.top=math::Store(projectionY);

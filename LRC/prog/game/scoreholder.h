@@ -66,7 +66,7 @@ struct ScoreHolder {
                          ScoreLevelType type) const;         // 004deb84
     void addScore(std::int32_t channel, float rawScore);      // 004dec28
     float getLevelCoefficient(std::int32_t channel) const;    // 004decb8
-    float scaledScore(std::int32_t channel, float raw) const; // 004decdc
+    double scaledScore(std::int32_t channel, float raw) const; // 004decdc
     void addSessionScore(float value);                       // 004decf8
     void finishSession();                                   // 004ded10
     void addBaseLevel(std::int32_t channel, std::int32_t n);   // 004ded8c
@@ -74,9 +74,7 @@ struct ScoreHolder {
     void getSnapshot(ScoreSnapshot* destination) const;       // 004df670
     void mergeSnapshot(const ScoreSnapshot* source);          // 004df690
 
-    // Typed from the native instructions; this continuation has not been built
-    // or tested. initialize mirrors the constructor without making a borrowed
-    // aggregate automatically allocate a table. sessionScore/reserved survive.
+    // Explicit initialization allocates the table while preserving sessionScore and reserved bytes.
     ScoreHolder* initialize();                               // 004deabc
     void loadScaleTable();                                   // 004df930
     void importEquipmentLevels(const NativeScorePlayer* player); // 004debe4

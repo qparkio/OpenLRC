@@ -34,12 +34,13 @@ struct NativeGroundTriangleBounds {
     float radiusSquared;
 };
 struct NativeVehicleGroundMesh {
-    std::uint32_t unknown00[3];
+    std::uintptr_t methods;
+    float barycentricU, barycentricV; // +04/+08, last ray hit
     std::uint32_t includedTriangleFlags; // +0c, packed triangle word's high byte
     std::uint32_t excludedTriangleFlags; // +10
-    std::uint32_t unknown14[2];
+    std::uint32_t visitedCapacity, visitedCount; // words allocated and live bits
     std::uint32_t* visitedTriangles; // +1c, one bit per triangle
-    std::uint32_t unknown20;
+    NativeScoreAllocator* visitedAllocator;
     std::int32_t visitedMinimum; // +24
     std::int32_t visitedMaximum; // +28
     NativeScoreVector minimum; // +2c
@@ -49,11 +50,12 @@ struct NativeVehicleGroundMesh {
     std::int32_t cellMinimum[3]; // +64
     std::int32_t cellMaximum[3]; // +70
     NativeScoreVector* vertices; // +7c
-    std::int32_t unknown80;
+    std::int32_t vertexCount;
     NativeGroundTriangle* triangles; // +84
     std::int32_t triangleCount; // +88
     NativeGroundTriangleBounds* triangleBounds; // +8c
-    std::uint32_t unknown90[2];
+    std::uint32_t* packedTriangles;
+    std::uint32_t packedTriangleCount;
     NativeGroundTree* tree; // +98
 };
 struct NativeVehicleGroundMeshEntry {

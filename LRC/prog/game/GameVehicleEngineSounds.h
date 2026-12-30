@@ -13,14 +13,18 @@ struct NativeVehicleAudioGroupMethods {
 };
 struct NativeVehicleAudioGroup { const NativeVehicleAudioGroupMethods* methods; };
 
-struct NativeVehicleEngineSound;
-struct NativeVehicleEngineSoundMethods {
-    void (__thiscall* play)(NativeVehicleEngineSound*, float,
-        const NativeScoreVector*, const NativeScoreVector*, std::uint32_t); //+00,RET10
-    void (__thiscall* release)(NativeVehicleEngineSound*); //+04,plainRET
-};
-struct NativeVehicleEngineSound {
-    const NativeVehicleEngineSoundMethods* methods; //009c65b8
+struct NativeVehicleEngineSound final {
+    static constexpr int history = 20;
+    NativeVehicleEngineSound();
+    ~NativeVehicleEngineSound();
+    NativeVehicleEngineSound(const NativeVehicleEngineSound&) = delete;
+    NativeVehicleEngineSound& operator=(const NativeVehicleEngineSound&) = delete;
+    static void* operator new(std::size_t);
+    static void operator delete(void*) noexcept;
+    virtual void play(float angularSpeed, const NativeScoreVector* position,
+                      const NativeScoreVector* velocity, std::uint32_t = 1);
+    virtual void release();
+    bool bindEvent();
     NativeScoreString name;
     std::int32_t sampleCount; //+14,constructor20
     float* samples; //+18,owned0x50 bytes through score allocator
@@ -33,11 +37,6 @@ struct NativeVehicleEngineSound {
 };
 
 namespace lrc::game {
-struct NativeVehicleAudioEventSystemMethods {
-    std::uintptr_t unknown00[8];
-    std::int32_t (__stdcall* getGroup)(NativeAudioEventSystem*, const char*,
-        std::int32_t flags, NativeVehicleAudioGroup**); //+20,borrowed FMOD method prefix
-};
 struct GameVehicleEngineSoundImports {
     std::int32_t (__stdcall* isPlaying)(NativeVehicleAudioEvent*, bool*);
     std::int32_t (__stdcall* getParameter)(NativeVehicleAudioEvent*, const char*,
@@ -61,24 +60,12 @@ public:
     void Activate();
     void Deactivate() noexcept;
     static GameVehicleEngineSounds& Required();
+    NativeVehicleEngineSound* create(const char* group, const char* event) const;
     NativeVehicleEngineSoundState state;
     const GameVehicleEngineSoundImports& imports;
 };
-
-//The engine loader consumes one unused file argument and ignores DL. The
-//exhaust loader has no stack argument and requires enabled!=0 before allocation.
-NativeVehicleEngineSound* __fastcall CreatePhysicalEngineSound(const char* name,
-    std::uint8_t unusedEnabled, const char* unusedFile); //0045d3b0,RET04
-NativeVehicleEngineSound* __fastcall CreatePhysicalExhaustSound(const char* name,
-    std::uint8_t enabled); //0045d740,plainRET
-void __fastcall PlayPhysicalEngineSound(NativeVehicleEngineSound*, void*, float rpm,
-    const NativeScoreVector* position, const NativeScoreVector* velocity,
-    std::uint32_t unusedWord); //0045d138,RET10
-void __fastcall ReleasePhysicalEngineSound(NativeVehicleEngineSound*, void*); //0045d394
-void DestroyPhysicalEngineSound(NativeVehicleEngineSound*, std::uint32_t); //0045d094
 }
 
-static_assert(sizeof(NativeVehicleEngineSoundMethods) == 0x08);
 static_assert(sizeof(NativeVehicleEngineSound) == 0x34);
 static_assert(offsetof(NativeVehicleEngineSound, name) == 0x04);
 static_assert(offsetof(NativeVehicleEngineSound, samples) == 0x18);
@@ -88,4 +75,3 @@ static_assert(offsetof(NativeVehicleEngineSound, group) == 0x28);
 static_assert(offsetof(NativeVehicleEngineSound, event) == 0x2c);
 static_assert(offsetof(NativeVehicleEngineSound, rpmParameter) == 0x30);
 static_assert(offsetof(NativeVehicleAudioGroupMethods, getEvent) == 0x14);
-static_assert(offsetof(lrc::game::NativeVehicleAudioEventSystemMethods, getGroup) == 0x20);

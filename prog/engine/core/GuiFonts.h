@@ -38,6 +38,7 @@ struct GuiFontContext {
 static_assert(sizeof(GuiFontEntry)==88);
 #endif
 
+void SetGuiFontScale(GuiFontState&, std::int32_t width, std::int32_t height);
 void SetFontSpacing(GuiFontState&,float); // 00693500; both spacings use scaleX
 void SetFontSecondarySpacing(GuiFontState&,float); // 00693530
 void SetFontCursor(GuiFontState&,float x,float y); // 00693560

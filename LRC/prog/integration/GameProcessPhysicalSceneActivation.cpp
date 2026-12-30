@@ -10,6 +10,7 @@
 #include "game/GameSavedProfiles.h"
 #include "game/ScoreParameters.h"
 #include "game/ScoreReplayServices.h"
+#include "game/ScoreAffineTransform.h"
 #include "gui/GameNewGamePreview.h"
 #include <cstring>
 #include <limits>
@@ -18,9 +19,6 @@
 namespace lrc::game {
 namespace {
 GameProcessPhysicalSceneActivation* activeActivation = nullptr;
-const float activationZero=0.0f; //original008FAD8C,not a new runtime scalar
-#include "GamePhysicalSceneActivationNative.inc"
-
 struct ResetIni final {
     std::uint32_t reservation[10]; //actual0x28 stack identity,never an IniReader overlay
     ResetIni() {ConstructPhysicalIniFile(reservation,nullptr,"resources/game/game_params.cfg","reset");}
@@ -174,7 +172,7 @@ PhysicalSceneInputPrefixResult GameProcessPhysicalSceneActivation::PrepareCamera
     }
     std::memset(&scene.cameraTransform,0,sizeof(scene.cameraTransform));
     scene.cameraTransform.columns[0]=scene.cameraTransform.columns[4]=scene.cameraTransform.columns[8]=1.0f;
-    scene.cameraController=nullptr;
+    scene.joystick=nullptr;
     const auto input=physicalInput_.PrepareInputs();
     if(scene.field174) {
         auto* stage=static_cast<NativeReplaySceneStage*>(scene.field174);
@@ -282,9 +280,13 @@ void GameProcessPhysicalSceneActivation::ActivateSceneBody() {
     (void)ApplyControlTail();
 }
 NativeScoreTransform& GameProcessPhysicalSceneActivation::ComputeVehicleCameraScratch(NativeScoreVehicle& vehicle,
-    float horizontal,float vertical,NativeScoreTransform& output) {
+    float, float, NativeScoreTransform& output) {
     checkVehicleScratch(vehicle);
-    activationVehicleScratch(&vehicle,&output,horizontal,vertical);
+    // Activation takes the vehicle pose before applying the view angles.
+    auto* segment = VehicleSelectedSegment(&vehicle);
+    NativeScoreTransform parent;
+    VehicleBodyTransform(segment, nullptr, &parent, vehicle.bodies);
+    output = ComposeLocalTransform(parent, segment->captureTransform);
     return output;
 }
 }

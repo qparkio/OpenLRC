@@ -41,14 +41,6 @@ std::int32_t appendConfig(ScoreNativeTable<NativeJoystickConfig>& table) {
     if (config) config->Initialize(); //sets methods and String, not parameters/flag+5c
     return at;
 }
-float storedId(std::int32_t value) {
-    float result;
-    __asm {
-        fild value
-        fstp result
-    }
-    return result;
-}
 }
 GameJoystickSetupServices::~GameJoystickSetupServices() { Deactivate(); }
 void GameJoystickSetupServices::Activate() {
@@ -66,11 +58,11 @@ void RefreshGameJoystickConfigs() {
     auto& services = GameJoystickSetupServices::Required();
     auto& configs = services.profiles.configs;
     auto* devices = services.devices;
-    auto index = devices->methods->deviceCount(devices) - 1;
+    auto index = devices->deviceCount() - 1;
     for (; index >= 0; --index) {
         devices = services.devices; //native reloads the canonical owner each iteration
-        auto* device = devices->methods->device(devices, index);
-        const auto* name = device->methods->name(device);
+        auto* device = devices->device(index);
+        const auto* name = device->name();
         const auto count = configs.count;
         auto found = -1;
         for (std::int32_t i = 0; i < count; ++i) {
@@ -112,10 +104,10 @@ void EnterGameJoystickSetup() {
         const auto* name = track_storage::Text(configs.entries[i].name);
         NativeJoystickDeviceWrapper* wrapper = nullptr;
         auto* devices = services.devices;
-        for (auto index = devices->methods->deviceCount(devices) - 1; index >= 0; --index) {
+        for (auto index = devices->deviceCount() - 1; index >= 0; --index) {
             devices = services.devices;
-            auto* device = devices->methods->device(devices, index);
-            if (std::strcmp(name, device->methods->name(device)) != 0) continue;
+            auto* device = devices->device(index);
+            if (std::strcmp(name, device->name()) != 0) continue;
             auto* memory = lrc_score_host::temporaryAllocator;
             wrapper = static_cast<NativeJoystickDeviceWrapper*>(memory->methods->allocate(memory, 0x0c));
             if (wrapper) {
@@ -144,9 +136,9 @@ void LeaveGameJoystickSetup() {
     wrappers.count = wrappers.capacity = 0;
 }
 void WriteGameJoystickParameters(const NativeJoystickParameters& params, foundation::DataBlock& block) {
-    block.SetReal("steerId", storedId(params.steerId));
-    block.SetReal("brakeId", storedId(params.brakeId));
-    block.SetReal("throttleId", storedId(params.throttleId));
+    block.SetReal("steerId", static_cast<float>(params.steerId));
+    block.SetReal("brakeId", static_cast<float>(params.brakeId));
+    block.SetReal("throttleId", static_cast<float>(params.throttleId));
     block.SetReal("steerDeadzone", params.steerDeadzone);
     if (params.singleBrakeThrottle) {
         block.SetReal("btCenter", params.btCenter);

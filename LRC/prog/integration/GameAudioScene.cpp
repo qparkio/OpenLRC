@@ -69,6 +69,16 @@ void captureFrame(GameAudioSceneServices& owner) {
 }
 }
 
+void ReleaseGamePauseFrame() {
+    if (!activeAudioScene) return;
+    auto& owner = *activeAudioScene;
+    owner.state.paused = 0;
+    owner.state.drawing.release();
+    owner.state.updating.release();
+    releaseFrame(owner.state.overlay);
+    RemoveGameRenderModule(owner.modules, &owner.state.overlay.module);
+}
+
 void PauseGameScene() {
     auto& owner = GameAudioSceneServices::Required();
     if (skipLocalPause(owner)) return;

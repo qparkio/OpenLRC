@@ -5,14 +5,6 @@
 namespace lrc::game {
 class GameProcessFoundation;
 
-//Observed input interface used by00490f4c at+88..98. Its destroy takes no
-//flags and pops no stack bytes; it is not an ActorReference destructor.
-struct NativePhysicalSceneInputObject;
-struct NativePhysicalSceneInputMethods {
-    void (__thiscall* destroy)(NativePhysicalSceneInputObject*); //+00,RET0
-};
-struct NativePhysicalSceneInputObject { const NativePhysicalSceneInputMethods* methods; };
-
 //The six original ABI contracts. Only deactivation is implemented by this
 //finite owner. These aliases do NOT publish009c97e0 or imply that the other
 //five bodies, the complete scene, HUD or the World dispatch are available.
@@ -58,5 +50,3 @@ void __fastcall DeactivatePhysicalScene00490F4C(NativePhysicalSceneStorage*,void
 void __stdcall SetPhysicalSceneEnvironmentAngles006F48C4(float horizontal,float vertical); //RET8
 void __stdcall SetPhysicalSceneEnvironmentPosition006F48E0(float x,float y,float z); //RET0c,inverse rebuild
 }
-static_assert(sizeof(lrc::game::NativePhysicalSceneInputObject)==4);
-static_assert(sizeof(lrc::game::NativePhysicalSceneInputMethods)==4);

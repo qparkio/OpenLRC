@@ -3,10 +3,6 @@
 #include "GameVehicleFactoryPreparation.h"
 #include "GameGarageVisualServices.h"
 
-struct NativePhysicalShadowHelper {
-    NativeScoreTransform transform;
-    NativeDriverTransformOwner* helper; //+30,borrowed from vehicle.helpers
-};
 struct NativePhysicalHelperBounds { NativeScoreVector minimum, maximum; };
 
 namespace lrc::game {

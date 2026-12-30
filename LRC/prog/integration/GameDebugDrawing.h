@@ -1,6 +1,7 @@
 #pragma once
 #include "game/ScoreGameplayNative.h"
 #include "include/renderer_bootstrap.h"
+#include <vector>
 
 namespace lrc::game {
 struct NativeDebugBillboardVertex {
@@ -14,24 +15,14 @@ struct NativeDebugQueuedLine {
     std::uint32_t color;
     std::int32_t frame;
 };
-// These are views of the original shared rendering cells. The scratch arrays
-// and texture slots have one owner in application composition.
 struct NativeGameDebugDrawingState {
-    std::uint8_t& swapRedBlue; //009b5610
-    std::uint8_t& billboardInitialized; //00979a80
-    std::uint8_t& wireSphereInitialized; //00979aa4
-    NativeDebugBillboardVertex (&billboard)[4]; //00979ac0..00979b1f
-    NativeScoreVector (&wirePoints)[25]; //00979ce0..00979e0b
-    std::uint8_t& boxInitialized; //00979a9c,bit0
-    NativeDebugColoredVertex (&boxVertices)[8]; //00979be0..00979c5f
-    std::uint16_t (&boxIndices)[24]; //0092d010..0092d03f,original line pairs
-    ScoreNativeTable<NativeDebugQueuedLine>& lines; //009a10a0..af
-    std::uint32_t& lineFrame; //009a10b0
+    std::uint8_t& swapRedBlue;
+    std::vector<NativeDebugQueuedLine> lines{};
+    std::uint32_t lineFrame = 0;
 };
 class GameDebugDrawingServices {
 public:
-    GameDebugDrawingServices(NativeGameDebugDrawingState,
-        dagor_native::dx9::DebugRendererResources&) noexcept;
+    GameDebugDrawingServices(std::uint8_t& swapRedBlue, dagor_native::dx9::DebugRendererResources&) noexcept;
     ~GameDebugDrawingServices();
     void Activate();
     void Deactivate() noexcept;

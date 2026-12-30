@@ -1,4 +1,5 @@
 #pragma once
+#include "GameJoystickProfiles.h"
 #include "game/ScoreGameplayNative.h"
 #include "core/GuiShortcutCreation.h"
 #include "recovery/foundation_datablock.h"
@@ -32,9 +33,9 @@ struct NativePhysicalSceneStorage {
     NativeNewGamePreviewObject* cameraCatalog; //+04,004b5878 borrowed catalog
     NativeNewGamePreviewPosition* cameraPosition; //+08,006f1594 producer
     NativeScoreTransform cameraTransform; //+0c,BSS0; activation constructs identity
-    void* cameraController; //+3c,genuine native interface not yet bound
-    std::uint32_t fields40[18]; //+40..87,unclassified camera/controller data
-    void* inputObjects[5]; //+88..98,activated callbacks own their lifetime
+    NativeJoystickDevice* joystick; //+3c borrowed during activation
+    NativeJoystickParameters joystickParameters; //+40
+    NativePhysicalForceEffect* inputObjects[5]; //+88 spring, reserved, three periodic effects
     std::uint32_t field9c,fieldsA0[3];
     NativePhysicalSceneOwnedTab firstOwnedTable; //+ac,allocator+b8
     NativePhysicalSceneOwnedTab secondOwnedTable; //+bc,allocator+c8
@@ -132,7 +133,7 @@ static_assert(sizeof(lrc::game::NativePhysicalSceneOwnedTab)==0x10);
 static_assert(sizeof(lrc::game::NativePhysicalSceneStorage)==0x178);
 static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,cameraCatalog)==0x04);
 static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,cameraTransform)==0x0c);
-static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,cameraController)==0x3c);
+static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,joystick)==0x3c);
 static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,inputObjects)==0x88);
 static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,firstOwnedTable)==0xac);
 static_assert(offsetof(lrc::game::NativePhysicalSceneStorage,secondOwnedTable)==0xbc);

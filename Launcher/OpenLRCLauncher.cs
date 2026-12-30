@@ -14,8 +14,8 @@ using System.Windows.Automation;
 
 [assembly: AssemblyTitle("OpenLRC Launcher")]
 [assembly: AssemblyProduct("OpenLRC")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
 
 namespace OpenLRC
 {
@@ -275,7 +275,7 @@ namespace OpenLRC
             SetText("PlayLabel", T("ИГРАТЬ", "PLAY"));
             SetText("Updates", T("Проверить обновления", "Check for updates"));
             SetText("FolderLabel", T("Папка сохранений", "Save folder"));
-            SetText("ProductVersion", "v2.2   /   18.12.2026");
+            SetText("ProductVersion", Part<TextBlock>("Version").Text);
             videoTab.Content = T("Видео", "Video");
             soundTab.Content = T("Звук", "Audio");
             Part<Button>("DefaultValues").Content = T("По умолчанию", "Defaults");

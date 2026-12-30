@@ -8,7 +8,8 @@
 #include <algorithm>
 #include <cstring>
 
-#include "GameVehicleCarConstants.inc"
+#include <cfloat>
+#include <cmath>
 
 namespace lrc::game {
 namespace {
@@ -18,30 +19,11 @@ constexpr const char* deviceNames[12] = {
     "force_field", "air_auto_adjust", "attack1", "attack2", "shock_wave", "regeneration"
 };
 
-float storedFloat(std::uint32_t bits) noexcept {
-    float value;
-    std::memcpy(&value, &bits, sizeof(value));
-    return value;
-}
-
-__declspec(naked) void __fastcall rotateInitialCarTransform(NativePhysicalCarStorage*) {
-    __asm {
-        PUSH EBP
-        PUSH EBX
-        PUSH ESI
-        PUSH EDI
-        SUB ESP,0xc0
-        LEA EBP,[ESP + 0xc0]
-        MOV dword ptr [EBP - 0x28],ECX
-        XOR ECX,ECX
-#include "GameVehicleCarRotation.inc"
-        ADD ESP,0xc0
-        POP EDI
-        POP ESI
-        POP EBX
-        POP EBP
-        RET
-    }
+NativeScoreTransform initialCarTransform() {
+    // The initial mirror is followed by a half turn about the local Y axis.
+    const double angle = -3.1415927410125732f;
+    const auto c = float(std::cos(angle)), s = float(std::sin(angle));
+    return {{-c,0,s, 0,1,0, s,0,c}};
 }
 
 }
@@ -50,14 +32,14 @@ void LoadPhysicalCarDriftConfiguration(NativePhysicalCarStorage* self) {
     auto& factory = GameVehicleFactory::Required();
     factory.PhysicsConfiguration().SelectSection("car"); //PE009bc694
     self->driftEnabled = factory.PhysicsConfiguration().GetBool("ctrl_drift_enable", false) != 0;
-    self->driftParameters[0] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_sidespeed", 0));
-    self->driftParameters[1] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_wheelang", 0));
-    self->driftParameters[2] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_wvel_fall_to", 0));
-    self->driftParameters[3] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_fric_k", 0));
-    self->driftParameters[4] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_return_k", 0));
-    self->driftParameters[5] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_gasfactor", 0));
-    self->driftParameters[6] = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_max_world_impulse", 1));
-    self->base.field4dc = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "wheel_axial_fric_mul", 1));
+    self->drift.sideSpeed = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_sidespeed", 0));
+    self->drift.steeringLimit = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_wheelang", 0));
+    self->drift.yawLimit = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_wvel_fall_to", 0));
+    self->drift.friction = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_fric_k", 0));
+    self->drift.correction = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_return_k", 0));
+    self->drift.gasLimit = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_gasfactor", 0));
+    self->drift.impactLimit = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "ctrl_drift_max_world_impulse", 1));
+    self->base.axialFriction = static_cast<float>(ScoreIniReal(factory.PhysicsConfiguration(), "wheel_axial_fric_mul", 1));
 }
 
 NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* self,
@@ -65,7 +47,8 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
     physics::PhysicalMaterials& materials) {
     ConstructPhysicalVehicleStorage(&self->base, dispatch.physicalBase, dispatch.vehicleBase, materials);
     std::fill_n(self->deviceNames, 12, -1);
-    std::fill_n(self->fields5ec + 4, 6, 0u);
+    std::fill_n(self->fields5ec + 4, 5, 0u);
+    self->energy = 0;
     try {
         for (std::int32_t index = 1; index < 12; ++index) {
             const auto old = self->deviceNames[index];
@@ -114,7 +97,7 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
     self->gameOwner = nullptr;
     self->steering.speedSamples = nullptr;
     self->steering.firstKeySamples = self->steering.secondKeySamples = nullptr;
-    const auto limit = storedFloat(0x7f7fffff), negativeLimit = storedFloat(0xff7fffff);
+    const auto limit = FLT_MAX, negativeLimit = -FLT_MAX;
     self->resetBlock.minimum = {limit, limit, limit};
     self->resetBlock.maximum = {negativeLimit, negativeLimit, negativeLimit};
     self->scratchValues = nullptr;
@@ -136,10 +119,7 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
     self->alternateScene = nullptr;
     self->fielda1c = 0;
     self->base.base.constructionMode = mode;
-    std::fill_n(self->transform9dc.columns, 12, 0.0f);
-    self->transform9dc.columns[8] = self->transform9dc.columns[4] = 1;
-    self->transform9dc.columns[0] = -1;
-    rotateInitialCarTransform(self);
+    self->transform9dc = initialCarTransform();
     memberStorageInitialized = true;
     auto* vehicle = reinterpret_cast<NativeScoreVehicle*>(self);
     GamePlayerCarServices::Required().RegisterConstructedVehicle(vehicle);
@@ -168,19 +148,20 @@ NativePhysicalCarStorage* ConstructPhysicalCarStorage(NativePhysicalCarStorage* 
     std::memset(&self->driftEnabled, 0, 0x24);
     std::memset(self->driverFields954, 0, 0x50);
     self->wheelAngleParameter = -1;
-    self->field99c = storedFloat(0x3f000000);
+    self->gestureDelay = 0.5f;
     std::fill_n(self->fields5ec, 4, 0u);
     self->fields934[0] = self->fields934[1] = 0;
-    self->fieldsA10[0] = self->fieldsA10[1] = storedFloat(0x3fc00000);
+    self->groundCheckTime = self->groundCheckInterval = 1.5f;
     LoadPhysicalCarDriftConfiguration(self);
-    self->field940 = self->field941 = self->fielda1d = 0;
-    self->fields934[2] = 0;
+    self->touchingResetSurface = self->controlsDisabled = self->fielda1d = 0;
+    self->offRoadTime = 0;
     allocator = lrc_score_host::scoreAllocator;
     property = static_cast<NativePhysicalCarPropertyStorage*>(allocator->methods->allocate(allocator, 0xa4));
     if (property) property->vehicle = vehicle; //004c98e8, remaining0xa0 bytes untouched
     self->property = property;
-    self->field9d0 = self->field9c0 = 0;
-    self->field9bc = -1;
+    self->invertedTime = 0;
+    self->resetRoadParameter = 0;
+    self->resetRoad = -1;
     self->minimum9c4 = {limit, limit, limit};
     return self;
     } catch (...) {

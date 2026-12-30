@@ -1,4 +1,5 @@
 #include "GuiNodeLua.h"
+#include "../include/NumericConversion.h"
 #include "GuiNodeProperties.h"
 #include "GuiEventLua.h"
 #include "WidgetLuaDistanceEvaluation.h"
@@ -63,24 +64,14 @@ GuiNode& Resolve(GuiNodeLuaContext& c,WidgetEventFallbackRecord& record) {
         throw std::logic_error("GuiNode record is outside the live base family");
     return *i->second;
 }
-std::int32_t Truncate(double value) {
-    unsigned short originalControl, truncateControl;
-    std::int32_t result;
-    __asm fnstcw originalControl
-    truncateControl=static_cast<unsigned short>(originalControl|0x0c00);
-    __asm fldcw truncateControl
-    __asm fld qword ptr value
-    __asm fistp result
-    __asm fldcw originalControl
-    return result;
-}
+
 struct NameArgument {
     foundation::GlobalNameMap*& names;
     std::int32_t id=-1;
     NameArgument(lua_State* s,foundation::GlobalNameMap*& map):names(map) {
         if (lua_type(s,1)==LUA_TSTRING) id=names->Acquire(lua_tostring(s,1));
         else if (lua_type(s,1)==LUA_TNUMBER) {
-            const auto candidate=Truncate(lua_tonumber(s,1));
+            const auto candidate=TruncateToInt(lua_tonumber(s,1));
             if (names->ReferenceCount(candidate)>0) {id=candidate;names->AddRef(id);}
         }
     }
@@ -128,7 +119,7 @@ int UID(lua_State* s) {
 }
 int Screen(lua_State* s) {
     auto& n=Self(s);if(!n.context().metrics)return luaL_error(s,"GuiNode metrics/font services are not bound");
-    const auto w=Truncate(lua_tonumber(s,-2));const auto h=Truncate(lua_tonumber(s,-1));n.overrideScreen(w,h);return 0;
+    const auto w=TruncateToInt(lua_tonumber(s,-2));const auto h=TruncateToInt(lua_tonumber(s,-1));n.overrideScreen(w,h);return 0;
 }
 template<bool vertical> int Eval(lua_State* s) {
     auto& n=Self(s);

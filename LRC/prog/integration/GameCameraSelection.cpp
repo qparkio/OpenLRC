@@ -1,6 +1,7 @@
 #include "GameCameraSelection.h"
 #include "GameMultiplayerLua.h"
 #include <stdexcept>
+#include <cstring>
 
 namespace lrc::game {
 namespace {
@@ -150,3 +151,76 @@ int multi_switchCam(lua_State*) {
 }
 } // namespace GameMultiplayerLua
 } // namespace lrc::game
+
+namespace lrc::game {
+NativeReplaySceneGroup* __fastcall FindCameraGroup(NativeReplaySceneGate* gate, void*,
+    NativeReplayCameraController* controller) {
+    if (!controller) return nullptr;
+    for (int i = 0; i < gate->groupCount; ++i) {
+        auto* group = gate->groups[i];
+        if (group && QueryGameCameraController(group) == controller) return gate->groups[i];
+    }
+    return nullptr;
+}
+NativeReplaySceneStage* __fastcall FindNamedCameraStage(NativeReplaySceneGroup* group, void*,
+    const char* name) {
+    for (int i = 0; i < group->count; ++i) {
+        auto* stage = group->entries[i];
+        if (!stage) continue;
+        const auto& text = stage->name;
+        const char* stored = text.count > 0 && text.characters ? text.characters : "";
+        if (!_stricmp(name, stored)) return stage;
+    }
+    return nullptr;
+}
+
+void __fastcall ClearCameraGroup(NativeReplaySceneGroup* group) {
+    try {
+        for (int i = 0; i < group->count; ++i)
+            if (auto* stage = group->entries[i]) stage->methods->release(stage);
+    } catch (...) {
+        group->release();
+        throw;
+    }
+    group->release();
+    group->selected = -1;
+}
+
+NativeReplaySceneGroup* __fastcall NextCameraGroup(NativeReplaySceneGate* gate, void*,
+    std::uint32_t mask) {
+    if (gate->groupCount <= 0) {
+        gate->current = nullptr;
+        return nullptr;
+    }
+    const int next = gate->selected + 1;
+    const int index = next >= gate->groupCount ? 0 : next;
+    SelectGameCamera(gate, nullptr, index, mask);
+    return gate->groups[index];
+}
+
+void __fastcall RemoveEmptyCameraGroups(NativeReplaySceneGate* gate, void*, std::uint32_t mask) {
+    for (int i = 0; i < gate->groupCount;) {
+        auto* group = gate->groups[i];
+        if (group && group->count) {
+            ++i;
+            continue;
+        }
+        if (group) {
+            try {
+                ClearCameraGroup(group);
+            } catch (...) {
+                if (group->entries) group->allocator->methods->release(group->allocator, group->entries);
+                throw;
+            }
+            lrc_score_host::releaseAnyMemory(group);
+        }
+        const int tail = gate->groupCount - i - 1;
+        if (tail > 0)
+            std::memmove(gate->groups + i, gate->groups + i + 1, tail * sizeof(*gate->groups));
+        --gate->groupCount;
+        if (gate->selected == i) gate->selected = -1;
+        else if (gate->selected > i) --gate->selected;
+    }
+    if (gate->selected == -1) NextCameraGroup(gate, nullptr, mask);
+}
+}

@@ -9,14 +9,7 @@ extern "C" {
 namespace lrc::events {
 namespace {
 float NarrowLuaNumber(lua_Number number) {
-#if defined(_MSC_VER) && defined(_M_IX86)
-    float single;
-    __asm {fld number}
-    __asm {fstp single}
-    return single;
-#else
     return static_cast<float>(number);
-#endif
 }
 void PushDerived(lua_State* state, void* object, const char* type, EventLuaContext& context) {
     if (!object) {lua_pushnil(state);return;}

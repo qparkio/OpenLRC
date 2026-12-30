@@ -1,4 +1,5 @@
 #include "GuiTextEditLuaProperties.h"
+#include "../include/NumericConversion.h"
 #include "GuiTextEditLua.h"
 #include "GuiDistanceLua.h"
 #include "GuiTextArithmetic.h"
@@ -29,16 +30,7 @@ public:
 private:
     WidgetGeometryExpression& value_;
 };
-std::int32_t Truncate(float value) {
-    unsigned short saved,truncated;std::int32_t result;
-    __asm fnstcw saved
-    truncated=static_cast<unsigned short>(saved|0x0c00);
-    __asm fld value
-    __asm fldcw truncated
-    __asm fistp result
-    __asm fldcw saved
-    return result;
-}
+
 class TextEditAccess final : public foundation::DObject, public PropertyAccess {
 public:
     explicit TextEditAccess(GuiTextEditNode& node):DObject(node.context().descriptors),node_(node) {
@@ -81,7 +73,7 @@ public:
     bool setReal(int i,float v) override {
         if(i==13){core().setDelayTime(v);return true;}
         if(i==14){core().setStepScroll(v);return true;}
-        if(i==16){node_.editor().SetMaxCharCount(Truncate(v));return true;}
+        if(i==16){node_.editor().SetMaxCharCount(TruncateToInt(v));return true;}
         return base_.get()->setReal(i,v);
     }
     bool getBoolean(int i) const override {

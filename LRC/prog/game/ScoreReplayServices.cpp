@@ -1,3 +1,6 @@
+#include "GamePhysicalVector.h"
+#include "ScoreAffineTransform.h"
+#include "GameReplayOrientation.h"
 #include "ReplaySampling.h"
 #include "ScoreReplayServices.h"
 #include "ReplayExport.h"
@@ -66,120 +69,19 @@ void copyPosition(NativeScoreVector& out, const NativeScoreVector& source) noexc
     std::memcpy(&out.z, &word, 4);
 }
 
-void integerOffset(float& out, std::int32_t position) {
-    __asm {
-        fild position
-        mov eax, out
-        fstp dword ptr [eax]
-    }
+void integerOffset(float& offset, std::int32_t position) {
+    offset = float(position);
 }
 
-std::int32_t truncatedOffset(float valueOffset) {
-    std::uint16_t originalControl, truncatingControl;
-    std::int32_t result;
-    __asm {
-        fld valueOffset
-        fnstcw originalControl
-        mov ax, originalControl
-        or ax, 0c00h
-        mov truncatingControl, ax
-        fldcw truncatingControl
-        fistp result
-        fldcw originalControl
-    }
-    return result;
-}
-
-// -1 means below the frame interval (also unordered against its first time),
-// +1 means above its last time, and zero means in the interval. Comparison
-// order is different in the two native search directions.
+// Test the nearer end first. A time unordered against the start is below it.
 std::int32_t backwardWindow(float time, float first, float last) {
-    std::int32_t result;
-    __asm {
-        fld time
-        fcom first
-        fnstsw ax
-        sahf
-        jc bw_below
-        fcomp last
-        fnstsw ax
-        sahf
-        ja bw_above
-        mov result, 0
-        jmp bw_done
-    bw_below:
-        fstp st(0)
-        mov result, -1
-        jmp bw_done
-    bw_above:
-        mov result, 1
-    bw_done:
-    }
-    return result;
+    if (!(time >= first)) return -1;
+    return time > last ? 1 : 0;
 }
 
 std::int32_t forwardWindow(float time, float first, float last) {
-    std::int32_t result;
-    __asm {
-        fld time
-        fcom last
-        fnstsw ax
-        sahf
-        ja fw_above
-        fcomp first
-        fnstsw ax
-        sahf
-        jc fw_below
-        mov result, 0
-        jmp fw_done
-    fw_above:
-        fstp st(0)
-        mov result, 1
-        jmp fw_done
-    fw_below:
-        mov result, -1
-    fw_done:
-    }
-    return result;
-}
-
-// 00509c15..00509c67. Preserve all three simultaneous x87 products, including
-// the live extended-precision (1-alpha). A float32 temporary changes results.
-__declspec(naked) void __fastcall interpolatePosition(
-    NativeScoreVector*, const NativeScoreVector*, float) {
-    __asm {
-        fld dword ptr [esp + 4]
-        fld1
-        fsub st(0), st(1)
-        fld dword ptr [ecx]
-        fmul st(0), st(1)
-        fld dword ptr [ecx + 4]
-        fmul st(0), st(2)
-        fld dword ptr [ecx + 8]
-        fmulp st(3), st(0)
-        fld dword ptr [edx]
-        fmul st(0), st(4)
-        faddp st(2), st(0)
-        fld dword ptr [edx + 4]
-        fmul st(0), st(4)
-        faddp st(1), st(0)
-        fld dword ptr [edx + 8]
-        fmulp st(4), st(0)
-        fxch st(3)
-        faddp st(2), st(0)
-        fstp dword ptr [ecx]
-        fxch st(1)
-        fstp dword ptr [ecx + 4]
-        fstp dword ptr [ecx + 8]
-        ret 4
-    }
-}
-
-bool replayEligible(NativeScoreVehicle* vehicle) {
-    if ((vehicle->methods->command(vehicle, 0x10000001u) & 0xffu) == 0)
-        return false;
-    auto* owner = vehicle->collisionOwner;
-    return owner && (owner->methods->query(owner, 0x70637274u) & 0xffu) == 0;
+    if (time > last) return 1;
+    return time >= first ? 0 : -1;
 }
 
 void releaseReservation(NativeReplayReservation& region) {
@@ -558,7 +460,7 @@ NativeReplaySample* ScoreReplayServices::Sample(std::int32_t frame, NativeScoreV
 }
 NativeReplaySample* ScoreReplayServices::SampleFromStorage(NativeReplayStorage* explicitStorage,
     std::int32_t frame, NativeScoreVehicle* vehicle, std::uint32_t parameter) const {
-    if (vehicle && replayEligible(vehicle)) {
+    if (vehicle && ReplayEligible(vehicle)) {
         if (auto* sample = FindReplaySample(explicitStorage, frame, vehicle, parameter)) return sample;
     }
     return &state_.fallbackSample;
@@ -566,37 +468,34 @@ NativeReplaySample* ScoreReplayServices::SampleFromStorage(NativeReplayStorage* 
 
 std::int32_t ScoreReplayServices::ResetTransition(NativeScoreVehicle* vehicle) const {
     auto& storage = *state_.storage;
-    const auto* firstTime = &storage.frameIndex.entries[state_.currentFrame].time;
-    const auto* lastTime = &storage.frameIndex.entries[add32(state_.currentFrame, 1)].time;
-    float first, last;
-    __asm {
-        mov eax, firstTime
-        fld dword ptr [eax]
-        fstp first
-        mov eax, lastTime
-        fld dword ptr [eax]
-        fstp last
-    }
+    if (storage.eventCount <= 0 || storage.eventCount > storage.eventIndex.count ||
+        !storage.eventIndex.entries || !storage.eventWriter || storage.frameIndex.count < 2 ||
+        !storage.eventWriter->data || !storage.frameIndex.entries || state_.currentFrame < 0 ||
+        state_.currentFrame >= storage.frameIndex.count - 1) return 0;
+    const float first = storage.frameIndex.entries[state_.currentFrame].time;
+    const float last = storage.frameIndex.entries[state_.currentFrame + 1].time;
     std::int32_t cursor = state_.eventCursor;
     if (cursor >= storage.eventCount) cursor = add32(storage.eventCount, -1);
     if (cursor < 0) cursor = 0;
 
-    const bool fileReplay = PlaybackSceneActive();
     auto resetAt = [&](std::int32_t index, std::int32_t transition, bool& found) {
-        const auto offset = truncatedOffset(storage.eventIndex.entries[index].byteOffset);
-        const auto address = reinterpret_cast<std::uintptr_t>(storage.eventWriter->data) +
-                             static_cast<std::uint32_t>(offset);
-        const auto* event = reinterpret_cast<const std::uint8_t*>(address);
+        const float offset = storage.eventIndex.entries[index].byteOffset;
+        if (!(offset >= 0 && double(offset) <= double(storage.eventWriter->length) - 8)) {
+            found = false;
+            return std::int32_t(0);
+        }
+        const auto* event = storage.eventWriter->data + int(offset);
         if (readUnsigned(event) != resetTag) {
             found = false;
             return std::int32_t(0);
         }
         found = true;
-        if (fileReplay && readSigned(event + 4) < 4) return std::int32_t(0);
+        if (int(offset) > storage.eventWriter->length - 12 ||
+            readSigned(event + 4) < 4) return std::int32_t(0);
         const auto vehicleIndex = readSigned(event + 8);
         const auto& vehicles = state_.vehicles;
-        if (fileReplay && (vehicleIndex < 0 || vehicleIndex >= vehicles.count || !vehicles.entries ||
-                           !vehicles.entries[vehicleIndex]))
+        if (vehicleIndex < 0 || vehicleIndex >= vehicles.count || !vehicles.entries ||
+            !vehicles.entries[vehicleIndex])
             return std::int32_t(0);
         // The first reset tag ends the search, including one for an ambient
         // vehicle absent from the reconstructed file playback world.
@@ -628,16 +527,22 @@ NativeScoreVector* ScoreReplayServices::VehiclePosition(NativeScoreVehicle* vehi
         copyPosition(*out, vehicle->position);
         return out;
     }
+    *out = RecordedPosition(vehicle);
+    return out;
+}
+
+NativeScoreVector ScoreReplayServices::RecordedPosition(NativeScoreVehicle* vehicle) const {
+    if (!vehicle || !state_.storage) return state_.fallbackSample.position;
     const auto parameter = vehicle->replayParameter;
     auto* first = Sample(state_.currentFrame, vehicle, parameter);
-    copyPosition(*out, first->position);
+    auto position = first->position;
     const auto transition = ResetTransition(vehicle);
     if (state_.currentFrame < add32(state_.storage->frameCount, -1) && transition != -1) {
         auto* next = Sample(add32(state_.currentFrame, 1), vehicle, parameter);
-        if (transition == 1) copyPosition(*out, next->position);
-        else interpolatePosition(out, &next->position, state_.interpolation);
+        if (transition == 1) position = next->position;
+        else position = InterpolateReplayVelocity(position, next->position, state_.interpolation);
     }
-    return out;
+    return position;
 }
 
 void ScoreReplayServices::ResetHistory(NativeReplayStorage& storage, std::int32_t player) {
@@ -677,14 +582,16 @@ void ScoreReplayServices::Emit(std::uint32_t tag, const void* bytes, std::int32_
     storage->eventWriter->methods->write(storage->eventWriter, &tag, 4);
     storage->eventWriter->methods->write(storage->eventWriter, &byteCount, 4);
     storage->eventWriter->methods->write(storage->eventWriter, bytes, byteCount);
-    if (tag == resetTag) {
-        auto* vehicle = state_.vehicles.entries[readSigned(bytes)];
+    if (tag == resetTag && byteCount >= 4) {
+        const auto vehicleIndex = readSigned(bytes);
+        auto* vehicle = vehicleIndex >= 0 && vehicleIndex < state_.vehicles.count ?
+            state_.vehicles.entries[vehicleIndex] : nullptr;
         std::int32_t player = -1;
         const auto players = storage->playerCount;
         for (std::int32_t index = 0; index < players; ++index) {
             auto* registered = index < 0 ? storage->negativeVehicle :
                                           storage->registeredVehicles.entries[index];
-            if (registered == vehicle) player = index; // retain last match
+            if (vehicle && registered == vehicle) player = index; // retain last match
         }
         if (player >= 0) ResetHistory(*storage, player);
     }
@@ -731,1634 +638,76 @@ void ScoreReplayServices::InitializeRecordingWriters(NativeReplayStorage& storag
 }
 
 
-// BEGIN replay x87 source transcription
 namespace {
-static const float replayMathZero = 0.0f; // PE 008faadc / 008fa984 / 008fb110 / 008fc1e8
-static const float replayMathHalf = 0.5f; // PE 008fb114 / 008fc1f0
-static const float replayMathOne = 1.0f; // PE 008fc1ec
-static const float replayMathMaximum = 3.40282346638528859812e+38f; // PE 008fc1f4 = 7f7fffff
-static const float replayMathTwo = 2.0f; // PE 008fc1f8
-static const float replayMathMinusTwo = -2.0f; // PE 008fc1fc
-
-// 00482614. Four borrowed outputs, original thiscall stack/RET 16.
-__declspec(naked) void __fastcall replayWeightedState(
-    NativeScoreVehicle*, void*, NativeScoreVector*, NativeScoreVector*,
-    float* /* inertia[9] */, NativeScoreVector*) {
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        PUSH EBX
-        SUB ESP,020h
-        MOV EBP,dword ptr [ESP + 034h]
-        MOV EDX,dword ptr [ESP + 038h]
-        MOV EAX,dword ptr [ESP + 03ch]
-        FLD dword ptr [replayMathZero]
-        XOR EBX,EBX
-        MOV dword ptr [EDX],EBX
-        MOV dword ptr [EDX + 04h],EBX
-        MOV dword ptr [EDX + 08h],EBX
-        MOV dword ptr [EBP],EBX
-        FLD dword ptr [EDX + 04h]
-        MOV EBX,dword ptr [EDX + 04h]
-        MOV dword ptr [EBP + 04h],EBX
-        MOV EBX,dword ptr [EDX + 08h]
-        FLD dword ptr [EDX + 08h]
-        MOV dword ptr [EBP + 08h],EBX
-        XOR EBP,EBP
-        CMP dword ptr [ECX + 01c0h],00h
-        JLE replay_004826e3
-        LEA EBX,[EBP + EBP*01h]
-        ADD EBX,EBX
-        ADD EBX,EBX
-        ADD EBX,EBX
-        ADD EBX,EBX
-        ADD EBX,EBX
-        MOV EDI,dword ptr [ESP + 034h]
-        JMP replay_00482677
-    replay_0048266f:
-        FLD dword ptr [EDI]
-        FLD dword ptr [EDI + 04h]
-        FLD dword ptr [EDI + 08h]
-    replay_00482677:
-        MOV ESI,dword ptr [ECX + 01c4h]
-        INC EBP
-        FLD dword ptr [EBX + ESI*01h + 038h]
-        FLD dword ptr [EBX + ESI*01h + 020h]
-        FMUL st(0), st(1)
-        FADDP st(4),st(0)
-        FLD dword ptr [EBX + ESI*01h + 024h]
-        FMUL st(0), st(1)
-        FADDP st(3),st(0)
-        FLD dword ptr [EBX + ESI*01h + 028h]
-        FMULP st(1), st(0)
-        FADDP st(1), st(0)
-        FXCH st(2)
-        FSTP dword ptr [EDI]
-        FSTP dword ptr [EDI + 04h]
-        FSTP dword ptr [EDI + 08h]
-        FLD dword ptr [EBX + ESI*01h + 038h]
-        FLD dword ptr [EBX + ESI*01h + 02ch]
-        FMUL st(0), st(1)
-        FLD dword ptr [EBX + ESI*01h + 030h]
-        FMUL st(0), st(2)
-        FLD dword ptr [EBX + ESI*01h + 034h]
-        FMULP st(3), st(0)
-        ADD EBX,040h
-        FXCH
-        FADD dword ptr [EDX]
-        FSTP dword ptr [EDX]
-        FADD dword ptr [EDX + 04h]
-        FSTP dword ptr [EDX + 04h]
-        FADD dword ptr [EDX + 08h]
-        FSTP dword ptr [EDX + 08h]
-        CMP EBP,dword ptr [ECX + 01c0h]
-        JL replay_0048266f
-        MOV EBX,dword ptr [ESP + 034h]
-        FLD dword ptr [EBX]
-        FLD dword ptr [EBX + 04h]
-        FLD dword ptr [EBX + 08h]
-    replay_004826e3:
-        FLD dword ptr [ECX + 0224h]
-        FMUL st(3), st(0)
-        MOV EBX,dword ptr [ESP + 034h]
-        FXCH st(3)
-        FSTP dword ptr [EBX]
-        FXCH
-        FMUL st(0), st(2)
-        FXCH st(2)
-        FMULP st(1), st(0)
-        FXCH
-        FSTP dword ptr [EBX + 04h]
-        FSTP dword ptr [EBX + 08h]
-        FLD dword ptr [ECX + 0224h]
-        FLD dword ptr [EDX]
-        FMUL st(0), st(1)
-        FSTP dword ptr [EDX]
-        FLD dword ptr [EDX + 04h]
-        FMUL st(0), st(1)
-        FSTP dword ptr [EDX + 04h]
-        FLD dword ptr [EDX + 08h]
-        FMULP st(1), st(0)
-        FSTP dword ptr [EDX + 08h]
-        XOR EDX,EDX
-        MOV dword ptr [EAX],EDX
-        MOV dword ptr [EAX + 04h],EDX
-        MOV dword ptr [EAX + 08h],EDX
-        MOV dword ptr [EAX + 0ch],EDX
-        MOV dword ptr [EAX + 010h],EDX
-        MOV dword ptr [EAX + 014h],EDX
-        MOV dword ptr [EAX + 018h],EDX
-        MOV dword ptr [EAX + 01ch],EDX
-        MOV dword ptr [EAX + 020h],EDX
-        XOR ESI,ESI
-        CMP dword ptr [ECX + 01c0h],00h
-        JLE replay_0048295f
-        LEA EDI,[EAX + 04h]
-        LEA EDX,[EAX + 0ch]
-        LEA EBX,[EAX + 08h]
-        FLD dword ptr [EAX + 04h]
-        LEA EBP,[ESI + ESI*01h]
-        ADD EBP,EBP
-        FLD dword ptr [EAX + 08h]
-        ADD EBP,EBP
-        ADD EBP,EBP
-        FLD dword ptr [EDX + 08h]
-        ADD EBP,EBP
-        ADD EBP,EBP
-        FLD dword ptr [EAX]
-        FLD dword ptr [EDX + 04h]
-        FLD dword ptr [EAX + 020h]
-        MOV dword ptr [ESP + 08h],EDX
-        MOV dword ptr [ESP + 0ch],EBX
-        MOV EBX,dword ptr [ESP + 034h]
-        MOV dword ptr [ESP + 014h],EDI
-        FXCH st(2)
-        FSTP dword ptr [ESP + 010h]
-        FXCH st(2)
-        FSTP dword ptr [ESP + 04h]
-        FXCH st(2)
-        FSTP dword ptr [ESP]
-    replay_00482792:
-        FXCH st(2)
-        FSTP dword ptr [ESP + 018h]
-        MOV EDX,dword ptr [ECX + 01c4h]
-        MOV EDI,dword ptr [ESP + 014h]
-        FLD dword ptr [EBP + EDX*01h + 020h]
-        INC ESI
-        FSUB dword ptr [EBX]
-        FLD dword ptr [EBP + EDX*01h + 024h]
-        FSUB dword ptr [EBX + 04h]
-        FLD st(0)
-        FMUL st(0), st(0)
-        FLD dword ptr [EBP + EDX*01h + 028h]
-        FLD st(1)
-        FXCH
-        FSUB dword ptr [EBX + 08h]
-        FST dword ptr [ESP + 01ch]
-        FMUL st(0), st(0)
-        FADD st(1),st(0)
-        FXCH
-        FMUL dword ptr [EBP + EDX*01h + 038h]
-        FLD dword ptr [ESP + 010h]
-        FADDP st(1), st(0)
-        FLD st(4)
-        FMUL st(0), st(0)
-        FXCH
-        FST dword ptr [ESP + 010h]
-        FXCH
-        FADD st(2),st(0)
-        FADDP st(3),st(0)
-        FSTP dword ptr [EAX]
-        FMUL dword ptr [EBP + EDX*01h + 038h]
-        FADDP st(5),st(0)
-        FXCH st(4)
-        FST dword ptr [EAX + 010h]
-        FXCH st(4)
-        FMUL dword ptr [EBP + EDX*01h + 038h]
-        FADDP st(3),st(0)
-        FXCH st(2)
-        FST dword ptr [EAX + 020h]
-        FLD dword ptr [EBP + EDX*01h + 038h]
-        FMUL st(0), st(2)
-        FMUL st(0), st(3)
-        FLD dword ptr [ESP + 018h]
-        FSUBRP st(1), st(0)
-        FST dword ptr [EDI]
-        MOV EDI,dword ptr [ESP + 0ch]
-        FLD dword ptr [EBP + EDX*01h + 038h]
-        FMULP st(3), st(0)
-        FLD dword ptr [ESP + 01ch]
-        FMUL st(3), st(0)
-        FLD dword ptr [ESP]
-        FSUBRP st(4),st(0)
-        FXCH st(3)
-        FST dword ptr [ESP]
-        FSTP dword ptr [EDI]
-        FLD dword ptr [EBP + EDX*01h + 038h]
-        FMULP st(4), st(0)
-        FXCH st(2)
-        FMULP st(3), st(0)
-        FLD dword ptr [ESP + 04h]
-        FSUBRP st(3),st(0)
-        ADD EBP,040h
-        FXCH st(2)
-        FST dword ptr [ESP + 04h]
-        FSTP dword ptr [EAX + 014h]
-        CMP ESI,dword ptr [ECX + 01c0h]
-        FXCH st(2)
-        JL replay_00482792
-        FSTP st(1)
-        FSTP st(0)
-        MOV EDX,dword ptr [ESP + 08h]
-    replay_0048285b:
-        FSTP dword ptr [EAX + 0ch]
-        MOV EBX,dword ptr [EAX + 08h]
-        MOV EBP,dword ptr [ESP + 040h]
-        MOV dword ptr [EAX + 018h],EBX
-        MOV EDX,dword ptr [EDX + 08h]
-        MOV dword ptr [EAX + 01ch],EDX
-        XOR EAX,EAX
-        XOR EDX,EDX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [EBP],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [EBP + 04h],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [EBP + 08h],EAX
-        CMP dword ptr [ECX + 01c0h],00h
-        JLE replay_0048296a
-        LEA EAX,[EDX + EDX*01h]
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        FXCH
-        FSTP dword ptr [ESP + 04h]
-        MOV EBP,dword ptr [ESP + 040h]
-        MOV ESI,dword ptr [ESP + 034h]
-        FXCH
-        FSTP dword ptr [ESP]
-    replay_004828ba:
-        FSTP dword ptr [ESP + 01ch]
-        MOV EBX,dword ptr [ECX + 01c4h]
-        INC EDX
-        FLD dword ptr [EAX + EBX*01h + 020h]
-        FLD dword ptr [ESI]
-        FSUBR st(0),st(1)
-        FLD dword ptr [EAX + EBX*01h + 024h]
-        FLD dword ptr [ESI + 04h]
-        FSUBR st(0),st(1)
-        FLD dword ptr [EAX + EBX*01h + 028h]
-        FLD st(1)
-        FLD dword ptr [ESI + 08h]
-        FSUBR st(0),st(2)
-        FXCH st(6)
-        FSUB dword ptr [EAX + EBX*01h + 02ch]
-        FLD st(6)
-        FXCH
-        FMUL st(7), st(0)
-        FXCH st(5)
-        FSUB dword ptr [EAX + EBX*01h + 030h]
-        FMUL st(1), st(0)
-        FXCH st(5)
-        FMULP st(4), st(0)
-        FXCH st(2)
-        FSUB dword ptr [EAX + EBX*01h + 034h]
-        FMUL st(1), st(0)
-        FXCH st(2)
-        FSUBP st(1), st(0)
-        FXCH
-        FMUL st(0), st(4)
-        FSUBP st(5),st(0)
-        FXCH st(2)
-        FMULP st(3), st(0)
-        FSUBP st(2),st(0)
-        FMUL dword ptr [EAX + EBX*01h + 038h]
-        FXCH st(2)
-        FMUL dword ptr [EAX + EBX*01h + 038h]
-        FXCH
-        FMUL dword ptr [EAX + EBX*01h + 038h]
-        FLD dword ptr [ESP]
-        FADDP st(3),st(0)
-        ADD EAX,040h
-        FXCH st(2)
-        FST dword ptr [ESP]
-        FSTP dword ptr [EBP]
-        FLD dword ptr [ESP + 04h]
-        FADDP st(1), st(0)
-        FST dword ptr [ESP + 04h]
-        FSTP dword ptr [EBP + 04h]
-        FLD dword ptr [ESP + 01ch]
-        FADDP st(1), st(0)
-        FST dword ptr [EBP + 08h]
-        CMP EDX,dword ptr [ECX + 01c0h]
-        JL replay_004828ba
-        FSTP st(0)
-        ADD ESP,020h
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 010h
-    replay_0048295f:
-        FLD dword ptr [EAX + 04h]
-        LEA EDX,[EAX + 0ch]
-        JMP replay_0048285b
-    replay_0048296a:
-        FSTP st(0)
-        FSTP st(0)
-        FSTP st(0)
-        ADD ESP,020h
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 010h
-    }
+// Recursion stores the left branch in the replay format's single precision.
+// The right branch stays at working precision through the parent average.
+double transferSpeed(const NativeScoreVehicle* vehicle, int index) {
+    if (index < 0) return 0;
+    const auto& node = vehicle->transferNodes[index];
+    const auto speed = [&](int kind, int child) -> double {
+        if (kind == 2) return transferSpeed(vehicle, child);
+        return kind == 1 ? vehicle->wheels[child].replayValueD4 : 0;
+    };
+    const float left = float(speed(node.leftKind, node.left));
+    return node.rightKind == 0 ? left : (left + speed(node.rightKind, node.right)) * .5;
 }
 
-// 00470df0. Native zero/unordered basis branches and x87 store points.
-__declspec(naked) void __fastcall replayBodyTransform(
-    NativeReplaySegment*, void*, NativeScoreTransform*, const NativeReplayBody*) {
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        SUB ESP,030h
-        MOV ESI,dword ptr [ESP + 03ch]
-        MOV EDI,dword ptr [ESP + 040h]
-        MOV ECX,dword ptr [ECX + 080h]
-        MOV EDX,dword ptr [ECX]
-        ADD EDX,EDX
-        ADD EDX,EDX
-        ADD EDX,EDX
-        MOV EAX,dword ptr [EDI + EDX*08h + 020h]
-        FLD dword ptr [EDI + EDX*08h + 020h]
-        MOV dword ptr [ESP + 024h],EAX
-        FLD dword ptr [EDI + EDX*08h + 024h]
-        MOV EAX,dword ptr [EDI + EDX*08h + 024h]
-        MOV dword ptr [ESP + 028h],EAX
-        MOV EAX,dword ptr [EDI + EDX*08h + 028h]
-        FLD dword ptr [EDI + EDX*08h + 028h]
-        MOV dword ptr [ESP + 02ch],EAX
-        MOV EAX,dword ptr [ECX + 04h]
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        FLD dword ptr [EDI + EAX*08h + 020h]
-        FSUB st(0),st(3)
-        FLD st(0)
-        FMUL st(0), st(0)
-        FLD dword ptr [EDI + EAX*08h + 024h]
-        FSUB st(0),st(4)
-        FLD st(0)
-        FLD dword ptr [EDI + EAX*08h + 028h]
-        FSUB st(0),st(5)
-        FXCH
-        FMUL st(0), st(0)
-        FADDP st(3),st(0)
-        FLD st(0)
-        FMUL st(0), st(0)
-        FADDP st(3),st(0)
-        FXCH st(2)
-        FSQRT
-        FCOM dword ptr [replayMathZero]
-        FNSTSW AX
-        SAHF
-        JZ replay_00470fd3
-        FDIV st(3),st(0)
-        FDIV st(1),st(0)
-        FDIVP st(2),st(0)
-        FXCH st(2)
-        FST dword ptr [ESP + 018h]
-        FXCH st(2)
-        FST dword ptr [ESP + 01ch]
-        FXCH
-        FST dword ptr [ESP + 020h]
-    replay_00470e87:
-        MOV EDX,dword ptr [ECX + 08h]
-        ADD EDX,EDX
-        ADD EDX,EDX
-        ADD EDX,EDX
-        FLD dword ptr [EDI + EDX*08h + 020h]
-        FSUBRP st(6),st(0)
-        FLD dword ptr [EDI + EDX*08h + 024h]
-        FSUBRP st(5),st(0)
-        FLD st(4)
-        FMUL st(0), st(0)
-        FLD dword ptr [EDI + EDX*08h + 028h]
-        FSUBRP st(5),st(0)
-        FLD st(6)
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FLD st(4)
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FSQRT
-        FCOM dword ptr [replayMathZero]
-        FNSTSW AX
-        SAHF
-        JZ replay_00470f9a
-        FDIV st(6),st(0)
-        FDIV st(5),st(0)
-        FDIVP st(4),st(0)
-        FXCH st(5)
-        FST dword ptr [ESP + 0ch]
-        FXCH st(4)
-        FST dword ptr [ESP + 010h]
-        FXCH st(3)
-        FST dword ptr [ESP + 014h]
-    replay_00470edb:
-        MOV EDX,dword ptr [ESP + 018h]
-        FLD st(1)
-        FMUL st(0), st(1)
-        MOV dword ptr [ESI],EDX
-        MOV ECX,dword ptr [ESP + 01ch]
-        FLD st(6)
-        MOV dword ptr [ESI + 04h],ECX
-        MOV EDI,dword ptr [ESP + 020h]
-        FMUL st(0), st(5)
-        MOV dword ptr [ESI + 08h],EDI
-        MOV EAX,dword ptr [ESP + 0ch]
-        FSUBP st(1), st(0)
-        MOV dword ptr [ESI + 0ch],EAX
-        MOV EAX,dword ptr [ESP + 010h]
-        FXCH st(5)
-        FMUL st(6), st(0) //00470f06: destination is st(6), not st(0)
-        MOV dword ptr [ESI + 010h],EAX
-        MOV EAX,dword ptr [ESP + 014h]
-        FXCH
-        FMUL st(0), st(3)
-        MOV dword ptr [ESI + 014h],EAX
-        FSUBP st(6),st(0)
-        FXCH st(3)
-        FMULP st(2), st(0)
-        FMULP st(2), st(0)
-        FSUBRP st(1), st(0)
-        FLD st(1)
-        FMUL st(0), st(0)
-        FLD st(3)
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FLD st(1)
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FSQRT
-        FCOM dword ptr [replayMathZero]
-        FNSTSW AX
-        SAHF
-        JZ replay_00470f83
-        FDIV st(2),st(0)
-        FDIV st(3),st(0)
-        FDIVP st(1), st(0)
-        FXCH
-        FSTP dword ptr [ESP]
-        FXCH
-        FSTP dword ptr [ESP + 04h]
-        FSTP dword ptr [ESP + 08h]
-    replay_00470f52:
-        MOV EAX,dword ptr [ESP]
-        MOV dword ptr [ESI + 018h],EAX
-        MOV EDX,dword ptr [ESP + 04h]
-        MOV dword ptr [ESI + 01ch],EDX
-        MOV ECX,dword ptr [ESP + 08h]
-        MOV dword ptr [ESI + 020h],ECX
-        MOV EDI,dword ptr [ESP + 024h]
-        MOV dword ptr [ESI + 024h],EDI
-        MOV EAX,dword ptr [ESP + 028h]
-        MOV dword ptr [ESI + 028h],EAX
-        MOV EAX,dword ptr [ESP + 02ch]
-        MOV dword ptr [ESI + 02ch],EAX
-        ADD ESP,030h
-        POP ESI
-        POP EDI
-        RET 08h
-    replay_00470f83:
-        FSTP st(2)
-        FSTP st(1)
-        FSTP st(1)
-        FSTP st(0)
-        XOR EAX,EAX
-        MOV dword ptr [ESP],EAX
-        MOV dword ptr [ESP + 04h],EAX
-        MOV dword ptr [ESP + 08h],EAX
-        JMP replay_00470f52
-    replay_00470f9a:
-        FSTP st(4)
-        FSTP st(3)
-        FSTP st(3)
-        FSTP st(3)
-        FLD dword ptr [replayMathZero]
-        XOR EAX,EAX
-        MOV dword ptr [ESP + 0ch],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [ESP + 010h],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [ESP + 014h],EAX
-        FXCH
-        FXCH st(3)
-        FXCH st(5)
-        FXCH st(2)
-        FXCH st(4)
-        FXCH
-        JMP replay_00470edb
-    replay_00470fd3:
-        FSTP st(0)
-        FSTP st(0)
-        FSTP st(0)
-        FSTP st(0)
-        FLD dword ptr [replayMathZero]
-        XOR EAX,EAX
-        MOV dword ptr [ESP + 018h],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [ESP + 01ch],EAX
-        FLD dword ptr [replayMathZero]
-        MOV dword ptr [ESP + 020h],EAX
-        JMP replay_00470e87
+// Local center and inverse inertia captured at the start of the recording.
+void initializeReplayPose(NativeScoreVehicle* vehicle, NativeReplayInitialPose& initial) {
+    using vehicle_math::Vector;
+    const auto* part = VehicleSelectedSegment(vehicle);
+    if (!part) {
+        initial = {};
+        return;
     }
+    NativeScoreVector center, previous, momentum;
+    NativeScoreTransform inertia{};
+    VehicleWeightedState(vehicle, nullptr, &center, &previous, inertia.columns, &momentum);
+    const auto& transform = part->referenceTransform;
+    const auto inv = inverseAxes(transform);
+    const Vector offset = Vector(center) - vehicle_math::axis(transform, 3);
+    const auto stored = offset.store();
+    initial.position = {
+        float((inv[6] * offset.z + float(inv[3]) * offset.y) + float(inv[0]) * offset.x),
+        float((inv[7] * stored.z + inv[4] * stored.y) + float(inv[1]) * stored.x),
+        float((inv[8] * stored.z + inv[5] * stored.y) + float(inv[2]) * stored.x)
+    };
+    const auto inverse = inverseAxes(inertia);
+    for (int i = 0; i < 9; ++i) initial.matrix[i] = float(inverse[i]);
 }
 
-// 0048acb8. Signed index check; no segment-count bounds check is present.
-
-
-// 004a7784. The right recursion remains live in ST0; left is float32.
-__declspec(naked) float __fastcall replayTransferValue(
-    NativeScoreVehicle*, void*, std::int32_t) {
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        PUSH ESI
-        MOV EDI,ECX
-        MOV EAX,dword ptr [ESP + 014h]
-        TEST EAX,EAX
-        JL replay_004a785a
-        LEA ESI,[EAX + EAX*04h]
-        MOV EBP,dword ptr [EDI + 04a4h]
-        MOVZX EAX,byte ptr [EBP + ESI*04h + 011h]
-        CMP EAX,02h
-        JZ replay_004a7847
-        FLDZ
-        CMP EAX,01h
-        FSTP dword ptr [ESP]
-        JZ replay_004a781c
-    replay_004a77b7:
-        MOVZX EAX,byte ptr [EBP + ESI*04h + 012h]
-        CMP EAX,02h
-        JZ replay_004a780f
-        CMP EAX,01h
-        JZ replay_004a77ea
-        FLDZ
-        TEST EAX,EAX
-        JZ replay_004a77de
-    replay_004a77cc:
-        FLD dword ptr [ESP]
-        FADDP st(1), st(0)
-        FMUL dword ptr [replayMathHalf]
-        POP ECX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 04h
-    replay_004a77de:
-        FSTP st(0)
-        FLD dword ptr [ESP]
-        POP ECX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 04h
-    replay_004a77ea:
-        MOV EAX,dword ptr [EBP + ESI*04h + 0ch]
-        LEA EDX,[EAX + EAX*04h]
-        ADD EDX,EDX
-        ADD EDX,EDX
-        LEA EBP,[EDX + EDX*01h]
-        ADD EBP,EBP
-        ADD EBP,EBP
-        ADD EBP,EBP
-        SUB EBP,EDX
-        MOV ECX,dword ptr [EDI + 04bch]
-        FLD dword ptr [EBP + ECX*01h + 0d4h]
-        JMP replay_004a77cc
-    replay_004a780f:
-        PUSH dword ptr [EBP + ESI*04h + 0ch]
-        MOV ECX,EDI
-        CALL replayTransferValue
-        JMP replay_004a77cc
-    replay_004a781c:
-        MOV EAX,dword ptr [EBP + ESI*04h + 08h]
-        LEA EDX,[EAX + EAX*04h]
-        ADD EDX,EDX
-        ADD EDX,EDX
-        LEA EAX,[EDX + EDX*01h]
-        ADD EAX,EAX
-        ADD EAX,EAX
-        ADD EAX,EAX
-        SUB EAX,EDX
-        MOV EDX,dword ptr [EDI + 04bch]
-        FLD dword ptr [EAX + EDX*01h + 0d4h]
-        FSTP dword ptr [ESP]
-        JMP replay_004a77b7
-    replay_004a7847:
-        PUSH dword ptr [EBP + ESI*04h + 08h]
-        MOV ECX,EDI
-        CALL replayTransferValue
-        FSTP dword ptr [ESP]
-        JMP replay_004a77b7
-    replay_004a785a:
-        FLD dword ptr [replayMathZero]
-        POP ECX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 04h
-    }
-}
-
-// 0050aa78..0050af24. Initial pose/inverse inertia, original x87 schedule.
-__declspec(naked) void __fastcall replayInitializePose(
-    NativeReplayStorage*, void*, NativeScoreVehicle*, std::int32_t) {
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        PUSH EBX
-        SUB ESP,010ch
-        MOV dword ptr [ESP],ECX
-        MOV EBP,dword ptr [ESP + 0120h]
-        MOV ESI,dword ptr [ESP + 0124h]
-        LEA ECX,[ESP + 0a0h]
-        LEA EDI,[ESP + 058h]
-        LEA EDX,[ESP + 0dch]
-        LEA EAX,[ESP + 064h]
-        PUSH EAX
-        PUSH EDX
-        PUSH EDI
-        PUSH ECX
-        MOV ECX,EBP
-        CALL replayWeightedState
-        MOV ECX,EBP
-        CALL VehicleSelectedSegment
-        MOV EDI,dword ptr [EAX + 040h]
-        LEA EBP,[ESI + ESI*01h]
-        ADD EBP,EBP
-        FLD dword ptr [EAX + 040h]
-        SUB EBP,ESI
-        ADD EBP,EBP
-        FST dword ptr [ESP + 010h]
-        MOV ECX,dword ptr [ESP]
-        MOV dword ptr [ESP + 0ach],EDI
-        MOV EDX,dword ptr [EAX + 044h]
-        INC ESI
-        FLD dword ptr [EAX + 044h]
-        FST dword ptr [ESP + 014h]
-        MOV dword ptr [ESP + 0b0h],EDX
-        MOV EDX,dword ptr [EAX + 048h]
-        FLD dword ptr [EAX + 048h]
-        FSTP dword ptr [ESP + 018h]
-        MOV dword ptr [ESP + 0b4h],EDX
-        MOV EDX,dword ptr [EAX + 04ch]
-        FLD dword ptr [EAX + 04ch]
-        FST dword ptr [ESP + 01ch]
-        MOV dword ptr [ESP + 0b8h],EDX
-        MOV EDX,dword ptr [EAX + 050h]
-        FLD dword ptr [EAX + 050h]
-        FMUL st(3), st(0)
-        FST dword ptr [ESP + 020h]
-        MOV dword ptr [ESP + 0bch],EDX
-        MOV EDX,dword ptr [EAX + 054h]
-        FLD dword ptr [EAX + 054h]
-        FST dword ptr [ESP + 024h]
-        MOV dword ptr [ESP + 0c0h],EDX
-        MOV EDX,dword ptr [EAX + 058h]
-        FLD dword ptr [EAX + 058h]
-        FSTP dword ptr [ESP + 028h]
-        MOV dword ptr [ESP + 0c4h],EDX
-        MOV EDX,dword ptr [EAX + 05ch]
-        FLD dword ptr [EAX + 05ch]
-        FST dword ptr [ESP + 02ch]
-        MOV dword ptr [ESP + 0c8h],EDX
-        MOV EDX,dword ptr [EAX + 060h]
-        FLD dword ptr [EAX + 060h]
-        FST dword ptr [ESP + 030h]
-        FMUL st(0), st(6)
-        MOV dword ptr [ESP + 0cch],EDX
-        MOV EDX,dword ptr [EAX + 064h]
-        FLD dword ptr [EAX + 064h]
-        FSTP dword ptr [ESP + 034h]
-        MOV dword ptr [ESP + 0d0h],EDX
-        MOV EDX,dword ptr [EAX + 068h]
-        FLD dword ptr [EAX + 068h]
-        FSTP dword ptr [ESP + 038h]
-        MOV dword ptr [ESP + 0d4h],EDX
-        MOV EDX,dword ptr [EAX + 06ch]
-        FLD dword ptr [EAX + 06ch]
-        FSTP dword ptr [ESP + 03ch]
-        MOV dword ptr [ESP + 0d8h],EDX
-        FLD st(5)
-        FMULP st(3), st(0)
-        FXCH st(6)
-        FSTP dword ptr [ESP + 040h]
-        FLD st(3)
-        FMULP st(1), st(0)
-        FXCH
-        FST dword ptr [ESP + 044h]
-        FXCH
-        FST dword ptr [ESP + 048h]
-        FLD dword ptr [ESP + 028h]
-        FLD st(0)
-        FMULP st(3), st(0)
-        FXCH st(2)
-        FADDP st(6),st(0)
-        FLD dword ptr [ESP + 018h]
-        FLD st(0)
-        FMULP st(2), st(0)
-        FXCH
-        FADDP st(6),st(0)
-        FMUL st(0), st(2)
-        FMULP st(1), st(0)
-        FSUBP st(4),st(0)
-        FLD st(2)
-        FMULP st(2), st(0)
-        FLD dword ptr [ESP + 030h]
-        FMUL st(2), st(0)
-        FXCH st(2)
-        FSUBP st(4),st(0)
-        FLD dword ptr [ESP + 024h]
-        FLD st(0)
-        FLD st(2)
-        FLD dword ptr [ESP + 02ch]
-        FMUL st(2), st(0)
-        FXCH
-        FMUL st(0), st(5)
-        FXCH st(2)
-        FMUL dword ptr [ESP + 010h]
-        FSUBP st(7),st(0)
-        FLD st(0)
-        FMUL st(0), st(3)
-        FSUBP st(2),st(0)
-        FXCH
-        FDIV st(0),st(6)
-        FSTP dword ptr [ESP + 04ch]
-        FXCH st(4)
-        FCHS
-        FMUL st(0), st(3)
-        FLD dword ptr [ESP + 018h]
-        FMUL st(5), st(0)
-        FXCH st(5)
-        FADDP st(1), st(0)
-        FDIV st(0),st(5)
-        FXCH st(2)
-        FMUL st(0), st(4)
-        FXCH st(2)
-        FSTP dword ptr [ESP + 050h]
-        FLD dword ptr [ESP + 044h]
-        FSUBRP st(2),st(0)
-        FXCH
-        FDIV st(0),st(4)
-        FSTP dword ptr [ESP + 044h]
-        FLD dword ptr [ESP + 01ch]
-        FLD st(0)
-        FCHS
-        FMUL st(0), st(3)
-        FLD dword ptr [ESP + 028h]
-        FLD st(0)
-        FMUL st(0), st(4)
-        FADDP st(2),st(0)
-        FXCH
-        FDIV st(0),st(6)
-        FSTP dword ptr [ESP + 054h]
-        FLD st(0)
-        FMUL st(0), st(5)
-        FLD dword ptr [ESP + 010h]
-        FMUL st(5), st(0)
-        FXCH
-        FSUBP st(5),st(0)
-        FXCH st(4)
-        FDIV st(0),st(6)
-        FXCH st(4)
-        FCHS
-        FMUL st(3), st(0)
-        FXCH st(2)
-        FMUL st(5), st(0)
-        FXCH st(5)
-        FADDP st(3),st(0)
-        FXCH st(2)
-        FDIV st(0),st(5)
-        FLD dword ptr [ESP + 020h]
-        FMUL st(0), st(3)
-        FLD dword ptr [ESP + 048h]
-        FSUBRP st(1), st(0)
-        FDIV st(0),st(6)
-        FXCH st(2)
-        FMUL dword ptr [ESP + 02ch]
-        FLD dword ptr [ESP + 014h]
-        FMUL st(4), st(0)
-        FXCH st(4)
-        FADDP st(1), st(0)
-        FDIV st(0),st(6)
-        FXCH st(3)
-        FMULP st(5), st(0)
-        FLD dword ptr [ESP + 040h]
-        FSUBRP st(5),st(0)
-        FXCH st(5)
-        FDIVP st(4),st(0)
-        FLD dword ptr [ESP + 034h]
-        FSUBR dword ptr [ESP + 0a0h]
-        FLD dword ptr [ESP + 038h]
-        FSUBR dword ptr [ESP + 0a4h]
-        FLD dword ptr [ESP + 03ch]
-        FSUBR dword ptr [ESP + 0a8h]
-        FXCH st(2)
-        FST dword ptr [ESP + 0100h]
-        FXCH
-        FST dword ptr [ESP + 0104h]
-        FXCH st(2)
-        FST dword ptr [ESP + 0108h]
-        FMULP st(3), st(0)
-        FXCH
-        FMUL dword ptr [ESP + 054h]
-        FADDP st(2),st(0)
-        FMUL dword ptr [ESP + 04ch]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 094h]
-        FMUL dword ptr [ESP + 0108h]
-        FXCH
-        FMUL dword ptr [ESP + 0104h]
-        FADDP st(1), st(0)
-        FLD dword ptr [ESP + 050h]
-        FMUL dword ptr [ESP + 0100h]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 098h]
-        FMUL dword ptr [ESP + 0108h]
-        FXCH
-        FMUL dword ptr [ESP + 0104h]
-        FADDP st(1), st(0)
-        FLD dword ptr [ESP + 044h]
-        FMUL dword ptr [ESP + 0100h]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESP + 09ch]
-        MOV EDX,dword ptr [ECX + 090h]
-        MOV EAX,dword ptr [ESP + 094h]
-        MOV dword ptr [EDX + EBP*08h],EAX
-        MOV EAX,dword ptr [ESP + 098h]
-        MOV dword ptr [EDX + EBP*08h + 04h],EAX
-        MOV EAX,dword ptr [ESP + 09ch]
-        MOV dword ptr [EDX + EBP*08h + 08h],EAX
-        MOV EAX,dword ptr [ECX + 090h]
-        FLD dword ptr [ESP + 0ech]
-        FLD dword ptr [ESP + 0dch]
-        FMUL st(0), st(1)
-        FST dword ptr [ESP + 054h]
-        FLD dword ptr [ESP + 0e0h]
-        FLD st(0)
-        FMUL dword ptr [ESP + 0f0h]
-        FST dword ptr [ESP + 050h]
-        FLD dword ptr [ESP + 0e8h]
-        FLD st(0)
-        FMUL dword ptr [ESP + 0f8h]
-        FST dword ptr [ESP + 04ch]
-        FLD dword ptr [ESP + 0fch]
-        FMULP st(5), st(0)
-        FLD dword ptr [ESP + 0f4h]
-        FLD st(0)
-        FMULP st(4), st(0)
-        FXCH st(3)
-        FADDP st(5),st(0)
-        FLD dword ptr [ESP + 0e4h]
-        FLD st(0)
-        FMULP st(2), st(0)
-        FXCH
-        FADDP st(5),st(0)
-        FMUL st(0), st(5)
-        FMULP st(2), st(0)
-        FXCH
-        FSUBP st(3),st(0)
-        FLD st(1)
-        FMULP st(1), st(0)
-        FLD dword ptr [ESP + 0fch]
-        FMUL st(1), st(0)
-        FXCH
-        FSUBP st(3),st(0)
-        FLD dword ptr [ESP + 0f0h]
-        FLD st(0)
-        FLD st(5)
-        FLD dword ptr [ESP + 0f8h]
-        FMUL st(2), st(0)
-        FXCH
-        FMUL st(0), st(4)
-        FXCH st(2)
-        FMUL dword ptr [ESP + 0dch]
-        FSUBP st(6),st(0)
-        FLD st(0)
-        FMUL st(0), st(3)
-        FSUBP st(2),st(0)
-        FXCH
-        FDIV st(0),st(5)
-        FSTP dword ptr [ESP + 070h]
-        FXCH st(3)
-        FCHS
-        FMUL st(0), st(2)
-        FLD dword ptr [ESP + 0e4h]
-        FMUL st(4), st(0)
-        FXCH st(4)
-        FADDP st(1), st(0)
-        FDIV st(0),st(4)
-        FXCH st(3)
-        FMUL st(5), st(0)
-        MOV EDX,dword ptr [ESP + 070h]
-        FXCH st(3)
-        FSTP dword ptr [ESP + 074h]
-        FLD dword ptr [ESP + 050h]
-        FSUBRP st(5),st(0)
-        FXCH st(3)
-        FDIV st(4),st(0)
-        FXCH st(4)
-        FSTP dword ptr [ESP + 078h]
-        FLD dword ptr [ESP + 0e8h]
-        FLD st(0)
-        FCHS
-        FMUL st(0), st(2)
-        FLD dword ptr [ESP + 0f4h]
-        FLD st(0)
-        FMUL st(0), st(6)
-        FADDP st(2),st(0)
-        FXCH
-        FDIV st(0),st(6)
-        FSTP dword ptr [ESP + 07ch]
-        FLD st(0)
-        FMUL st(0), st(4)
-        FLD dword ptr [ESP + 0dch]
-        FMUL st(4), st(0)
-        FXCH
-        FSUBP st(4),st(0)
-        FXCH st(3)
-        FDIV st(0),st(6)
-        FXCH st(3)
-        FCHS
-        FMUL st(5), st(0)
-        FXCH st(3)
-        FSTP dword ptr [ESP + 080h]
-        FXCH
-        FMUL st(3), st(0)
-        FXCH st(3)
-        FADDP st(4),st(0)
-        FXCH st(3)
-        FDIV st(0),st(4)
-        FSTP dword ptr [ESP + 084h]
-        FLD dword ptr [ESP + 0ech]
-        FMUL st(0), st(3)
-        FLD dword ptr [ESP + 04ch]
-        FSUBRP st(1), st(0)
-        FDIV st(0),st(4)
-        FSTP dword ptr [ESP + 088h]
-        FMUL dword ptr [ESP + 0f8h]
-        FLD dword ptr [ESP + 0e0h]
-        FMUL st(3), st(0)
-        FXCH st(3)
-        FADDP st(1), st(0)
-        FDIV st(0),st(3)
-        FXCH st(2)
-        FMULP st(1), st(0)
-        FXCH
-        FSTP dword ptr [ESP + 08ch]
-        FLD dword ptr [ESP + 054h]
-        FSUBRP st(1), st(0)
-        FDIVRP st(1), st(0)
-        FSTP dword ptr [ESP + 090h]
-        MOV dword ptr [EAX + EBP*08h + 0ch],EDX
-        MOV EDX,dword ptr [ESP + 074h]
-        MOV dword ptr [EAX + EBP*08h + 010h],EDX
-        MOV EDX,dword ptr [ESP + 078h]
-        MOV dword ptr [EAX + EBP*08h + 014h],EDX
-        MOV EDX,dword ptr [ESP + 07ch]
-        MOV dword ptr [EAX + EBP*08h + 018h],EDX
-        MOV EDX,dword ptr [ESP + 080h]
-        MOV dword ptr [EAX + EBP*08h + 01ch],EDX
-        MOV EDX,dword ptr [ESP + 084h]
-        MOV dword ptr [EAX + EBP*08h + 020h],EDX
-        MOV EDX,dword ptr [ESP + 088h]
-        MOV dword ptr [EAX + EBP*08h + 024h],EDX
-        MOV EDX,dword ptr [ESP + 08ch]
-        MOV dword ptr [EAX + EBP*08h + 028h],EDX
-        MOV EDX,dword ptr [ESP + 090h]
-        MOV dword ptr [EAX + EBP*08h + 02ch],EDX
-        ADD ESP,010ch
-        POP EBX
-        POP EBP
-        POP ESI
-        POP EDI
-        RET 08h
-    }
-}
-
-// Native scratch offsets from CaptureFrame. Selected components survive each key.
-struct ReplayCaptureWorkspace {
-    float scratch00[11];
-    float selectedW, selectedZ, selectedY, selectedX; // +2c..38
-    float scratch3c[23];
-    NativeReplaySample sample;                  // +98
-    NativeScoreVector flippedColumn;            // +c8
-    NativeScoreTransform product;               // +d4
-    NativeScoreTransform transform;             // +104
-    NativeScoreTransform quaternionTransform;   // +134
-    float playerPair[2];                        // +164
-    float candidates[8];                        // +16c
-};
-static_assert(sizeof(ReplayCaptureWorkspace) == 0x18c);
-static_assert(offsetof(ReplayCaptureWorkspace, selectedW) == 0x2c);
-static_assert(offsetof(ReplayCaptureWorkspace, sample) == 0x98);
-static_assert(offsetof(ReplayCaptureWorkspace, flippedColumn) == 0xc8);
-static_assert(offsetof(ReplayCaptureWorkspace, product) == 0xd4);
-static_assert(offsetof(ReplayCaptureWorkspace, transform) == 0x104);
-static_assert(offsetof(ReplayCaptureWorkspace, quaternionTransform) == 0x134);
-static_assert(offsetof(ReplayCaptureWorkspace, playerPair) == 0x164);
-static_assert(offsetof(ReplayCaptureWorkspace, candidates) == 0x16c);
-
-// 0050b254..0050ba8c. ESP scratch references become the typed workspace in ESI.
-// EDI is the selected segment; its native scaled-index register becomes zero.
-// Both sign choices for W and all eight XYZ choices retain native NaN flags.
-__declspec(naked) void __fastcall replayCaptureMath(
-    ReplayCaptureWorkspace*, NativeReplaySegment*) {
-    __asm {
-        PUSH EDI
-        PUSH ESI
-        PUSH EBP
-        MOV ESI,ECX
-        MOV EDI,EDX
-        FLD dword ptr [ESI + 0104h]
-        XOR EAX,EAX
-        FLD st(0)
-        FLD dword ptr [EDI + EAX*08h + 0a8h]
-        FMUL st(1), st(0)
-        FLD dword ptr [ESI + 0110h]
-        FLD st(0)
-        FLD dword ptr [EDI + EAX*08h + 0ach]
-        FMUL st(1), st(0)
-        FXCH
-        FADDP st(4),st(0)
-        FLD dword ptr [ESI + 011ch]
-        FLD st(0)
-        FLD st(1)
-        FXCH
-        FMUL dword ptr [EDI + EAX*08h + 0b0h]
-        FADDP st(6),st(0)
-        FLD st(3)
-        FXCH st(6)
-        FSTP dword ptr [ESI + 0d4h]
-        FLD st(6)
-        FMUL dword ptr [EDI + EAX*08h + 0b4h]
-        FXCH st(6)
-        FMUL dword ptr [EDI + EAX*08h + 0b8h]
-        FADDP st(6),st(0)
-        FLD st(1)
-        FMUL dword ptr [EDI + EAX*08h + 0bch]
-        FADDP st(6),st(0)
-        FLD st(6)
-        FXCH st(6)
-        FSTP dword ptr [ESI + 0e0h]
-        FLD st(3)
-        FXCH st(6)
-        FMUL dword ptr [EDI + EAX*08h + 0c0h]
-        FXCH st(6)
-        FMUL dword ptr [EDI + EAX*08h + 0c4h]
-        FADDP st(6),st(0)
-        FLD dword ptr [EDI + EAX*08h + 0c8h]
-        FMUL st(1), st(0)
-        FXCH
-        FADDP st(6),st(0)
-        FXCH st(5)
-        FSTP dword ptr [ESI + 0ech]
-        FLD dword ptr [EDI + EAX*08h + 0cch]
-        FMUL st(6), st(0)
-        FXCH st(6)
-        FADD dword ptr [ESI + 0128h]
-        FXCH st(3)
-        FMUL dword ptr [EDI + EAX*08h + 0d0h]
-        FADDP st(3),st(0)
-        FMUL dword ptr [EDI + EAX*08h + 0d4h]
-        FADDP st(2),st(0)
-        FXCH
-        FSTP dword ptr [ESI + 0f8h]
-        FLD dword ptr [ESI + 0108h]
-        FLD st(0)
-        FMULP st(3), st(0)
-        FLD dword ptr [ESI + 0114h]
-        FLD st(0)
-        FMULP st(3), st(0)
-        FXCH st(2)
-        FADDP st(3),st(0)
-        FLD st(1)
-        FLD dword ptr [ESI + 0120h]
-        FLD st(0)
-        FMUL dword ptr [EDI + EAX*08h + 0b0h]
-        FADDP st(5),st(0)
-        FLD st(3)
-        FXCH st(5)
-        FSTP dword ptr [ESI + 0d8h]
-        FLD st(2)
-        FMUL dword ptr [EDI + EAX*08h + 0b4h]
-        FXCH st(5)
-        FMUL dword ptr [EDI + EAX*08h + 0b8h]
-        FADDP st(5),st(0)
-        FLD st(0)
-        FMUL dword ptr [EDI + EAX*08h + 0bch]
-        FADDP st(5),st(0)
-        FLD st(2)
-        FXCH st(5)
-        FSTP dword ptr [ESI + 0e4h]
-        FXCH st(2)
-        FMUL st(0), st(6)
-        FXCH st(4)
-        FMUL dword ptr [EDI + EAX*08h + 0c0h]
-        FLD dword ptr [EDI + EAX*08h + 0c4h]
-        FMUL st(2), st(0)
-        FXCH st(2)
-        FADDP st(1), st(0)
-        FLD st(2)
-        FMUL st(0), st(6)
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESI + 0f0h]
-        FXCH st(3)
-        FADD dword ptr [ESI + 012ch]
-        FXCH st(2)
-        FMUL dword ptr [EDI + EAX*08h + 0d0h]
-        FADDP st(2),st(0)
-        FMUL dword ptr [EDI + EAX*08h + 0d4h]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESI + 0fch]
-        FLD dword ptr [ESI + 010ch]
-        FLD dword ptr [ESI + 0118h]
-        FMUL st(2), st(0)
-        FLD dword ptr [EDI + EAX*08h + 0a8h]
-        FMUL st(0), st(2)
-        FLD dword ptr [EDI + EAX*08h + 0ach]
-        FMUL st(0), st(2)
-        FADDP st(1), st(0)
-        FLD dword ptr [ESI + 0124h]
-        FMUL st(5), st(0)
-        FLD dword ptr [EDI + EAX*08h + 0b0h]
-        FMUL st(0), st(1)
-        FADDP st(2),st(0)
-        FXCH
-        FSTP dword ptr [ESI + 0dch]
-        FLD dword ptr [EDI + EAX*08h + 0b4h]
-        FMUL st(0), st(3)
-        FLD dword ptr [EDI + EAX*08h + 0b8h]
-        FMUL st(0), st(3)
-        FADDP st(1), st(0)
-        FLD dword ptr [EDI + EAX*08h + 0bch]
-        FMUL st(0), st(2)
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESI + 0e8h]
-        FLD dword ptr [EDI + EAX*08h + 0c0h]
-        FMUL st(0), st(3)
-        FADDP st(4),st(0)
-        FXCH st(4)
-        FADDP st(3),st(0)
-        FXCH st(2)
-        FSTP dword ptr [ESI + 0f4h]
-        FMULP st(3), st(0)
-        FXCH st(2)
-        FADD dword ptr [ESI + 0130h]
-        FXCH st(2)
-        FMUL dword ptr [EDI + EAX*08h + 0d0h]
-        FADDP st(2),st(0)
-        FMUL dword ptr [EDI + EAX*08h + 0d4h]
-        FADDP st(1), st(0)
-        FSTP dword ptr [ESI + 0100h]
-        MOV ECX,dword ptr [ESI + 0d4h]
-        MOV EBP,dword ptr [ESI + 0d8h]
-        MOV EDI,dword ptr [ESI + 0dch]
-        MOV dword ptr [ESI + 0104h],ECX
-        MOV EAX,dword ptr [ESI + 0e0h]
-        MOV dword ptr [ESI + 0108h],EBP
-        MOV dword ptr [ESI + 010ch],EDI
-        MOV dword ptr [ESI + 0110h],EAX
-        MOV EAX,dword ptr [ESI + 0e4h]
-        MOV dword ptr [ESI + 0114h],EAX
-        MOV EAX,dword ptr [ESI + 0e8h]
-        MOV dword ptr [ESI + 0118h],EAX
-        MOV EAX,dword ptr [ESI + 0ech]
-        MOV dword ptr [ESI + 011ch],EAX
-        MOV EAX,dword ptr [ESI + 0f0h]
-        MOV dword ptr [ESI + 0120h],EAX
-        MOV EAX,dword ptr [ESI + 0f4h]
-        MOV dword ptr [ESI + 0124h],EAX
-        MOV EAX,dword ptr [ESI + 0f8h]
-        MOV dword ptr [ESI + 0128h],EAX
-        MOV EAX,dword ptr [ESI + 0fch]
-        MOV dword ptr [ESI + 012ch],EAX
-        MOV EAX,dword ptr [ESI + 0100h]
-        MOV dword ptr [ESI + 0130h],EAX
-        MOV ECX,dword ptr [ESI + 0128h]
-        MOV EBP,dword ptr [ESI + 012ch]
-        MOV EDI,dword ptr [ESI + 0130h]
-        MOV dword ptr [ESI + 098h],ECX
-        MOV EAX,dword ptr [ESI + 0104h]
-        MOV dword ptr [ESI + 09ch],EBP
-        MOV dword ptr [ESI + 0a0h],EDI
-        MOV dword ptr [ESI + 0134h],EAX
-        MOV EAX,dword ptr [ESI + 0108h]
-        FLD dword ptr [ESI + 0108h]
-        FLD st(0)
-        FXCH
-        FST dword ptr [ESI + 014h]
-        MOV dword ptr [ESI + 0138h],EAX
-        MOV EAX,dword ptr [ESI + 010ch]
-        FLD dword ptr [ESI + 010ch]
-        FST dword ptr [ESI + 020h]
-        MOV dword ptr [ESI + 013ch],EAX
-        MOV EAX,dword ptr [ESI + 0110h]
-        FLD dword ptr [ESI + 0110h]
-        FMUL st(2), st(0)
-        FST dword ptr [ESI + 01ch]
-        MOV dword ptr [ESI + 0140h],EAX
-        MOV EAX,dword ptr [ESI + 0114h]
-        MOV dword ptr [ESI + 0144h],EAX
-        MOV EAX,dword ptr [ESI + 0118h]
-        FLD dword ptr [ESI + 0118h]
-        FST dword ptr [ESI + 018h]
-        FMUL st(4), st(0)
-        MOV dword ptr [ESI + 0148h],EAX
-        MOV EAX,dword ptr [ESI + 011ch]
-        FLD dword ptr [ESI + 011ch]
-        FMUL st(5), st(0)
-        FST dword ptr [ESI + 024h]
-        MOV dword ptr [ESI + 014ch],EAX
-        MOV EAX,dword ptr [ESI + 0120h]
-        FLD dword ptr [ESI + 0120h]
-        FST dword ptr [ESI + 028h]
-        FMUL st(2), st(0)
-        MOV dword ptr [ESI + 0150h],EAX
-        MOV EAX,dword ptr [ESI + 0124h]
-        MOV dword ptr [ESI + 0154h],EAX
-        MOV EAX,dword ptr [ESI + 0128h]
-        MOV dword ptr [ESI + 0158h],EAX
-        MOV EAX,dword ptr [ESI + 012ch]
-        MOV dword ptr [ESI + 015ch],EAX
-        MOV EAX,dword ptr [ESI + 0130h]
-        MOV dword ptr [ESI + 0160h],EAX
-        FLD dword ptr [ESI + 0104h]
-        FMUL dword ptr [ESI + 0114h]
-        FMUL dword ptr [ESI + 0124h]
-        FADDP st(7),st(0)
-        FMULP st(3), st(0)
-        FXCH st(2)
-        FMUL st(0), st(3)
-        FADDP st(5),st(0)
-        FLD dword ptr [ESI + 0114h]
-        FMUL st(3), st(0)
-        FXCH st(2)
-        FMULP st(3), st(0)
-        FXCH st(2)
-        FSUBP st(4),st(0)
-        FLD dword ptr [ESI + 0124h]
-        FMUL st(3), st(0)
-        FXCH st(3)
-        FSUBP st(4),st(0)
-        FLD dword ptr [ESI + 0104h]
-        FMUL st(2), st(0)
-        FXCH st(2)
-        FSUBP st(4),st(0)
-        FLD dword ptr [replayMathZero]
-        FXCH st(4)
-        FCOMP st(4)
-        FNSTSW AX
-        SAHF
-        JNC replay_0050b703
-        FSTP st(2)
-        FLD dword ptr [ESI + 0150h]
-        FCHS
-        FLD dword ptr [ESI + 0154h]
-        FCHS
-        FLD dword ptr [ESI + 024h]
-        FCHS
-        FST dword ptr [ESI + 024h]
-        FXCH st(2)
-        FST dword ptr [ESI + 028h]
-        FXCH st(2)
-        FSTP dword ptr [ESI + 0c8h]
-        FXCH
-        FSTP dword ptr [ESI + 0cch]
-        FST dword ptr [ESI + 0d0h]
-        MOV EAX,dword ptr [ESI + 0c8h]
-        MOV ECX,dword ptr [ESI + 0cch]
-        MOV dword ptr [ESI + 014ch],EAX
-        MOV EBP,dword ptr [ESI + 0d0h]
-        MOV dword ptr [ESI + 0150h],ECX
-        MOV dword ptr [ESI + 0154h],EBP
-        FXCH st(2)
-    replay_0050b703:
-        FLD dword ptr [replayMathOne]
-        FLD st(2)
-        FADD st(0),st(1)
-        FLD st(2)
-        FSUBR st(0),st(1)
-        FSUB st(0),st(5)
-        FCOM st(6)
-        FNSTSW AX
-        SAHF
-        JNC replay_0050b724
-        FSTP st(0)
-        FLD dword ptr [replayMathZero]
-        JMP replay_0050b72c
-    replay_0050b724:
-        FSQRT
-        FMUL dword ptr [replayMathHalf]
-    replay_0050b72c:
-        FST dword ptr [ESI + 0184h]
-        FCHS
-        FXCH st(2)
-        FSUBRP st(4),st(0)
-        FXCH
-        FSTP dword ptr [ESI + 0188h]
-        FLD st(1)
-        FADD st(0),st(3)
-        FSUB st(0),st(4)
-        FCOM st(5)
-        FNSTSW AX
-        SAHF
-        JNC replay_0050b759
-        FSTP st(0)
-        FLD dword ptr [replayMathZero]
-        JMP replay_0050b761
-    replay_0050b759:
-        FSQRT
-        FMUL dword ptr [replayMathHalf]
-    replay_0050b761:
-        FST dword ptr [ESI + 017ch]
-        FCHS
-        FXCH st(2)
-        FSUB st(3),st(0)
-        FXCH st(2)
-        FSTP dword ptr [ESI + 0180h]
-        FXCH st(2)
-        FADD st(0),st(3)
-        FCOM st(4)
-        FNSTSW AX
-        SAHF
-        JNC replay_0050b78c
-        FSTP st(0)
-        FLD dword ptr [replayMathZero]
-        JMP replay_0050b794
-    replay_0050b78c:
-        FSQRT
-        FMUL dword ptr [replayMathHalf]
-    replay_0050b794:
-        FST dword ptr [ESI + 0174h]
-        FCHS
-        FXCH
-        FADDP st(2),st(0)
-        FSTP dword ptr [ESI + 0178h]
-        FADDP st(1), st(0)
-        FCOM
-        FNSTSW AX
-        SAHF
-        JNC replay_0050b7b5
-        FSTP st(0)
-        JMP replay_0050b7bf
-    replay_0050b7b5:
-        FSTP st(1)
-        FSQRT
-        FMUL dword ptr [replayMathHalf]
-    replay_0050b7bf:
-        FST dword ptr [ESI + 016ch]
-        FLD st(0)
-        FCHS
-        FST dword ptr [ESI + 0170h]
-        XOR ECX,ECX
-        FLD dword ptr [replayMathMaximum]
-        FLD dword ptr [replayMathTwo]
-        FLD dword ptr [replayMathMinusTwo]
-        FXCH st(2)
-        FSTP dword ptr [ESI + 044h]
-        FXCH st(3)
-        FSTP dword ptr [ESI + 048h]
-        FXCH st(2)
-        FXCH
-    replay_0050b7f5:
-        XOR EBP,EBP
-        FLD st(1)
-        FLD st(1)
-        FLD dword ptr [ESI + ECX*04h + 0184h]
-        FMUL st(1), st(0)
-        FLD st(5)
-        FLD dword ptr [ESI + 048h]
-        FMUL st(0), st(2)
-        FMUL st(4), st(0)
-        FMUL st(0), st(7)
-        FXCH
-        FMUL st(0), st(3)
-        FXCH st(3)
-        FMUL st(0), st(6)
-        FSTP dword ptr [ESI + 058h]
-        FXCH st(2)
-        FSTP dword ptr [ESI + 054h]
-        FXCH
-        FSTP dword ptr [ESI + 050h]
-        FXCH
-        FSTP dword ptr [ESI + 04ch]
-        FSTP dword ptr [ESI + 060h]
-        FSTP dword ptr [ESI + 05ch]
-    replay_0050b836:
-        XOR EDI,EDI
-        FLD st(0)
-        FLD st(1)
-        FLD dword ptr [ESI + EBP*04h + 017ch]
-        FLD dword ptr [ESI + 060h]
-        FLD st(0)
-        FMUL st(0), st(2)
-        FXCH
-        FMUL st(0), st(2)
-        FXCH
-        FMUL st(0), st(5)
-        FXCH
-        FMUL st(0), st(5)
-        FXCH
-        FSUB dword ptr [ESI + 01ch]
-        FXCH
-        FSUB dword ptr [ESI + 014h]
-        FLD dword ptr [ESI + 048h]
-        FMUL st(0), st(3)
-        FMUL st(5), st(0)
-        FXCH st(5)
-        FSTP dword ptr [ESI + 068h]
-        FXCH st(4)
-        FMUL st(0), st(6)
-        FLD dword ptr [ESI + 05ch]
-        FMUL st(0), st(3)
-        FMUL st(4), st(0)
-        FXCH st(4)
-        FSTP dword ptr [ESI + 064h]
-        FXCH st(3)
-        FMUL st(0), st(6)
-        FSTP dword ptr [ESI + 06ch]
-        FXCH st(2)
-        FSTP dword ptr [ESI + 070h]
-        FXCH st(2)
-        FSTP dword ptr [ESI + 074h]
-        FSTP dword ptr [ESI + 078h]
-        FSTP dword ptr [ESI + 07ch]
-        FSTP st(1)
-        FSTP st(0)
-    replay_0050b8a3:
-        FLD dword ptr [ESI + EDI*04h + 0174h]
-        INC EDI
-        FLD dword ptr [ESI + 048h]
-        FMUL st(0), st(1)
-        FLD dword ptr [replayMathMinusTwo]
-        FMUL st(0), st(1)
-        FADD dword ptr [ESI + 078h]
-        FMUL st(0), st(0)
-        FLD dword ptr [ESI + 060h]
-        FLD st(0)
-        FMUL st(0), st(4)
-        FLD dword ptr [replayMathTwo]
-        FMUL st(1), st(0)
-        FMUL st(4), st(0)
-        FXCH
-        FSUB dword ptr [ESI + 024h]
-        FXCH st(2)
-        FMUL st(0), st(5)
-        FXCH st(2)
-        FST dword ptr [ESI + 084h]
-        FXCH
-        FMUL st(2), st(0)
-        FLD dword ptr [ESI + 068h]
-        FADDP st(2),st(0)
-        FXCH
-        FMUL st(0), st(0)
-        FXCH st(4)
-        FADD dword ptr [ESI + 074h]
-        FMUL st(0), st(0)
-        FXCH st(4)
-        FADDP st(3),st(0)
-        FXCH st(3)
-        FSTP dword ptr [ESI + 088h]
-        FLD dword ptr [ESI + 07ch]
-        FLD st(0)
-        FMUL st(0), st(5)
-        FMUL st(0), st(4)
-        FSUB dword ptr [ESI + 028h]
-        FXCH
-        FMUL st(0), st(5)
-        FXCH
-        FST dword ptr [ESI + 08ch]
-        FXCH st(4)
-        FMULP st(1), st(0)
-        FLD dword ptr [ESI + 050h]
-        FADDP st(4),st(0)
-        FXCH st(3)
-        FMUL st(0), st(0)
-        FXCH
-        FSUB dword ptr [ESI + 020h]
-        FLD dword ptr [ESI + 070h]
-        FADD st(0),st(1)
-        FMUL st(0), st(0)
-        FXCH st(4)
-        FSUB dword ptr [ESI + 018h]
-        FLD dword ptr [ESI + 04ch]
-        FADD st(0),st(1)
-        FMUL st(0), st(0)
-        FXCH st(4)
-        FADD dword ptr [ESI + 088h]
-        FADDP st(3),st(0)
-        FXCH st(4)
-        FADDP st(2),st(0)
-        FXCH st(2)
-        FADDP st(1), st(0)
-        FST dword ptr [ESI + 080h]
-        FCOMP dword ptr [ESI + 044h]
-        FNSTSW AX
-        SAHF
-        FLD dword ptr [ESI + 084h]
-        FLD dword ptr [ESI + 08ch]
-        JNC replay_0050b9a8
-        FLD dword ptr [ESI + 080h]
-        FSTP dword ptr [ESI + 044h]
-        FLD dword ptr [ESI + 060h]
-        FSTP dword ptr [ESI + 038h]
-        FLD dword ptr [ESI + 07ch]
-        FSTP dword ptr [ESI + 034h]
-        FXCH st(4)
-        FST dword ptr [ESI + 030h]
-        FLD dword ptr [ESI + 048h]
-        FSTP dword ptr [ESI + 02ch]
-        FXCH st(4)
-    replay_0050b9a8:
-        FLD st(4)
-        FMUL dword ptr [ESI + 05ch]
-        FLD dword ptr [replayMathMinusTwo]
-        FMUL st(0), st(1)
-        FADD dword ptr [ESI + 078h]
-        FMUL st(0), st(0)
-        FXCH st(3)
-        FADD dword ptr [ESI + 064h]
-        FMUL st(0), st(0)
-        FADDP st(3),st(0)
-        FMUL dword ptr [replayMathTwo]
-        FADD dword ptr [ESI + 074h]
-        FMUL st(0), st(0)
-        FADDP st(2),st(0)
-        FADD dword ptr [ESI + 054h]
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FXCH
-        FADD dword ptr [ESI + 06ch]
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FXCH
-        FADD dword ptr [ESI + 058h]
-        FMUL st(0), st(0)
-        FADDP st(1), st(0)
-        FCOM dword ptr [ESI + 044h]
-        FNSTSW AX
-        SAHF
-        JNC replay_0050ba1d
-        FST dword ptr [ESI + 044h]
-        FLD dword ptr [ESI + 060h]
-        FSTP dword ptr [ESI + 038h]
-        FLD dword ptr [ESI + 07ch]
-        FSTP dword ptr [ESI + 034h]
-        FXCH
-        FST dword ptr [ESI + 030h]
-        FLD dword ptr [ESI + 05ch]
-        FSTP dword ptr [ESI + 02ch]
-        FXCH
-    replay_0050ba1d:
-        FSTP st(1)
-        FSTP st(0)
-        CMP EDI,02h
-        JL replay_0050b8a3
-        FLD dword ptr [replayMathMinusTwo]
-        INC EBP
-        CMP EBP,02h
-        FLD dword ptr [replayMathTwo]
-        JL replay_0050b836
-        FLD dword ptr [ESI + 05ch]
-        INC ECX
-        CMP ECX,02h
-        JL replay_0050b7f5
-        FSTP st(0)
-        FSTP st(1)
-        FSTP st(0)
-        FLD dword ptr [ESI + 038h]
-        LEA EBP,[ESI + 098h]
-        FSTP dword ptr [ESI + 0a4h]
-        FLD dword ptr [ESI + 034h]
-        FSTP dword ptr [ESI + 0a8h]
-        FLD dword ptr [ESI + 030h]
-        FSTP dword ptr [ESI + 0ach]
-        FLD dword ptr [ESI + 02ch]
-        FSTP dword ptr [ESI + 0b0h]
-        POP EBP
-        POP ESI
-        POP EDI
-        RET
-    }
-}
-
+// A mirrored basis is made right-handed by reversing its third column.
 } // namespace
-// END replay x87 source transcription
 NativeReplaySegment* __fastcall VehicleSelectedSegment(NativeScoreVehicle* vehicle) {
     if (!vehicle->segments || vehicle->segmentCount <= 0 ||
         vehicle->replayParameter >= static_cast<std::uint32_t>(vehicle->segmentCount)) return nullptr;
     return &vehicle->segments[vehicle->replayParameter];
 }
-__declspec(naked) float __fastcall VehicleTransferValue(NativeScoreVehicle*, void*, std::int32_t) {
-    __asm { JMP replayTransferValue }
+double __fastcall VehicleTransferValue(NativeScoreVehicle* vehicle, void*, std::int32_t index) {
+    return transferSpeed(vehicle, index);
 }
-__declspec(naked) void __fastcall VehicleBodyTransform(NativeReplaySegment*, void*,
-    NativeScoreTransform*, const NativeReplayBody*) {
-    __asm { JMP replayBodyTransform }
+// The first three mass points define the segment's frame. Preserve the
+// two independently normalized axes, even when they are not perpendicular.
+void __fastcall VehicleBodyTransform(NativeReplaySegment* segment, void*,
+        NativeScoreTransform* transform, const NativeReplayBody* bodies) {
+    using vehicle_math::Vector;
+    const auto* indices = segment->bodyIndices;
+    const Vector origin = bodies[indices[0]].position;
+    auto unit = [](Vector v) {
+        const double length = v.length();
+        return length > 0 ? v / length : Vector{};
+    };
+    const Vector x = unit(Vector(bodies[indices[1]].position) - origin);
+    const Vector y = unit(Vector(bodies[indices[2]].position) - origin);
+    const Vector z = unit(x.cross(y));
+    auto* out = transform->columns;
+    for (const Vector axis : {x, y, z, origin}) {
+        *out++ = float(axis.x);
+        *out++ = float(axis.y);
+        *out++ = float(axis.z);
+    }
 }
-__declspec(naked) void __fastcall VehicleWeightedState(NativeScoreVehicle*, void*,
-    NativeScoreVector*, NativeScoreVector*, float*, NativeScoreVector*) {
-    __asm { JMP replayWeightedState }
-}
+
 namespace {
 
 // Exact-size setCount slices in 0050a57c / 00509fec. A null reallocation
@@ -2386,46 +735,21 @@ NativeScoreVehicle* replayPlayerVehicle(NativeScorePlayer* player) noexcept {
 }
 
 void captureTransferValue(NativeScoreVehicle* vehicle, NativeReplaySample* sample) {
-    __asm {
-        mov ecx, vehicle
-        push dword ptr [ecx + 04ach]
-        call replayTransferValue
-        mov ecx, vehicle
-        fld dword ptr [ecx + 0528h]
-        fmulp st(1), st(0)
-        mov ecx, sample
-        fstp dword ptr [ecx + 01ch]
-    }
+    sample->replayValue = float(transferSpeed(vehicle, vehicle->transferNode) * vehicle->replayMultiplier);
 }
 
-// 0050bb11..0050bb70. The delta remains live in ST0 when updating the sum;
-// storing it before that addition would introduce an extra float32 rounding.
-__declspec(naked) void __fastcall captureScoreDelta(
-    NativeReplayHistory*, float* /* delta, average */, float, float) {
-    __asm {
-        push ebx
-        fld dword ptr [esp + 0ch] // previous score
-        fsubr dword ptr [esp + 8] // current score
-        mov eax, dword ptr [ecx]
-        mov ebx, dword ptr [ecx + 8]
-        fst dword ptr [edx]
-        fld dword ptr [ecx + 0ch]
-        fsub dword ptr [eax + ebx * 4]
-        fadd st(0), st(1)
-        fstp dword ptr [ecx + 0ch]
-        fstp dword ptr [eax + ebx * 4]
-        inc ebx
-        cmp ebx, dword ptr [ecx + 4]
-        jl csd_keep
-        xor ebx, ebx
-    csd_keep:
-        mov dword ptr [ecx + 8], ebx
-        fild dword ptr [ecx + 4]
-        fdivr dword ptr [ecx + 0ch]
-        fstp dword ptr [edx + 4]
-        pop ebx
-        ret 8
+void captureScoreDelta(NativeReplayHistory* history, float* pair, float current, float previous) {
+    const double delta = double(current) - previous;
+    pair[0] = float(delta);
+    if (!history->values || history->capacity < 2) {
+        pair[1] = pair[0];
+        return;
     }
+    auto& oldest = history->values[history->first];
+    history->accumulatedDelta = float(double(history->accumulatedDelta) - oldest + delta);
+    oldest = pair[0];
+    if (++history->first == history->capacity) history->first = 0;
+    pair[1] = float(double(history->accumulatedDelta) / history->capacity);
 }
 
 } // namespace
@@ -2434,7 +758,7 @@ void ScoreReplayServices::BeginRecording(NativeReplayStorage& storage) {
     InitializeRecordingWriters(storage);
     std::int32_t eligibleVehicles = 0;
     for (std::int32_t index = 0; index < state_.vehicles.count; ++index) {
-        if (replayEligible(state_.vehicles.entries[index])) {
+        if (ReplayEligible(state_.vehicles.entries[index])) {
             storage.vehicleSampleCount = add32(storage.vehicleSampleCount,
                 state_.vehicles.entries[index]->segmentCount);
             eligibleVehicles = add32(eligibleVehicles, 1);
@@ -2449,7 +773,7 @@ void ScoreReplayServices::BeginRecording(NativeReplayStorage& storage) {
     std::int32_t key = 0;
     for (std::int32_t index = 0; index < state_.vehicles.count; ++index) {
         auto* vehicle = state_.vehicles.entries[index];
-        if (!replayEligible(vehicle)) continue;
+        if (!ReplayEligible(vehicle)) continue;
         for (std::int32_t parameter = 0; parameter < vehicle->segmentCount; ++parameter) {
             storage.keys.entries[key].vehicle = vehicle;
             storage.keys.entries[key].parameter = parameter;
@@ -2487,8 +811,8 @@ void ScoreReplayServices::BeginRecording(NativeReplayStorage& storage) {
     std::int32_t pose = 0;
     for (std::int32_t index = 0; index < state_.vehicles.count; ++index) {
         auto* vehicle = state_.vehicles.entries[index];
-        if (!replayEligible(vehicle)) continue;
-        replayInitializePose(&storage, nullptr, vehicle, pose);
+        if (!ReplayEligible(vehicle)) continue;
+        initializeReplayPose(vehicle, storage.initialPoses.entries[pose]);
         pose = add32(pose, 1);
     }
     storage.flag11 = 0;
@@ -2510,16 +834,7 @@ void ScoreReplayServices::CaptureFrame(float dt) {
             network_.connectionState < 2u) return;
     }
     auto* storage = state_.storage;
-    if (storage->frameCount) {
-        float time;
-        const float previous = state_.recordingTime;
-        __asm {
-            fld previous
-            fadd dt
-            fstp time
-        }
-        state_.recordingTime = time;
-    }
+    if (storage->frameCount) state_.recordingTime += dt;
     const auto counter = add32(state_.captureCounter, 1);
     if (counter < 10) {
         state_.captureCounter = counter;
@@ -2537,9 +852,10 @@ void ScoreReplayServices::CaptureFrame(float dt) {
     if (storage->writerBlocked) return;
     AppendFrameIndex(*storage, state_.recordingTime);
 
-    ReplayCaptureWorkspace workspace;
-    workspace.selectedW = workspace.selectedZ =
-        workspace.selectedY = workspace.selectedX = 0.0f;
+    // Retain replayValue and quaternion between keys, zero the first sample
+    // and its padding so that the writer never saves stack bytes.
+    NativeReplaySample sample{};
+    NativeScoreTransform transform;
     for (std::int32_t index = 0; index < state_.storage->vehicleSampleCount; ++index) {
         const auto& key = state_.storage->keys.entries[index];
         auto* vehicle = key.vehicle;
@@ -2547,19 +863,20 @@ void ScoreReplayServices::CaptureFrame(float dt) {
         if (segment->wheelIndex != -1) {
             vehicle->methods->command(vehicle, 0x10000001u);
             // MOV copies the raw word after reloading the selected wheel.
-            std::memcpy(&workspace.sample.replayValue,
+            std::memcpy(&sample.replayValue,
                 &vehicle->wheels[segment->wheelIndex].replayValueCC, 4);
         } else if (key.parameter == vehicle->replayParameter &&
             (vehicle->methods->command(vehicle, 0x10000001u) & 0xffu)) {
-            captureTransferValue(vehicle, &workspace.sample);
+            captureTransferValue(vehicle, &sample);
         }
-        copyPosition(workspace.sample.velocity, vehicle->velocity);
-        workspace.sample.flags = (vehicle->flags250 & 1u) ? 0u : 1u;
-        if (vehicle->flags250 & 0x10000u) workspace.sample.flags |= 2u;
-        replayBodyTransform(segment, nullptr, &workspace.transform, vehicle->bodies);
-        replayCaptureMath(&workspace, segment);
+        copyPosition(sample.velocity, vehicle->velocity);
+        sample.flags = (vehicle->flags250 & 1u) ? 0u : 1u;
+        if (vehicle->flags250 & 0x10000u) sample.flags |= 2u;
+        VehicleBodyTransform(segment, nullptr, &transform, vehicle->bodies);
+        EncodeReplayPose(sample, ComposeLocalTransform(transform, segment->captureTransform),
+                         OrientationSource::Recorded);
         auto* writer = state_.storage->vehicleWriter;
-        writer->methods->write(writer, &workspace.sample, 0x30);
+        writer->methods->write(writer, &sample, sizeof(sample));
     }
 
     storage = state_.storage;
@@ -2579,13 +896,7 @@ void ScoreReplayServices::CaptureFrame(float dt) {
             captureScoreDelta(storage->history + index, pair, current, previous);
             writer->methods->write(writer, pair, 8);
             // The native reloads the Tab entries after the writer call.
-            float* values = storage->playerValues54.entries;
-            __asm {
-                mov eax, values
-                mov ecx, index
-                fld current
-                fstp dword ptr [eax + ecx * 4]
-            }
+            storage->playerValues54.entries[index] = current;
         }
     }
     state_.storage->frameCount = add32(state_.storage->frameCount, 1); // 0050bd44

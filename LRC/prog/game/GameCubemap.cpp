@@ -1,4 +1,6 @@
 #include "GameCubemap.h"
+#include "include/NumericConversion.h"
+#include "ScoreAffineTransform.h"
 #include "GameCarPlayer.h"
 #include "GameCarPlayerPaths.h"
 #include "GamePlayerActors.h"
@@ -10,6 +12,7 @@
 #include "Shaders/MaterialElement.h"
 #include "UserPrefs.h"
 #include <cstring>
+#include <cmath>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -19,64 +22,16 @@ namespace dx9 = dagor_native::dx9;
 namespace shaders = dagor_native::shaders;
 GameCubemapServices* active;
 constexpr const char* cubeSource = "../..\\LRC/prog/car\\CubTex.cpp";
-const float cubeZero = 0.0f;
-const float cubeOne = 1.0f;
+bool deferCubeUpdate(float& timer, float dt, bool force) {
+    const double remaining = double(timer) - dt;
+    if (force || !(remaining > 0)) return false;
+    timer = float(remaining);
+    return true;
+}
 
-// RET08: keep the original live x87 subtraction until its comparison/store.
-__declspec(naked) std::uint32_t __fastcall deferCubeUpdate(float*, void*, float, std::uint8_t) {
-    __asm {
-        fld dword ptr [ecx]
-        fsub dword ptr [esp + 4]
-        fcom dword ptr [cubeZero]
-        fnstsw ax
-        sahf
-        jbe cube_timer_elapsed
-        cmp byte ptr [esp + 8], 0
-        jne cube_timer_elapsed
-        fstp dword ptr [ecx]
-        mov eax, 1
-        ret 8
-    cube_timer_elapsed:
-        fstp st(0)
-        xor eax, eax
-        ret 8
-    }
+float inverseEnvironmentSize(double size) {
+    return size == 0 || std::isnan(size) ? float(size) : float(1.0 / size);
 }
-double __fastcall cubeIniReal(const foundation::IniReader* reader, const char* key, float fallback) {
-    return ScoreIniReal(*reader, key, fallback);
-}
-__declspec(naked) std::int32_t __fastcall cubeIniInteger(const foundation::IniReader*, const char*, float) {
-    __asm {
-        push dword ptr [esp + 4]
-        call cubeIniReal
-        sub esp, 8
-        fnstcw word ptr [esp]
-        movzx eax, word ptr [esp]
-        or eax, 0c00h
-        mov word ptr [esp + 2], ax
-        fldcw word ptr [esp + 2]
-        fistp dword ptr [esp + 4]
-        fldcw word ptr [esp]
-        mov eax, dword ptr [esp + 4]
-        add esp, 8
-        ret 4
-    }
-}
-__declspec(naked) float __fastcall cubeIniEnvironment(const foundation::IniReader*, const char*, float) {
-    __asm {
-        push dword ptr [esp + 4]
-        call cubeIniReal
-        fcom dword ptr [cubeZero]
-        fnstsw ax
-        sahf
-        jz cube_environment_done
-        fld dword ptr [cubeOne]
-        fdivrp st(1), st(0)
-    cube_environment_done:
-        ret 4
-    }
-}
-#include "GameCubemapMath.inc"
 
 void initializeString(NativeScoreString& value, bool requireAllocator) {
     value = {0, 0, nullptr, lrc_score_host::stringAllocator};
@@ -231,8 +186,9 @@ void InitializeGameCubemap(NativeGameCubemap* value, foundation::IniReader& ini)
         value->visibleRange = static_cast<float>(ScoreIniReal(ini, "visible_range", value->visibleRangeDefault));
         value->nearPlane = static_cast<float>(ScoreIniReal(ini, "z_near", value->nearDefault));
         value->farPlane = static_cast<float>(ScoreIniReal(ini, "z_far", value->farDefault));
-        value->triangleLimit = cubeIniInteger(&ini, "max_mesh_triangles", static_cast<float>(value->triangleLimitDefault));
-        value->inverseEnvironmentSize = cubeIniEnvironment(&ini, "env_size", 0.0f);
+        value->triangleLimit = TruncateToInt(ScoreIniReal(ini, "max_mesh_triangles",
+            static_cast<float>(value->triangleLimitDefault)));
+        value->inverseEnvironmentSize = inverseEnvironmentSize(ScoreIniReal(ini, "env_size", 0.0f));
         const auto center = ini.GetPoint3("cubic_pos", {0, 0, 0});
         std::memcpy(&value->center, &center, sizeof(value->center));
     } else {
@@ -355,15 +311,17 @@ void WriteGameCubemapFaceBasis(NativeScoreTransform& output, std::int32_t face) 
     m[1] = m[5] * m[6] - m[8] * m[3];
     m[2] = m[7] * m[3] - m[6] * m[4];
 }
+void SetGameCubemapView(NativeGameCamera& camera, std::int32_t face, const NativeScoreVector& center) {
+    WriteGameCubemapFaceBasis(camera.inverse, face);
+    std::memcpy(camera.inverse.columns + 9, &center, sizeof(center));
+    camera.view = InverseCameraTransform(camera.inverse, true);
+}
+
 void RenderGameCubemapFace(NativeGameCubemap* value, std::int32_t face) {
     auto& owner = GameCubemapServices::Required();
     auto* player = getLocalPlayer();
     auto* actor = player ? player->actorBC : nullptr;
-    NativeScoreTransform inverse;
-    WriteGameCubemapFaceBasis(inverse, face);
-    std::memcpy(inverse.columns + 9, actor ? &value->center : &owner.state.camera.position, sizeof(NativeScoreVector));
-    std::memcpy(&owner.state.camera.inverse, &inverse, sizeof(inverse));
-    invertCubeFace(&inverse, &owner.state.camera.view);
+    SetGameCubemapView(owner.state.camera, face, actor ? value->center : owner.state.camera.position);
     dx9::Methods(*owner.state.driver).SetAffineTransform(owner.state.driver, 2,
         reinterpret_cast<const dx9::AffineTransform*>(&owner.state.camera.view));
     dx9::Methods(*owner.state.driver).SetPerspective(owner.state.driver, 1.0f, 1.0f, value->nearPlane, value->farPlane);
@@ -393,7 +351,7 @@ void RenderGameCubemapFace(NativeGameCubemap* value, std::int32_t face) {
 void UpdateGameCubemap(NativeGameCubemap* value, float dt, std::uint8_t force) {
     auto& owner = GameCubemapServices::Required();
     if (!value->currentTexture || !value->enabled) return;
-    if (deferCubeUpdate(&value->timer, nullptr, dt, force)) return;
+    if (deferCubeUpdate(value->timer, dt, force != 0)) return;
     std::memcpy(&value->timer, &value->updatePeriod, 4);
     dx9::Methods(*owner.state.driver).GetDriverCapabilities(owner.state.driver);
     dx9::SavedRenderTarget renderTarget;

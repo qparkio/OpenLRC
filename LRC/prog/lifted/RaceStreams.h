@@ -30,13 +30,8 @@ struct RaceFileInput {
     RaceInput input;
     lrc::foundation::FileHandle* file;
 };
-struct RaceFileOutput {
-    void** methods;
-    ScoreNativeTable<int> blocks;
-    lrc::foundation::FileHandle* file;
-};
 static_assert(sizeof(RaceInput) == 0x14 && sizeof(RaceMemoryInput) == 0x20);
-static_assert(sizeof(RaceFileInput) == 0x18 && sizeof(RaceFileOutput) == 0x18);
+static_assert(sizeof(RaceFileInput) == 0x18);
 
 [[noreturn]] void failRaceRead() {
     throw lrc::foundation::StreamError("Failed to read the input stream");
@@ -54,6 +49,8 @@ void __fastcall deleteRaceInput(RaceInput* input, void*, unsigned flags) {
     closeRaceInput(input);
     if (flags & 1u) lrc_score_host::releaseAnyMemory(input);
 }
+
+int __fastcall raceBlockDepth(const RaceInput* input) { return input->blocks.count; }
 
 // A block starts just after its length. For a tagged block the tag is
 // included in the saved length, even though the caller never reads it.
@@ -117,25 +114,6 @@ template<int Origin>
 void __fastcall seekRaceFile(RaceFileInput* input, void*, int offset) {
     if (!input->file || lrc::foundation::SeekFile(*input->file, offset, Origin) == -1) failRaceRead();
 }
-RaceFileOutput* __fastcall initRaceFileOutput(RaceFileOutput* output, void*, lrc::foundation::FileHandle* file) {
-    output->methods = lrcVt_00a0fb4c;
-    output->blocks.initialize(raceEditor.get<NativeScoreAllocator*, 0x4428>());
-    output->file = file;
-    return output;
-}
-void __fastcall writeRaceFile(RaceFileOutput* output, void*, const void* data, int count) {
-    lrc::foundation::FileOutput(output->file).Write(data, count);
-}
-int __fastcall tellRaceOutput(RaceFileOutput* output) {
-    return lrc::foundation::FileOutput(output->file).Tell();
-}
-void __fastcall seekRaceOutput(RaceFileOutput* output, void*, int position) {
-    lrc::foundation::FileOutput(output->file).SeekTo(position);
-}
-void __fastcall seekRaceOutputFromEnd(RaceFileOutput* output, void*, int offset) {
-    lrc::foundation::FileOutput(output->file).SeekFromEnd(offset);
-}
-
 RaceMemoryInput* __fastcall initRaceMemoryInput(RaceMemoryInput* input, void*, const void* data, int length) {
     initRaceInput(input->input, lrcVt_00a0faec);
     input->position = input->length = 0;

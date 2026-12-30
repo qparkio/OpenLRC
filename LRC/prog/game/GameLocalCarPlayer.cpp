@@ -7,13 +7,10 @@
 #include "integration/GameCarPlayerLuaNotifications.h"
 #include "integration/GameFoundationBridge.h"
 #include "integration/GameIniFiles.h"
-#include <cstring>
+#include "GamePhysicalVector.h"
 
 namespace lrc::game {
 namespace {
-const std::uint32_t localTimerZero=0x00000000u; //008fa88c
-const std::uint32_t localOutsideRoadLimit=0x40a00000u; //008fa8c0, five seconds
-const std::uint32_t localSampleZero=0x00000000u; //008fa8c4
 //009c7414: the menu receives the original CP1251 bytes, including its newline.
 const char localOutsideRoadText[]="\xc2\xe5\xf0\xed\xe8\xf2\xe5\xf1\xfc\n\xed\xe0 \xf2\xf0\xe0\xf1\xf1\xf3!";
 
@@ -32,29 +29,6 @@ std::uint32_t __fastcall localInitialize(NativeScoreModifierOwner* value,void*) 
 void __fastcall localFinish(NativeScoreModifierOwner* value,void*) {
     FinishLocalCarPlayer(reinterpret_cast<NativeLocalGameCarPlayer*>(value));
 }
-void __fastcall advanceLocalBaseThunk(NativeLocalGameCarPlayer* value,void*,float dt) {
-    AdvanceGameCarPlayer(&value->base,dt); //00468874, same native CarPlayer prefix
-}
-NativeScoreRoadRegistry* __fastcall localRoadRegistry() { //004566a0
-    return &ScoreGameplayContext::Required().roads.Registry();
-}
-std::int32_t __fastcall localRoadCount(NativeScoreRoadRegistry* value,void*) { //004566d0
-    return value->roads.count;
-}
-void __fastcall selectLocalBaseRoad(NativeLocalGameCarPlayer* value,void*,const NativeScoreVector* point) {
-    BaseCarPlayerMethods().selectRoad(ScoreCarOwner(&value->base),point); //00469cf8
-}
-NativeLadaGameMode* __fastcall localGameMode() {
-    return GameModeServices::Required().state.mode; //same00931ec0; source kernel dereferences it
-}
-//Single-inheritance x86 member pointer is the method code word. JMP preserves
-//the caller's stack arguments and the existing method's live ST0 result.
-const auto localPositionMethod=&NativeScoreRoadRegistry::PositionParameter;
-static_assert(sizeof(localPositionMethod)==4);
-__declspec(naked) float __fastcall localPositionParameter(NativeScoreRoadRegistry*,void*,
-    const NativeScoreVector*,std::int32_t) {
-    __asm { JMP dword ptr [localPositionMethod] }
-}
 const NativeGameCarPlayerMethods localMethods=[] { //009c7334, complete15slots
     auto value=BaseCarPlayerMethods();
     value.destroy=reinterpret_cast<decltype(value.destroy)>(&localDestroy);
@@ -66,7 +40,6 @@ const NativeGameCarPlayerMethods localMethods=[] { //009c7334, complete15slots
     value.selectRoad=reinterpret_cast<decltype(value.selectRoad)>(&SelectLocalCarPlayerRoad);
     return value;
 }();
-void storeFloatWord(float* output,std::uint32_t word) {std::memcpy(output,&word,4);}
 }
 
 const NativeGameCarPlayerMethods& LocalCarPlayerMethods() {return localMethods;}
@@ -77,13 +50,11 @@ NativeLocalGameCarPlayer* ConstructLocalCarPlayer(NativeLocalGameCarPlayer* valu
     ConstructGameCarPlayer(&value->base,vehicle,player,0);
     value->base.methods=&localMethods;
     value->initialized=0;
-    storeFloatWord(&value->roadSelectionInterval,0x3f000000u);
-    storeFloatWord(&value->roadSelectionTimer,0);
-    storeFloatWord(&value->outsideRoadTime,0);
-    storeFloatWord(&value->roadDistanceSampleElapsed,0);
-    storeFloatWord(&value->roadDistanceSampleInterval,0x3f4ccccdu);
-    storeFloatWord(&value->maximumRoadDistance,0x42c80000u);
-    storeFloatWord(&value->previousRoadDistanceSquared,0xbf800000u);
+    value->roadSelectionInterval = .5f;
+    value->roadSelectionTimer = value->outsideRoadTime = value->roadDistanceSampleElapsed = 0;
+    value->roadDistanceSampleInterval = .8f;
+    value->maximumRoadDistance = 100;
+    value->previousRoadDistanceSquared = -1;
     //warningId+f0 and three bytes after initialized are untouched by this ctor.
     return value;
 }
@@ -94,7 +65,7 @@ NativeLocalGameCarPlayer* CreateLocalCarPlayer(NativeScoreVehicle* vehicle,
     return value?ConstructLocalCarPlayer(value,vehicle,player):nullptr;
 }
 std::uint32_t InitializeLocalCarPlayer(NativeLocalGameCarPlayer* value) { //00469f7c
-    storeFloatWord(&value->outsideRoadTime,0);
+    value->outsideRoadTime = 0;
     InitializeGameCarPlayer(&value->base); //native discards its return value
     foundation::IniReader reader;
     GameIniFiles files(GameFoundationBridge::Required().Files());
@@ -115,7 +86,83 @@ void FinishLocalCarPlayer(NativeLocalGameCarPlayer* value) { //00469d2c
     if(value->base.player)value->base.player->finished=1;
 }
 
-//Complete control flow with direct Capstone x87 destinations and original
-//stores. No helper evaluates these timers or geometric comparisons in C++.
-#include "GameLocalCarPlayerKernels.inc"
+void __fastcall UpdateLocalCarPlayerRoadParameter(NativeLocalGameCarPlayer* player) {
+    auto& roads = ScoreGameplayContext::Required().roads.Registry();
+    if (!roads.roads.count) return;
+    auto& car = player->base;
+    if (car.roadIndex == 0) car.roadPosition = car.mainRoadPosition;
+    else if (car.vehicle) car.roadPosition = roads.PositionParameter(CarPlayerPosition(car.vehicle), car.roadIndex);
 }
+
+void __fastcall SelectLocalCarPlayerRoad(NativeLocalGameCarPlayer* player, void*,
+                                         const NativeScoreVector* point) {
+    if (!ScoreGameplayContext::Required().roads.Registry().roads.count) return;
+    BaseCarPlayerMethods().selectRoad(ScoreCarOwner(&player->base), point);
+    player->roadSelectionTimer = player->roadSelectionInterval;
+    UpdateLocalCarPlayerRoadParameter(player);
+}
+
+void __fastcall AdvanceLocalCarPlayerRoadDistance(NativeLocalGameCarPlayer* player, void*, float dt) {
+    auto* mode = GameModeServices::Required().state.mode;
+    const auto& car = player->base;
+    auto* vehicle = car.vehicle;
+    if (mode->methods->startup(mode) == 1 || !car.path || !vehicle || !vehicle->activeInRace) return;
+    const auto* paths = CurrentGameCarPlayerPaths();
+    if (paths && paths->checkpoints.count) return;
+
+    const double elapsed = double(player->roadDistanceSampleElapsed) + dt;
+    player->roadDistanceSampleElapsed = float(elapsed);
+    if (!(elapsed > player->roadDistanceSampleInterval)) return;
+
+    // Free ride samples the cached road position, separate from the body origin.
+    const auto position = vehicle_math::axis(vehicle->currentTransform, 3).store();
+    NativeScoreVector nearest{};
+    float parameter;
+    FindGameCarPathParameter(car.path, nullptr, &position, &nearest, &parameter);
+    const double squared = (vehicle_math::Vector(nearest) - vehicle_math::axis(vehicle->currentTransform, 3)).squared();
+    const double limit = player->maximumRoadDistance;
+    if (squared > limit * limit && float(squared) > player->previousRoadDistanceSquared) {
+        const double outside = double(player->outsideRoadTime) + player->roadDistanceSampleElapsed;
+        if (outside > 5) {
+            vehicle->speedLimitWarning = 1;
+            player->outsideRoadTime = 0;
+        } else player->outsideRoadTime = float(outside);
+        if (player->warningId < 0) {
+            ShowGameMenuMessage(1, localOutsideRoadText);
+            player->warningId = 666;
+        }
+    } else {
+        const double remaining = double(player->outsideRoadTime) - dt;
+        if (remaining < 0) {
+            player->outsideRoadTime = 0;
+            player->warningId = -1;
+        } else player->outsideRoadTime = float(remaining);
+    }
+    player->roadDistanceSampleElapsed = 0;
+    player->previousRoadDistanceSquared = float(squared);
+}
+
+void __fastcall AdvanceLocalCarPlayer(NativeLocalGameCarPlayer* player, void*, float dt) {
+    auto& car = player->base;
+    auto* owner = ScoreCarOwner(&car);
+    if (!player->initialized)
+        player->initialized = static_cast<std::uint8_t>(car.methods->initialize(owner));
+    if (car.scorePaused) {
+        car.resetRequested = 1;
+        if (car.vehicle) {
+            SetPhysicalVehicleResetRates(car.vehicle, nullptr, 1);
+            SetPhysicalVehicleResetValue(car.vehicle, nullptr, 0);
+        }
+        return;
+    }
+    if (car.resetRequested) return;
+    AdvanceGameCarPlayer(&car, dt);
+    const double remaining = double(player->roadSelectionTimer) - dt;
+    player->roadSelectionTimer = float(remaining);
+    if (car.vehicle && !(remaining > 0)) {
+        const auto point = CarPlayerPosition(car.vehicle);
+        car.methods->selectRoad(owner, &point);
+    } else UpdateLocalCarPlayerRoadParameter(player);
+    AdvanceLocalCarPlayerRoadDistance(player, nullptr, dt);
+}
+} // namespace lrc::game

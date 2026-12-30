@@ -7,6 +7,7 @@ struct NativeVehicleObjectSound;
 struct NativeVehicleEngineSound;
 struct NativeVehicleGroundCollectionClone;
 struct NativeDriverTransformOwner;
+namespace lrc::game { struct NativeGameSectorNode; }
 
 struct NativePhysicalBodyConstraint {
     std::int32_t first, second;
@@ -27,11 +28,17 @@ struct NativePhysicalMaterialSelector {
     std::uint8_t unknown15[3];
 };
 struct NativePhysicalScratch {
-    std::uint32_t unknown00[3];
+    NativeScoreVector position;
     float* values; // +0c, five float words allocated by the score getter
     std::int32_t capacity; // +10
-    std::uint32_t unknown14[3];
+    std::int32_t cursor;
+    float sum, sample;
 };
+struct NativePhysicalFixedPoint {
+    int index;
+    NativeScoreVector position;
+};
+static_assert(sizeof(NativePhysicalFixedPoint) == 0x10);
 struct NativePhysicalRawTable {
     std::int32_t capacity;
     std::int32_t count;
@@ -40,11 +47,11 @@ struct NativePhysicalRawTable {
 };
 struct NativePhysicalMaterialControl {
     NativePhysicalMaterialSelector selectors[3]; // +00/+18/+30
-    std::uint32_t field48;
-    std::uint32_t field4c;
-    std::int32_t field50;
-    std::int32_t field54;
-    std::uint32_t unknown58;
+    float slipLevel;
+    float rollLevel;
+    std::int32_t materialClass;
+    std::int32_t rollingWheel;
+    float contactValue; //+58
     ScoreNativeTable<std::int32_t> storage; //+5c,0056e688 appends native wheel indices
 };
 
@@ -63,29 +70,29 @@ struct NativePhysicalObjectStorage {
     std::uint8_t unknown19[3];
     NativeScoreTransform initialTransform; //+1c,005602c0 writes basePart axes/position
     ScoreNativeTable<NativeScoreVector> initialBodyPositions; // +4c
-    std::uint8_t field5c;
+    std::uint8_t initiallyActive; // +5c, simple object placement
     std::uint8_t unknown5d[3];
     NativeScoreTransform currentTransform; //+60, facing and origin for traffic steering
     std::uint8_t field90;
     std::uint8_t unknown91[3];
-    float field94;
-    float field98;
-    float field9c;
-    float fielda0;
+    float impactThreshold;
+    float impactPeak;
+    float scrapeThreshold;
+    float scrapePeak;
     NativeVehicleObjectSound* objectSounds[4]; //+a4/a8/ac/b0,006921b0 owners
     NativePhysicalScratch scratchB4;
     NativePhysicalScratch scratchD4;
     NativeScoreString name; // +f4, native ctor captures score allocator, then lazy string getter
-    std::uint32_t field104;
-    std::uint32_t field108;
-    std::uint32_t field10c;
-    std::uint32_t field110;
-    std::uint32_t field114;
+    std::uint32_t lastCollisionPass;
+    std::uint32_t collisionMask;
+    std::uint32_t availableCollisionMasks;
+    float remainingLife;
+    float initialLife;
     std::uint8_t constructionMode; // +118
     std::uint8_t unknown119[3];
     NativeScoreModifierOwner* collisionOwner; // +11c
-    float field120;
-    float field124;
+    float objectRadius;
+    float visibleDistanceSquared;
     float reflectedVisibleDistanceSquared; //+128
     float activeDistanceSquared; //+12c
     float transparentDistanceSquared; //+130
@@ -93,31 +100,31 @@ struct NativePhysicalObjectStorage {
     float traceClipRadius; //+138
     float reflectionVisibility; //+13c
     std::uint8_t unknown140[0x18];
-    NativeScoreVector angularScale; // +158
-    float field164;
+    NativeScoreVector lightColor; // +158
+    std::uint32_t reflectionRenderState;
     NativeScoreVector velocity; // +168
     NativeScoreVector angularVelocity; // +174
     NativeScoreVector position; // +180
-    std::uint32_t fields18c[9];
+    NativeScoreVector direction, localCenter, localDirection; //+18c, +198, +1a4
     float field1b0;
     float field1b4;
     float field1b8;
     ScoreNativeTable<lrc::game::NativeReplayBody> bodies; // +1bc
-    NativePhysicalRawTable storage1cc;
+    ScoreNativeTable<NativePhysicalFixedPoint> fixedPoints; //+1cc
     ScoreNativeTable<NativePhysicalBodyConstraint> constraints; //+1dc,stride0x0c
     ScoreNativeTable<lrc::game::NativeReplaySegment> segments; // +1ec
-    std::uint8_t unknown1fc[0x20];
+    std::int32_t collisionOrder[8]; //+1fc, rotated each step
     float field21c;
     float mass; // +220, ctor does not write
     float inverseTotalWeight; // +224, ctor does not write
-    std::uint32_t field228;
+    std::uint32_t bodyMaterial;
     std::uint32_t replayParameter;
     void* setup; // +230, concrete factory owner types this later
     NativeVehicleGroundCollectionClone* ground; //+234,006d46dc owns0x34 clone collection
     NativeScoreVector minimum;
     NativeScoreVector maximum;
     std::uint32_t flags;
-    std::uint32_t field254[3];
+    float wakeDuration, wakeTimer, wakeRadius; //+254..25c, spatial activation
     std::uint32_t resetField260; // ctor does not write
     std::uint32_t field264;
     std::uint8_t field268;
@@ -135,7 +142,7 @@ struct NativePhysicalObjectStorage {
 
 // Vehicle base004a3250 extends BasePhysObj to the first embedded controller.
 struct NativePhysicalTurningParameters {
-    float field2a8, maximumTurn, field2b0, field2b4, field2b8;
+    float steeringAngle, maximumTurn, roll, pitch, jump;
 };
 struct NativePhysicalVehicleSounds {
     NativeVehicleObjectSound* horn; //+450
@@ -147,7 +154,7 @@ struct NativePhysicalVehicleSounds {
 };
 struct NativePhysicalVehicleStorage {
     NativePhysicalObjectStorage base;
-    float field2a4;
+    float gearLimit;
     union {
         std::uint32_t fields2a8[5]; //ctor's five zero stores
         NativePhysicalTurningParameters turning;
@@ -156,63 +163,65 @@ struct NativePhysicalVehicleStorage {
     float resetRates[8];
     std::uint8_t cabrio;
     std::uint8_t unknown2e1[3];
-    float field2e4;
-    std::uint32_t fields2e8[3];
-    std::uint8_t unknown2f4[0x0c];
-    std::uint8_t field300;
+    float halfFrontWidth;
+    NativeScoreVector initialCenter, localUp; // +2e8, +2f4
+    std::uint8_t boostRequested;
     std::uint8_t unknown301[3];
     float torqueBoost; // +304, fractional increase over the base torque
     float initialEnergy;
     float autoBalanceAcceleration, autoBalanceAngleCosine;
     float autoBalanceControlK, autoBalanceControlD, autoBalanceTurnK;
-    std::uint8_t unknown320[0x0c];
+    NativeScoreVector worldUp; // +320
     float axleRotation, tireHeight;
     float* scratchValues; // +334
     std::int32_t scratchCapacity;
-    std::uint32_t scratchFields[4]; // +33c..348
-    std::uint8_t unknown34c[0x30];
+    std::int32_t sampleCursor;
+    float sampleSum; // +340, divided by scratchCapacity for controller output
+    float shakeFactor;
+    int shakeSamples;
+    NativeScoreTransform steeringRest; //+34c
     float steeringWheelCoefficient; //+37c
     float* wheelAngleSamples; //+380,0056ad24 allocates zeroed float history
     std::int32_t wheelAngleSampleCount, wheelAngleSampleCursor;
     float wheelAngleSampleValue; //+38c
-    std::uint8_t field390;
+    std::uint8_t offRoad;
     std::uint8_t unknown391[3];
     NativePhysicalMaterialSelector selector394;
     NativePhysicalMaterialSelector selector3ac;
     ScoreNativeTable<NativePhysicalScratch> classScratch; // +3c4, stride0x20
-    ScoreNativeTable<std::uint32_t> classFields; // +3d4, new entries are not cleared
+    ScoreNativeTable<float> peakImpacts; // +3d4, new entries are not cleared
     NativePhysicalMaterialControl materialControl; // +3e4, size0x6c
     union {
         std::uint32_t fields450[6]; //preserves the constructor's original store order
         NativePhysicalVehicleSounds sounds;
     };
-    float field468;
-    float field46c;
-    float field470;
-    float field474;
-    std::uint32_t field478;
+    float slipScale;
+    float slipDecay;
+    float rollScale;
+    float rollDecay;
+    lrc::game::NativeGameSectorNode* steeringNode; //+478
     NativeDriverTransformOwner* engineHelper; //+47c,0055fb58
     NativeDriverTransformOwner* exhaustHelper; //+480,first helper whose name starts with exhaust
-    std::uint32_t field484, field488;
+    float travelDistance, accumulatedDistance; //+484,+488
     ScoreNativeTable<NativeDriverTransformOwner*> helpers; //+48c,owned0x60-byte records
     ScoreNativeTable<lrc::game::NativeReplayTransferNode> transferNodes; // +49c
     std::int32_t transferNode; // +4ac, ctor does not write
-    std::uint32_t field4b0;
+    std::uint32_t drivenAxles;
     ScoreNativeTable<NativeScoreWheel> wheels; // +4b4
-    std::uint32_t field4c4;
+    int wheelMaterial;
     float wheelMaximumDeformation;
     std::int32_t field4cc;
     std::int32_t field4d0;
     float handBrakeTorqueMultiplier;
     std::uint8_t field4d8;
     std::uint8_t unknown4d9[3];
-    float field4dc;
-    float field4e0; //WheelsFrictionMul
-    float field4e4; //WheelsFrictionAdd
+    float axialFriction;
+    float wheelFrictionScale; //WheelsFrictionMul
+    float wheelFrictionOffset; //WheelsFrictionAdd
     ScoreNativeTable<NativeScoreVector> working; // +4e8
     std::uint32_t gearboxRatioIndex;
     float gearboxSwitchTime;
-    std::uint32_t gearboxSwitchState;
+    float gearShiftRemaining; //+500
     float inverseFullGasTime, inverseFullBrakeTime, brakeTorque;
     float engineMinimumRpm, engineMaximumRpm;
     float engineMinimumTorque, engineMaximumTorque;
@@ -222,14 +231,14 @@ struct NativePhysicalVehicleStorage {
     float gearboxMinimumTransmission, gearboxMaximumTransmission, gearboxTransmissionSpeed;
     float engineBestRpm, engineRpmLimit;
     float stopRpm, jumpAcceleration, rollAcceleration, engineTorqueAdjustment;
-    float field550;
-    float field554;
+    float torqueFadeStart;
+    float torqueFadeEnd;
     std::uint8_t automaticGearbox;
     std::uint8_t unknown559[3];
     float height; // +55c, ctor does not write
     float engineFrictionX, engineFrictionY;
     float gearboxFrictionX, gearboxFrictionY;
-    float fields570[6];
+    NativeScoreVector filteredVelocity, filteredAngularVelocity; //+570,+57c
     float velocityFilterCoefficient; //+588
     float engineTorqueCoefficients[7]; // +58c..5a4, engine torque curve
     float skidValue;

@@ -85,8 +85,8 @@ const NativePhysicalMaterial* GamePhysicalMaterialViews::Material(std::int32_t i
     // Original nonnegative out-of-range ID returns the first record. An empty
     // original table has a null entries pointer; do not manufacture a default.
     if(MaterialCount()==0)return nullptr;
-    const auto at=static_cast<std::size_t>(index<MaterialCount()?index:0);
-    const auto& source=state_->owner.Material(index);
+    const auto& source=state_->owner.Material(index); // validates negative IDs
+    const auto at=static_cast<std::size_t>(index>=0 && index<MaterialCount()?index:0);
     auto& view=slot(state_->materials,at);
     view.id=source.id;view.classId=source.classId;view.name=stringView(source.name);
     copyBits(view.iak,source.iak);copyBits(view.iwk,source.iwk);
@@ -118,5 +118,37 @@ const NativePhysicalMaterialInteraction* GamePhysicalMaterialViews::Interaction(
 const NativePhysicalMaterialInteraction* GamePhysicalMaterialViews::Interaction(
     std::int32_t first,std::int32_t second) {
     return Interaction(PairId(first,second));
+}
+}
+
+namespace lrc::game {
+namespace {
+// Values are stored as bytes. Copy the first matching four-byte payload
+// without alignment assumptions or conversion through the type tag.
+template<class T> T lookup(const NativePhysicalSimpleParams& params, std::uint32_t key, T fallback) {
+    static_assert(sizeof(T) == 4);
+    for (std::int32_t i = 0; i < params.count; ++i) {
+        if (params.entries[i].key == key) {
+            T result;
+            std::memcpy(&result, params.entries[i].value, sizeof(result));
+            return result;
+        }
+    }
+    return fallback;
+}
+}
+
+float __fastcall ReadPhysicalSimpleParamReal(const NativePhysicalSimpleParams* params, void*,
+    std::uint32_t key, float fallback) {
+    return lookup(*params, key, fallback);
+}
+std::int32_t __fastcall ReadPhysicalSimpleParamInt(const NativePhysicalSimpleParams* params, void*,
+    std::uint32_t key, std::int32_t fallback) {
+    return lookup(*params, key, fallback);
+}
+foundation::Color32* __fastcall ReadPhysicalSimpleParamColor(const NativePhysicalSimpleParams* params, void*,
+    foundation::Color32* output, std::uint32_t key, foundation::Color32 fallback) {
+    *output = lookup(*params, key, fallback);
+    return output;
 }
 }

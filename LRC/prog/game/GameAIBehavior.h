@@ -4,13 +4,14 @@
 
 struct NativeAIPathTracking { //0044f170/0044f104,allocation0x34
     float resetValue, resetRate;
-    std::uint8_t flag08, flag09, preserved0a[2];
+    std::uint8_t boost, handbrake, preserved0a[2];
     float turn;
-    std::uint8_t flag10, preserved11[3];
+    std::uint8_t directionAssist, preserved11[3];
     std::uint32_t targetMode;
     NativeScoreVector target;
-    std::uint32_t words24[2];
-    std::uint32_t mode2c;
+    float lateral;
+    std::uint8_t reverse, padding29[3];
+    std::uint32_t device;
     NativeAIPlayer* owner;
 };
 struct NativeAIHandbrakeTurn { //0044f180,allocation0x9c

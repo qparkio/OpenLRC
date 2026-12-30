@@ -38,6 +38,8 @@ static_assert(offsetof(List, rows) == 0x3b4 && offsetof(Pair, name) == 0x10);
 const char* text(const ScoreNativeTable<char>& string) {
     return string.count > 0 && string.entries ? string.entries : raceText_empty;
 }
+Row* __fastcall firstRow(const Pair* pair) { return pair->first; }
+int __fastcall childCount(const Branch* branch) { return branch->children.count; }
 const char* __fastcall secondLabel(Pair* pair) {
     return pair->second ? text(pair->second->label) : raceText_empty;
 }

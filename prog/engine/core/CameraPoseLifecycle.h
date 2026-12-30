@@ -62,7 +62,7 @@ CameraPoseCollection* InitializeCameraPoseCollection(CameraPoseCollection&,
 
 // 006F0460 / 006F0474: require reader to supply the complete four bytes.
 std::uint32_t ReadCameraWord(CameraPoseReader&);
-lrc::gui::text_arithmetic::Extended ReadCameraFloat(CameraPoseReader&);
+double ReadCameraFloat(CameraPoseReader&);
 
 // 006F04D8 forwards to global009B6A38 allocator virtual +10.
 void* AllocateCameraStorage(lrc::foundation::ContainerAllocator& keyAllocator,
