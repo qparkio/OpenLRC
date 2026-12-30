@@ -50,8 +50,7 @@ void WriteReplayCameraStage(NativeReplaySceneStage& stage, NativeScoreTransform*
     auto* animation = reinterpret_cast<NativeTrackCameraAnimation*>(&stage);
     if (!animation->methods || !animation->methods->transform)
         throw std::logic_error("Replay camera stage requires its native transform writer");
-    alignas(std::uint32_t) std::byte scratch[0x8c];
-    animation->methods->transform(animation, scratch, output);
+    animation->readWorld(*output);
 }
 
 bool ReadSmartReplayCatalogCamera(const NativeReplaySceneActivation& scene,

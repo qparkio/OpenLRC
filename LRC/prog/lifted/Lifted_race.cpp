@@ -22,8 +22,6 @@
 #include "game/GameVehiclePhysicalMethods.h"
 #include "RaceConstants.h"
 #include "RaceRuntime.h"
-// Frames without an FS:[0] registration reserve a zero handler slot.
-// The disabled SEH prologues must still consume one word on the stack.
 #include <stdexcept>
 #include <string>
 #include <cstdint>
@@ -37,57 +35,14 @@ void lrcTarget_00646b18();
 void lrcTarget_006942b8();
 void lrcTarget_004eb040();
 void lrcTarget_004010c0();
-void lrcTarget_004010c4();
 void lrcTarget_00410824();
 void lrcTarget_004108a0();
 void lrcTarget_00412080();
 void lrcTarget_00412d64();
 void lrcTarget_00414c90();
 void lrcTarget_0041aa5c();
-void lrcTarget_0041b278();
 void lrcTarget_0041b468();
 void lrcTarget_0041f99c();
-void lrcTarget_00420b08();
-void lrcTarget_00421bb8();
-void lrcTarget_00421d80();
-void lrcTarget_00421efc();
-void lrcTarget_004220bc();
-void lrcTarget_004221b0();
-void lrcTarget_004231ec();
-void lrcTarget_0042320c();
-void lrcTarget_004235a0();
-void lrcTarget_00423708();
-void lrcTarget_00423fd0();
-void lrcTarget_004278d4();
-void lrcTarget_004278f4();
-void lrcTarget_00427a54();
-void lrcTarget_00427a5c();
-void lrcTarget_00427ba8();
-void lrcTarget_00427c6c();
-void lrcTarget_00427ca8();
-void lrcTarget_00427d94();
-void lrcTarget_00427ec4();
-void lrcTarget_00427f98();
-void lrcTarget_00428034();
-void lrcTarget_00428140();
-void lrcTarget_004287d8();
-void lrcTarget_0042883c();
-void lrcTarget_00428fa8();
-void lrcTarget_00429070();
-void lrcTarget_00429360();
-void lrcTarget_00429a50();
-void lrcTarget_0042a128();
-void lrcTarget_0042a23c();
-void lrcTarget_0042a460();
-void lrcTarget_0042a490();
-void lrcTarget_0042a5b0();
-void lrcTarget_0042a6fc();
-void lrcTarget_0042a74c();
-void lrcTarget_0042a7d0();
-void lrcTarget_0042ac34();
-void lrcTarget_0042aec4();
-void lrcTarget_0042b210();
-void lrcTarget_0042b9b0();
 void lrcTarget_0042e6dc();
 void lrcTarget_0042f2f4();
 void lrcTarget_0042f30c();
@@ -98,7 +53,6 @@ void lrcTarget_004350c8();
 void lrcTarget_00435520();
 void lrcTarget_004357bc();
 void lrcTarget_00437e0c();
-void lrcTarget_004398b4();
 void lrcTarget_00439cac();
 void lrcTarget_0043d020();
 void lrcTarget_0043d6f4();
@@ -106,7 +60,6 @@ void lrcTarget_0043d70c();
 void lrcTarget_0043d78c();
 void lrcTarget_004519f8();
 void lrcTarget_00453994();
-void lrcTarget_004566d0();
 void lrcTarget_00456e84();
 void lrcTarget_004570d0();
 void lrcTarget_00458340();
@@ -140,7 +93,6 @@ void lrcTarget_0048f184();
 void lrcTarget_0048f1f8();
 void lrcTarget_0048fd6c();
 void lrcTarget_0048fd74();
-void lrcTarget_0048fda8();
 void lrcTarget_0048fe68();
 void lrcTarget_00490f4c();
 void lrcTarget_00492c00();
@@ -185,7 +137,6 @@ void lrcTarget_004df690();
 void lrcTarget_004df930();
 void lrcTarget_004dfb58();
 void lrcTarget_004dfb90();
-void lrcTarget_004dfdb4();
 void lrcTarget_004e1b38();
 void lrcTarget_004e2e14();
 void lrcTarget_004ebe34();
@@ -270,134 +221,16 @@ void lrcTarget_005cefc0();
 void lrcTarget_005cf650();
 void lrcTarget_005cf734();
 void lrcTarget_005cfd38();
-void lrcTarget_005de238();
 void lrcTarget_0060b094();
 void lrcTarget_0060cfa8();
 void lrcTarget_006122e8();
 void lrcTarget_00614b30();
-void lrcTarget_00622f0c();
-void lrcTarget_00622f18();
-void lrcTarget_00647054();
-void lrcTarget_00647074();
-void lrcTarget_00647178();
-void lrcTarget_006471fc();
-void lrcTarget_00647220();
-void lrcTarget_00647228();
-void lrcTarget_00647230();
-void lrcTarget_00647254();
-void lrcTarget_006479b0();
-void lrcTarget_00647a18();
-void lrcTarget_00647b9c();
-void lrcTarget_00647d78();
-void lrcTarget_00647e68();
-void lrcTarget_00647fe0();
-void lrcTarget_00648d08();
-void lrcTarget_0064c0e0();
-void lrcTarget_0064c1c4();
-void lrcTarget_0064c1d0();
-void lrcTarget_0064c1dc();
-void lrcTarget_0064c2d4();
-void lrcTarget_0064c4a8();
-void lrcTarget_0064c4c4();
-void lrcTarget_0064ce08();
 void lrcTarget_0064d138();
 void lrcTarget_0064d7ec();
-void lrcTarget_0064f030();
-void lrcTarget_0064f068();
-void lrcTarget_0064f08c();
-void lrcTarget_0064f134();
-void lrcTarget_0064f160();
-void lrcTarget_0064f170();
-void lrcTarget_0064f180();
-void lrcTarget_0064f188();
-void lrcTarget_0064f364();
-void lrcTarget_0064f3c0();
-void lrcTarget_0064f3d0();
-void lrcTarget_0064f3d8();
-void lrcTarget_0064fc1c();
-void lrcTarget_0064fdc8();
-void lrcTarget_0064fee8();
-void lrcTarget_00650058();
-void lrcTarget_0065054c();
-void lrcTarget_00650614();
-void lrcTarget_0065062c();
-void lrcTarget_00650660();
-void lrcTarget_00650808();
-void lrcTarget_0065081c();
-void lrcTarget_00650dd4();
-void lrcTarget_00650ef4();
-void lrcTarget_00651b1c();
-void lrcTarget_00651d08();
-void lrcTarget_00652224();
-void lrcTarget_006522b4();
-void lrcTarget_006523f4();
-void lrcTarget_00652410();
-void lrcTarget_00652468();
-void lrcTarget_0065249c();
-void lrcTarget_006524cc();
-void lrcTarget_006524e0();
-void lrcTarget_00652630();
-void lrcTarget_0065286c();
-void lrcTarget_006529d4();
-void lrcTarget_00652ad8();
-void lrcTarget_00654914();
-void lrcTarget_00654d04();
-void lrcTarget_00655468();
-void lrcTarget_0065569c();
-void lrcTarget_0065719c();
-void lrcTarget_006571b8();
-void lrcTarget_006571f8();
-void lrcTarget_006586d4();
-void lrcTarget_006588b0();
-void lrcTarget_006589e0();
-void lrcTarget_00658a14();
-void lrcTarget_00658bb4();
-void lrcTarget_006594d8();
-void lrcTarget_00659520();
-void lrcTarget_00659584();
-void lrcTarget_006595b8();
-void lrcTarget_00659864();
-void lrcTarget_0065998c();
-void lrcTarget_00659eb0();
-void lrcTarget_00659f54();
-void lrcTarget_0065a008();
-void lrcTarget_0065a118();
-void lrcTarget_0065a354();
 void lrcTarget_0065c6a4();
-void lrcTarget_0065cbb0();
 void lrcTarget_00661238();
 void lrcTarget_00661f60();
 void lrcTarget_0066314c();
-void lrcTarget_00664f9c();
-void lrcTarget_00665e04();
-void lrcTarget_006660f4();
-void lrcTarget_006660fc();
-void lrcTarget_00666110();
-void lrcTarget_00666198();
-void lrcTarget_00667108();
-void lrcTarget_00667234();
-void lrcTarget_00667240();
-void lrcTarget_006672a4();
-void lrcTarget_00667554();
-void lrcTarget_006683cc();
-void lrcTarget_0066a544();
-void lrcTarget_0066a574();
-void lrcTarget_0066a5e4();
-void lrcTarget_0066a698();
-void lrcTarget_0066a700();
-void lrcTarget_0066a714();
-void lrcTarget_0066a88c();
-void lrcTarget_0066af2c();
-void lrcTarget_0066b664();
-void lrcTarget_0066ca3c();
-void lrcTarget_0066d4d4();
-void lrcTarget_0066d688();
-void lrcTarget_0066d7a8();
-void lrcTarget_0066d81c();
-void lrcTarget_0066d980();
-void lrcTarget_0066e1fc();
-void lrcTarget_0066e2a0();
-void lrcTarget_0066fa48();
 void lrcTarget_00671f04();
 void lrcTarget_0067b220();
 void lrcTarget_0067d06c();
@@ -455,103 +288,14 @@ void lrcTarget_00687d28();
 void lrcTarget_00687da4();
 void lrcTarget_0068ca80();
 void lrcTarget_0068dfb4();
-void lrcTarget_00693488();
-void lrcTarget_006934c4();
-void lrcTarget_006934cc();
-void lrcTarget_006934dc();
-void lrcTarget_006934e8();
-void lrcTarget_006934f4();
 void lrcTarget_006935c8();
 void lrcTarget_00694ca0();
-void lrcTarget_00697064();
-void lrcTarget_006971d4();
-void lrcTarget_00697244();
-void lrcTarget_00697278();
-void lrcTarget_00697dcc();
-void lrcTarget_0069842c();
-void lrcTarget_00698440();
-void lrcTarget_00698448();
-void lrcTarget_006984a8();
-void lrcTarget_006984c8();
-void lrcTarget_006984e8();
-void lrcTarget_00698508();
-void lrcTarget_00698578();
 void lrcTarget_00698968();
 void lrcTarget_00698c88();
 void lrcTarget_0069900c();
-void lrcTarget_0069a740();
-void lrcTarget_0069a968();
-void lrcTarget_0069adc4();
-void lrcTarget_0069ae14();
-void lrcTarget_0069af88();
-void lrcTarget_0069b148();
-void lrcTarget_0069b394();
-void lrcTarget_0069b4cc();
-void lrcTarget_0069cea8();
-void lrcTarget_0069d794();
-void lrcTarget_0069e060();
-void lrcTarget_0069e288();
-void lrcTarget_0069e714();
-void lrcTarget_0069e7f8();
-void lrcTarget_0069f48c();
-void lrcTarget_0069fb1c();
-void lrcTarget_0069fcd0();
-void lrcTarget_006a0564();
-void lrcTarget_006a062c();
-void lrcTarget_006a0688();
-void lrcTarget_006a088c();
-void lrcTarget_006a08c8();
-void lrcTarget_006a1544();
-void lrcTarget_006a1fd4();
-void lrcTarget_006a31f8();
 void lrcTarget_006a5824();
 void lrcTarget_006a8680();
 void lrcTarget_006a86bc();
-void lrcTarget_006a8710();
-void lrcTarget_006a87b0();
-void lrcTarget_006a880c();
-void lrcTarget_006a8900();
-void lrcTarget_006a8920();
-void lrcTarget_006a8d64();
-void lrcTarget_006a8e08();
-void lrcTarget_006a8f68();
-void lrcTarget_006a9984();
-void lrcTarget_006a9c58();
-void lrcTarget_006aac80();
-void lrcTarget_006aac88();
-void lrcTarget_006ab704();
-void lrcTarget_006ab8f0();
-void lrcTarget_006abe94();
-void lrcTarget_006ac0ac();
-void lrcTarget_006ac21c();
-void lrcTarget_006ac278();
-void lrcTarget_006ae418();
-void lrcTarget_006ae428();
-void lrcTarget_006ae4bc();
-void lrcTarget_006ae4e4();
-void lrcTarget_006ae650();
-void lrcTarget_006ae66c();
-void lrcTarget_006ae8b8();
-void lrcTarget_006b0078();
-void lrcTarget_006b0594();
-void lrcTarget_006b05ac();
-void lrcTarget_006b0658();
-void lrcTarget_006b06b4();
-void lrcTarget_006b16cc();
-void lrcTarget_006b1c3c();
-void lrcTarget_006b3358();
-void lrcTarget_006b3ff8();
-void lrcTarget_006b504c();
-void lrcTarget_006b5cd0();
-void lrcTarget_006b5d18();
-void lrcTarget_006b6064();
-void lrcTarget_006b68d8();
-void lrcTarget_006b6b00();
-void lrcTarget_006b6d28();
-void lrcTarget_006b6e2c();
-void lrcTarget_006b6fb0();
-void lrcTarget_006b715c();
-void lrcTarget_006b7234();
 void lrcTarget_006c03bc();
 void lrcTarget_006c03d0();
 void lrcTarget_006c03d8();
@@ -560,19 +304,8 @@ void lrcTarget_006c0620();
 void lrcTarget_006c1d4c();
 void lrcTarget_006d127c();
 void lrcTarget_006d22d8();
-void lrcTarget_006d6280();
-void lrcTarget_006d62a0();
-void lrcTarget_006d6634();
-void lrcTarget_006d6ad0();
-void lrcTarget_006d6b20();
-void lrcTarget_006d6cac();
-void lrcTarget_006d6d18();
-void lrcTarget_006d6e80();
 void lrcTarget_006d6f88();
 void lrcTarget_006d72d4();
-void lrcTarget_006d7308();
-void lrcTarget_006d81d8();
-void lrcTarget_006d85b8();
 void lrcTarget_006df4d0();
 void lrcTarget_006dfa14();
 void lrcTarget_006dfa3c();
@@ -587,51 +320,6 @@ void lrcTarget_006f9d34();
 void lrcTarget_006fa74c();
 void lrcTarget_006fa954();
 void lrcTarget_006fac10();
-void lrcTarget_0070f64c();
-void lrcTarget_00710194();
-void lrcTarget_00710a58();
-void lrcTarget_00711754();
-void lrcTarget_00711a8c();
-void lrcTarget_00711c20();
-void lrcTarget_00713150();
-void lrcTarget_00714d50();
-void lrcTarget_0071bb98();
-void lrcTarget_0071bbb8();
-void lrcTarget_0071bc94();
-void lrcTarget_0071bd30();
-void lrcTarget_0071bef0();
-void lrcTarget_0071bf58();
-void lrcTarget_0071c008();
-void lrcTarget_0071c1e4();
-void lrcTarget_0071c22c();
-void lrcTarget_0071c254();
-void lrcTarget_0071c2d4();
-void lrcTarget_0071cb0c();
-void lrcTarget_0071d388();
-void lrcTarget_0071e010();
-void lrcTarget_0071e020();
-void lrcTarget_0071e17c();
-void lrcTarget_0071e20c();
-void lrcTarget_0071e3d8();
-void lrcTarget_0071e580();
-void lrcTarget_0071e5ac();
-void lrcTarget_0071e5f8();
-void lrcTarget_0071e724();
-void lrcTarget_0071e898();
-void lrcTarget_0071ed8c();
-void lrcTarget_0071ee3c();
-void lrcTarget_0071eed4();
-void lrcTarget_0071eee4();
-void lrcTarget_0071f5b0();
-void lrcTarget_00770e14();
-void lrcTarget_00772858();
-void lrcTarget_00794774();
-void lrcTarget_00794804();
-void lrcTarget_00795a68();
-void lrcTarget_00795b54();
-void lrcTarget_00795be0();
-void lrcTarget_00795c9c();
-void lrcTarget_00795cc4();
 void lrcTarget_00797328();
 void lrcTarget_00797620();
 void lrcTarget_00797f8c();
@@ -641,24 +329,14 @@ void lrcTarget_007991cc();
 void lrcTarget_0079999c();
 void lrcTarget_0079cb54();
 void lrcTarget_0079d02c();
-void lrcTarget_007a0528();
-void lrcTarget_007a0598();
-void lrcTarget_007a09b8();
 void lrcTarget_007a2ca4();
 void lrcTarget_007a3260();
 void lrcTarget_007a3274();
 void lrcTarget_007a32c0();
-void lrcTarget_007a7e74();
 void lrcTarget_007bf570();
 void lrcTarget_007c2fd0();
 void lrcTarget_007ef7e8();
-void lrcTarget_00803f64();
-void lrcTarget_008076ec();
 void lrcTarget_008963f4();
-void lrcTarget_008a6138();
-void lrcTarget_008d5024();
-void lrcTarget_008d5cfc();
-void lrcTarget_008d646c();
 }
 
 #pragma comment(linker, "/alternatename:_lrcTarget_006942b8=_lrcHost_006942b8@16")
@@ -667,8 +345,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:@lrcHost_00646b18@4")
 #pragma comment(linker, "/alternatename:_lrcTarget_004010c0=_lrcPhysicalIgnoreThree@12")
 #pragma comment(linker, "/include:_lrcPhysicalIgnoreThree@12")
-#pragma comment(linker, "/alternatename:_lrcTarget_004010c4=_lrcExp_004010c4")
-#pragma comment(linker, "/include:_lrcExp_004010c4")
 #pragma comment(linker, "/alternatename:_lrcTarget_00410824=?NativeUserOptions@game@lrc@@YAPAUNativeUserPreferences@@XZ")
 #pragma comment(linker, "/include:?NativeUserOptions@game@lrc@@YAPAUNativeUserPreferences@@XZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_004108a0=?writeProfile@NativeUserPreferences@@QAEXAAVDataBlock@foundation@lrc@@@Z")
@@ -681,94 +357,10 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?StopGameAudio@game@lrc@@YIXE@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0041aa5c=?releaseAnyMemory@lrc_score_host@@YIXPAX@Z")
 #pragma comment(linker, "/include:?releaseAnyMemory@lrc_score_host@@YIXPAX@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_0041b278=_lrcExp_0041b278")
-#pragma comment(linker, "/include:_lrcExp_0041b278")
 #pragma comment(linker, "/alternatename:_lrcTarget_0041b468=?PrepareNativeVisualCopyData@GameProcessCarModelVisual@game@lrc@@QAEPAUNativeCarModelVisual@23@ABU423@@Z")
 #pragma comment(linker, "/include:?PrepareNativeVisualCopyData@GameProcessCarModelVisual@game@lrc@@QAEPAUNativeCarModelVisual@23@ABU423@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0041f99c=@lrcGarageTint@16")
 #pragma comment(linker, "/include:@lrcGarageTint@16")
-#pragma comment(linker, "/alternatename:_lrcTarget_00420b08=_lrcExp_00420b08")
-#pragma comment(linker, "/include:_lrcExp_00420b08")
-#pragma comment(linker, "/alternatename:_lrcTarget_00421bb8=_lrcExp_00421bb8")
-#pragma comment(linker, "/include:_lrcExp_00421bb8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00421d80=_lrcExp_00421d80")
-#pragma comment(linker, "/include:_lrcExp_00421d80")
-#pragma comment(linker, "/alternatename:_lrcTarget_00421efc=_lrcExp_00421efc")
-#pragma comment(linker, "/include:_lrcExp_00421efc")
-#pragma comment(linker, "/alternatename:_lrcTarget_004220bc=_lrcExp_004220bc")
-#pragma comment(linker, "/include:_lrcExp_004220bc")
-#pragma comment(linker, "/alternatename:_lrcTarget_004221b0=_lrcExp_004221b0")
-#pragma comment(linker, "/include:_lrcExp_004221b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_004231ec=_lrcExp_004231ec")
-#pragma comment(linker, "/include:_lrcExp_004231ec")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042320c=_lrcExp_0042320c")
-#pragma comment(linker, "/include:_lrcExp_0042320c")
-#pragma comment(linker, "/alternatename:_lrcTarget_004235a0=_lrcExp_004235a0")
-#pragma comment(linker, "/include:_lrcExp_004235a0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00423708=_lrcExp_00423708")
-#pragma comment(linker, "/include:_lrcExp_00423708")
-#pragma comment(linker, "/alternatename:_lrcTarget_00423fd0=_lrcExp_00423fd0")
-#pragma comment(linker, "/include:_lrcExp_00423fd0")
-#pragma comment(linker, "/alternatename:_lrcTarget_004278d4=_lrcExp_004278d4")
-#pragma comment(linker, "/include:_lrcExp_004278d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_004278f4=_lrcExp_004278f4")
-#pragma comment(linker, "/include:_lrcExp_004278f4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427a54=_lrcExp_00427a54")
-#pragma comment(linker, "/include:_lrcExp_00427a54")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427a5c=_lrcExp_00427a5c")
-#pragma comment(linker, "/include:_lrcExp_00427a5c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427ba8=_lrcExp_00427ba8")
-#pragma comment(linker, "/include:_lrcExp_00427ba8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427c6c=_lrcExp_00427c6c")
-#pragma comment(linker, "/include:_lrcExp_00427c6c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427ca8=_lrcExp_00427ca8")
-#pragma comment(linker, "/include:_lrcExp_00427ca8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427d94=_lrcExp_00427d94")
-#pragma comment(linker, "/include:_lrcExp_00427d94")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427ec4=_lrcExp_00427ec4")
-#pragma comment(linker, "/include:_lrcExp_00427ec4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00427f98=_lrcExp_00427f98")
-#pragma comment(linker, "/include:_lrcExp_00427f98")
-#pragma comment(linker, "/alternatename:_lrcTarget_00428034=_lrcExp_00428034")
-#pragma comment(linker, "/include:_lrcExp_00428034")
-#pragma comment(linker, "/alternatename:_lrcTarget_00428140=_lrcExp_00428140")
-#pragma comment(linker, "/include:_lrcExp_00428140")
-#pragma comment(linker, "/alternatename:_lrcTarget_004287d8=_lrcExp_004287d8")
-#pragma comment(linker, "/include:_lrcExp_004287d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042883c=_lrcExp_0042883c")
-#pragma comment(linker, "/include:_lrcExp_0042883c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00428fa8=_lrcExp_00428fa8")
-#pragma comment(linker, "/include:_lrcExp_00428fa8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00429070=_lrcExp_00429070")
-#pragma comment(linker, "/include:_lrcExp_00429070")
-#pragma comment(linker, "/alternatename:_lrcTarget_00429360=_lrcExp_00429360")
-#pragma comment(linker, "/include:_lrcExp_00429360")
-#pragma comment(linker, "/alternatename:_lrcTarget_00429a50=_lrcExp_00429a50")
-#pragma comment(linker, "/include:_lrcExp_00429a50")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a128=_lrcExp_0042a128")
-#pragma comment(linker, "/include:_lrcExp_0042a128")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a23c=_lrcExp_0042a23c")
-#pragma comment(linker, "/include:_lrcExp_0042a23c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a460=_lrcExp_0042a460")
-#pragma comment(linker, "/include:_lrcExp_0042a460")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a490=_lrcExp_0042a490")
-#pragma comment(linker, "/include:_lrcExp_0042a490")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a5b0=_lrcExp_0042a5b0")
-#pragma comment(linker, "/include:_lrcExp_0042a5b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a6fc=_lrcExp_0042a6fc")
-#pragma comment(linker, "/include:_lrcExp_0042a6fc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a74c=_lrcExp_0042a74c")
-#pragma comment(linker, "/include:_lrcExp_0042a74c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042a7d0=_lrcExp_0042a7d0")
-#pragma comment(linker, "/include:_lrcExp_0042a7d0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042ac34=_lrcExp_0042ac34")
-#pragma comment(linker, "/include:_lrcExp_0042ac34")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042aec4=_lrcExp_0042aec4")
-#pragma comment(linker, "/include:_lrcExp_0042aec4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042b210=_lrcExp_0042b210")
-#pragma comment(linker, "/include:_lrcExp_0042b210")
-#pragma comment(linker, "/alternatename:_lrcTarget_0042b9b0=_lrcExp_0042b9b0")
-#pragma comment(linker, "/include:_lrcExp_0042b9b0")
 #pragma comment(linker, "/alternatename:_lrcTarget_0042e6dc=?DrawGameBackground@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?DrawGameBackground@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_0042f2f4=?InitializeOnce@GameApplicationModules@game@lrc@@QAEXXZ")
@@ -789,8 +381,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?DrawGameWorld@game@lrc@@YIXH@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00437e0c=?SaveSession@GameApplicationModules@game@lrc@@QAEXABUNativeScoreString@@@Z")
 #pragma comment(linker, "/include:?SaveSession@GameApplicationModules@game@lrc@@QAEXABUNativeScoreString@@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_004398b4=_lrcExp_004398b4")
-#pragma comment(linker, "/include:_lrcExp_004398b4")
 #pragma comment(linker, "/alternatename:_lrcTarget_00439cac=@lrcUnloadGarageVinylTextures@4")
 #pragma comment(linker, "/include:@lrcUnloadGarageVinylTextures@4")
 #pragma comment(linker, "/alternatename:_lrcTarget_0043d020=?WriteGameCarPathPosition@game@lrc@@YIXPAUNativeScorePath@@PAXPAUNativeScoreVector@@HM@Z")
@@ -805,8 +395,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?WriteAIPlayerTarget@game@lrc@@YIPAUNativeScoreVector@@PAUNativeAIPlayer@@PAXPAU3@ME@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00453994=_lrcPhysicalIgnoreEvent")
 #pragma comment(linker, "/include:_lrcPhysicalIgnoreEvent")
-#pragma comment(linker, "/alternatename:_lrcTarget_004566d0=_lrcExp_004566d0")
-#pragma comment(linker, "/include:_lrcExp_004566d0")
 #pragma comment(linker, "/alternatename:_lrcTarget_00456e84=?WriteGameRoadPosition@game@lrc@@YIXPAUNativeScoreRoadRegistry@@PAXPAUNativeScoreVector@@MH@Z")
 #pragma comment(linker, "/include:?WriteGameRoadPosition@game@lrc@@YIXPAUNativeScoreRoadRegistry@@PAXPAUNativeScoreVector@@MH@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_004570d0=?FindGameRoadStart004570d0@game@lrc@@YIIPAUNativeScoreRoadRegistry@@PAXPAUNativeGameSectorNode@12@PBD@Z")
@@ -873,8 +461,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:@lrcPhysicalImpactEffects@4")
 #pragma comment(linker, "/alternatename:_lrcTarget_0048fd74=_lrcPhysicalCarCommand@4")
 #pragma comment(linker, "/include:_lrcPhysicalCarCommand@4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0048fda8=_lrcExp_0048fda8")
-#pragma comment(linker, "/include:_lrcExp_0048fda8")
 #pragma comment(linker, "/alternatename:_lrcTarget_0048fe68=@lrcPhysicalSceneActivate@8")
 #pragma comment(linker, "/include:@lrcPhysicalSceneActivate@8")
 #pragma comment(linker, "/alternatename:_lrcTarget_00490f4c=?DeactivatePhysicalScene00490F4C@game@lrc@@YIXPAUNativePhysicalSceneStorage@12@PAX@Z")
@@ -963,8 +549,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?cancelSession@ScoreHolder@@QAEXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_004dfb90=?getPendingScore@ScoreHolder@@QBEMH@Z")
 #pragma comment(linker, "/include:?getPendingScore@ScoreHolder@@QBEMH@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_004dfdb4=_lrcExp_004dfdb4")
-#pragma comment(linker, "/include:_lrcExp_004dfdb4")
 #pragma comment(linker, "/alternatename:_lrcTarget_004e1b38=?InitializeGameMode@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?InitializeGameMode@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_004e2e14=?MissingUpgrades@NativeCareerStage@game@lrc@@QBEXAAU?$ScoreNativeTable@PBD@@@Z")
@@ -1135,8 +719,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:@lrcGuiMeasure@8")
 #pragma comment(linker, "/alternatename:_lrcTarget_005cfd38=?DrawGameGuiText@game@lrc@@YIXPBDH@Z")
 #pragma comment(linker, "/include:?DrawGameGuiText@game@lrc@@YIXPBDH@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_005de238=_lrcExp_005de238")
-#pragma comment(linker, "/include:_lrcExp_005de238")
 #pragma comment(linker, "/alternatename:_lrcTarget_0060b094=?SetScroll@GameGuiNodeList@game@lrc@@QAEX_NM@Z")
 #pragma comment(linker, "/include:?SetScroll@GameGuiNodeList@game@lrc@@QAEX_NM@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0060cfa8=?ComputeBounds@GameGuiNodeList@game@lrc@@QAEXXZ")
@@ -1145,254 +727,18 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?SubmitGameGuiBatch@game@lrc@@YIXPBUGuiBatchKey@gui@2@PBUGuiTextRectangle@42@PBUGuiTextVertex@42@HPBHH@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00614b30=@lrcHost_00614b30@8")
 #pragma comment(linker, "/include:@lrcHost_00614b30@8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00622f0c=_lrcExp_00622f0c")
-#pragma comment(linker, "/include:_lrcExp_00622f0c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00622f18=_lrcExp_00622f18")
-#pragma comment(linker, "/include:_lrcExp_00622f18")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647054=_lrcExp_00647054")
-#pragma comment(linker, "/include:_lrcExp_00647054")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647074=_lrcExp_00647074")
-#pragma comment(linker, "/include:_lrcExp_00647074")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647178=_lrcExp_00647178")
-#pragma comment(linker, "/include:_lrcExp_00647178")
-#pragma comment(linker, "/alternatename:_lrcTarget_006471fc=_lrcExp_006471fc")
-#pragma comment(linker, "/include:_lrcExp_006471fc")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647220=_lrcExp_00647220")
-#pragma comment(linker, "/include:_lrcExp_00647220")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647228=_lrcExp_00647228")
-#pragma comment(linker, "/include:_lrcExp_00647228")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647230=_lrcExp_00647230")
-#pragma comment(linker, "/include:_lrcExp_00647230")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647254=_lrcExp_00647254")
-#pragma comment(linker, "/include:_lrcExp_00647254")
-#pragma comment(linker, "/alternatename:_lrcTarget_006479b0=_lrcExp_006479b0")
-#pragma comment(linker, "/include:_lrcExp_006479b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647a18=_lrcExp_00647a18")
-#pragma comment(linker, "/include:_lrcExp_00647a18")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647b9c=_lrcExp_00647b9c")
-#pragma comment(linker, "/include:_lrcExp_00647b9c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647d78=_lrcExp_00647d78")
-#pragma comment(linker, "/include:_lrcExp_00647d78")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647e68=_lrcExp_00647e68")
-#pragma comment(linker, "/include:_lrcExp_00647e68")
-#pragma comment(linker, "/alternatename:_lrcTarget_00647fe0=_lrcExp_00647fe0")
-#pragma comment(linker, "/include:_lrcExp_00647fe0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00648d08=_lrcExp_00648d08")
-#pragma comment(linker, "/include:_lrcExp_00648d08")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c0e0=_lrcExp_0064c0e0")
-#pragma comment(linker, "/include:_lrcExp_0064c0e0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c1c4=_lrcExp_0064c1c4")
-#pragma comment(linker, "/include:_lrcExp_0064c1c4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c1d0=_lrcExp_0064c1d0")
-#pragma comment(linker, "/include:_lrcExp_0064c1d0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c1dc=_lrcExp_0064c1dc")
-#pragma comment(linker, "/include:_lrcExp_0064c1dc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c2d4=_lrcExp_0064c2d4")
-#pragma comment(linker, "/include:_lrcExp_0064c2d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c4a8=_lrcExp_0064c4a8")
-#pragma comment(linker, "/include:_lrcExp_0064c4a8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064c4c4=_lrcExp_0064c4c4")
-#pragma comment(linker, "/include:_lrcExp_0064c4c4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064ce08=_lrcExp_0064ce08")
-#pragma comment(linker, "/include:_lrcExp_0064ce08")
 #pragma comment(linker, "/alternatename:_lrcTarget_0064d138=?EngineBeginRenderCall0064d138@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?EngineBeginRenderCall0064d138@game@lrc@@YAXXZ")
 #pragma comment(linker, "/alternatename:_lrcTarget_0064d7ec=?EngineEndRenderCall0064d7ec@game@lrc@@YAXXZ")
 #pragma comment(linker, "/include:?EngineEndRenderCall0064d7ec@game@lrc@@YAXXZ")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f030=_lrcExp_0064f030")
-#pragma comment(linker, "/include:_lrcExp_0064f030")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f068=_lrcExp_0064f068")
-#pragma comment(linker, "/include:_lrcExp_0064f068")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f08c=_lrcExp_0064f08c")
-#pragma comment(linker, "/include:_lrcExp_0064f08c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f134=_lrcExp_0064f134")
-#pragma comment(linker, "/include:_lrcExp_0064f134")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f160=_lrcExp_0064f160")
-#pragma comment(linker, "/include:_lrcExp_0064f160")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f170=_lrcExp_0064f170")
-#pragma comment(linker, "/include:_lrcExp_0064f170")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f180=_lrcExp_0064f180")
-#pragma comment(linker, "/include:_lrcExp_0064f180")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f188=_lrcExp_0064f188")
-#pragma comment(linker, "/include:_lrcExp_0064f188")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f364=_lrcExp_0064f364")
-#pragma comment(linker, "/include:_lrcExp_0064f364")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f3c0=_lrcExp_0064f3c0")
-#pragma comment(linker, "/include:_lrcExp_0064f3c0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f3d0=_lrcExp_0064f3d0")
-#pragma comment(linker, "/include:_lrcExp_0064f3d0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064f3d8=_lrcExp_0064f3d8")
-#pragma comment(linker, "/include:_lrcExp_0064f3d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064fc1c=_lrcExp_0064fc1c")
-#pragma comment(linker, "/include:_lrcExp_0064fc1c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064fdc8=_lrcExp_0064fdc8")
-#pragma comment(linker, "/include:_lrcExp_0064fdc8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0064fee8=_lrcExp_0064fee8")
-#pragma comment(linker, "/include:_lrcExp_0064fee8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650058=_lrcExp_00650058")
-#pragma comment(linker, "/include:_lrcExp_00650058")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065054c=_lrcExp_0065054c")
-#pragma comment(linker, "/include:_lrcExp_0065054c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650614=_lrcExp_00650614")
-#pragma comment(linker, "/include:_lrcExp_00650614")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065062c=_lrcExp_0065062c")
-#pragma comment(linker, "/include:_lrcExp_0065062c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650660=_lrcExp_00650660")
-#pragma comment(linker, "/include:_lrcExp_00650660")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650808=_lrcExp_00650808")
-#pragma comment(linker, "/include:_lrcExp_00650808")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065081c=_lrcExp_0065081c")
-#pragma comment(linker, "/include:_lrcExp_0065081c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650dd4=_lrcExp_00650dd4")
-#pragma comment(linker, "/include:_lrcExp_00650dd4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00650ef4=_lrcExp_00650ef4")
-#pragma comment(linker, "/include:_lrcExp_00650ef4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00651b1c=_lrcExp_00651b1c")
-#pragma comment(linker, "/include:_lrcExp_00651b1c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00651d08=_lrcExp_00651d08")
-#pragma comment(linker, "/include:_lrcExp_00651d08")
-#pragma comment(linker, "/alternatename:_lrcTarget_00652224=_lrcExp_00652224")
-#pragma comment(linker, "/include:_lrcExp_00652224")
-#pragma comment(linker, "/alternatename:_lrcTarget_006522b4=_lrcExp_006522b4")
-#pragma comment(linker, "/include:_lrcExp_006522b4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006523f4=_lrcExp_006523f4")
-#pragma comment(linker, "/include:_lrcExp_006523f4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00652410=_lrcExp_00652410")
-#pragma comment(linker, "/include:_lrcExp_00652410")
-#pragma comment(linker, "/alternatename:_lrcTarget_00652468=_lrcExp_00652468")
-#pragma comment(linker, "/include:_lrcExp_00652468")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065249c=_lrcExp_0065249c")
-#pragma comment(linker, "/include:_lrcExp_0065249c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006524cc=_lrcExp_006524cc")
-#pragma comment(linker, "/include:_lrcExp_006524cc")
-#pragma comment(linker, "/alternatename:_lrcTarget_006524e0=_lrcExp_006524e0")
-#pragma comment(linker, "/include:_lrcExp_006524e0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00652630=_lrcExp_00652630")
-#pragma comment(linker, "/include:_lrcExp_00652630")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065286c=_lrcExp_0065286c")
-#pragma comment(linker, "/include:_lrcExp_0065286c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006529d4=_lrcExp_006529d4")
-#pragma comment(linker, "/include:_lrcExp_006529d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00652ad8=_lrcExp_00652ad8")
-#pragma comment(linker, "/include:_lrcExp_00652ad8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00654914=_lrcExp_00654914")
-#pragma comment(linker, "/include:_lrcExp_00654914")
-#pragma comment(linker, "/alternatename:_lrcTarget_00654d04=_lrcExp_00654d04")
-#pragma comment(linker, "/include:_lrcExp_00654d04")
-#pragma comment(linker, "/alternatename:_lrcTarget_00655468=_lrcExp_00655468")
-#pragma comment(linker, "/include:_lrcExp_00655468")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065569c=_lrcExp_0065569c")
-#pragma comment(linker, "/include:_lrcExp_0065569c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065719c=_lrcExp_0065719c")
-#pragma comment(linker, "/include:_lrcExp_0065719c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006571b8=_lrcExp_006571b8")
-#pragma comment(linker, "/include:_lrcExp_006571b8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006571f8=_lrcExp_006571f8")
-#pragma comment(linker, "/include:_lrcExp_006571f8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006586d4=_lrcExp_006586d4")
-#pragma comment(linker, "/include:_lrcExp_006586d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006588b0=_lrcExp_006588b0")
-#pragma comment(linker, "/include:_lrcExp_006588b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006589e0=_lrcExp_006589e0")
-#pragma comment(linker, "/include:_lrcExp_006589e0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00658a14=_lrcExp_00658a14")
-#pragma comment(linker, "/include:_lrcExp_00658a14")
-#pragma comment(linker, "/alternatename:_lrcTarget_00658bb4=_lrcExp_00658bb4")
-#pragma comment(linker, "/include:_lrcExp_00658bb4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006594d8=_lrcExp_006594d8")
-#pragma comment(linker, "/include:_lrcExp_006594d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00659520=_lrcExp_00659520")
-#pragma comment(linker, "/include:_lrcExp_00659520")
-#pragma comment(linker, "/alternatename:_lrcTarget_00659584=_lrcExp_00659584")
-#pragma comment(linker, "/include:_lrcExp_00659584")
-#pragma comment(linker, "/alternatename:_lrcTarget_006595b8=_lrcExp_006595b8")
-#pragma comment(linker, "/include:_lrcExp_006595b8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00659864=_lrcExp_00659864")
-#pragma comment(linker, "/include:_lrcExp_00659864")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065998c=_lrcExp_0065998c")
-#pragma comment(linker, "/include:_lrcExp_0065998c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00659eb0=_lrcExp_00659eb0")
-#pragma comment(linker, "/include:_lrcExp_00659eb0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00659f54=_lrcExp_00659f54")
-#pragma comment(linker, "/include:_lrcExp_00659f54")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065a008=_lrcExp_0065a008")
-#pragma comment(linker, "/include:_lrcExp_0065a008")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065a118=_lrcExp_0065a118")
-#pragma comment(linker, "/include:_lrcExp_0065a118")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065a354=_lrcExp_0065a354")
-#pragma comment(linker, "/include:_lrcExp_0065a354")
 #pragma comment(linker, "/alternatename:_lrcTarget_0065c6a4=?GetNativeCitySceneMaterial@game@lrc@@YIPAUNativeGameShaderMaterial@12@PAUNativeCitySceneObjectGetter@12@PAXH@Z")
 #pragma comment(linker, "/include:?GetNativeCitySceneMaterial@game@lrc@@YIPAUNativeGameShaderMaterial@12@PAUNativeCitySceneObjectGetter@12@PAXH@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_0065cbb0=_lrcExp_0065cbb0")
-#pragma comment(linker, "/include:_lrcExp_0065cbb0")
-#pragma comment(linker, "/include:_lrcExp_0065d044")
 #pragma comment(linker, "/alternatename:_lrcTarget_00661238=?RenderNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@@Z")
 #pragma comment(linker, "/include:?RenderNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00661f60=?RenderAdditionalNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@@Z")
 #pragma comment(linker, "/include:?RenderAdditionalNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0066314c=?ClipNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@PAXPBUSceneClip@streaming@2@@Z")
 #pragma comment(linker, "/include:?ClipNativeCityScene@game@lrc@@YIXPAUNativeCityShaderSceneMemberData@12@PAXPBUSceneClip@streaming@2@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_00664f9c=_lrcExp_00664f9c")
-#pragma comment(linker, "/include:_lrcExp_00664f9c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00665e04=_lrcExp_00665e04")
-#pragma comment(linker, "/include:_lrcExp_00665e04")
-#pragma comment(linker, "/alternatename:_lrcTarget_006660f4=_lrcExp_006660f4")
-#pragma comment(linker, "/include:_lrcExp_006660f4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006660fc=_lrcExp_006660fc")
-#pragma comment(linker, "/include:_lrcExp_006660fc")
-#pragma comment(linker, "/alternatename:_lrcTarget_00666110=_lrcExp_00666110")
-#pragma comment(linker, "/include:_lrcExp_00666110")
-#pragma comment(linker, "/alternatename:_lrcTarget_00666198=_lrcExp_00666198")
-#pragma comment(linker, "/include:_lrcExp_00666198")
-#pragma comment(linker, "/alternatename:_lrcTarget_00667108=_lrcExp_00667108")
-#pragma comment(linker, "/include:_lrcExp_00667108")
-#pragma comment(linker, "/alternatename:_lrcTarget_00667234=_lrcExp_00667234")
-#pragma comment(linker, "/include:_lrcExp_00667234")
-#pragma comment(linker, "/alternatename:_lrcTarget_00667240=_lrcExp_00667240")
-#pragma comment(linker, "/include:_lrcExp_00667240")
-#pragma comment(linker, "/alternatename:_lrcTarget_006672a4=_lrcExp_006672a4")
-#pragma comment(linker, "/include:_lrcExp_006672a4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00667554=_lrcExp_00667554")
-#pragma comment(linker, "/include:_lrcExp_00667554")
-#pragma comment(linker, "/alternatename:_lrcTarget_006683cc=_lrcExp_006683cc")
-#pragma comment(linker, "/include:_lrcExp_006683cc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a544=_lrcExp_0066a544")
-#pragma comment(linker, "/include:_lrcExp_0066a544")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a574=_lrcExp_0066a574")
-#pragma comment(linker, "/include:_lrcExp_0066a574")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a5e4=_lrcExp_0066a5e4")
-#pragma comment(linker, "/include:_lrcExp_0066a5e4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a698=_lrcExp_0066a698")
-#pragma comment(linker, "/include:_lrcExp_0066a698")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a700=_lrcExp_0066a700")
-#pragma comment(linker, "/include:_lrcExp_0066a700")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a714=_lrcExp_0066a714")
-#pragma comment(linker, "/include:_lrcExp_0066a714")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066a88c=_lrcExp_0066a88c")
-#pragma comment(linker, "/include:_lrcExp_0066a88c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066af2c=_lrcExp_0066af2c")
-#pragma comment(linker, "/include:_lrcExp_0066af2c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066b664=_lrcExp_0066b664")
-#pragma comment(linker, "/include:_lrcExp_0066b664")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066ca3c=_lrcExp_0066ca3c")
-#pragma comment(linker, "/include:_lrcExp_0066ca3c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066d4d4=_lrcExp_0066d4d4")
-#pragma comment(linker, "/include:_lrcExp_0066d4d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066d688=_lrcExp_0066d688")
-#pragma comment(linker, "/include:_lrcExp_0066d688")
-#pragma comment(linker, "/include:_lrcExp_0066d6c8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066d7a8=_lrcExp_0066d7a8")
-#pragma comment(linker, "/include:_lrcExp_0066d7a8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066d81c=_lrcExp_0066d81c")
-#pragma comment(linker, "/include:_lrcExp_0066d81c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066d980=_lrcExp_0066d980")
-#pragma comment(linker, "/include:_lrcExp_0066d980")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066e1fc=_lrcExp_0066e1fc")
-#pragma comment(linker, "/include:_lrcExp_0066e1fc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066e2a0=_lrcExp_0066e2a0")
-#pragma comment(linker, "/include:_lrcExp_0066e2a0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0066fa48=_lrcExp_0066fa48")
-#pragma comment(linker, "/include:_lrcExp_0066fa48")
 #pragma comment(linker, "/alternatename:_lrcTarget_00671f04=?FindGameMaterialShaderClass@game@lrc@@YIPAUMaterialShaderClass@shaders@dagor_native@@PBD@Z")
 #pragma comment(linker, "/include:?FindGameMaterialShaderClass@game@lrc@@YIPAUMaterialShaderClass@shaders@dagor_native@@PBD@Z")
 #pragma comment(linker, "/include:?FindGroup@GameProcessSceneMaterialCache@game@lrc@@QAEHI_N@Z")
@@ -1510,201 +856,22 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/alternatename:_lrcTarget_0068dfb4=@lrcRegisterManagedTexture@16")
 #pragma comment(linker, "/include:@lrcRegisterManagedTexture@16")
 #pragma comment(linker, "/include:?UnregisterManagedTexture@resources@lrc@@YAXAAVManagedTextureManager@12@H@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_00693488=_lrcExp_00693488")
-#pragma comment(linker, "/include:_lrcExp_00693488")
-#pragma comment(linker, "/alternatename:_lrcTarget_006934c4=_lrcExp_006934c4")
-#pragma comment(linker, "/include:_lrcExp_006934c4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006934cc=_lrcExp_006934cc")
-#pragma comment(linker, "/include:_lrcExp_006934cc")
-#pragma comment(linker, "/alternatename:_lrcTarget_006934dc=_lrcExp_006934dc")
-#pragma comment(linker, "/include:_lrcExp_006934dc")
-#pragma comment(linker, "/alternatename:_lrcTarget_006934e8=_lrcExp_006934e8")
-#pragma comment(linker, "/include:_lrcExp_006934e8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006934f4=_lrcExp_006934f4")
-#pragma comment(linker, "/include:_lrcExp_006934f4")
 #pragma comment(linker, "/alternatename:_lrcTarget_006935c8=_lrcHost_006935c8")
 #pragma comment(linker, "/include:_lrcHost_006935c8")
 #pragma comment(linker, "/alternatename:_lrcTarget_00694ca0=@lrcHost_00694ca0@48")
 #pragma comment(linker, "/include:@lrcHost_00694ca0@48")
-#pragma comment(linker, "/alternatename:_lrcTarget_00697064=_lrcExp_00697064")
-#pragma comment(linker, "/include:_lrcExp_00697064")
-#pragma comment(linker, "/alternatename:_lrcTarget_006971d4=_lrcExp_006971d4")
-#pragma comment(linker, "/include:_lrcExp_006971d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_00697244=_lrcExp_00697244")
-#pragma comment(linker, "/include:_lrcExp_00697244")
-#pragma comment(linker, "/alternatename:_lrcTarget_00697278=_lrcExp_00697278")
-#pragma comment(linker, "/include:_lrcExp_00697278")
-#pragma comment(linker, "/alternatename:_lrcTarget_00697dcc=_lrcExp_00697dcc")
-#pragma comment(linker, "/include:_lrcExp_00697dcc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069842c=_lrcExp_0069842c")
-#pragma comment(linker, "/include:_lrcExp_0069842c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00698440=_lrcExp_00698440")
-#pragma comment(linker, "/include:_lrcExp_00698440")
-#pragma comment(linker, "/alternatename:_lrcTarget_00698448=_lrcExp_00698448")
-#pragma comment(linker, "/include:_lrcExp_00698448")
-#pragma comment(linker, "/alternatename:_lrcTarget_006984a8=_lrcExp_006984a8")
-#pragma comment(linker, "/include:_lrcExp_006984a8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006984c8=_lrcExp_006984c8")
-#pragma comment(linker, "/include:_lrcExp_006984c8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006984e8=_lrcExp_006984e8")
-#pragma comment(linker, "/include:_lrcExp_006984e8")
-#pragma comment(linker, "/alternatename:_lrcTarget_00698508=_lrcExp_00698508")
-#pragma comment(linker, "/include:_lrcExp_00698508")
-#pragma comment(linker, "/alternatename:_lrcTarget_00698578=_lrcExp_00698578")
-#pragma comment(linker, "/include:_lrcExp_00698578")
 #pragma comment(linker, "/alternatename:_lrcTarget_00698968=?releaseAnyMemory@lrc_score_host@@YIXPAX@Z")
 #pragma comment(linker, "/include:?releaseAnyMemory@lrc_score_host@@YIXPAX@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_00698c88=@lrcHost_00698c88@12")
 #pragma comment(linker, "/include:@lrcHost_00698c88@12")
 #pragma comment(linker, "/alternatename:_lrcTarget_0069900c=?EntryText@GameLocalizationBridge@game@lrc@@SAPBDPBUNativeGameLocalizationEntry@23@@Z")
 #pragma comment(linker, "/include:?EntryText@GameLocalizationBridge@game@lrc@@SAPBDPBUNativeGameLocalizationEntry@23@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069a740=_lrcExp_0069a740")
-#pragma comment(linker, "/include:_lrcExp_0069a740")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069a968=_lrcExp_0069a968")
-#pragma comment(linker, "/include:_lrcExp_0069a968")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069adc4=_lrcExp_0069adc4")
-#pragma comment(linker, "/include:_lrcExp_0069adc4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069ae14=_lrcExp_0069ae14")
-#pragma comment(linker, "/include:_lrcExp_0069ae14")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069af88=_lrcExp_0069af88")
-#pragma comment(linker, "/include:_lrcExp_0069af88")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069b148=_lrcExp_0069b148")
-#pragma comment(linker, "/include:_lrcExp_0069b148")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069b394=_lrcExp_0069b394")
-#pragma comment(linker, "/include:_lrcExp_0069b394")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069b4cc=_lrcExp_0069b4cc")
-#pragma comment(linker, "/include:_lrcExp_0069b4cc")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069cea8=_lrcExp_0069cea8")
-#pragma comment(linker, "/include:_lrcExp_0069cea8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069d794=_lrcExp_0069d794")
-#pragma comment(linker, "/include:_lrcExp_0069d794")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069e060=_lrcExp_0069e060")
-#pragma comment(linker, "/include:_lrcExp_0069e060")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069e288=_lrcExp_0069e288")
-#pragma comment(linker, "/include:_lrcExp_0069e288")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069e714=_lrcExp_0069e714")
-#pragma comment(linker, "/include:_lrcExp_0069e714")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069e7f8=_lrcExp_0069e7f8")
-#pragma comment(linker, "/include:_lrcExp_0069e7f8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069f48c=_lrcExp_0069f48c")
-#pragma comment(linker, "/include:_lrcExp_0069f48c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069fb1c=_lrcExp_0069fb1c")
-#pragma comment(linker, "/include:_lrcExp_0069fb1c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0069fcd0=_lrcExp_0069fcd0")
-#pragma comment(linker, "/include:_lrcExp_0069fcd0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a0564=_lrcExp_006a0564")
-#pragma comment(linker, "/include:_lrcExp_006a0564")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a062c=_lrcExp_006a062c")
-#pragma comment(linker, "/include:_lrcExp_006a062c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a0688=_lrcExp_006a0688")
-#pragma comment(linker, "/include:_lrcExp_006a0688")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a088c=_lrcExp_006a088c")
-#pragma comment(linker, "/include:_lrcExp_006a088c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a08c8=_lrcExp_006a08c8")
-#pragma comment(linker, "/include:_lrcExp_006a08c8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a1544=_lrcExp_006a1544")
-#pragma comment(linker, "/include:_lrcExp_006a1544")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a1fd4=_lrcExp_006a1fd4")
-#pragma comment(linker, "/include:_lrcExp_006a1fd4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a31f8=_lrcExp_006a31f8")
-#pragma comment(linker, "/include:_lrcExp_006a31f8")
 #pragma comment(linker, "/alternatename:_lrcTarget_006a5824=?PreloadAt@GameProcessStreamingEnvironment@game@lrc@@QAEXABUPosition@streaming@3@M@Z")
 #pragma comment(linker, "/include:?PreloadAt@GameProcessStreamingEnvironment@game@lrc@@QAEXABUPosition@streaming@3@M@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_006a8680=?DrawNativeGameSceneDiagnosticEnvironment@game@lrc@@YIXPAUNativeGameSceneDiagnosticEnvironment@12@PAXH@Z")
 #pragma comment(linker, "/include:?DrawNativeGameSceneDiagnosticEnvironment@game@lrc@@YIXPAUNativeGameSceneDiagnosticEnvironment@12@PAXH@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_006a86bc=?AdvanceNativeGameSceneDiagnosticEnvironment@game@lrc@@YIXPAUNativeGameSceneDiagnosticEnvironment@12@PAXM@Z")
 #pragma comment(linker, "/include:?AdvanceNativeGameSceneDiagnosticEnvironment@game@lrc@@YIXPAUNativeGameSceneDiagnosticEnvironment@12@PAXM@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8710=_lrcExp_006a8710")
-#pragma comment(linker, "/include:_lrcExp_006a8710")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a87b0=_lrcExp_006a87b0")
-#pragma comment(linker, "/include:_lrcExp_006a87b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a880c=_lrcExp_006a880c")
-#pragma comment(linker, "/include:_lrcExp_006a880c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8900=_lrcExp_006a8900")
-#pragma comment(linker, "/include:_lrcExp_006a8900")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8920=_lrcExp_006a8920")
-#pragma comment(linker, "/include:_lrcExp_006a8920")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8d64=_lrcExp_006a8d64")
-#pragma comment(linker, "/include:_lrcExp_006a8d64")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8e08=_lrcExp_006a8e08")
-#pragma comment(linker, "/include:_lrcExp_006a8e08")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a8f68=_lrcExp_006a8f68")
-#pragma comment(linker, "/include:_lrcExp_006a8f68")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a9984=_lrcExp_006a9984")
-#pragma comment(linker, "/include:_lrcExp_006a9984")
-#pragma comment(linker, "/alternatename:_lrcTarget_006a9c58=_lrcExp_006a9c58")
-#pragma comment(linker, "/include:_lrcExp_006a9c58")
-#pragma comment(linker, "/alternatename:_lrcTarget_006aac80=_lrcExp_006aac80")
-#pragma comment(linker, "/include:_lrcExp_006aac80")
-#pragma comment(linker, "/alternatename:_lrcTarget_006aac88=_lrcExp_006aac88")
-#pragma comment(linker, "/include:_lrcExp_006aac88")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ab704=_lrcExp_006ab704")
-#pragma comment(linker, "/include:_lrcExp_006ab704")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ab8f0=_lrcExp_006ab8f0")
-#pragma comment(linker, "/include:_lrcExp_006ab8f0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006abe94=_lrcExp_006abe94")
-#pragma comment(linker, "/include:_lrcExp_006abe94")
-#pragma comment(linker, "/include:_lrcExp_006ac024")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ac0ac=_lrcExp_006ac0ac")
-#pragma comment(linker, "/include:_lrcExp_006ac0ac")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ac21c=_lrcExp_006ac21c")
-#pragma comment(linker, "/include:_lrcExp_006ac21c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ac278=_lrcExp_006ac278")
-#pragma comment(linker, "/include:_lrcExp_006ac278")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae418=_lrcExp_006ae418")
-#pragma comment(linker, "/include:_lrcExp_006ae418")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae428=_lrcExp_006ae428")
-#pragma comment(linker, "/include:_lrcExp_006ae428")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae4bc=_lrcExp_006ae4bc")
-#pragma comment(linker, "/include:_lrcExp_006ae4bc")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae4e4=_lrcExp_006ae4e4")
-#pragma comment(linker, "/include:_lrcExp_006ae4e4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae650=_lrcExp_006ae650")
-#pragma comment(linker, "/include:_lrcExp_006ae650")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae66c=_lrcExp_006ae66c")
-#pragma comment(linker, "/include:_lrcExp_006ae66c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006ae8b8=_lrcExp_006ae8b8")
-#pragma comment(linker, "/include:_lrcExp_006ae8b8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b0078=_lrcExp_006b0078")
-#pragma comment(linker, "/include:_lrcExp_006b0078")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b0594=_lrcExp_006b0594")
-#pragma comment(linker, "/include:_lrcExp_006b0594")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b05ac=_lrcExp_006b05ac")
-#pragma comment(linker, "/include:_lrcExp_006b05ac")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b0658=_lrcExp_006b0658")
-#pragma comment(linker, "/include:_lrcExp_006b0658")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b06b4=_lrcExp_006b06b4")
-#pragma comment(linker, "/include:_lrcExp_006b06b4")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b16cc=_lrcExp_006b16cc")
-#pragma comment(linker, "/include:_lrcExp_006b16cc")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b1c3c=_lrcExp_006b1c3c")
-#pragma comment(linker, "/include:_lrcExp_006b1c3c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b3358=_lrcExp_006b3358")
-#pragma comment(linker, "/include:_lrcExp_006b3358")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b3ff8=_lrcExp_006b3ff8")
-#pragma comment(linker, "/include:_lrcExp_006b3ff8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b504c=_lrcExp_006b504c")
-#pragma comment(linker, "/include:_lrcExp_006b504c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b5cd0=_lrcExp_006b5cd0")
-#pragma comment(linker, "/include:_lrcExp_006b5cd0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b5d18=_lrcExp_006b5d18")
-#pragma comment(linker, "/include:_lrcExp_006b5d18")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b6064=_lrcExp_006b6064")
-#pragma comment(linker, "/include:_lrcExp_006b6064")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b68d8=_lrcExp_006b68d8")
-#pragma comment(linker, "/include:_lrcExp_006b68d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b6b00=_lrcExp_006b6b00")
-#pragma comment(linker, "/include:_lrcExp_006b6b00")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b6d28=_lrcExp_006b6d28")
-#pragma comment(linker, "/include:_lrcExp_006b6d28")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b6e2c=_lrcExp_006b6e2c")
-#pragma comment(linker, "/include:_lrcExp_006b6e2c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b6fb0=_lrcExp_006b6fb0")
-#pragma comment(linker, "/include:_lrcExp_006b6fb0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b715c=_lrcExp_006b715c")
-#pragma comment(linker, "/include:_lrcExp_006b715c")
-#pragma comment(linker, "/alternatename:_lrcTarget_006b7234=_lrcExp_006b7234")
-#pragma comment(linker, "/include:_lrcExp_006b7234")
 #pragma comment(linker, "/alternatename:_lrcTarget_006c03bc=@lrcResourceAcquireName@8")
 #pragma comment(linker, "/include:@lrcResourceAcquireName@8")
 #pragma comment(linker, "/alternatename:_lrcTarget_006c03d0=@lrcResourceId@4")
@@ -1721,32 +888,10 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?SelectRaceSceneTiming@game@lrc@@YIXPAUNativeHudSceneTiming@12@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_006d22d8=?GameCurrentScene@game@lrc@@YAPAUNativeReplaySceneActivation@12@XZ")
 #pragma comment(linker, "/include:?GameCurrentScene@game@lrc@@YAPAUNativeReplaySceneActivation@12@XZ")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6280=_lrcExp_006d6280")
-#pragma comment(linker, "/include:_lrcExp_006d6280")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d62a0=_lrcExp_006d62a0")
-#pragma comment(linker, "/include:_lrcExp_006d62a0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6634=_lrcExp_006d6634")
-#pragma comment(linker, "/include:_lrcExp_006d6634")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6ad0=_lrcExp_006d6ad0")
-#pragma comment(linker, "/include:_lrcExp_006d6ad0")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6b20=_lrcExp_006d6b20")
-#pragma comment(linker, "/include:_lrcExp_006d6b20")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6cac=_lrcExp_006d6cac")
-#pragma comment(linker, "/include:_lrcExp_006d6cac")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6d18=_lrcExp_006d6d18")
-#pragma comment(linker, "/include:_lrcExp_006d6d18")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d6e80=_lrcExp_006d6e80")
-#pragma comment(linker, "/include:_lrcExp_006d6e80")
 #pragma comment(linker, "/alternatename:_lrcTarget_006d6f88=?UpdateGameSectorTree@game@lrc@@YIXPAUNativeGameSectorNode@12@@Z")
 #pragma comment(linker, "/include:?UpdateGameSectorTree@game@lrc@@YIXPAUNativeGameSectorNode@12@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_006d72d4=?InitializeGameSectorTree@game@lrc@@YIPAUNativeGameSectorTree@12@PAU312@@Z")
 #pragma comment(linker, "/include:?InitializeGameSectorTree@game@lrc@@YIPAUNativeGameSectorTree@12@PAU312@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d7308=_lrcExp_006d7308")
-#pragma comment(linker, "/include:_lrcExp_006d7308")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d81d8=_lrcExp_006d81d8")
-#pragma comment(linker, "/include:_lrcExp_006d81d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_006d85b8=_lrcExp_006d85b8")
-#pragma comment(linker, "/include:_lrcExp_006d85b8")
 #pragma comment(linker, "/alternatename:_lrcTarget_006df4d0=@lrcGlobalNameAcquire@12")
 #pragma comment(linker, "/include:@lrcGlobalNameAcquire@12")
 #pragma comment(linker, "/alternatename:_lrcTarget_006dfa14=@lrcGlobalNameAddRef@12")
@@ -1775,96 +920,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?GetGameGuiPictureDimensions@game@lrc@@YIEHPAUGuiPicturePoint@gui@2@0@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_006fac10=?AcquireGameGuiPicture@game@lrc@@YIHPBDPAHPAUGuiPicturePoint@gui@2@@Z")
 #pragma comment(linker, "/include:?AcquireGameGuiPicture@game@lrc@@YIHPBDPAHPAUGuiPicturePoint@gui@2@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_0070f64c=_lrcExp_0070f64c")
-#pragma comment(linker, "/include:_lrcExp_0070f64c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00710194=_lrcExp_00710194")
-#pragma comment(linker, "/include:_lrcExp_00710194")
-#pragma comment(linker, "/alternatename:_lrcTarget_00710a58=_lrcExp_00710a58")
-#pragma comment(linker, "/include:_lrcExp_00710a58")
-#pragma comment(linker, "/alternatename:_lrcTarget_00711754=_lrcExp_00711754")
-#pragma comment(linker, "/include:_lrcExp_00711754")
-#pragma comment(linker, "/alternatename:_lrcTarget_00711a8c=_lrcExp_00711a8c")
-#pragma comment(linker, "/include:_lrcExp_00711a8c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00711c20=_lrcExp_00711c20")
-#pragma comment(linker, "/include:_lrcExp_00711c20")
-#pragma comment(linker, "/alternatename:_lrcTarget_00713150=_lrcExp_00713150")
-#pragma comment(linker, "/include:_lrcExp_00713150")
-#pragma comment(linker, "/alternatename:_lrcTarget_00714d50=_lrcExp_00714d50")
-#pragma comment(linker, "/include:_lrcExp_00714d50")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bb98=_lrcExp_0071bb98")
-#pragma comment(linker, "/include:_lrcExp_0071bb98")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bbb8=_lrcExp_0071bbb8")
-#pragma comment(linker, "/include:_lrcExp_0071bbb8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bc94=_lrcExp_0071bc94")
-#pragma comment(linker, "/include:_lrcExp_0071bc94")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bd30=_lrcExp_0071bd30")
-#pragma comment(linker, "/include:_lrcExp_0071bd30")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bef0=_lrcExp_0071bef0")
-#pragma comment(linker, "/include:_lrcExp_0071bef0")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071bf58=_lrcExp_0071bf58")
-#pragma comment(linker, "/include:_lrcExp_0071bf58")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071c008=_lrcExp_0071c008")
-#pragma comment(linker, "/include:_lrcExp_0071c008")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071c1e4=_lrcExp_0071c1e4")
-#pragma comment(linker, "/include:_lrcExp_0071c1e4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071c22c=_lrcExp_0071c22c")
-#pragma comment(linker, "/include:_lrcExp_0071c22c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071c254=_lrcExp_0071c254")
-#pragma comment(linker, "/include:_lrcExp_0071c254")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071c2d4=_lrcExp_0071c2d4")
-#pragma comment(linker, "/include:_lrcExp_0071c2d4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071cb0c=_lrcExp_0071cb0c")
-#pragma comment(linker, "/include:_lrcExp_0071cb0c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071d388=_lrcExp_0071d388")
-#pragma comment(linker, "/include:_lrcExp_0071d388")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e010=_lrcExp_0071e010")
-#pragma comment(linker, "/include:_lrcExp_0071e010")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e020=_lrcExp_0071e020")
-#pragma comment(linker, "/include:_lrcExp_0071e020")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e17c=_lrcExp_0071e17c")
-#pragma comment(linker, "/include:_lrcExp_0071e17c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e20c=_lrcExp_0071e20c")
-#pragma comment(linker, "/include:_lrcExp_0071e20c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e3d8=_lrcExp_0071e3d8")
-#pragma comment(linker, "/include:_lrcExp_0071e3d8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e580=_lrcExp_0071e580")
-#pragma comment(linker, "/include:_lrcExp_0071e580")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e5ac=_lrcExp_0071e5ac")
-#pragma comment(linker, "/include:_lrcExp_0071e5ac")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e5f8=_lrcExp_0071e5f8")
-#pragma comment(linker, "/include:_lrcExp_0071e5f8")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e724=_lrcExp_0071e724")
-#pragma comment(linker, "/include:_lrcExp_0071e724")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071e898=_lrcExp_0071e898")
-#pragma comment(linker, "/include:_lrcExp_0071e898")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071ed8c=_lrcExp_0071ed8c")
-#pragma comment(linker, "/include:_lrcExp_0071ed8c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071ee3c=_lrcExp_0071ee3c")
-#pragma comment(linker, "/include:_lrcExp_0071ee3c")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071eed4=_lrcExp_0071eed4")
-#pragma comment(linker, "/include:_lrcExp_0071eed4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071eee4=_lrcExp_0071eee4")
-#pragma comment(linker, "/include:_lrcExp_0071eee4")
-#pragma comment(linker, "/alternatename:_lrcTarget_0071f5b0=_lrcExp_0071f5b0")
-#pragma comment(linker, "/include:_lrcExp_0071f5b0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00770e14=_lrcExp_00770e14")
-#pragma comment(linker, "/include:_lrcExp_00770e14")
-#pragma comment(linker, "/alternatename:_lrcTarget_00772858=_lrcExp_00772858")
-#pragma comment(linker, "/include:_lrcExp_00772858")
-#pragma comment(linker, "/alternatename:_lrcTarget_00794774=_lrcExp_00794774")
-#pragma comment(linker, "/include:_lrcExp_00794774")
-#pragma comment(linker, "/alternatename:_lrcTarget_00794804=_lrcExp_00794804")
-#pragma comment(linker, "/include:_lrcExp_00794804")
-#pragma comment(linker, "/alternatename:_lrcTarget_00795a68=_lrcExp_00795a68")
-#pragma comment(linker, "/include:_lrcExp_00795a68")
-#pragma comment(linker, "/alternatename:_lrcTarget_00795b54=_lrcExp_00795b54")
-#pragma comment(linker, "/include:_lrcExp_00795b54")
-#pragma comment(linker, "/alternatename:_lrcTarget_00795be0=_lrcExp_00795be0")
-#pragma comment(linker, "/include:_lrcExp_00795be0")
-#pragma comment(linker, "/alternatename:_lrcTarget_00795c9c=_lrcExp_00795c9c")
-#pragma comment(linker, "/include:_lrcExp_00795c9c")
-#pragma comment(linker, "/alternatename:_lrcTarget_00795cc4=_lrcExp_00795cc4")
-#pragma comment(linker, "/include:_lrcExp_00795cc4")
 #pragma comment(linker, "/alternatename:_lrcTarget_00797328=@lrcHost_00797328@20")
 #pragma comment(linker, "/include:@lrcHost_00797328@20")
 #pragma comment(linker, "/alternatename:_lrcTarget_00797620=@lrcHost_00797620@20")
@@ -1884,12 +939,6 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?readFile@lrc_score_host@@YIXPAUNativeScoreFile@@PAXH@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_0079d02c=?fileSize@lrc_score_host@@YIHPAUNativeScoreFile@@@Z")
 #pragma comment(linker, "/include:?fileSize@lrc_score_host@@YIHPAUNativeScoreFile@@@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_007a0528=_lrcExp_007a0528")
-#pragma comment(linker, "/include:_lrcExp_007a0528")
-#pragma comment(linker, "/alternatename:_lrcTarget_007a0598=_lrcExp_007a0598")
-#pragma comment(linker, "/include:_lrcExp_007a0598")
-#pragma comment(linker, "/alternatename:_lrcTarget_007a09b8=_lrcExp_007a09b8")
-#pragma comment(linker, "/include:_lrcExp_007a09b8")
 #pragma comment(linker, "/alternatename:_lrcTarget_007a2ca4=?DestroyGameNativeModuleBase@game@lrc@@YIXPAUModuleRecord@foundation@2@@Z")
 #pragma comment(linker, "/include:?DestroyGameNativeModuleBase@game@lrc@@YIXPAUModuleRecord@foundation@2@@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_007a3260=?ForceShutdownGameNativeModule@game@lrc@@YIXPAUModuleRecord@foundation@2@@Z")
@@ -1898,28 +947,14 @@ void lrcTarget_008d646c();
 #pragma comment(linker, "/include:?InitializeGameNativeModule@game@lrc@@YIXPAUModuleRecord@foundation@2@PAXI@Z")
 #pragma comment(linker, "/alternatename:_lrcTarget_007a32c0=?ShutdownGameNativeModule@game@lrc@@YIXPAUModuleRecord@foundation@2@PAXI@Z")
 #pragma comment(linker, "/include:?ShutdownGameNativeModule@game@lrc@@YIXPAUModuleRecord@foundation@2@PAXI@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_007a7e74=_lrcExp_007a7e74")
-#pragma comment(linker, "/include:_lrcExp_007a7e74")
 #pragma comment(linker, "/alternatename:_lrcTarget_007bf570=__alloca_probe")
 #pragma comment(linker, "/include:__alloca_probe")
 #pragma comment(linker, "/alternatename:_lrcTarget_007c2fd0=__alldiv")
 #pragma comment(linker, "/include:__alldiv")
 #pragma comment(linker, "/alternatename:_lrcTarget_007ef7e8=_lrcPhysicalFalse")
 #pragma comment(linker, "/include:_lrcPhysicalFalse")
-#pragma comment(linker, "/alternatename:_lrcTarget_00803f64=_lrcExp_00803f64")
-#pragma comment(linker, "/include:_lrcExp_00803f64")
-#pragma comment(linker, "/alternatename:_lrcTarget_008076ec=_lrcExp_008076ec")
-#pragma comment(linker, "/include:_lrcExp_008076ec")
 #pragma comment(linker, "/alternatename:_lrcTarget_008963f4=?ResolveNativeCitySceneTexture@game@lrc@@YIHPAUNativeCitySceneTextureResolver@12@PAXH@Z")
 #pragma comment(linker, "/include:?ResolveNativeCitySceneTexture@game@lrc@@YIHPAUNativeCitySceneTextureResolver@12@PAXH@Z")
-#pragma comment(linker, "/alternatename:_lrcTarget_008a6138=_lrcExp_008a6138")
-#pragma comment(linker, "/include:_lrcExp_008a6138")
-#pragma comment(linker, "/alternatename:_lrcTarget_008d5024=_lrcExp_008d5024")
-#pragma comment(linker, "/include:_lrcExp_008d5024")
-#pragma comment(linker, "/alternatename:_lrcTarget_008d5cfc=_lrcExp_008d5cfc")
-#pragma comment(linker, "/include:_lrcExp_008d5cfc")
-#pragma comment(linker, "/alternatename:_lrcTarget_008d646c=_lrcExp_008d646c")
-#pragma comment(linker, "/include:_lrcExp_008d646c")
 extern "C" void* lrcVt_009bc038[15] = {};
 extern "C" void* lrcVt_009bc3d4[3] = {};
 extern "C" void* lrcVt_009bc3e0[10] = {};
@@ -2132,7 +1167,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bc038[1] = (void*)&releaseRaceObject;
     lrcVt_009bc038[2] = (void*)&traffic::advanceTrafficController;
     lrcVt_009bc038[3] = (void*)&actor_callbacks::matchesPlayer<0x70637274u>;
-    lrcVt_009bc038[4] = (void*)&lrcTarget_004010c4;
+    lrcVt_009bc038[4] = (void*)&ignoreNotification;
     lrcVt_009bc038[5] = (void*)&lrcTarget_004010c0;
     lrcVt_009bc038[6] = (void*)&startCarPlayer;
     lrcVt_009bc038[7] = (void*)&deactivateCarPlayer;
@@ -2196,7 +1231,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bc440[17] = (void*)&traffic::trackWidth;
     lrcVt_009bc440[18] = (void*)&traffic::signal;
     lrcVt_009bc440[19] = (void*)&traffic::partVisible;
-    lrcVt_009bc440[20] = (void*)&lrcTarget_004010c4;
+    lrcVt_009bc440[20] = (void*)&ignoreNotification;
     lrcVt_009bc440[21] = (void*)&noAcceleration;
     lrcVt_009bc440[22] = (void*)&traffic::setActive;
     lrcVt_009bc440[23] = (void*)&vehicleFlag10000Clear;
@@ -2250,8 +1285,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bc780[26] = (void*)&block_GetMatrix;
     lrcVt_009bc780[27] = (void*)&block_GetMatrixAt;
     lrcVt_009bc780[28] = (void*)&releaseScriptBlock;
-    lrcVt_009be070[0] = (void*)&lrcTarget_004010c4;
-    lrcVt_009be070[1] = (void*)&lrcTarget_004010c4;
+    lrcVt_009be070[0] = (void*)&ignoreNotification;
+    lrcVt_009be070[1] = (void*)&ignoreNotification;
     lrcVt_009be070[2] = (void*)&drawPauseOverlay;
     lrcVt_009be070[3] = (void*)&lrcTarget_00453994;
     lrcVt_009be070[4] = (void*)&lrcTarget_00453994;
@@ -2263,15 +1298,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[3] = (void*)&traceReference<false>;
     lrcVt_009becb0[4] = (void*)&isRaceObject;
     lrcVt_009becb0[5] = (void*)&nameOfDObject;
-    lrcVt_009becb0[6] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009becb0[7] = (void*)&lrcTarget_0041b278;
+    lrcVt_009becb0[6] = (void*)&unsupportedQuery;
+    lrcVt_009becb0[7] = (void*)&lrc::game::AcquireGameMeshVertices;
     lrcVt_009becb0[8] = (void*)&film::destroyProperties;
     lrcVt_009becb0[9] = (void*)&lrcTarget_00453994;
     lrcVt_009becb0[10] = (void*)&traceReference<true>;
     lrcVt_009becb0[11] = (void*)&traceReference<false>;
     lrcVt_009becb0[12] = (void*)&isRaceObject;
     lrcVt_009becb0[13] = (void*)&nameOfDObject;
-    lrcVt_009becb0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becb0[14] = (void*)&unsupportedQuery;
     lrcVt_009becb0[15] = (void*)&_purecall;
     lrcVt_009becb0[16] = (void*)&race_models::destroyLodModel;
     lrcVt_009becb0[17] = (void*)&lrcTarget_00453994;
@@ -2279,7 +1314,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[19] = (void*)&traceReference<false>;
     lrcVt_009becb0[20] = (void*)&isRaceClass<raceGameAudio, 0x2ec>;
     lrcVt_009becb0[21] = (void*)&nameOfDynamicRenderableSceneLodsResource;
-    lrcVt_009becb0[22] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becb0[22] = (void*)&unsupportedQuery;
     lrcVt_009becb0[23] = (void*)&race_models::readModel<true>;
     lrcVt_009becb0[24] = (void*)&race_models::load<false>;
     lrcVt_009becb0[25] = (void*)&race_models::readLodLevels;
@@ -2291,20 +1326,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becb0[31] = (void*)&traceReference<false>;
     lrcVt_009becb0[32] = (void*)&isPaintModelClass;
     lrcVt_009becb0[33] = (void*)&nameOfDynPaintResource;
-    lrcVt_009becb0[34] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becb0[34] = (void*)&unsupportedQuery;
     lrcVt_009becb0[35] = (void*)&race_models::loadActor;
     lrcVt_009becb0[36] = (void*)&race_models::load<true>;
     lrcVt_009becb0[37] = (void*)&race_models::readPaintLevels;
     lrcVt_009becb0[38] = (void*)&race_models::cloneLevels;
     lrcVt_009becb0[39] = (void*)&lrcTarget_0041b468;
-    lrcVt_009beccc[0] = (void*)&lrcTarget_0041b278;
+    lrcVt_009beccc[0] = (void*)&lrc::game::AcquireGameMeshVertices;
     lrcVt_009beccc[1] = (void*)&film::destroyProperties;
     lrcVt_009beccc[2] = (void*)&lrcTarget_00453994;
     lrcVt_009beccc[3] = (void*)&traceReference<true>;
     lrcVt_009beccc[4] = (void*)&traceReference<false>;
     lrcVt_009beccc[5] = (void*)&isRaceObject;
     lrcVt_009beccc[6] = (void*)&nameOfDObject;
-    lrcVt_009beccc[7] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009beccc[7] = (void*)&unsupportedQuery;
     lrcVt_009beccc[8] = (void*)&_purecall;
     lrcVt_009beccc[9] = (void*)&race_models::destroyLodModel;
     lrcVt_009beccc[10] = (void*)&lrcTarget_00453994;
@@ -2312,7 +1347,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009beccc[12] = (void*)&traceReference<false>;
     lrcVt_009beccc[13] = (void*)&isRaceClass<raceGameAudio, 0x2ec>;
     lrcVt_009beccc[14] = (void*)&nameOfDynamicRenderableSceneLodsResource;
-    lrcVt_009beccc[15] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009beccc[15] = (void*)&unsupportedQuery;
     lrcVt_009beccc[16] = (void*)&race_models::readModel<true>;
     lrcVt_009beccc[17] = (void*)&race_models::load<false>;
     lrcVt_009beccc[18] = (void*)&race_models::readLodLevels;
@@ -2324,7 +1359,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009beccc[24] = (void*)&traceReference<false>;
     lrcVt_009beccc[25] = (void*)&isPaintModelClass;
     lrcVt_009beccc[26] = (void*)&nameOfDynPaintResource;
-    lrcVt_009beccc[27] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009beccc[27] = (void*)&unsupportedQuery;
     lrcVt_009beccc[28] = (void*)&race_models::loadActor;
     lrcVt_009beccc[29] = (void*)&race_models::load<true>;
     lrcVt_009beccc[30] = (void*)&race_models::readPaintLevels;
@@ -2336,7 +1371,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[3] = (void*)&traceReference<false>;
     lrcVt_009becd0[4] = (void*)&isRaceObject;
     lrcVt_009becd0[5] = (void*)&nameOfDObject;
-    lrcVt_009becd0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becd0[6] = (void*)&unsupportedQuery;
     lrcVt_009becd0[7] = (void*)&_purecall;
     lrcVt_009becd0[8] = (void*)&race_models::destroyLodModel;
     lrcVt_009becd0[9] = (void*)&lrcTarget_00453994;
@@ -2344,7 +1379,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[11] = (void*)&traceReference<false>;
     lrcVt_009becd0[12] = (void*)&isRaceClass<raceGameAudio, 0x2ec>;
     lrcVt_009becd0[13] = (void*)&nameOfDynamicRenderableSceneLodsResource;
-    lrcVt_009becd0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becd0[14] = (void*)&unsupportedQuery;
     lrcVt_009becd0[15] = (void*)&race_models::readModel<true>;
     lrcVt_009becd0[16] = (void*)&race_models::load<false>;
     lrcVt_009becd0[17] = (void*)&race_models::readLodLevels;
@@ -2356,7 +1391,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009becd0[23] = (void*)&traceReference<false>;
     lrcVt_009becd0[24] = (void*)&isPaintModelClass;
     lrcVt_009becd0[25] = (void*)&nameOfDynPaintResource;
-    lrcVt_009becd0[26] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009becd0[26] = (void*)&unsupportedQuery;
     lrcVt_009becd0[27] = (void*)&race_models::loadActor;
     lrcVt_009becd0[28] = (void*)&race_models::load<true>;
     lrcVt_009becd0[29] = (void*)&race_models::readPaintLevels;
@@ -2368,7 +1403,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bed20[3] = (void*)&traceReference<false>;
     lrcVt_009bed20[4] = (void*)&isPaintModelClass;
     lrcVt_009bed20[5] = (void*)&nameOfDynPaintResource;
-    lrcVt_009bed20[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009bed20[6] = (void*)&unsupportedQuery;
     lrcVt_009bed20[7] = (void*)&race_models::loadActor;
     lrcVt_009bed20[8] = (void*)&race_models::load<true>;
     lrcVt_009bed20[9] = (void*)&race_models::readPaintLevels;
@@ -2391,7 +1426,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009bf800[2] = (void*)&_purecall;
     lrcVt_009bf800[3] = (void*)&_purecall;
     lrcVt_009bf800[4] = (void*)lrc::game::PhysicalSecondaryCarMethods().field04IsSet;
-    lrcVt_009bf800[5] = (void*)&lrcTarget_00772858;
+    lrcVt_009bf800[5] = (void*)&setObjectWord04;
     lrcVt_009c1068[0] = (void*)&deleteOwnedRaceInput;
     lrcVt_009c1068[1] = (void*)&readRaceFile;
     lrcVt_009c1068[2] = (void*)&tryReadRaceFile;
@@ -2406,7 +1441,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c1068[11] = (void*)&raceBlockDepth;
     lrcVt_009c1068[12] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c1068[13] = (void*)&pointPropertyCount;
-    lrcVt_009c1068[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c1068[14] = (void*)&unsupportedQuery;
     lrcVt_009c1068[15] = (void*)&testWorldPath;
     lrcVt_009c1068[16] = (void*)&acceptSceneEvent;
     lrcVt_009c1068[17] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
@@ -2420,7 +1455,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c1068[25] = (void*)&clearWorldScenes;
     lrcVt_009c1068[26] = (void*)&hasFloatingPointTarget;
     lrcVt_009c1068[27] = (void*)&worldTargetMode;
-    lrcVt_009c1068[28] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c1068[28] = (void*)&unsupportedQuery;
     lrcVt_009c1068[29] = (void*)&testWorldPath;
     lrcVt_009c1068[30] = (void*)&acceptSceneEvent;
     lrcVt_009c1068[31] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
@@ -2436,15 +1471,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c1068[41] = (void*)&_purecall;
     lrcVt_009c1068[42] = (void*)&actor_callbacks::releaseModules;
     lrcVt_009c1068[43] = (void*)&actor_callbacks::pauseMenu;
-    lrcVt_009c1068[44] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c1068[45] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c1068[44] = (void*)&ignoreNotification;
+    lrcVt_009c1068[45] = (void*)&ignoreNotification;
     lrcVt_009c1068[46] = (void*)&sceneRenderBackground;
     lrcVt_009c1068[47] = (void*)&lrcTarget_00453994;
     lrcVt_009c1068[48] = (void*)&lrcTarget_00453994;
     lrcVt_009c1068[49] = (void*)&lrcTarget_00453994;
     lrcVt_009c1068[50] = (void*)&nameOfenvironment;
     lrcVt_009c1068[51] = (void*)&prepareRaceFrame;
-    lrcVt_009c1068[52] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c1068[52] = (void*)&ignoreNotification;
     lrcVt_009c1068[53] = (void*)&sceneRenderOpaque;
     lrcVt_009c1068[54] = (void*)&sceneRenderTransparent;
     lrcVt_009c1068[55] = (void*)&lrcTarget_00453994;
@@ -2488,7 +1523,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4680[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c46a0[0] = (void*)&destroyRaceAIState;
     lrcVt_009c46a0[1] = (void*)&nameOfRaceAttack;
-    lrcVt_009c46a0[2] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c46a0[2] = (void*)&ignoreNotification;
     lrcVt_009c46a0[3] = (void*)&lrc::game::ai_strategy::advanceRaceAttack;
     lrcVt_009c46a0[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c46a0[5] = (void*)&lrcTarget_00453994;
@@ -2512,7 +1547,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c46e0[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4700[0] = (void*)&destroyRaceAIState;
     lrcVt_009c4700[1] = (void*)&nameOfSpringboardJump;
-    lrcVt_009c4700[2] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c4700[2] = (void*)&ignoreNotification;
     lrcVt_009c4700[3] = (void*)&lrc::game::ai_strategy::advanceSpringboardJump;
     lrcVt_009c4700[4] = (void*)&lrcTarget_00453994;
     lrcVt_009c4700[5] = (void*)&lrcTarget_00453994;
@@ -2523,7 +1558,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4720[2] = (void*)&lrc::game::ai_strategy::loadTurboAlign;
     lrcVt_009c4720[3] = (void*)&lrc::game::ai_strategy::advanceTurboAlign;
     lrcVt_009c4720[4] = (void*)&enableBehavior;
-    lrcVt_009c4720[5] = (void*)&lrcExp_004492a0;
+    lrcVt_009c4720[5] = (void*)&clearObjectFlag20;
     lrcVt_009c4720[6] = (void*)&lrc::game::ai_strategy::turboAlignPriority;
     lrcVt_009c4720[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4870[0] = (void*)&destroyRaceAIState;
@@ -2571,7 +1606,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c4f60[2] = (void*)&lrc::game::ai_strategy::loadGatherSpeed;
     lrcVt_009c4f60[3] = (void*)&lrc::game::ai_strategy::advanceGatherSpeed;
     lrcVt_009c4f60[4] = (void*)&lrc::game::ai_strategy::activateGatherSpeed;
-    lrcVt_009c4f60[5] = (void*)&lrcExp_004492a0;
+    lrcVt_009c4f60[5] = (void*)&clearObjectFlag20;
     lrcVt_009c4f60[6] = (void*)&lrc::game::ai_strategy::gatherSpeedPriority;
     lrcVt_009c4f60[7] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c4f80[0] = (void*)&destroyRaceAIState;
@@ -2610,7 +1645,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c5b00[1] = (void*)&releaseRaceObject;
     lrcVt_009c5b00[2] = (void*)&advanceRaceAIPlayer;
     lrcVt_009c5b00[3] = reinterpret_cast<void*>(lrc::game::AIPlayerMethods().query);
-    lrcVt_009c5b00[4] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c5b00[4] = (void*)&ignoreNotification;
     lrcVt_009c5b00[5] = (void*)&lrcTarget_004010c0;
     lrcVt_009c5b00[6] = (void*)&initializeOpponent;
     lrcVt_009c5b00[7] = (void*)&deactivateCarPlayer;
@@ -2638,7 +1673,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c6160[0] = (void*)&destroyRoadSplines;
     lrcVt_009c6b88[0] = (void*)lrc::game::DestroyFactoryVehicleEffects;
     lrcVt_009c6b88[1] = (void*)lrc::game::AttachPhysicalEffectNode;
-    lrcVt_009c6b88[2] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c6b88[2] = (void*)&ignoreNotification;
     lrcVt_009c6b88[3] = (void*)lrc::game::LoadPhysicalEffects;
     lrcVt_009c6b9c[0] = (void*)&destroyRaceBase<lrcVt_009c6b9c>;
     lrcVt_009c6b9c[1] = (void*)&_purecall;
@@ -2659,7 +1694,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72e0[7] = (void*)&_purecall;
     lrcVt_009c72e0[8] = (void*)&lrc::game::aiBaseAdvance;
     lrcVt_009c72e0[9] = (void*)&isCarPlayerClass;
-    lrcVt_009c72e0[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c72e0[10] = (void*)&ignoreNotification;
     lrcVt_009c72e0[11] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72e0[12] = (void*)&startCarPlayer;
     lrcVt_009c72e0[13] = (void*)&deactivateCarPlayer;
@@ -2674,7 +1709,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72e0[22] = (void*)&releaseRaceObject;
     lrcVt_009c72e0[23] = (void*)&lrcTarget_0046879c;
     lrcVt_009c72e0[24] = reinterpret_cast<void*>(lrc::game::LocalCarPlayerMethods().query);
-    lrcVt_009c72e0[25] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c72e0[25] = (void*)&ignoreNotification;
     lrcVt_009c72e0[26] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72e0[27] = reinterpret_cast<void*>(lrc::game::LocalCarPlayerMethods().initialize);
     lrcVt_009c72e0[28] = (void*)&deactivateCarPlayer;
@@ -2695,7 +1730,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72f8[1] = (void*)&_purecall;
     lrcVt_009c72f8[2] = (void*)&lrc::game::aiBaseAdvance;
     lrcVt_009c72f8[3] = (void*)&isCarPlayerClass;
-    lrcVt_009c72f8[4] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c72f8[4] = (void*)&ignoreNotification;
     lrcVt_009c72f8[5] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72f8[6] = (void*)&startCarPlayer;
     lrcVt_009c72f8[7] = (void*)&deactivateCarPlayer;
@@ -2710,7 +1745,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c72f8[16] = (void*)&releaseRaceObject;
     lrcVt_009c72f8[17] = (void*)&lrcTarget_0046879c;
     lrcVt_009c72f8[18] = reinterpret_cast<void*>(lrc::game::LocalCarPlayerMethods().query);
-    lrcVt_009c72f8[19] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c72f8[19] = (void*)&ignoreNotification;
     lrcVt_009c72f8[20] = (void*)&lrcTarget_004010c0;
     lrcVt_009c72f8[21] = reinterpret_cast<void*>(lrc::game::LocalCarPlayerMethods().initialize);
     lrcVt_009c72f8[22] = (void*)&deactivateCarPlayer;
@@ -2733,8 +1768,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c7370[3] = (void*)&destroyRaceBase<lrcVt_009c7370>;
     lrcVt_009c7370[4] = (void*)&lrcTarget_00467e54;
     lrcVt_009c7370[5] = (void*)&nameOflocal;
-    lrcVt_009c7714[0] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c7714[1] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c7714[0] = (void*)&ignoreNotification;
+    lrcVt_009c7714[1] = (void*)&ignoreNotification;
     lrcVt_009c7714[2] = (void*)&lrcTarget_00453994;
     lrcVt_009c7714[3] = (void*)&road_debug::draw;
     lrcVt_009c7714[4] = (void*)&lrcTarget_00453994;
@@ -2767,15 +1802,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c7d60[19] = (void*)lrc::game::ApplyPhysicalTransform;
     lrcVt_009c7d60[20] = (void*)&lrcTarget_00453994;
     lrcVt_009c7d60[21] = (void*)&lrcTarget_004844fc;
-    lrcVt_009c7d60[22] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c7d60[22] = (void*)&ignoreNotification;
     lrcVt_009c7d60[23] = (void*)lrc::game::SubmitPhysicalObject;
     lrcVt_009c7d60[24] = (void*)lrc::game::SubmitPhysicalObjectSecondary;
-    lrcVt_009c7d60[25] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c7d60[25] = (void*)&ignoreNotification;
     lrcVt_009c7d60[26] = (void*)lrc::game::ApplyPhysicalDamage;
     lrcVt_009c7d60[27] = (void*)lrc::game::ApplySegmentDamage;
     lrcVt_009c7d60[28] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c7d60[29] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009c7d60[30] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c7d60[30] = (void*)&unsupportedQuery;
     lrcVt_009c7d60[31] = (void*)&lrcTarget_00487390;
     lrcVt_009c7d60[32] = (void*)&lrcTarget_00487bc4;
     lrcVt_009c7d60[33] = (void*)&lrcTarget_00453994;
@@ -2806,8 +1841,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c9388[13] = (void*)&_purecall;
     lrcVt_009c9388[14] = (void*)&_purecall;
     lrcVt_009c9388[15] = (void*)&_purecall;
-    lrcVt_009c9388[16] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c9388[17] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c9388[16] = (void*)&ignoreNotification;
+    lrcVt_009c9388[17] = (void*)&ignoreNotification;
     lrcVt_009c9388[18] = (void*)&acceptSceneRequest;
     lrcVt_009c9388[19] = (void*)&_purecall;
     lrcVt_009c9388[20] = (void*)&destroyRaceBase<lrcVt_009c93d8>;
@@ -2830,12 +1865,12 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c9388[37] = (void*)&lrcTarget_00453994;
     lrcVt_009c9388[38] = (void*)&declineSceneRequest;
     lrcVt_009c9388[39] = (void*)&lrcTarget_00492ed0;
-    lrcVt_009c9388[40] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c9388[40] = (void*)&unsupportedQuery;
     lrcVt_009c9388[41] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_009c9388[42] = (void*)&lrcTarget_00453994;
     lrcVt_009c9388[43] = (void*)&lrcTarget_00453994;
-    lrcVt_009c9388[44] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009c9388[45] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c9388[44] = (void*)&unsupportedQuery;
+    lrcVt_009c9388[45] = (void*)&ignoreNotification;
     lrcVt_009c9388[46] = (void*)&lrcTarget_00525288;
     lrcVt_009c9388[47] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c93a4[0] = (void*)&destroyRaceCamera;
@@ -2847,8 +1882,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93a4[6] = (void*)&_purecall;
     lrcVt_009c93a4[7] = (void*)&_purecall;
     lrcVt_009c93a4[8] = (void*)&_purecall;
-    lrcVt_009c93a4[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009c93a4[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c93a4[9] = (void*)&ignoreNotification;
+    lrcVt_009c93a4[10] = (void*)&ignoreNotification;
     lrcVt_009c93a4[11] = (void*)&acceptSceneRequest;
     lrcVt_009c93a4[12] = (void*)&_purecall;
     lrcVt_009c93a4[13] = (void*)&destroyRaceBase<lrcVt_009c93d8>;
@@ -2871,12 +1906,12 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93a4[30] = (void*)&lrcTarget_00453994;
     lrcVt_009c93a4[31] = (void*)&declineSceneRequest;
     lrcVt_009c93a4[32] = (void*)&lrcTarget_00492ed0;
-    lrcVt_009c93a4[33] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c93a4[33] = (void*)&unsupportedQuery;
     lrcVt_009c93a4[34] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_009c93a4[35] = (void*)&lrcTarget_00453994;
     lrcVt_009c93a4[36] = (void*)&lrcTarget_00453994;
-    lrcVt_009c93a4[37] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009c93a4[38] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c93a4[37] = (void*)&unsupportedQuery;
+    lrcVt_009c93a4[38] = (void*)&ignoreNotification;
     lrcVt_009c93a4[39] = (void*)&lrcTarget_00525288;
     lrcVt_009c93a4[40] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c93d8[0] = (void*)&destroyRaceBase<lrcVt_009c93d8>;
@@ -2899,12 +1934,12 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c93d8[17] = (void*)&lrcTarget_00453994;
     lrcVt_009c93d8[18] = (void*)&declineSceneRequest;
     lrcVt_009c93d8[19] = (void*)&lrcTarget_00492ed0;
-    lrcVt_009c93d8[20] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c93d8[20] = (void*)&unsupportedQuery;
     lrcVt_009c93d8[21] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_009c93d8[22] = (void*)&lrcTarget_00453994;
     lrcVt_009c93d8[23] = (void*)&lrcTarget_00453994;
-    lrcVt_009c93d8[24] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009c93d8[25] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c93d8[24] = (void*)&unsupportedQuery;
+    lrcVt_009c93d8[25] = (void*)&ignoreNotification;
     lrcVt_009c93d8[26] = (void*)&lrcTarget_00525288;
     lrcVt_009c93d8[27] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009c9460[0] = (void*)lrc::game::WritePhysicalTransform;
@@ -2932,7 +1967,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c9460[22] = (void*)lrc::game::UpdatePhysicalWheelPose;
     lrcVt_009c9460[23] = (void*)lrc::game::SubmitPhysicalObject;
     lrcVt_009c9460[24] = (void*)lrc::game::SubmitPhysicalObjectSecondary;
-    lrcVt_009c9460[25] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c9460[25] = (void*)&ignoreNotification;
     lrcVt_009c9460[26] = (void*)lrc::game::ApplyPhysicalDamage;
     lrcVt_009c9460[27] = (void*)lrc::game::ApplySegmentDamage;
     lrcVt_009c9460[28] = (void*)&lrcTarget_007ef7e8;
@@ -3034,13 +2069,13 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c96e0[2] = (void*)lrc::game::PhysicalSecondaryCarMethods().writePresentation;
     lrcVt_009c96e0[3] = (void*)lrc::game::PhysicalSecondaryCarMethods().submit;
     lrcVt_009c96e0[4] = (void*)lrc::game::PhysicalSecondaryCarMethods().field04IsSet;
-    lrcVt_009c96e0[5] = (void*)&lrcTarget_00772858;
+    lrcVt_009c96e0[5] = (void*)&setObjectWord04;
     lrcVt_009c97c0[0] = reinterpret_cast<void*>(lrc::game::GameDeferredActionBaseMethods().destroy);
     lrcVt_009c97c0[1] = (void*)&_purecall;
     lrcVt_009c97c8[0] = reinterpret_cast<void*>(lrc::game::GameDeferredActionBaseMethods().destroy);
     lrcVt_009c97c8[1] = (void*)&restorePlayerInputState;
     lrcVt_009c97d0[0] = (void*)&lrcTarget_00525288;
-    lrcVt_009c97d0[1] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009c97d0[1] = (void*)&unsupportedQuery;
     lrcVt_009c97d0[2] = (void*)&raceBodyName;
     lrcVt_009c97d0[3] = (void*)&acceptSceneRequest;
     lrcVt_009c97e0[0] = (void*)&deletePhysicalScene;
@@ -3054,7 +2089,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009c97e0[8] = (void*)&lrcTarget_00453994;
     lrcVt_009c97e0[9] = (void*)&drawPhysicalOverlay;
     lrcVt_009c97e0[10] = (void*)&lrcTarget_00493fac;
-    lrcVt_009c97e0[11] = (void*)&lrcTarget_004010c4;
+    lrcVt_009c97e0[11] = (void*)&ignoreNotification;
     lrcVt_009c97e0[12] = (void*)&actor_callbacks::activeVehicle<false>;
     lrcVt_009c97e0[13] = (void*)&actor_callbacks::activeVehicle<true>;
     lrcVt_009c9818[0] = reinterpret_cast<void*>(lrc::game::GameDeferredActionBaseMethods().destroy);
@@ -3068,8 +2103,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb3b0[6] = (void*)&_purecall;
     lrcVt_009cb3b0[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb3b0[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb3b0[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb3b0[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb3b0[9] = (void*)&ignoreNotification;
+    lrcVt_009cb3b0[10] = (void*)&ignoreNotification;
     lrcVt_009cb3b0[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb3b0[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb3b0[13] = (void*)&camera_state::loadCommon;
@@ -3082,8 +2117,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb414[6] = (void*)&camera_state::advanceChase;
     lrcVt_009cb414[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb414[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb414[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb414[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb414[9] = (void*)&ignoreNotification;
+    lrcVt_009cb414[10] = (void*)&ignoreNotification;
     lrcVt_009cb414[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb414[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb414[13] = (void*)&camera_state::loadChase;
@@ -3096,8 +2131,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb44c[6] = (void*)&UpdateFixedRaceCamera;
     lrcVt_009cb44c[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb44c[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb44c[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb44c[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb44c[9] = (void*)&ignoreNotification;
+    lrcVt_009cb44c[10] = (void*)&ignoreNotification;
     lrcVt_009cb44c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb44c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb44c[13] = (void*)&camera_state::loadPosition<camera_state::Placement::Fixed>;
@@ -3110,8 +2145,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb484[6] = (void*)&camera_state::mounted;
     lrcVt_009cb484[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb484[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb484[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb484[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb484[9] = (void*)&ignoreNotification;
+    lrcVt_009cb484[10] = (void*)&ignoreNotification;
     lrcVt_009cb484[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb484[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb484[13] = (void*)&camera_state::loadReplayMount;
@@ -3138,8 +2173,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb4f4[6] = (void*)&camera_state::updateFirstPerson;
     lrcVt_009cb4f4[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb4f4[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb4f4[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb4f4[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb4f4[9] = (void*)&ignoreNotification;
+    lrcVt_009cb4f4[10] = (void*)&ignoreNotification;
     lrcVt_009cb4f4[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb4f4[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb4f4[13] = (void*)&camera_state::loadFirstPerson;
@@ -3152,8 +2187,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb52c[6] = (void*)&camera_state::lookAtVehicle;
     lrcVt_009cb52c[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb52c[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb52c[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb52c[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb52c[9] = (void*)&ignoreNotification;
+    lrcVt_009cb52c[10] = (void*)&ignoreNotification;
     lrcVt_009cb52c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb52c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb52c[13] = (void*)&camera_state::loadPosition<camera_state::Placement::View>;
@@ -3166,8 +2201,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb564[6] = (void*)&camera_state::advanceFollow;
     lrcVt_009cb564[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb564[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb564[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb564[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb564[9] = (void*)&ignoreNotification;
+    lrcVt_009cb564[10] = (void*)&ignoreNotification;
     lrcVt_009cb564[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb564[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb564[13] = (void*)&camera_state::loadFollow;
@@ -3180,8 +2215,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[6] = (void*)&camera_state::advanceAnimated;
     lrcVt_009cb59c[7] = (void*)&camera_state::liveMatrices;
     lrcVt_009cb59c[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb59c[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb59c[9] = (void*)&ignoreNotification;
+    lrcVt_009cb59c[10] = (void*)&ignoreNotification;
     lrcVt_009cb59c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[13] = (void*)&camera_state::loadAnimated<camera_state::Animated>;
@@ -3194,8 +2229,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[20] = (void*)&camera_state::advanceDirect;
     lrcVt_009cb59c[21] = (void*)&camera_state::storedMatrices;
     lrcVt_009cb59c[22] = (void*)&race_view::setTransform;
-    lrcVt_009cb59c[23] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[24] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb59c[23] = (void*)&ignoreNotification;
+    lrcVt_009cb59c[24] = (void*)&ignoreNotification;
     lrcVt_009cb59c[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[27] = (void*)&camera_state::loadAnimated<camera_state::Direct>;
@@ -3207,9 +2242,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[33] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[34] = (void*)&camera_state::animate;
     lrcVt_009cb59c[35] = (void*)&camera_state::matrices<true>;
-    lrcVt_009cb59c[36] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[37] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[38] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb59c[36] = (void*)&ignoreNotification;
+    lrcVt_009cb59c[37] = (void*)&ignoreNotification;
+    lrcVt_009cb59c[38] = (void*)&ignoreNotification;
     lrcVt_009cb59c[39] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[40] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[41] = (void*)&camera_state::loadDirected;
@@ -3222,8 +2257,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb59c[48] = (void*)&camera_state::advanceMounted;
     lrcVt_009cb59c[49] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb59c[50] = (void*)&race_view::setTransform;
-    lrcVt_009cb59c[51] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb59c[52] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb59c[51] = (void*)&ignoreNotification;
+    lrcVt_009cb59c[52] = (void*)&ignoreNotification;
     lrcVt_009cb59c[53] = (void*)&acceptSceneRequest;
     lrcVt_009cb59c[54] = (void*)&lrcTarget_00453994;
     lrcVt_009cb59c[55] = (void*)&camera_state::loadSmoothed;
@@ -3236,8 +2271,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[6] = (void*)&camera_state::advanceDirect;
     lrcVt_009cb5d4[7] = (void*)&camera_state::storedMatrices;
     lrcVt_009cb5d4[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb5d4[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb5d4[9] = (void*)&ignoreNotification;
+    lrcVt_009cb5d4[10] = (void*)&ignoreNotification;
     lrcVt_009cb5d4[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[13] = (void*)&camera_state::loadAnimated<camera_state::Direct>;
@@ -3249,9 +2284,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[19] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[20] = (void*)&camera_state::animate;
     lrcVt_009cb5d4[21] = (void*)&camera_state::matrices<true>;
-    lrcVt_009cb5d4[22] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[23] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[24] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb5d4[22] = (void*)&ignoreNotification;
+    lrcVt_009cb5d4[23] = (void*)&ignoreNotification;
+    lrcVt_009cb5d4[24] = (void*)&ignoreNotification;
     lrcVt_009cb5d4[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[27] = (void*)&camera_state::loadDirected;
@@ -3264,8 +2299,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb5d4[34] = (void*)&camera_state::advanceMounted;
     lrcVt_009cb5d4[35] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb5d4[36] = (void*)&race_view::setTransform;
-    lrcVt_009cb5d4[37] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb5d4[38] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb5d4[37] = (void*)&ignoreNotification;
+    lrcVt_009cb5d4[38] = (void*)&ignoreNotification;
     lrcVt_009cb5d4[39] = (void*)&acceptSceneRequest;
     lrcVt_009cb5d4[40] = (void*)&lrcTarget_00453994;
     lrcVt_009cb5d4[41] = (void*)&camera_state::loadSmoothed;
@@ -3277,9 +2312,9 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb60c[5] = (void*)&lrcTarget_00453994;
     lrcVt_009cb60c[6] = (void*)&camera_state::animate;
     lrcVt_009cb60c[7] = (void*)&camera_state::matrices<true>;
-    lrcVt_009cb60c[8] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb60c[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb60c[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb60c[8] = (void*)&ignoreNotification;
+    lrcVt_009cb60c[9] = (void*)&ignoreNotification;
+    lrcVt_009cb60c[10] = (void*)&ignoreNotification;
     lrcVt_009cb60c[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb60c[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb60c[13] = (void*)&camera_state::loadDirected;
@@ -3292,8 +2327,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb60c[20] = (void*)&camera_state::advanceMounted;
     lrcVt_009cb60c[21] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb60c[22] = (void*)&race_view::setTransform;
-    lrcVt_009cb60c[23] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb60c[24] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb60c[23] = (void*)&ignoreNotification;
+    lrcVt_009cb60c[24] = (void*)&ignoreNotification;
     lrcVt_009cb60c[25] = (void*)&acceptSceneRequest;
     lrcVt_009cb60c[26] = (void*)&lrcTarget_00453994;
     lrcVt_009cb60c[27] = (void*)&camera_state::loadSmoothed;
@@ -3306,8 +2341,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009cb644[6] = (void*)&camera_state::advanceMounted;
     lrcVt_009cb644[7] = (void*)&camera_state::matrices<false>;
     lrcVt_009cb644[8] = (void*)&race_view::setTransform;
-    lrcVt_009cb644[9] = (void*)&lrcTarget_004010c4;
-    lrcVt_009cb644[10] = (void*)&lrcTarget_004010c4;
+    lrcVt_009cb644[9] = (void*)&ignoreNotification;
+    lrcVt_009cb644[10] = (void*)&ignoreNotification;
     lrcVt_009cb644[11] = (void*)&acceptSceneRequest;
     lrcVt_009cb644[12] = (void*)&lrcTarget_00453994;
     lrcVt_009cb644[13] = (void*)&camera_state::loadSmoothed;
@@ -3321,20 +2356,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d32f8[3] = (void*)&race_finish::releaseCamera;
     lrcVt_009d32f8[4] = (void*)&declineSceneRequest;
     lrcVt_009d32f8[5] = (void*)&lrcTarget_00492ed0;
-    lrcVt_009d32f8[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009d32f8[6] = (void*)&unsupportedQuery;
     lrcVt_009d32f8[7] = (void*)&race_finish::update;
     lrcVt_009d32f8[8] = (void*)&lrcTarget_00453994;
     lrcVt_009d32f8[9] = (void*)&lrcTarget_00453994;
     lrcVt_009d32f8[10] = (void*)&race_finish::getWorld;
-    lrcVt_009d32f8[11] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d32f8[11] = (void*)&ignoreNotification;
     lrcVt_009d32f8[12] = (void*)&lrcTarget_00525288;
     lrcVt_009d6218[0] = (void*)&widget_route::destroyEvent;
     lrcVt_009d6218[1] = (void*)&pushRaceObject<raceText_Event, 0x10>;
     lrcVt_009d6218[2] = (void*)&widgetEventField;
-    lrcVt_009d6218[3] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009d6218[3] = (void*)&unsupportedQuery;
     lrcVt_009d6228[0] = (void*)&destroyRaceBase<lrcVt_009d6228>;
     lrcVt_009d6228[1] = (void*)&_purecall;
-    lrcVt_009d6228[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009d6228[2] = (void*)&unsupportedQuery;
     lrcVt_009d6228[3] = (void*)&lrcTarget_00521efc;
     lrcVt_009d6228[4] = (void*)&lrcTarget_00521fb8;
     lrcVt_009d6228[5] = (void*)&nameOfEventHandlerNode;
@@ -3343,7 +2378,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d85e0[1] = (void*)&releaseRaceObject;
     lrcVt_009d85e0[2] = (void*)&lrc::game::aiBaseAdvance;
     lrcVt_009d85e0[3] = (void*)&actor_callbacks::matchesPlayer<0x7074656eu>;
-    lrcVt_009d85e0[4] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d85e0[4] = (void*)&ignoreNotification;
     lrcVt_009d85e0[5] = (void*)&lrcTarget_004010c0;
     lrcVt_009d85e0[6] = (void*)&startCarPlayer;
     lrcVt_009d85e0[7] = (void*)&deactivateCarPlayer;
@@ -3354,36 +2389,36 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009d85e0[12] = (void*)&carRoadIndex;
     lrcVt_009d85e0[13] = (void*)&carRoadParameter;
     lrcVt_009d85e0[14] = reinterpret_cast<void*>(lrc::game::BaseCarPlayerMethods().selectRoad);
-    lrcVt_009d85e0[15] = (void*)&lrcTarget_004010c4;
-    lrcVt_009d85e0[16] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d85e0[15] = (void*)&ignoreNotification;
+    lrcVt_009d85e0[16] = (void*)&ignoreNotification;
     lrcVt_009d85e0[17] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[18] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[19] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[20] = (void*)&network_race::advance;
     lrcVt_009d85e0[21] = (void*)&nameOfnet_client;
-    lrcVt_009d85e0[22] = (void*)&lrcTarget_004010c4;
-    lrcVt_009d85e0[23] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d85e0[22] = (void*)&ignoreNotification;
+    lrcVt_009d85e0[23] = (void*)&ignoreNotification;
     lrcVt_009d85e0[24] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[25] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[26] = (void*)&lrcTarget_00453994;
     lrcVt_009d85e0[27] = (void*)&network_race::exchange;
     lrcVt_009d85e0[28] = (void*)&nameOfclient_last;
-    lrcVt_009d861c[0] = (void*)&lrcTarget_004010c4;
-    lrcVt_009d861c[1] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d861c[0] = (void*)&ignoreNotification;
+    lrcVt_009d861c[1] = (void*)&ignoreNotification;
     lrcVt_009d861c[2] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[3] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[4] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[5] = (void*)&network_race::advance;
     lrcVt_009d861c[6] = (void*)&nameOfnet_client;
-    lrcVt_009d861c[7] = (void*)&lrcTarget_004010c4;
-    lrcVt_009d861c[8] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d861c[7] = (void*)&ignoreNotification;
+    lrcVt_009d861c[8] = (void*)&ignoreNotification;
     lrcVt_009d861c[9] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[10] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[11] = (void*)&lrcTarget_00453994;
     lrcVt_009d861c[12] = (void*)&network_race::exchange;
     lrcVt_009d861c[13] = (void*)&nameOfclient_last;
-    lrcVt_009d8638[0] = (void*)&lrcTarget_004010c4;
-    lrcVt_009d8638[1] = (void*)&lrcTarget_004010c4;
+    lrcVt_009d8638[0] = (void*)&ignoreNotification;
+    lrcVt_009d8638[1] = (void*)&ignoreNotification;
     lrcVt_009d8638[2] = (void*)&lrcTarget_00453994;
     lrcVt_009d8638[3] = (void*)&lrcTarget_00453994;
     lrcVt_009d8638[4] = (void*)&lrcTarget_00453994;
@@ -3452,10 +2487,10 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009dc5c0[2] = (void*)lrc::game::PhysicalSecondaryCarMethods().writePresentation;
     lrcVt_009dc5c0[3] = (void*)lrc::game::PhysicalSecondaryCarMethods().submit;
     lrcVt_009dc5c0[4] = (void*)lrc::game::PhysicalSecondaryCarMethods().field04IsSet;
-    lrcVt_009dc5c0[5] = (void*)&lrcTarget_00772858;
+    lrcVt_009dc5c0[5] = (void*)&setObjectWord04;
     lrcVt_009dc6a0[0] = (void*)lrc::game::DestroyFactoryVehicleEffects;
     lrcVt_009dc6a0[1] = (void*)lrc::game::AttachPhysicalEffectNode;
-    lrcVt_009dc6a0[2] = (void*)&lrcTarget_004010c4;
+    lrcVt_009dc6a0[2] = (void*)&ignoreNotification;
     lrcVt_009dc6a0[3] = (void*)lrc::game::LoadPhysicalEffects;
     lrcVt_009dc6a0[4] = (void*)lrc::game::DestroyFactoryVehicleDamage;
     lrcVt_009dc6a0[5] = (void*)lrc::game::PhysicalFactoryDamageMethods().setDeformEnabled;
@@ -3467,14 +2502,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e2d90[3] = (void*)&traceReference<false>;
     lrcVt_009e2d90[4] = (void*)&isRaceObject;
     lrcVt_009e2d90[5] = (void*)&nameOfNameMap;
-    lrcVt_009e2d90[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e2d90[6] = (void*)&unsupportedQuery;
     lrcVt_009e2d90[7] = (void*)&deleteAnimationGraph;
     lrcVt_009e2d90[8] = (void*)&lrcTarget_00453994;
     lrcVt_009e2d90[9] = (void*)&traceReference<true>;
     lrcVt_009e2d90[10] = (void*)&traceReference<false>;
     lrcVt_009e2d90[11] = (void*)&isDialogClass;
     lrcVt_009e2d90[12] = (void*)&nameOfDObject;
-    lrcVt_009e2d90[13] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e2d90[13] = (void*)&unsupportedQuery;
     lrcVt_009e2d90[14] = (void*)&nameOfAnimationGraph;
     lrcVt_009e5500[0] = (void*)&widget_control::deleteInput;
     lrcVt_009e5500[1] = (void*)&pushRaceObject<raceText_StdPcInputEvent, 0x29>;
@@ -3483,27 +2518,27 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7a20[0] = (void*)&widget_route::destroyEvent;
     lrcVt_009e7a20[1] = (void*)&pushRaceObject<raceText_PassUpEvent, 0x14>;
     lrcVt_009e7a20[2] = (void*)&widgetEventField;
-    lrcVt_009e7a20[3] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7a20[3] = (void*)&unsupportedQuery;
     lrcVt_009e7a40[0] = (void*)&film::destroyProperties;
     lrcVt_009e7a40[1] = (void*)&lrcTarget_00453994;
     lrcVt_009e7a40[2] = (void*)&traceReference<true>;
     lrcVt_009e7a40[3] = (void*)&traceReference<false>;
     lrcVt_009e7a40[4] = (void*)&isRaceObject;
     lrcVt_009e7a40[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7a40[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7a40[6] = (void*)&unsupportedQuery;
     lrcVt_009e7a40[7] = (void*)&_purecall;
     lrcVt_009e7a40[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7a40[9] = (void*)&_purecall;
     lrcVt_009e7a40[10] = (void*)&_purecall;
     lrcVt_009e7a40[11] = (void*)&_purecall;
     lrcVt_009e7a40[12] = (void*)&findRaceProperty;
-    lrcVt_009e7a40[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7a40[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7a40[13] = (void*)&unsupportedQuery;
+    lrcVt_009e7a40[14] = (void*)&unsupportedQuery;
     lrcVt_009e7a40[15] = (void*)&emptyTrackTime;
     lrcVt_009e7a40[16] = (void*)&emptyVector;
     lrcVt_009e7a40[17] = (void*)&defaultGuiColor;
     lrcVt_009e7a40[18] = (void*)&nameOfempty;
-    lrcVt_009e7a40[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7a40[19] = (void*)&unsupportedQuery;
     lrcVt_009e7a40[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7a40[21] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7a40[22] = (void*)&lrcTarget_0049627c;
@@ -3525,7 +2560,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7a40[38] = (void*)&drawChildren;
     lrcVt_009e7a40[39] = (void*)&findVisual;
     lrcVt_009e7a40[40] = (void*)&requireVisual;
-    lrcVt_009e7a40[41] = (void*)&lrcTarget_004010c4;
+    lrcVt_009e7a40[41] = (void*)&ignoreNotification;
     lrcVt_009e7a40[42] = (void*)&guiProperties<0xd4, lrcVt_009e7ce0, 0x1c>;
     lrcVt_009e7a40[43] = (void*)&matchesDialogClass;
     lrcVt_009e7a40[44] = (void*)&copyGuiClass<raceDialogs, 0xa58>;
@@ -3540,7 +2575,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ac0[6] = (void*)&drawChildren;
     lrcVt_009e7ac0[7] = (void*)&findVisual;
     lrcVt_009e7ac0[8] = (void*)&requireVisual;
-    lrcVt_009e7ac0[9] = (void*)&lrcTarget_004010c4;
+    lrcVt_009e7ac0[9] = (void*)&ignoreNotification;
     lrcVt_009e7ac0[10] = (void*)&guiProperties<0xd4, lrcVt_009e7ce0, 0x1c>;
     lrcVt_009e7ac0[11] = (void*)&matchesDialogClass;
     lrcVt_009e7ac0[12] = (void*)&copyGuiClass<raceDialogs, 0xa58>;
@@ -3554,7 +2589,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ac4[5] = (void*)&drawChildren;
     lrcVt_009e7ac4[6] = (void*)&findVisual;
     lrcVt_009e7ac4[7] = (void*)&requireVisual;
-    lrcVt_009e7ac4[8] = (void*)&lrcTarget_004010c4;
+    lrcVt_009e7ac4[8] = (void*)&ignoreNotification;
     lrcVt_009e7ac4[9] = (void*)&guiProperties<0xd4, lrcVt_009e7ce0, 0x1c>;
     lrcVt_009e7ac4[10] = (void*)&matchesDialogClass;
     lrcVt_009e7ac4[11] = (void*)&copyGuiClass<raceDialogs, 0xa58>;
@@ -3562,7 +2597,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ac4[13] = (void*)&pushRaceObject<raceText_GuiVisual, 0xd8>;
     lrcVt_009e7b00[0] = (void*)&widget_control::deleteNode;
     lrcVt_009e7b00[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7b00[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7b00[2] = (void*)&unsupportedQuery;
     lrcVt_009e7b00[3] = (void*)&widget_control::isClass<0xa4c>;
     lrcVt_009e7b00[4] = (void*)&copyGuiClass<raceDialogs, 0xa4c>;
     lrcVt_009e7b00[5] = (void*)&nameOfGuiNode;
@@ -3590,20 +2625,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[3] = (void*)&traceReference<false>;
     lrcVt_009e7ba0[4] = (void*)&isRaceObject;
     lrcVt_009e7ba0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7ba0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[6] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ba0[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7ba0[9] = (void*)&propertyCountSeven;
     lrcVt_009e7ba0[10] = (void*)&guiFieldType<measureFields>;
     lrcVt_009e7ba0[11] = (void*)&guiFieldName<measureFields>;
     lrcVt_009e7ba0[12] = (void*)&findRaceProperty;
-    lrcVt_009e7ba0[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ba0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[13] = (void*)&unsupportedQuery;
+    lrcVt_009e7ba0[14] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[15] = (void*)&measureValue;
     lrcVt_009e7ba0[16] = (void*)&emptyVector;
     lrcVt_009e7ba0[17] = (void*)&defaultGuiColor;
     lrcVt_009e7ba0[18] = (void*)&nameOfempty;
-    lrcVt_009e7ba0[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[19] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7ba0[21] = (void*)&lrcTarget_0049627c;
     lrcVt_009e7ba0[22] = (void*)&setMeasureValue;
@@ -3618,7 +2653,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[31] = (void*)&pushRacePropertyObject;
     lrcVt_009e7ba0[32] = (void*)&widget_hub::destroy;
     lrcVt_009e7ba0[33] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7ba0[34] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[34] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[35] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_009e7ba0[36] = (void*)&lrcTarget_005c9dfc;
     lrcVt_009e7ba0[37] = (void*)&nameOfEventHandlerHub;
@@ -3626,7 +2661,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[39] = (void*)&routeToParent;
     lrcVt_009e7ba0[40] = (void*)&widget_hub::destroy;
     lrcVt_009e7ba0[41] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7ba0[42] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[42] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[43] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_009e7ba0[44] = (void*)&lrcTarget_005c9dfc;
     lrcVt_009e7ba0[45] = (void*)&nameOfEventHandlerHub;
@@ -3638,19 +2673,19 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ba0[51] = (void*)&traceReference<false>;
     lrcVt_009e7ba0[52] = (void*)&isRaceObject;
     lrcVt_009e7ba0[53] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7ba0[54] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[54] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[55] = (void*)&readResourceHandle;
     lrcVt_009e7ba0[56] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7ba0[57] = (void*)&lrcTarget_008076ec;
+    lrcVt_009e7ba0[57] = (void*)&propertyCount<8>;
     lrcVt_009e7ba0[58] = (void*)&guiFieldType<widgetFields>;
     lrcVt_009e7ba0[59] = (void*)&guiFieldName<widgetFields>;
     lrcVt_009e7ba0[60] = (void*)&findRaceProperty;
     lrcVt_009e7ba0[61] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009e7ba0[62] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ba0[62] = (void*)&unsupportedQuery;
     lrcVt_009e7ba0[63] = (void*)&emptyTrackTime;
     lrcVt_009e7c20[0] = (void*)&widget_hub::destroy;
     lrcVt_009e7c20[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7c20[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[2] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[3] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_009e7c20[4] = (void*)&lrcTarget_005c9dfc;
     lrcVt_009e7c20[5] = (void*)&nameOfEventHandlerHub;
@@ -3658,7 +2693,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[7] = (void*)&routeToParent;
     lrcVt_009e7c20[8] = (void*)&widget_hub::destroy;
     lrcVt_009e7c20[9] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7c20[10] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[10] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[11] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_009e7c20[12] = (void*)&lrcTarget_005c9dfc;
     lrcVt_009e7c20[13] = (void*)&nameOfEventHandlerHub;
@@ -3670,15 +2705,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[19] = (void*)&traceReference<false>;
     lrcVt_009e7c20[20] = (void*)&isRaceObject;
     lrcVt_009e7c20[21] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c20[22] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[22] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[23] = (void*)&readResourceHandle;
     lrcVt_009e7c20[24] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c20[25] = (void*)&lrcTarget_008076ec;
+    lrcVt_009e7c20[25] = (void*)&propertyCount<8>;
     lrcVt_009e7c20[26] = (void*)&guiFieldType<widgetFields>;
     lrcVt_009e7c20[27] = (void*)&guiFieldName<widgetFields>;
     lrcVt_009e7c20[28] = (void*)&findRaceProperty;
     lrcVt_009e7c20[29] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009e7c20[30] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[30] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[31] = (void*)&emptyTrackTime;
     lrcVt_009e7c20[32] = (void*)&emptyVector;
     lrcVt_009e7c20[33] = (void*)&defaultGuiColor;
@@ -3702,7 +2737,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[51] = (void*)&traceReference<false>;
     lrcVt_009e7c20[52] = (void*)&isRaceObject;
     lrcVt_009e7c20[53] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c20[54] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[54] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[55] = (void*)&readResourceHandle;
     lrcVt_009e7c20[56] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c20[57] = (void*)&keyPropertyCount;
@@ -3710,11 +2745,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c20[59] = (void*)&guiFieldName<nodeFields>;
     lrcVt_009e7c20[60] = (void*)&findRaceProperty;
     lrcVt_009e7c20[61] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_009e7c20[62] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c20[62] = (void*)&unsupportedQuery;
     lrcVt_009e7c20[63] = (void*)&emptyTrackTime;
     lrcVt_009e7c40[0] = (void*)&widget_hub::destroy;
     lrcVt_009e7c40[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009e7c40[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c40[2] = (void*)&unsupportedQuery;
     lrcVt_009e7c40[3] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_009e7c40[4] = (void*)&lrcTarget_005c9dfc;
     lrcVt_009e7c40[5] = (void*)&nameOfEventHandlerHub;
@@ -3726,15 +2761,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[11] = (void*)&traceReference<false>;
     lrcVt_009e7c40[12] = (void*)&isRaceObject;
     lrcVt_009e7c40[13] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c40[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c40[14] = (void*)&unsupportedQuery;
     lrcVt_009e7c40[15] = (void*)&readResourceHandle;
     lrcVt_009e7c40[16] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c40[17] = (void*)&lrcTarget_008076ec;
+    lrcVt_009e7c40[17] = (void*)&propertyCount<8>;
     lrcVt_009e7c40[18] = (void*)&guiFieldType<widgetFields>;
     lrcVt_009e7c40[19] = (void*)&guiFieldName<widgetFields>;
     lrcVt_009e7c40[20] = (void*)&findRaceProperty;
     lrcVt_009e7c40[21] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009e7c40[22] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c40[22] = (void*)&unsupportedQuery;
     lrcVt_009e7c40[23] = (void*)&emptyTrackTime;
     lrcVt_009e7c40[24] = (void*)&emptyVector;
     lrcVt_009e7c40[25] = (void*)&defaultGuiColor;
@@ -3758,7 +2793,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[43] = (void*)&traceReference<false>;
     lrcVt_009e7c40[44] = (void*)&isRaceObject;
     lrcVt_009e7c40[45] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c40[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c40[46] = (void*)&unsupportedQuery;
     lrcVt_009e7c40[47] = (void*)&readResourceHandle;
     lrcVt_009e7c40[48] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c40[49] = (void*)&keyPropertyCount;
@@ -3766,7 +2801,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c40[51] = (void*)&guiFieldName<nodeFields>;
     lrcVt_009e7c40[52] = (void*)&findRaceProperty;
     lrcVt_009e7c40[53] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_009e7c40[54] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c40[54] = (void*)&unsupportedQuery;
     lrcVt_009e7c40[55] = (void*)&emptyTrackTime;
     lrcVt_009e7c40[56] = (void*)&emptyVector;
     lrcVt_009e7c40[57] = (void*)&defaultGuiColor;
@@ -3782,15 +2817,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[3] = (void*)&traceReference<false>;
     lrcVt_009e7c60[4] = (void*)&isRaceObject;
     lrcVt_009e7c60[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c60[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c60[6] = (void*)&unsupportedQuery;
     lrcVt_009e7c60[7] = (void*)&readResourceHandle;
     lrcVt_009e7c60[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_009e7c60[9] = (void*)&lrcTarget_008076ec;
+    lrcVt_009e7c60[9] = (void*)&propertyCount<8>;
     lrcVt_009e7c60[10] = (void*)&guiFieldType<widgetFields>;
     lrcVt_009e7c60[11] = (void*)&guiFieldName<widgetFields>;
     lrcVt_009e7c60[12] = (void*)&findRaceProperty;
     lrcVt_009e7c60[13] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009e7c60[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c60[14] = (void*)&unsupportedQuery;
     lrcVt_009e7c60[15] = (void*)&emptyTrackTime;
     lrcVt_009e7c60[16] = (void*)&emptyVector;
     lrcVt_009e7c60[17] = (void*)&defaultGuiColor;
@@ -3814,7 +2849,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[35] = (void*)&traceReference<false>;
     lrcVt_009e7c60[36] = (void*)&isRaceObject;
     lrcVt_009e7c60[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7c60[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c60[38] = (void*)&unsupportedQuery;
     lrcVt_009e7c60[39] = (void*)&readResourceHandle;
     lrcVt_009e7c60[40] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7c60[41] = (void*)&keyPropertyCount;
@@ -3822,7 +2857,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7c60[43] = (void*)&guiFieldName<nodeFields>;
     lrcVt_009e7c60[44] = (void*)&findRaceProperty;
     lrcVt_009e7c60[45] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_009e7c60[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7c60[46] = (void*)&unsupportedQuery;
     lrcVt_009e7c60[47] = (void*)&emptyTrackTime;
     lrcVt_009e7c60[48] = (void*)&emptyVector;
     lrcVt_009e7c60[49] = (void*)&defaultGuiColor;
@@ -3846,7 +2881,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ce0[3] = (void*)&traceReference<false>;
     lrcVt_009e7ce0[4] = (void*)&isRaceObject;
     lrcVt_009e7ce0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7ce0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ce0[6] = (void*)&unsupportedQuery;
     lrcVt_009e7ce0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ce0[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7ce0[9] = (void*)&keyPropertyCount;
@@ -3854,7 +2889,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ce0[11] = (void*)&guiFieldName<nodeFields>;
     lrcVt_009e7ce0[12] = (void*)&findRaceProperty;
     lrcVt_009e7ce0[13] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_009e7ce0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ce0[14] = (void*)&unsupportedQuery;
     lrcVt_009e7ce0[15] = (void*)&emptyTrackTime;
     lrcVt_009e7ce0[16] = (void*)&emptyVector;
     lrcVt_009e7ce0[17] = (void*)&defaultGuiColor;
@@ -3878,14 +2913,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ce0[35] = (void*)&traceReference<false>;
     lrcVt_009e7ce0[36] = (void*)&isRaceObject;
     lrcVt_009e7ce0[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7ce0[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ce0[38] = (void*)&unsupportedQuery;
     lrcVt_009e7ce0[39] = (void*)&readResourceHandle;
     lrcVt_009e7ce0[40] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7ce0[41] = (void*)&propertyCountTen;
     lrcVt_009e7ce0[42] = (void*)&guiFieldType<rectFields>;
     lrcVt_009e7ce0[43] = (void*)&guiFieldName<rectFields>;
     lrcVt_009e7ce0[44] = (void*)&findRaceProperty;
-    lrcVt_009e7ce0[45] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ce0[45] = (void*)&unsupportedQuery;
     lrcVt_009e7ce0[46] = (void*)&rectAlignment;
     lrcVt_009e7ce0[47] = (void*)&rectValue;
     lrcVt_009e7ce0[48] = (void*)&emptyVector;
@@ -3910,14 +2945,14 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7d60[3] = (void*)&traceReference<false>;
     lrcVt_009e7d60[4] = (void*)&isRaceObject;
     lrcVt_009e7d60[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7d60[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7d60[6] = (void*)&unsupportedQuery;
     lrcVt_009e7d60[7] = (void*)&readResourceHandle;
     lrcVt_009e7d60[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009e7d60[9] = (void*)&propertyCountTen;
     lrcVt_009e7d60[10] = (void*)&guiFieldType<rectFields>;
     lrcVt_009e7d60[11] = (void*)&guiFieldName<rectFields>;
     lrcVt_009e7d60[12] = (void*)&findRaceProperty;
-    lrcVt_009e7d60[13] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7d60[13] = (void*)&unsupportedQuery;
     lrcVt_009e7d60[14] = (void*)&rectAlignment;
     lrcVt_009e7d60[15] = (void*)&rectValue;
     lrcVt_009e7d60[16] = (void*)&emptyVector;
@@ -3942,15 +2977,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7d60[35] = (void*)&traceReference<false>;
     lrcVt_009e7d60[36] = (void*)&isRaceObject;
     lrcVt_009e7d60[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7d60[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7d60[38] = (void*)&unsupportedQuery;
     lrcVt_009e7d60[39] = (void*)&readResourceHandle;
     lrcVt_009e7d60[40] = (void*)&lrcTarget_00525288;
     lrcVt_009e7d60[41] = (void*)&pointChannelCount;
     lrcVt_009e7d60[42] = (void*)&pointPropertyType;
-    lrcVt_009e7d60[43] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7d60[43] = (void*)&unsupportedQuery;
     lrcVt_009e7d60[44] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7d60[45] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7d60[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7d60[45] = (void*)&unsupportedQuery;
+    lrcVt_009e7d60[46] = (void*)&unsupportedQuery;
     lrcVt_009e7d60[47] = (void*)&emptyTrackTime;
     lrcVt_009e7d60[48] = (void*)&emptyVector;
     lrcVt_009e7d60[49] = (void*)&defaultGuiColor;
@@ -3974,15 +3009,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7de0[3] = (void*)&traceReference<false>;
     lrcVt_009e7de0[4] = (void*)&isRaceObject;
     lrcVt_009e7de0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7de0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[6] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[7] = (void*)&readResourceHandle;
     lrcVt_009e7de0[8] = (void*)&lrcTarget_00525288;
     lrcVt_009e7de0[9] = (void*)&pointChannelCount;
     lrcVt_009e7de0[10] = (void*)&pointPropertyType;
-    lrcVt_009e7de0[11] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[11] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[12] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7de0[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[13] = (void*)&unsupportedQuery;
+    lrcVt_009e7de0[14] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[15] = (void*)&emptyTrackTime;
     lrcVt_009e7de0[16] = (void*)&emptyVector;
     lrcVt_009e7de0[17] = (void*)&defaultGuiColor;
@@ -4006,15 +3041,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7de0[35] = (void*)&traceReference<false>;
     lrcVt_009e7de0[36] = (void*)&isRaceObject;
     lrcVt_009e7de0[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7de0[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[38] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[39] = (void*)&readResourceHandle;
     lrcVt_009e7de0[40] = (void*)&lrcTarget_00525288;
     lrcVt_009e7de0[41] = (void*)&pointChannelCount;
     lrcVt_009e7de0[42] = (void*)&pointPropertyType;
-    lrcVt_009e7de0[43] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[43] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[44] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7de0[45] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7de0[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7de0[45] = (void*)&unsupportedQuery;
+    lrcVt_009e7de0[46] = (void*)&unsupportedQuery;
     lrcVt_009e7de0[47] = (void*)&emptyTrackTime;
     lrcVt_009e7de0[48] = (void*)&emptyVector;
     lrcVt_009e7de0[49] = (void*)&defaultGuiColor;
@@ -4038,15 +3073,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7e60[3] = (void*)&traceReference<false>;
     lrcVt_009e7e60[4] = (void*)&isRaceObject;
     lrcVt_009e7e60[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7e60[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[6] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[7] = (void*)&readResourceHandle;
     lrcVt_009e7e60[8] = (void*)&lrcTarget_00525288;
     lrcVt_009e7e60[9] = (void*)&pointChannelCount;
     lrcVt_009e7e60[10] = (void*)&pointPropertyType;
-    lrcVt_009e7e60[11] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[11] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[12] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7e60[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[13] = (void*)&unsupportedQuery;
+    lrcVt_009e7e60[14] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[15] = (void*)&emptyTrackTime;
     lrcVt_009e7e60[16] = (void*)&emptyVector;
     lrcVt_009e7e60[17] = (void*)&defaultGuiColor;
@@ -4070,15 +3105,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7e60[35] = (void*)&traceReference<false>;
     lrcVt_009e7e60[36] = (void*)&isRaceObject;
     lrcVt_009e7e60[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7e60[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[38] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[39] = (void*)&readResourceHandle;
     lrcVt_009e7e60[40] = (void*)&lrcTarget_00525288;
     lrcVt_009e7e60[41] = (void*)&pointChannelCount;
     lrcVt_009e7e60[42] = (void*)&pointPropertyType;
-    lrcVt_009e7e60[43] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[43] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[44] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7e60[45] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7e60[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7e60[45] = (void*)&unsupportedQuery;
+    lrcVt_009e7e60[46] = (void*)&unsupportedQuery;
     lrcVt_009e7e60[47] = (void*)&emptyTrackTime;
     lrcVt_009e7e60[48] = (void*)&emptyVector;
     lrcVt_009e7e60[49] = (void*)&defaultGuiColor;
@@ -4102,15 +3137,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009e7ee0[3] = (void*)&traceReference<false>;
     lrcVt_009e7ee0[4] = (void*)&isRaceObject;
     lrcVt_009e7ee0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009e7ee0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ee0[6] = (void*)&unsupportedQuery;
     lrcVt_009e7ee0[7] = (void*)&readResourceHandle;
     lrcVt_009e7ee0[8] = (void*)&lrcTarget_00525288;
     lrcVt_009e7ee0[9] = (void*)&pointChannelCount;
     lrcVt_009e7ee0[10] = (void*)&pointPropertyType;
-    lrcVt_009e7ee0[11] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ee0[11] = (void*)&unsupportedQuery;
     lrcVt_009e7ee0[12] = (void*)&findRaceArrayIndex;
-    lrcVt_009e7ee0[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_009e7ee0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009e7ee0[13] = (void*)&unsupportedQuery;
+    lrcVt_009e7ee0[14] = (void*)&unsupportedQuery;
     lrcVt_009e7ee0[15] = (void*)&emptyTrackTime;
     lrcVt_009e7ee0[16] = (void*)&emptyVector;
     lrcVt_009e7ee0[17] = (void*)&defaultGuiColor;
@@ -4135,7 +3170,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb590[4] = (void*)&widget_list::cloneEvent;
     lrcVt_009eb5c0[0] = (void*)&widget_rows::destroyList;
     lrcVt_009eb5c0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009eb5c0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009eb5c0[2] = (void*)&unsupportedQuery;
     lrcVt_009eb5c0[3] = (void*)&widget_control::isClass<0xae8>;
     lrcVt_009eb5c0[4] = (void*)&copyGuiClass<raceDialogs, 0xae8>;
     lrcVt_009eb5c0[5] = (void*)&nameOfGuiVisualList;
@@ -4190,7 +3225,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb720[3] = (void*)&traceReference<false>;
     lrcVt_009eb720[4] = (void*)&isRaceObject;
     lrcVt_009eb720[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009eb720[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009eb720[6] = (void*)&unsupportedQuery;
     lrcVt_009eb720[7] = (void*)&readGuiState;
     lrcVt_009eb720[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009eb720[9] = (void*)&propertyCountTwentySeven;
@@ -4218,7 +3253,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eb720[31] = (void*)&pushGuiProperty<0x1c, 6>;
     lrcVt_009ec4a0[0] = (void*)&widget_control::deleteButton;
     lrcVt_009ec4a0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009ec4a0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ec4a0[2] = (void*)&unsupportedQuery;
     lrcVt_009ec4a0[3] = (void*)&widget_control::isClass<0xa50>;
     lrcVt_009ec4a0[4] = (void*)&copyGuiClass<raceDialogs, 0xa50>;
     lrcVt_009ec4a0[5] = (void*)&nameOfGuiButton;
@@ -4247,7 +3282,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ec560[3] = (void*)&traceReference<false>;
     lrcVt_009ec560[4] = (void*)&isRaceObject;
     lrcVt_009ec560[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009ec560[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ec560[6] = (void*)&unsupportedQuery;
     lrcVt_009ec560[7] = (void*)&readGuiState;
     lrcVt_009ec560[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009ec560[9] = (void*)&propertyCountTwelve;
@@ -4255,7 +3290,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ec560[11] = (void*)&guiFieldName<widgetFields, buttonFields>;
     lrcVt_009ec560[12] = (void*)&findRaceProperty;
     lrcVt_009ec560[13] = (void*)&buttonFlag;
-    lrcVt_009ec560[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ec560[14] = (void*)&unsupportedQuery;
     lrcVt_009ec560[15] = (void*)&emptyTrackTime;
     lrcVt_009ec560[16] = (void*)&emptyVector;
     lrcVt_009ec560[17] = (void*)&defaultGuiColor;
@@ -4275,7 +3310,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ec560[31] = (void*)&pushGuiProperty<0x1c, 6>;
     lrcVt_009ed9c0[0] = (void*)&widget_control::deleteNodeList;
     lrcVt_009ed9c0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_009ed9c0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ed9c0[2] = (void*)&unsupportedQuery;
     lrcVt_009ed9c0[3] = (void*)&widget_control::isClass<0xb40>;
     lrcVt_009ed9c0[4] = (void*)&copyGuiClass<raceDialogs, 0xb40>;
     lrcVt_009ed9c0[5] = (void*)&nameOfGuiNodeList;
@@ -4303,7 +3338,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ed9c0[27] = (void*)&traceReference<false>;
     lrcVt_009ed9c0[28] = (void*)&isRaceObject;
     lrcVt_009ed9c0[29] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009ed9c0[30] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ed9c0[30] = (void*)&unsupportedQuery;
     lrcVt_009ed9c0[31] = (void*)&readGuiState;
     lrcVt_009ed9c0[32] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009ed9c0[33] = (void*)&propertyCountTen;
@@ -4311,7 +3346,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009ed9c0[35] = (void*)&guiFieldName<widgetFields, gridFields>;
     lrcVt_009ed9c0[36] = (void*)&findRaceProperty;
     lrcVt_009ed9c0[37] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009ed9c0[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009ed9c0[38] = (void*)&unsupportedQuery;
     lrcVt_009ed9c0[39] = (void*)&emptyTrackTime;
     lrcVt_009ed9c0[40] = (void*)&emptyVector;
     lrcVt_009ed9c0[41] = (void*)&defaultGuiColor;
@@ -4335,7 +3370,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eda20[3] = (void*)&traceReference<false>;
     lrcVt_009eda20[4] = (void*)&isRaceObject;
     lrcVt_009eda20[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_009eda20[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009eda20[6] = (void*)&unsupportedQuery;
     lrcVt_009eda20[7] = (void*)&readGuiState;
     lrcVt_009eda20[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009eda20[9] = (void*)&propertyCountTen;
@@ -4343,7 +3378,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009eda20[11] = (void*)&guiFieldName<widgetFields, gridFields>;
     lrcVt_009eda20[12] = (void*)&findRaceProperty;
     lrcVt_009eda20[13] = (void*)&guiFlag<0xf8, 7>;
-    lrcVt_009eda20[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009eda20[14] = (void*)&unsupportedQuery;
     lrcVt_009eda20[15] = (void*)&emptyTrackTime;
     lrcVt_009eda20[16] = (void*)&emptyVector;
     lrcVt_009eda20[17] = (void*)&defaultGuiColor;
@@ -4367,17 +3402,17 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009f95e8[3] = (void*)&traceReference<false>;
     lrcVt_009f95e8[4] = (void*)&isRaceObject;
     lrcVt_009f95e8[5] = (void*)&nameOfNameMapCI;
-    lrcVt_009f95e8[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009f95e8[6] = (void*)&unsupportedQuery;
     lrcVt_009f9620[0] = (void*)&race_models::destroy;
     lrcVt_009f9620[1] = (void*)&lrcTarget_00453994;
     lrcVt_009f9620[2] = (void*)&traceReference<true>;
     lrcVt_009f9620[3] = (void*)&traceReference<false>;
     lrcVt_009f9620[4] = (void*)&isRaceClass<raceScene, 0x24>;
     lrcVt_009f9620[5] = (void*)&nameOfDynamicRenderableSceneResource;
-    lrcVt_009f9620[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009f9620[6] = (void*)&unsupportedQuery;
     lrcVt_009f9620[7] = (void*)&race_models::readModel<false>;
     lrcVt_009f9620[8] = (void*)&race_models::readScene;
-    lrcVt_009f9620[9] = (void*)&lrcTarget_004010c4;
+    lrcVt_009f9620[9] = (void*)&ignoreNotification;
     lrcVt_009f9620[10] = (void*)&race_models::submitScene<false>;
     lrcVt_009f9620[11] = (void*)&race_models::submitScene<true>;
     lrcVt_009f9620[12] = (void*)&race_models::cloneNodes;
@@ -4392,7 +3427,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009fa3b0[3] = (void*)&traceReference<false>;
     lrcVt_009fa3b0[4] = (void*)&isRaceObject;
     lrcVt_009fa3b0[5] = (void*)&nameOfDObject;
-    lrcVt_009fa3b0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_009fa3b0[6] = (void*)&unsupportedQuery;
     lrcVt_009fdc80[0] = (void*)&destroyRaceBase<lrcVt_009c6b9c>;
     lrcVt_009fdc80[1] = (void*)&lrcTarget_007ef7e8;
     lrcVt_009fdc80[2] = (void*)&lrcTarget_00453994;
@@ -4405,7 +3440,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_009fdc80[9] = (void*)&lrc::game::effect_world::add;
     lrcVt_009fdc80[10] = (void*)&lrc::game::effect_world::remove;
     lrcVt_009fdc80[11] = (void*)&lrc::game::effect_world::byTexture;
-    lrcVt_009fdc80[12] = (void*)&lrcTarget_00772858;
+    lrcVt_009fdc80[12] = (void*)&setObjectWord04;
     lrcVt_009fdc80[13] = (void*)&moduleTime;
     lrcVt_009fdc80[14] = (void*)&moduleFrameTime;
     lrcVt_009fdc80[15] = (void*)&lrc::game::effect_world::createAttached;
@@ -4414,20 +3449,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a02dd8[0] = (void*)&widget_route::invoke;
     lrcVt_00a02dd8[1] = (void*)&widget_hub::destroy;
     lrcVt_00a02dd8[2] = (void*)&widget_hub::dispatch;
-    lrcVt_00a02dd8[3] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a02dd8[3] = (void*)&unsupportedQuery;
     lrcVt_00a02dd8[4] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_00a02dd8[5] = (void*)&lrcTarget_005c9dfc;
     lrcVt_00a02dd8[6] = (void*)&nameOfEventHandlerHub;
     lrcVt_00a02dd8[7] = (void*)&pushRaceObject<raceText_EventHandlerHub, 0x38>;
-    lrcVt_00a02dd8[8] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a02dd8[8] = (void*)&unsupportedQuery;
     lrcVt_00a02ddc[0] = (void*)&widget_hub::destroy;
     lrcVt_00a02ddc[1] = (void*)&widget_hub::dispatch;
-    lrcVt_00a02ddc[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a02ddc[2] = (void*)&unsupportedQuery;
     lrcVt_00a02ddc[3] = (void*)&matchesGuiClass<raceProjection, 0x2d8, raceProjection, 0x2d0>;
     lrcVt_00a02ddc[4] = (void*)&lrcTarget_005c9dfc;
     lrcVt_00a02ddc[5] = (void*)&nameOfEventHandlerHub;
     lrcVt_00a02ddc[6] = (void*)&pushRaceObject<raceText_EventHandlerHub, 0x38>;
-    lrcVt_00a02ddc[7] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a02ddc[7] = (void*)&unsupportedQuery;
     lrcVt_00a0fabc[0] = (void*)&deleteRaceInput;
     lrcVt_00a0fabc[1] = (void*)&_purecall;
     lrcVt_00a0fabc[2] = (void*)&_purecall;
@@ -4543,11 +3578,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13c88[2] = (void*)&film::loadTrack;
     lrcVt_00a13c88[3] = (void*)&pushRaceObject<raceText_CutSceneTrack, 0x30>;
     lrcVt_00a13c88[4] = (void*)&film::destroyAction;
-    lrcVt_00a13c88[5] = (void*)&lrcTarget_00772858;
+    lrcVt_00a13c88[5] = (void*)&setObjectWord04;
     lrcVt_00a13c88[6] = (void*)&setClientParameter;
     lrcVt_00a13c88[7] = (void*)&_purecall;
     lrcVt_00a13c88[8] = (void*)&_purecall;
-    lrcVt_00a13c88[9] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13c88[9] = (void*)&unsupportedQuery;
     lrcVt_00a13c88[10] = (void*)&_purecall;
     lrcVt_00a13c88[11] = (void*)&_purecall;
     lrcVt_00a13c88[12] = (void*)&_purecall;
@@ -4556,11 +3591,11 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13c88[15] = (void*)&film::loadTiming;
     lrcVt_00a13c88[16] = (void*)&pushRaceObject<raceText_CutSceneAction, 0x10>;
     lrcVt_00a13c98[0] = (void*)&film::destroyAction;
-    lrcVt_00a13c98[1] = (void*)&lrcTarget_00772858;
+    lrcVt_00a13c98[1] = (void*)&setObjectWord04;
     lrcVt_00a13c98[2] = (void*)&setClientParameter;
     lrcVt_00a13c98[3] = (void*)&_purecall;
     lrcVt_00a13c98[4] = (void*)&_purecall;
-    lrcVt_00a13c98[5] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13c98[5] = (void*)&unsupportedQuery;
     lrcVt_00a13c98[6] = (void*)&_purecall;
     lrcVt_00a13c98[7] = (void*)&_purecall;
     lrcVt_00a13c98[8] = (void*)&_purecall;
@@ -4574,20 +3609,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[3] = (void*)&traceReference<false>;
     lrcVt_00a13ce0[4] = (void*)&isRaceObject;
     lrcVt_00a13ce0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13ce0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ce0[6] = (void*)&unsupportedQuery;
     lrcVt_00a13ce0[7] = (void*)&readResourceHandle;
     lrcVt_00a13ce0[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13ce0[9] = (void*)&lrcTarget_00803f64;
+    lrcVt_00a13ce0[9] = (void*)&propertyCount<2>;
     lrcVt_00a13ce0[10] = (void*)&film::actorFieldType;
     lrcVt_00a13ce0[11] = (void*)&film::actorFieldName;
     lrcVt_00a13ce0[12] = (void*)&findRaceProperty;
-    lrcVt_00a13ce0[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13ce0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ce0[13] = (void*)&unsupportedQuery;
+    lrcVt_00a13ce0[14] = (void*)&unsupportedQuery;
     lrcVt_00a13ce0[15] = (void*)&emptyTrackTime;
     lrcVt_00a13ce0[16] = (void*)&emptyVector;
     lrcVt_00a13ce0[17] = (void*)&defaultGuiColor;
     lrcVt_00a13ce0[18] = (void*)&film::actorString;
-    lrcVt_00a13ce0[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ce0[19] = (void*)&unsupportedQuery;
     lrcVt_00a13ce0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13ce0[21] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13ce0[22] = (void*)&lrcTarget_0049627c;
@@ -4630,7 +3665,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ce0[59] = (void*)&traceReference<false>;
     lrcVt_00a13ce0[60] = (void*)&isRaceObject;
     lrcVt_00a13ce0[61] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13ce0[62] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ce0[62] = (void*)&unsupportedQuery;
     lrcVt_00a13ce0[63] = (void*)&readResourceHandle;
     lrcVt_00a13d60[0] = (void*)&film::destroyPoint;
     lrcVt_00a13d60[1] = (void*)&film::renamePoint;
@@ -4662,20 +3697,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13d60[27] = (void*)&traceReference<false>;
     lrcVt_00a13d60[28] = (void*)&isRaceObject;
     lrcVt_00a13d60[29] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13d60[30] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13d60[30] = (void*)&unsupportedQuery;
     lrcVt_00a13d60[31] = (void*)&readResourceHandle;
     lrcVt_00a13d60[32] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13d60[33] = (void*)&lrcTarget_008076ec;
+    lrcVt_00a13d60[33] = (void*)&propertyCount<8>;
     lrcVt_00a13d60[34] = (void*)&film::pointFieldType;
     lrcVt_00a13d60[35] = (void*)&film::pointFieldName;
     lrcVt_00a13d60[36] = (void*)&findRaceProperty;
     lrcVt_00a13d60[37] = (void*)&film::pointFlag;
-    lrcVt_00a13d60[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13d60[38] = (void*)&unsupportedQuery;
     lrcVt_00a13d60[39] = (void*)&film::pointLength;
     lrcVt_00a13d60[40] = (void*)&film::pointVector;
     lrcVt_00a13d60[41] = (void*)&defaultGuiColor;
     lrcVt_00a13d60[42] = (void*)&film::pointString;
-    lrcVt_00a13d60[43] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13d60[43] = (void*)&unsupportedQuery;
     lrcVt_00a13d60[44] = (void*)&film::setPointFlag;
     lrcVt_00a13d60[45] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13d60[46] = (void*)&film::setPointLength;
@@ -4694,7 +3729,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13d60[59] = (void*)&traceReference<false>;
     lrcVt_00a13d60[60] = (void*)&isRaceObject;
     lrcVt_00a13d60[61] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13d60[62] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13d60[62] = (void*)&unsupportedQuery;
     lrcVt_00a13d60[63] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[0] = (void*)&film::destroyProperties;
     lrcVt_00a13dc0[1] = (void*)&lrcTarget_00453994;
@@ -4702,20 +3737,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13dc0[3] = (void*)&traceReference<false>;
     lrcVt_00a13dc0[4] = (void*)&isRaceObject;
     lrcVt_00a13dc0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13dc0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[6] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[7] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a13dc0[9] = (void*)&lrcTarget_008076ec;
+    lrcVt_00a13dc0[9] = (void*)&propertyCount<8>;
     lrcVt_00a13dc0[10] = (void*)&film::pointFieldType;
     lrcVt_00a13dc0[11] = (void*)&film::pointFieldName;
     lrcVt_00a13dc0[12] = (void*)&findRaceProperty;
     lrcVt_00a13dc0[13] = (void*)&film::pointFlag;
-    lrcVt_00a13dc0[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[14] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[15] = (void*)&film::pointLength;
     lrcVt_00a13dc0[16] = (void*)&film::pointVector;
     lrcVt_00a13dc0[17] = (void*)&defaultGuiColor;
     lrcVt_00a13dc0[18] = (void*)&film::pointString;
-    lrcVt_00a13dc0[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[19] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[20] = (void*)&film::setPointFlag;
     lrcVt_00a13dc0[21] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13dc0[22] = (void*)&film::setPointLength;
@@ -4734,20 +3769,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13dc0[35] = (void*)&traceReference<false>;
     lrcVt_00a13dc0[36] = (void*)&isRaceObject;
     lrcVt_00a13dc0[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13dc0[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[38] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[39] = (void*)&readResourceHandle;
     lrcVt_00a13dc0[40] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13dc0[41] = (void*)&pointPropertyCount;
     lrcVt_00a13dc0[42] = (void*)&film::baseActionType;
     lrcVt_00a13dc0[43] = (void*)&film::baseActionName;
     lrcVt_00a13dc0[44] = (void*)&findRaceProperty;
-    lrcVt_00a13dc0[45] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13dc0[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[45] = (void*)&unsupportedQuery;
+    lrcVt_00a13dc0[46] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[47] = (void*)&film::actionTime;
     lrcVt_00a13dc0[48] = (void*)&emptyVector;
     lrcVt_00a13dc0[49] = (void*)&defaultGuiColor;
     lrcVt_00a13dc0[50] = (void*)&film::baseActionString;
-    lrcVt_00a13dc0[51] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13dc0[51] = (void*)&unsupportedQuery;
     lrcVt_00a13dc0[52] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13dc0[53] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13dc0[54] = (void*)&film::setActionTime;
@@ -4766,20 +3801,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13e40[3] = (void*)&traceReference<false>;
     lrcVt_00a13e40[4] = (void*)&isRaceObject;
     lrcVt_00a13e40[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13e40[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[6] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[7] = (void*)&readResourceHandle;
     lrcVt_00a13e40[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13e40[9] = (void*)&pointPropertyCount;
     lrcVt_00a13e40[10] = (void*)&film::baseActionType;
     lrcVt_00a13e40[11] = (void*)&film::baseActionName;
     lrcVt_00a13e40[12] = (void*)&findRaceProperty;
-    lrcVt_00a13e40[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13e40[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[13] = (void*)&unsupportedQuery;
+    lrcVt_00a13e40[14] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[15] = (void*)&film::actionTime;
     lrcVt_00a13e40[16] = (void*)&emptyVector;
     lrcVt_00a13e40[17] = (void*)&defaultGuiColor;
     lrcVt_00a13e40[18] = (void*)&film::baseActionString;
-    lrcVt_00a13e40[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[19] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[20] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13e40[21] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13e40[22] = (void*)&film::setActionTime;
@@ -4798,20 +3833,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13e40[35] = (void*)&traceReference<false>;
     lrcVt_00a13e40[36] = (void*)&isRaceObject;
     lrcVt_00a13e40[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13e40[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[38] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[39] = (void*)&readResourceHandle;
     lrcVt_00a13e40[40] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13e40[41] = (void*)&keyPropertyCount;
     lrcVt_00a13e40[42] = (void*)&film::actionFieldType;
     lrcVt_00a13e40[43] = (void*)&film::actionFieldName;
     lrcVt_00a13e40[44] = (void*)&findRaceProperty;
-    lrcVt_00a13e40[45] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[45] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[46] = (void*)&film::movingType;
     lrcVt_00a13e40[47] = (void*)&film::actionTime;
     lrcVt_00a13e40[48] = (void*)&emptyVector;
     lrcVt_00a13e40[49] = (void*)&defaultGuiColor;
     lrcVt_00a13e40[50] = (void*)&film::actionString;
-    lrcVt_00a13e40[51] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13e40[51] = (void*)&unsupportedQuery;
     lrcVt_00a13e40[52] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13e40[53] = (void*)&film::setMovingType;
     lrcVt_00a13e40[54] = (void*)&film::setActionTime;
@@ -4830,20 +3865,20 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ec0[3] = (void*)&traceReference<false>;
     lrcVt_00a13ec0[4] = (void*)&isRaceObject;
     lrcVt_00a13ec0[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13ec0[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ec0[6] = (void*)&unsupportedQuery;
     lrcVt_00a13ec0[7] = (void*)&readResourceHandle;
     lrcVt_00a13ec0[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13ec0[9] = (void*)&keyPropertyCount;
     lrcVt_00a13ec0[10] = (void*)&film::actionFieldType;
     lrcVt_00a13ec0[11] = (void*)&film::actionFieldName;
     lrcVt_00a13ec0[12] = (void*)&findRaceProperty;
-    lrcVt_00a13ec0[13] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ec0[13] = (void*)&unsupportedQuery;
     lrcVt_00a13ec0[14] = (void*)&film::movingType;
     lrcVt_00a13ec0[15] = (void*)&film::actionTime;
     lrcVt_00a13ec0[16] = (void*)&emptyVector;
     lrcVt_00a13ec0[17] = (void*)&defaultGuiColor;
     lrcVt_00a13ec0[18] = (void*)&film::actionString;
-    lrcVt_00a13ec0[19] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ec0[19] = (void*)&unsupportedQuery;
     lrcVt_00a13ec0[20] = (void*)&lrcTarget_0049627c;
     lrcVt_00a13ec0[21] = (void*)&film::setMovingType;
     lrcVt_00a13ec0[22] = (void*)&film::setActionTime;
@@ -4857,27 +3892,27 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13ec0[30] = (void*)&writeRaceProperty;
     lrcVt_00a13ec0[31] = (void*)&pushRacePropertyObject;
     lrcVt_00a13ec0[32] = (void*)&film::destroyMovingAction;
-    lrcVt_00a13ec0[33] = (void*)&lrcTarget_00772858;
+    lrcVt_00a13ec0[33] = (void*)&setObjectWord04;
     lrcVt_00a13ec0[34] = (void*)&setClientParameter;
     lrcVt_00a13ec0[35] = (void*)&movingPointActionClass;
     lrcVt_00a13ec0[36] = (void*)&nameOfCutSceneMovingPointAction;
     lrcVt_00a13ec0[37] = (void*)&film::isMovingAction;
-    lrcVt_00a13ec0[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ec0[38] = (void*)&unsupportedQuery;
     lrcVt_00a13ec0[39] = (void*)&lrcTarget_00492ed0;
-    lrcVt_00a13ec0[40] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13ec0[40] = (void*)&unsupportedQuery;
     lrcVt_00a13ec0[41] = (void*)&film::movingProperties;
     lrcVt_00a13ec0[42] = (void*)&film::saveAction;
     lrcVt_00a13ec0[43] = (void*)&film::loadAction;
     lrcVt_00a13ec0[44] = (void*)&pushRaceObject<raceText_CutSceneAction, 0x10>;
     lrcVt_00a13f40[0] = (void*)&film::destroyMovingAction;
-    lrcVt_00a13f40[1] = (void*)&lrcTarget_00772858;
+    lrcVt_00a13f40[1] = (void*)&setObjectWord04;
     lrcVt_00a13f40[2] = (void*)&setClientParameter;
     lrcVt_00a13f40[3] = (void*)&movingPointActionClass;
     lrcVt_00a13f40[4] = (void*)&nameOfCutSceneMovingPointAction;
     lrcVt_00a13f40[5] = (void*)&film::isMovingAction;
-    lrcVt_00a13f40[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f40[6] = (void*)&unsupportedQuery;
     lrcVt_00a13f40[7] = (void*)&lrcTarget_00492ed0;
-    lrcVt_00a13f40[8] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f40[8] = (void*)&unsupportedQuery;
     lrcVt_00a13f40[9] = (void*)&film::movingProperties;
     lrcVt_00a13f40[10] = (void*)&film::saveAction;
     lrcVt_00a13f40[11] = (void*)&film::loadAction;
@@ -4888,7 +3923,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13f80[3] = (void*)&traceReference<false>;
     lrcVt_00a13f80[4] = (void*)&isRaceObject;
     lrcVt_00a13f80[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13f80[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f80[6] = (void*)&unsupportedQuery;
     lrcVt_00a13f80[7] = (void*)&readResourceHandle;
     lrcVt_00a13f80[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a13f80[9] = (void*)&pointPropertyCount;
@@ -4896,7 +3931,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13f80[11] = (void*)&film::trackFieldName;
     lrcVt_00a13f80[12] = (void*)&findRaceProperty;
     lrcVt_00a13f80[13] = (void*)&film::trackLooping;
-    lrcVt_00a13f80[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f80[14] = (void*)&unsupportedQuery;
     lrcVt_00a13f80[15] = (void*)&film::trackDuration;
     lrcVt_00a13f80[16] = (void*)&emptyVector;
     lrcVt_00a13f80[17] = (void*)&defaultGuiColor;
@@ -4920,15 +3955,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a13f80[35] = (void*)&traceReference<false>;
     lrcVt_00a13f80[36] = (void*)&isRaceObject;
     lrcVt_00a13f80[37] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a13f80[38] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f80[38] = (void*)&unsupportedQuery;
     lrcVt_00a13f80[39] = (void*)&readResourceHandle;
     lrcVt_00a13f80[40] = (void*)&lrcTarget_00525288;
     lrcVt_00a13f80[41] = (void*)&pointChannelCount;
     lrcVt_00a13f80[42] = (void*)&pointPropertyType;
-    lrcVt_00a13f80[43] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f80[43] = (void*)&unsupportedQuery;
     lrcVt_00a13f80[44] = (void*)&findRaceArrayIndex;
-    lrcVt_00a13f80[45] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a13f80[46] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a13f80[45] = (void*)&unsupportedQuery;
+    lrcVt_00a13f80[46] = (void*)&unsupportedQuery;
     lrcVt_00a13f80[47] = (void*)&emptyTrackTime;
     lrcVt_00a13f80[48] = (void*)&emptyVector;
     lrcVt_00a13f80[49] = (void*)&defaultGuiColor;
@@ -4952,15 +3987,15 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a14000[3] = (void*)&traceReference<false>;
     lrcVt_00a14000[4] = (void*)&isRaceObject;
     lrcVt_00a14000[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a14000[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a14000[6] = (void*)&unsupportedQuery;
     lrcVt_00a14000[7] = (void*)&readResourceHandle;
     lrcVt_00a14000[8] = (void*)&lrcTarget_00525288;
     lrcVt_00a14000[9] = (void*)&pointChannelCount;
     lrcVt_00a14000[10] = (void*)&pointPropertyType;
-    lrcVt_00a14000[11] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a14000[11] = (void*)&unsupportedQuery;
     lrcVt_00a14000[12] = (void*)&findRaceArrayIndex;
-    lrcVt_00a14000[13] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a14000[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a14000[13] = (void*)&unsupportedQuery;
+    lrcVt_00a14000[14] = (void*)&unsupportedQuery;
     lrcVt_00a14000[15] = (void*)&emptyTrackTime;
     lrcVt_00a14000[16] = (void*)&emptyVector;
     lrcVt_00a14000[17] = (void*)&defaultGuiColor;
@@ -4986,7 +4021,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a1f09c[5] = (void*)&tiler::draw;
     lrcVt_00a1f09c[6] = (void*)&findVisual;
     lrcVt_00a1f09c[7] = (void*)&requireVisual;
-    lrcVt_00a1f09c[8] = (void*)&lrcTarget_004010c4;
+    lrcVt_00a1f09c[8] = (void*)&ignoreNotification;
     lrcVt_00a1f09c[9] = (void*)&guiProperties<0xd4, lrcVt_00a1fc80, 0x20>;
     lrcVt_00a1f09c[10] = (void*)&matchesGuiClass<raceEditor, 0x63fc, raceDialogs, 0xa58>;
     lrcVt_00a1f09c[11] = (void*)&copyGuiClass<raceEditor, 0x63fc>;
@@ -4998,10 +4033,10 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a1fc80[3] = (void*)&traceReference<false>;
     lrcVt_00a1fc80[4] = (void*)&isRaceObject;
     lrcVt_00a1fc80[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a1fc80[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a1fc80[6] = (void*)&unsupportedQuery;
     lrcVt_00a1fc80[7] = (void*)&readGuiState;
     lrcVt_00a1fc80[8] = (void*)&lrcTarget_007ef7e8;
-    lrcVt_00a1fc80[9] = (void*)&lrcTarget_008076ec;
+    lrcVt_00a1fc80[9] = (void*)&propertyCount<8>;
     lrcVt_00a1fc80[10] = (void*)&guiFieldType<nodeFields, imageFields>;
     lrcVt_00a1fc80[11] = (void*)&guiFieldName<nodeFields, imageFields>;
     lrcVt_00a1fc80[12] = (void*)&findRaceProperty;
@@ -5031,7 +4066,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20290[4] = (void*)&widget_control::cloneResourceEvent;
     lrcVt_00a202c0[0] = (void*)&widget_control::deleteExtendedList;
     lrcVt_00a202c0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_00a202c0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a202c0[2] = (void*)&unsupportedQuery;
     lrcVt_00a202c0[3] = (void*)&widget_control::isClass<0xb40,true>;
     lrcVt_00a202c0[4] = (void*)&copyGuiClass<raceEditor, 0x6408>;
     lrcVt_00a202c0[5] = (void*)&nameOfGuiPropEdit;
@@ -5059,7 +4094,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20d60[3] = (void*)&traceReference<false>;
     lrcVt_00a20d60[4] = (void*)&isRaceObject;
     lrcVt_00a20d60[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a20d60[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a20d60[6] = (void*)&unsupportedQuery;
     lrcVt_00a20d60[7] = (void*)&readGuiState;
     lrcVt_00a20d60[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a20d60[9] = (void*)&morphPropertyCount;
@@ -5067,7 +4102,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a20d60[11] = (void*)&guiFieldName<nodeFields, labelFields>;
     lrcVt_00a20d60[12] = (void*)&findRaceProperty;
     lrcVt_00a20d60[13] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_00a20d60[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a20d60[14] = (void*)&unsupportedQuery;
     lrcVt_00a20d60[15] = (void*)&labelAlignment;
     lrcVt_00a20d60[16] = (void*)&emptyVector;
     lrcVt_00a20d60[17] = (void*)&guiColor<5, 0xe4>;
@@ -5091,7 +4126,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21140[3] = (void*)&traceReference<false>;
     lrcVt_00a21140[4] = (void*)&isRaceObject;
     lrcVt_00a21140[5] = (void*)&nameOfPropertiesAccess;
-    lrcVt_00a21140[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a21140[6] = (void*)&unsupportedQuery;
     lrcVt_00a21140[7] = (void*)&readGuiState;
     lrcVt_00a21140[8] = (void*)&lrcTarget_007ef7e8;
     lrcVt_00a21140[9] = (void*)&curvePropertyCount;
@@ -5099,7 +4134,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21140[11] = (void*)&guiFieldName<nodeFields, activityFields>;
     lrcVt_00a21140[12] = (void*)&findRaceProperty;
     lrcVt_00a21140[13] = (void*)&guiFlag<0xb8, 4>;
-    lrcVt_00a21140[14] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a21140[14] = (void*)&unsupportedQuery;
     lrcVt_00a21140[15] = (void*)&guiActivity;
     lrcVt_00a21140[16] = (void*)&emptyVector;
     lrcVt_00a21140[17] = (void*)&defaultGuiColor;
@@ -5119,7 +4154,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21140[31] = (void*)&pushGuiProperty<0x1c, 13>;
     lrcVt_00a213c0[0] = (void*)&widget_rows::destroyRows;
     lrcVt_00a213c0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_00a213c0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a213c0[2] = (void*)&unsupportedQuery;
     lrcVt_00a213c0[3] = (void*)&widget_control::isClass<0xae8>;
     lrcVt_00a213c0[4] = (void*)&copyGuiClass<raceDialogs, 0xae8>;
     lrcVt_00a213c0[5] = (void*)&nameOfGuiVisualList;
@@ -5148,8 +4183,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a213c0[28] = (void*)&widget_list::scrollTo<true>;
     lrcVt_00a213c0[29] = (void*)&widget_list::releaseRows;
     lrcVt_00a213c0[30] = (void*)&widget_list::insert;
-    lrcVt_00a213c0[31] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a213c0[32] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a213c0[31] = (void*)&unsupportedQuery;
+    lrcVt_00a213c0[32] = (void*)&unsupportedQuery;
     lrcVt_00a213c0[33] = (void*)&copyGuiStyle<0x228>;
     lrcVt_00a213c0[34] = (void*)&copyGuiStyle<0x278>;
     lrcVt_00a213c0[35] = (void*)&copyGuiStyle<0x250>;
@@ -5171,7 +4206,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a213c0[51] = (void*)&widget_rows::append;
     lrcVt_00a214a0[0] = (void*)&widget_rows::destroyRows;
     lrcVt_00a214a0[1] = (void*)&widget_hub::dispatch;
-    lrcVt_00a214a0[2] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a214a0[2] = (void*)&unsupportedQuery;
     lrcVt_00a214a0[3] = (void*)&widget_control::isClass<0xae8>;
     lrcVt_00a214a0[4] = (void*)&copyGuiClass<raceDialogs, 0xae8>;
     lrcVt_00a214a0[5] = (void*)&nameOfGuiVisualList;
@@ -5200,8 +4235,8 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a214a0[28] = (void*)&widget_list::scrollTo<true>;
     lrcVt_00a214a0[29] = (void*)&widget_list::releaseRows;
     lrcVt_00a214a0[30] = (void*)&widget_list::insert;
-    lrcVt_00a214a0[31] = (void*)&lrcTarget_0048fda8;
-    lrcVt_00a214a0[32] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a214a0[31] = (void*)&unsupportedQuery;
+    lrcVt_00a214a0[32] = (void*)&unsupportedQuery;
     lrcVt_00a214a0[33] = (void*)&copyGuiStyle<0x228>;
     lrcVt_00a214a0[34] = (void*)&copyGuiStyle<0x278>;
     lrcVt_00a214a0[35] = (void*)&copyGuiStyle<0x250>;
@@ -5243,7 +4278,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21e60[3] = (void*)&traceReference<false>;
     lrcVt_00a21e60[4] = (void*)&isRaceClass<raceEditor, 0x6448>;
     lrcVt_00a21e60[5] = (void*)&nameOfShaderMeshResource;
-    lrcVt_00a21e60[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a21e60[6] = (void*)&unsupportedQuery;
     lrcVt_00a21e60[7] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_00a21e60[8] = (void*)&mesh::clone<lrcVt_00a21e60>;
     lrcVt_00a21e60[9] = (void*)&mesh::buildStatic;
@@ -5254,7 +4289,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21e8c[3] = (void*)&traceReference<false>;
     lrcVt_00a21e8c[4] = (void*)&isRaceClass<raceEditor, 0x644c>;
     lrcVt_00a21e8c[5] = (void*)&nameOfShaderSkinnedMeshResource;
-    lrcVt_00a21e8c[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a21e8c[6] = (void*)&unsupportedQuery;
     lrcVt_00a21e8c[7] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_00a21e8c[8] = (void*)&mesh::clone<lrcVt_00a21e8c>;
     lrcVt_00a21e8c[9] = (void*)&mesh::loadSkinGeometry;
@@ -5265,7 +4300,7 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a21eb8[3] = (void*)&traceReference<false>;
     lrcVt_00a21eb8[4] = (void*)&isRaceClass<raceEditor, 0x6450>;
     lrcVt_00a21eb8[5] = (void*)&nameOfShaderMorphMeshResource;
-    lrcVt_00a21eb8[6] = (void*)&lrcTarget_0048fda8;
+    lrcVt_00a21eb8[6] = (void*)&unsupportedQuery;
     lrcVt_00a21eb8[7] = (void*)lrc::game::physical_native::lrcPhysicalIgnoreTwo;
     lrcVt_00a21eb8[8] = (void*)&mesh::clone<lrcVt_00a21eb8>;
     lrcVt_00a21eb8[9] = (void*)&mesh::buildDynamic;
@@ -5303,18 +4338,18 @@ struct VtInit_race { VtInit_race() {
     lrcVt_00a22840[3] = (void*)&mesh::renderSkin<0>;
     lrcVt_00a22840[4] = (void*)&mesh::renderSkin<1>;
     lrcVt_00a22840[5] = (void*)&lrc::game::PrepareGameSkinnedShaderMesh;
-    lrcVt_00a22840[6] = (void*)&lrcExp_006934bc;
-    lrcVt_00a22840[7] = (void*)&lrcExp_006934bc;
+    lrcVt_00a22840[6] = (void*)&objectMember24;
+    lrcVt_00a22840[7] = (void*)&objectMember24;
     lrcVt_00a22bb8[0] = (void*)&mesh::destroySkinSource;
     lrcVt_00a22bb8[1] = (void*)&lrc::game::CopySkinInput;
     lrcVt_00a22bb8[2] = (void*)&mesh::skinning::build;
     lrcVt_00a22bb8[3] = (void*)&mesh::writeSkin;
     lrcVt_00a22bb8[4] = (void*)&mesh::readSkin;
-    lrcVt_00a22bb8[5] = (void*)&lrcExp_006934bc;
+    lrcVt_00a22bb8[5] = (void*)&objectMember24;
     lrcVt_00a22bb8[6] = (void*)&resourcePayload;
     lrcVt_00a22bb8[7] = (void*)&mesh::skinFlags;
-    lrcVt_00a22bb8[8] = (void*)&lrcExp_006a8f60;
-    lrcVt_00a22bb8[9] = (void*)&lrcExp_006a8f60;
+    lrcVt_00a22bb8[8] = (void*)&mesh::skinPasses;
+    lrcVt_00a22bb8[9] = (void*)&mesh::skinPasses;
     lrcVt_00a22bb8[10] = (void*)&optimizeSkinnedMesh;
     lrcVt_00a22bb8[11] = (void*)&setPrimaryMesh;
     lrcVt_00a22bb8[12] = (void*)&setSecondaryMesh;

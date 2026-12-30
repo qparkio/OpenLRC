@@ -14,36 +14,10 @@ extern "C" {
 namespace lrc::game::GameShopLua {
 namespace {
 std::int32_t truncateNumber(lua_State* state, std::int32_t argument) {
-    std::uint16_t saved, truncate;
-    std::int32_t value;
-    __asm {
-        push argument
-        push state
-        call lua_tonumber
-        add esp, 8
-        fnstcw saved
-        mov ax, saved
-        or ax, 0c00h
-        mov truncate, ax
-        fldcw truncate
-        fistp value
-        fldcw saved
-    }
-    return value;
+    return lua_numbers::Truncate(state, argument);
 }
 std::int32_t roundNumber(lua_State* state, std::int32_t argument) {
-    float stored;
-    std::int32_t value;
-    __asm {
-        push argument
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp stored
-        fld stored
-        fistp value
-    }
-    return value;
+    return lua_numbers::RoundedFloat(state, argument);
 }
 std::int32_t styleArgument(lua_State* state, const char* error) {
     const auto style = roundNumber(state, 1);
@@ -124,14 +98,7 @@ int shop_getPlayerRating(lua_State* state) { //00534cfc
     const auto style = roundNumber(state, 1);
     if (style == 0) {
         auto* score = lrc_score_players::getLocalPlayer()->score;
-        double total;
-        __asm {
-            mov eax, score
-            fld dword ptr [eax+0ch]
-            fadd dword ptr [eax+10h]
-            fadd dword ptr [eax+14h]
-            fstp total
-        }
+        const double total = double(score->saved[0]) + score->saved[1] + score->saved[2];
         lua_pushnumber(state, total);
         return 1;
     }

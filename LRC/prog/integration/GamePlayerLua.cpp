@@ -23,30 +23,10 @@ const char* stringText(const NativeScoreString& text) noexcept {
     return text.characters && text.count > 0 ? text.characters : "";
 }
 float integerFloat(std::int32_t value) {
-    float stored;
-    __asm {
-        fild value
-        fstp stored
-    }
-    return stored; //explicit FSTP float32 under the current x87 control word
+    return static_cast<float>(value);
 }
 std::int32_t truncateArgument(lua_State* state, std::int32_t argument) {
-    std::uint16_t saved, truncating;
-    std::int32_t value;
-    __asm {
-        push argument
-        push state
-        call lua_tonumber
-        add esp, 8
-        fnstcw saved
-    }
-    truncating = saved | 0x0c00;
-    __asm {
-        fldcw truncating
-        fistp value
-        fldcw saved
-    }
-    return value;
+    return lua_numbers::Truncate(state, argument);
 }
 void pushProfile(lua_State* state, NativeScoreProfileBlock* profile) {
     PushBorrowedDataBlock(state, profile ? &ProfileObject(*profile) : nullptr);

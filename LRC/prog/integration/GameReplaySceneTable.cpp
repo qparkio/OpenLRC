@@ -8,13 +8,14 @@
 
 #include <stdexcept>
 
-// These are the shortcut and camera methods shared by the native scenes.
-extern "C" void lrcTarget_0048fda8();
-extern "C" void lrcTarget_004010c4();
-
 namespace lrc::game {
 namespace {
-// The stream table at 009D28C8 ends after nine entries. The replay scene
+std::uint8_t __fastcall replayShortcut(NativeReplaySceneActivation*, void*, const std::int32_t*) {
+    return 0;
+}
+void __fastcall ignoreReplayCamera(NativeReplaySceneActivation*, void*, const NativeScoreTransform*) {}
+
+// The stream table// The stream table at 009D28C8 ends after nine entries. The replay scene
 // at 009D28EC has its own 14 methods. Their storage must stay independent
 // of the linker placement of both the stream and EndRace tables.
 NativeExtendedReplaySceneMethods replayMethods{};
@@ -43,12 +44,12 @@ NativeReplaySceneActivation& PublishOrdinaryReplayScene(const OrdinaryReplayScen
             callbacks.deactivate,
             reinterpret_cast<decltype(NativeGameExtendedSceneMethods::mouse)>(&ReplaySceneMouse00504AE0),
             callbacks.key,
-            reinterpret_cast<decltype(NativeGameExtendedSceneMethods::shortcut)>(&lrcTarget_0048fda8),
+            reinterpret_cast<decltype(NativeGameExtendedSceneMethods::shortcut)>(&replayShortcut),
             callbacks.beginFrame,
             reinterpret_cast<decltype(NativeGameExtendedSceneMethods::update)>(&UpdateReplayScene00509D94),
             reinterpret_cast<decltype(NativeGameExtendedSceneMethods::render)>(&RenderReplaySceneOverlay00509C74),
             reinterpret_cast<decltype(NativeGameExtendedSceneMethods::getCamera)>(&ReadOrdinaryReplaySceneCamera00509994),
-            reinterpret_cast<decltype(NativeGameExtendedSceneMethods::setCamera)>(&lrcTarget_004010c4),
+            reinterpret_cast<decltype(NativeGameExtendedSceneMethods::setCamera)>(&ignoreReplayCamera),
             reinterpret_cast<decltype(NativeGameExtendedSceneMethods::showCursor)>(&ReplaySceneShowCursor00504B08)},
         reinterpret_cast<decltype(NativeExtendedReplaySceneMethods::flag34)>(&ReplaySceneFlag00504B1C)};
     scene.methods = CanonicalReplaySceneTable();

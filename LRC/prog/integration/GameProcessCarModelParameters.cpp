@@ -17,38 +17,11 @@ foundation::AffineMatrix flipCoordinates(const foundation::AffineMatrix& input,
         for (int row = 0; row < 3; ++row) {
             const auto* left = flip.m + row;
             const auto* right = input.m + column * 3;
-            float component;
-            if (column == 3) {
-                __asm {
-                    mov eax, left
-                    mov edx, right
-                    fld dword ptr [eax]
-                    fmul dword ptr [edx]
-                    fadd dword ptr [eax+36]
-                    fld dword ptr [eax+12]
-                    fmul dword ptr [edx+4]
-                    faddp st(1), st(0)
-                    fld dword ptr [eax+24]
-                    fmul dword ptr [edx+8]
-                    faddp st(1), st(0)
-                    fstp component
-                }
-            } else {
-                __asm {
-                    mov eax, left
-                    mov edx, right
-                    fld dword ptr [eax]
-                    fmul dword ptr [edx]
-                    fld dword ptr [eax+12]
-                    fmul dword ptr [edx+4]
-                    faddp st(1), st(0)
-                    fld dword ptr [eax+24]
-                    fmul dword ptr [edx+8]
-                    faddp st(1), st(0)
-                    fstp component
-                }
-            }
-            result.m[column * 3 + row] = component;
+            double component = double(left[0]) * right[0];
+            if (column == 3) component += left[9];
+            component += double(left[3]) * right[1];
+            component += double(left[6]) * right[2];
+            result.m[column * 3 + row] = float(component);
         }
     }
     return result;

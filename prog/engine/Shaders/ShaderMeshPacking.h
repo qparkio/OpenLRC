@@ -3,6 +3,7 @@
 #include "ShaderMeshTangentChannels.h"
 #include "ShaderMeshPackingValues.h"
 #include "ShaderMeshData.h"
+#include "ShaderVertexStreams.h"
 
 namespace dagor_native::shaders {
 struct ShaderMeshPackingInput {
@@ -37,6 +38,13 @@ struct ShaderMeshPackingStorageBoundary : std::runtime_error {
     ShaderMeshPackingStorageBoundary()
         : std::runtime_error("original packing storage dereference boundary") {}
 };
+
+struct ShaderMeshDrawRange {
+    std::int32_t firstVertex, vertexCount, firstIndex, faceCount;
+};
+ShaderMeshDrawRange PackShaderMeshStreams(ShaderMeshPackingRuntime&, const ShaderMeshPackingInput&,
+    std::int32_t firstFace, std::int32_t faceCount, const ShaderMeshVertexFaceLinks&,
+    unsigned char* usedVertices, const MaterialMeshChannel*, ShaderVertexStreams, ShaderMeshColorTransform*);
 
 // 00648D08. The last original stack argument is unused by this body.
 void PackShaderMeshGeometry(ShaderMeshPackingRuntime&, ShaderMeshPackingInput&,

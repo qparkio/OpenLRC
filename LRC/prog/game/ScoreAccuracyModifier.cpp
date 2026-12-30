@@ -1,3 +1,4 @@
+#include "GamePhysicalVector.h"
 #include "ScoreAccuracyModifier.h"
 #include "ScoreGameplayContext.h"
 #include <cstring>
@@ -28,155 +29,58 @@ void increment32(std::int32_t& value) {
 }
 
 float sum32(float a, float b) {
-    float result;
-    __asm {
-        fld a
-        fadd b
-        fstp result
-    }
-    return result;
+    return a + b;
 }
 
 // Store flightDuration but compare its still-live sum, as 004d2f7d does.
 bool addFlightTime(float* value, float dt, float maximum) {
-    unsigned char above;
-    __asm {
-        mov edx, value
-        fld dword ptr [edx]
-        fld dt
-        faddp st(1), st(0)
-        fst dword ptr [edx]
-        fcomp maximum
-        fnstsw ax
-        sahf
-        seta above
-    }
-    return above != 0;
+    const double next = double(*value) + dt;
+    *value = float(next);
+    return next > maximum;
 }
 
 bool speedBelow(const ScoreModifier* self, float minimum) {
-    unsigned char below;
-    __asm {
-        mov ecx, self
-        call lrc::game::ModifierSpeed
-        fcomp minimum
-        fnstsw ax
-        sahf
-        setb below
-    }
-    return below != 0; // native JC also treats an unordered speed as below
+    return !(lrc::game::ModifierSpeed(self) >= minimum);
 }
 
 bool validDelta(float current, float previous, float dt, float* storedDelta) {
-    constexpr float maximumSpeed = 138.88890075683594f; // 008fbad4
-    unsigned char valid;
-    __asm {
-        fld previous
-        fsubr current
-        mov edx, storedDelta
-        fst dword ptr [edx]
-        fabs
-        fld maximumSpeed
-        fmul dt
-        fcompp
-        fnstsw ax
-        sahf
-        setae valid
-    }
-    return valid != 0;
+    constexpr float maximumSpeed = 138.88890075683594f;
+    const double delta = double(current) - previous;
+    *storedDelta = float(delta);
+    return double(maximumSpeed) * dt >= std::abs(delta);
 }
 
 void integrateSpeed(const ScoreModifier* self, float dt, float* integral) {
-    __asm {
-        mov ecx, self
-        call lrc::game::ModifierSpeed
-        fld dt
-        fmulp st(1), st(0)
-        mov edx, integral
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-    }
+    *integral = float(lrc::game::ModifierSpeed(self) * dt + *integral);
 }
 
 bool diagnosticDistance(float quantum, float distance) {
-    unsigned char excessive;
-    __asm {
-        fld quantum
-        fadd st(0), st(0)
-        fcomp distance
-        fnstsw ax
-        sahf
-        setbe excessive
-    }
-    return excessive != 0;
+    return !(double(quantum) * 2 > distance);
 }
 
 bool crossedQuantum(float quantum, float distance) {
-    unsigned char crossed;
-    __asm {
-        fld quantum
-        fcomp distance
-        fnstsw ax
-        sahf
-        setb crossed
-    }
-    return crossed != 0;
+    return !(quantum >= distance);
 }
 
 float averageSpeedKmh(float integral, float duration) {
-    constexpr float toKmh = 3.5999999046325684f; // 008fbad8
-    float average;
-    __asm {
-        fld integral
-        fdiv duration
-        fmul toKmh
-        fstp average
-    }
-    return average;
+    return float(double(integral) / duration * 3.6f);
 }
 
 void addGain(float average, float minimum, float speedCoefficient, float coefficient,
              float* frameScore, float* accumulated) {
-    constexpr float one = 1.0f; // 008fbadc
-    __asm {
-        fld minimum
-        fsubr average
-        fmul speedCoefficient
-        fadd one
-        fmul coefficient
-        mov edx, frameScore
-        fld dword ptr [edx]
-        fadd st(0), st(1)
-        fstp dword ptr [edx]
-        mov edx, accumulated
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-    }
+    const double gain = ((double(average) - minimum) * speedCoefficient + 1) * coefficient;
+    *frameScore = float(*frameScore + gain);
+    *accumulated = float(gain + *accumulated);
 }
 
 void addPerformance(float average, float minimum, float speedCoefficient,
                     float coefficient, float* performance) {
-    constexpr float one = 1.0f;
-    __asm {
-        fld average
-        fsub minimum
-        fmul speedCoefficient
-        fadd one
-        fmul coefficient
-        mov edx, performance
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-    }
+    const double gain = ((double(average) - minimum) * speedCoefficient + 1) * coefficient;
+    *performance = float(gain + *performance);
 }
 
 double diagnosticSpeed(const ScoreModifier* self) {
-    double result;
-    __asm {
-        mov ecx, self
-        call lrc::game::ModifierSpeed
-        fstp result
-    }
-    return result;
+    return lrc::game::ModifierSpeed(self);
 }
 
 bool __fastcall hudCallback(std::int32_t event, ScoreHudRecord* record) { // 004d3220
@@ -187,16 +91,7 @@ bool __fastcall hudCallback(std::int32_t event, ScoreHudRecord* record) { // 004
     if (self->quantumCount == 0) {
         const float quantum = game.parameters.accuracy.quantum_len;
         const float distance = self->distance;
-        constexpr float half = 0.5f; // 008fbae4
-        unsigned char keep;
-        __asm {
-            fld quantum
-            fmul half
-            fcomp distance
-            fnstsw ax
-            sahf
-            setb keep
-        }
+        const bool keep = !(double(quantum) * .5 >= distance);
         if (!keep) return false;
     }
     record->score = lrc::game::ModifierDisplayScore(self->base, 0, self->accumulatedScore,
@@ -232,26 +127,7 @@ void ScoreAccuracyModifier::reset() {
 
 void ScoreAccuracyModifier::onImpulse(const NativeScoreVector* impulse) {
     const auto maximum = lrc::game::ScoreGameplayContext::Required().parameters.accuracy.max_allowed_impulse;
-    unsigned char invalidate;
-    __asm {
-        mov edx, impulse
-        fld dword ptr [edx]
-        fld dword ptr [edx + 4]
-        fxch st(1)
-        fmul st(0), st(0)
-        fxch st(1)
-        fmul st(0), st(0)
-        fld dword ptr [edx + 8]
-        fxch st(1)
-        faddp st(2), st(0)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        fcomp maximum
-        fnstsw ax
-        sahf
-        seta invalidate
-    }
+    const bool invalidate = lrc::game::vehicle_math::Vector(*impulse).length() > maximum;
     if (invalidate) { cleanLap = 0; reset(); }
 }
 
@@ -322,14 +198,7 @@ float ScoreAccuracyModifier::calculate(float dt, float* performance) {
     if (crossedQuantum(p.quantum_len, distance)) {
         const auto average = averageSpeedKmh(integratedSpeed, quantumDuration);
         // Subtraction is a separate float store in the native body.
-        const float quantum = p.quantum_len;
-        float* value = &distance;
-        __asm {
-            mov edx, value
-            fld dword ptr [edx]
-            fsub quantum
-            fstp dword ptr [edx]
-        }
+        distance -= p.quantum_len;
         increment32(quantumCount);
         increment32(base.countField);
         game.RecordTrick(base, 1);

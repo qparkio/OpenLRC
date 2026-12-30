@@ -14,23 +14,10 @@ extern "C" {
 namespace lrc::game {
 namespace {
 GameAmbientVideoMaterialServices* activeAmbientMaterials;
-const float nativeZero = 0.0f; //008f95a0
 bool subtractTimer(float& timer, float deltaTime) {
-    auto* storedTimer = &timer;
-    std::uint8_t expired;
-    //0040fc36 compares the extended subtraction after FST. Its JNC branch
-    //also follows the original CF result for unordered input.
-    __asm {
-        mov edx, storedTimer
-        fld dword ptr [edx]
-        fsub dword ptr [deltaTime]
-        fst dword ptr [edx]
-        fcomp dword ptr [nativeZero]
-        fnstsw ax
-        sahf
-        setb expired
-    }
-    return expired != 0;
+    const double next = double(timer) - deltaTime;
+    timer = float(next);
+    return !(next >= 0);
 }
 void setMaterialTexture(GameAmbientVideoMaterialState& state, std::int32_t textureId) {
     for (std::int32_t i = 0; i < state.materials.count; ++i) {

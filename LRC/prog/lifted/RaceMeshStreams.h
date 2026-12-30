@@ -215,18 +215,20 @@ void __fastcall loadSource(Resource* owner, void*, void* stream, void* resolver,
 }
 
 void buildGeometry(void* dst, const void* src, void* factory) {
-    using Build = void (__thiscall*)(void*, const void*, int, int, void*, int);
-    reinterpret_cast<Build>(lrcTarget_0064c4c4)(dst, src, 0, 0, factory, 0);
+    using namespace lrc::game;
+    BuildGameShaderMeshWithFactory(static_cast<NativeGameShaderMesh*>(dst), nullptr,
+        static_cast<const NativeGameShaderMeshData*>(src), nullptr, nullptr,
+        static_cast<NativeGameMeshVertexFactory*>(factory), nullptr);
 }
 
 void __fastcall buildStatic(Resource* owner, void*, StaticInput* source, void* factory) {
     if (owner->compiled) {
-        using Destroy = void (__thiscall*)(void*, unsigned);
-        reinterpret_cast<Destroy>(lrcTarget_004278d4)(owner->compiled, 1);
+        destroyGeometry(owner->compiled);
+        lrc_score_host::releaseAnyMemory(owner->compiled);
         owner->compiled = nullptr;
     }
     auto* dst = allocateMesh<StaticMesh>(storage());
-    reinterpret_cast<void (__thiscall*)(StaticMesh*)>(lrcTarget_004398b4)(dst);
+    for (auto& pass : dst->mesh.groups) pass.initialize(lrc_score_host::scoreAllocator);
     owner->compiled = dst;
     if (source) {
         buildGeometry(dst, source, factory);

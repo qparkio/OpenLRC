@@ -1,3 +1,4 @@
+#include "GamePhysicalVector.h"
 #include "ScoreContactModifiers.h"
 #include "ScoreGameplayContext.h"
 #include <cstring>
@@ -48,112 +49,36 @@ void increment32(std::int32_t& value) {
 }
 
 float add32(float a, float b) {
-    float value;
-    __asm {
-        fld a
-        fadd b
-        fstp value
-    }
-    return value;
+    return a + b;
 }
 
 bool ageAndCompare(float* age, float dt, float maximum) {
-    unsigned char above;
-    __asm {
-        mov edx, age
-        fld dword ptr [edx]
-        fadd dt
-        fst dword ptr [edx]
-        fcomp maximum
-        fnstsw ax
-        sahf
-        seta above
-    }
-    return above != 0;
+    const double next = double(*age) + dt;
+    *age = float(next);
+    return next > maximum;
 }
 
 void countGain(std::int32_t count, float coefficient, float perfCoefficient,
                float* score, float* performance, float* accumulated) {
-    __asm {
-        fild count
-        fld coefficient
-        fmul st(0), st(1)
-        mov edx, score
-        fst dword ptr [edx]
-        mov edx, accumulated
-        test edx, edx
-        jz discardScore
-        fld dword ptr [edx]
-        faddp st(1), st(0)
-        fstp dword ptr [edx]
-        jmp addPerformance
-    discardScore:
-        fstp st(0)
-    addPerformance:
-        fld perfCoefficient
-        fmulp st(1), st(0)
-        mov edx, performance
-        fstp dword ptr [edx]
-    }
+    const double gain = double(count) * coefficient;
+    *score = float(gain);
+    if (accumulated) *accumulated = float(gain + *accumulated);
+    *performance = float(double(count) * perfCoefficient);
 }
 
 void addDamageGain(float coefficient, float perfCoefficient, float* score, float* perf) {
-    __asm {
-        fld coefficient
-        mov edx, score
-        fld dword ptr [edx]
-        fadd st(0), st(1)
-        fstp dword ptr [edx]
-        fld perfCoefficient
-        fmulp st(1), st(0)
-        mov edx, perf
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-    }
+    *score += coefficient;
+    *perf = float(double(coefficient) * perfCoefficient + *perf);
 }
 
 bool zeroBelowOrUnordered(float value) {
-    unsigned char positive;
-    __asm {
-        fldz
-        fcomp value
-        fnstsw ax
-        sahf
-        setb positive
-    }
-    return positive != 0;
+    return !(value <= 0);
 }
 
 bool impulseEnough(const NativeScoreVector* impulse, float minimum, bool ownCollision) {
-    unsigned char result;
-    __asm {
-        mov edx, impulse
-        fld dword ptr [edx]
-        fmul st(0), st(0)
-        fld dword ptr [edx + 4]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld dword ptr [edx + 8]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        cmp ownCollision, 0
-        je compareSquared
-        fsqrt
-        fcomp minimum
-        fnstsw ax
-        sahf
-        setae result
-        jmp finished
-    compareSquared:
-        fld minimum
-        fmul st(0), st(0)
-        fcompp
-        fnstsw ax
-        sahf
-        setbe result
-    finished:
-    }
-    return result != 0;
+    const lrc::game::vehicle_math::Vector vector(*impulse);
+    if (ownCollision) return vector.length() >= minimum;
+    return !(double(minimum) * minimum > vector.squared());
 }
 
 NativeScoreVehicle* playerVehicle(NativeScorePlayer* player) {
@@ -393,14 +318,7 @@ void ScoreKnockoutModifier::onVehicleReset(NativeScoreVehicle* vehicle) {
 float ScoreKnockoutModifier::calculate(float dt, float* perf) {
     auto& game = lrc::game::ScoreGameplayContext::Required();
     const auto& params = game.parameters.knockout;
-    __asm {
-        mov edx, this
-        fld dt
-        fld dword ptr [edx + 4ch]
-        fadd st(0), st(1)
-        fstp dword ptr [edx + 4ch]
-        fstp st(0)
-    }
+    multiEventDuration += dt;
     *perf = 0.0f;
     for (std::int32_t i = 0; i < candidates.count; ++i)
         if (ageAndCompare(&candidates.entries[i].age, dt, params.knockout_time)) candidates.erase(i--);

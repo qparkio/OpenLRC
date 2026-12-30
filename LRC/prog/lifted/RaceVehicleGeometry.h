@@ -70,17 +70,6 @@ void appendSlice(Source& out, const Source& in, const InputRow& row) {
     ++out.property44;
 }
 
-struct VehicleVertexFactory {
-    lrc::game::NativeGameMeshVertexFactory factory;
-    struct Entry {
-        lrc::game::NativeGameGlobalVertexData* vertices;
-        Source* source;
-    };
-    ScoreNativeTable<Entry> cache;
-    ~VehicleVertexFactory() { cache.release(); }
-};
-static_assert(sizeof(VehicleVertexFactory) == 0x14);
-
 void repackSource(Source& original, const std::vector<InputRow*>& rows) {
     auto* heap = raceEditor.get<NativeScoreAllocator*, 0x4438>();
     auto* buffer = static_cast<Source*>(heap->methods->allocate(heap, sizeof(Source)));
@@ -144,7 +133,7 @@ void prepareVehicleGeometry(Model& model) {
     }
     for (const auto& batch : batches) repackSource(*batch.source, batch.rows);
     using namespace lrc::game;
-    VehicleVertexFactory shared{};
+    GameMeshVertexCache shared{};
     shared.factory.methods = reinterpret_cast<const NativeGameMeshVertexFactoryMethods*>(lrcVt_009beccc);
     shared.cache.initialize(raceEditor.get<NativeScoreAllocator*, 0x4428>());
     using Build = void (__thiscall*)(Node*, NativeGameMaterialElementProgress*, NativeGameMeshVertexFactory*);

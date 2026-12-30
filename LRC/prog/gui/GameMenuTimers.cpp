@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "GameMenuTimers.h"
 #include "integration/GameGuiLua.h"
 #include "game/GameTrackStorage.h"
@@ -57,14 +58,7 @@ void SetGameMenuTimer(std::uint8_t enabled, std::int32_t milliseconds, const cha
     }
     if (!found) found = AllocateGameMenuTimer();
     found->enabled = 1;
-    const double thousand = 1000.0; //008fc4b8
-    float interval;
-    __asm {
-        fild milliseconds
-        fdiv thousand
-        fstp interval
-    }
-    found->interval = interval;
+    found->interval = float(double(milliseconds) / 1000);
     found->elapsed = 0.0f;
     lrc_score_host::assignString(&found->script, script);
 }
@@ -75,25 +69,12 @@ void __stdcall TickGameMenuTimers(float deltaTime) { //00530afc
     for (std::int32_t i = 0; i < limit; ++i) {
         auto* timer = table.entries + i; //reread the actual array on each iteration
         if (!timer->enabled) continue;
-        std::uint8_t elapsed;
-        __asm {
-            mov ecx, timer
-            fld dword ptr [ecx + 18h]
-            fadd deltaTime
-            fcom dword ptr [ecx + 14h]
-            fnstsw ax
-            sahf
-            jae timerExpired
-            fstp dword ptr [ecx + 18h]
-            mov elapsed, 0
-            jmp timerCompared
-        timerExpired:
-            fstp st(0)
-            mov dword ptr [ecx + 18h], 0
-            mov elapsed, 1
-        timerCompared:
+        const double elapsed = double(timer->elapsed) + deltaTime;
+        if (!(elapsed >= timer->interval)) {
+            timer->elapsed = float(elapsed);
+            continue;
         }
-        if (!elapsed) continue;
+        timer->elapsed = 0;
         const auto* script = track_storage::Text(timer->script);
         auto& controller = menu.state.controller;
         if (!controller.root || !controller.lua) continue;
@@ -113,18 +94,7 @@ int setGuiTimer(lua_State* state) { //0052a2f8
     const auto enabled = lua_toboolean(state, 1);
     const double value = lua_tonumber(state, 2); //native FSTP qword before string conversion
     const auto* script = lua_tostring(state, 3);
-    std::uint16_t previous, truncate;
-    std::int32_t milliseconds;
-    __asm {
-        fld value
-        fnstcw previous
-        mov ax, previous
-        or ax, 0c00h
-        mov truncate, ax
-        fldcw truncate
-        fistp milliseconds
-        fldcw previous
-    }
+    const auto milliseconds = TruncateToInt(value);
     SetGameMenuTimer(enabled != 0, milliseconds, script);
     return 0;
 }

@@ -20,48 +20,14 @@ const float nativeHalf = 0.5f; //008f9544
 const float nativeFinishOffset = -3.0f; //008f9548
 
 bool accumulateElapsed(float& elapsed, float deltaTime) {
-    auto* storedElapsed = &elapsed;
-    std::uint8_t advance;
-    //00407235 uses FST before comparing the still-extended sum. JBE also
-    //skips unordered values; a comparison of the stored float changes it.
-    __asm {
-        mov edx, storedElapsed
-        fld dword ptr [edx]
-        fadd dword ptr [deltaTime]
-        fst dword ptr [edx]
-        fcomp dword ptr [nativeUpdateInterval]
-        fnstsw ax
-        sahf
-        seta advance
-    }
-    return advance != 0;
+    const double next = double(elapsed) + deltaTime;
+    elapsed = float(next);
+    return next > nativeUpdateInterval;
 }
 bool finishPathWindow(float pathLength, float parameter) {
-    std::uint8_t accepted = 0;
-    //0040730b retains pathLength and parameter through both comparisons. The
-    //two JNC branches deliberately accept the original unordered CF result.
-    __asm {
-        fld dword ptr [pathLength]
-        fld dword ptr [parameter]
-        fld dword ptr [nativeHalf]
-        fmul st(0), st(2)
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jnc outsideFirstHalf
-        fld dword ptr [nativeFinishOffset]
-        faddp st(2), st(0)
-        fcompp
-        fnstsw ax
-        sahf
-        setb accepted
-        jmp finishedPathWindow
-    outsideFirstHalf:
-        fstp st(0)
-        fstp st(0)
-    finishedPathWindow:
-    }
-    return accepted != 0;
+    // Both comparisons include unordered inputs.
+    return !(double(pathLength) * nativeHalf >= parameter) &&
+           !(parameter >= double(pathLength) + nativeFinishOffset);
 }
 void drawDynamicActors(bool transparent) {
     auto& state = GameDynamicActorServices::Required().state;

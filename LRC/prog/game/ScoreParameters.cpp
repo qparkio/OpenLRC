@@ -10,26 +10,8 @@ constexpr float fromKmh = 0.2777777910232544f;    // 008fbc24/2c/3c/48/58
 constexpr float toDegrees = 57.2957763671875f;    // 008fbc30
 constexpr float fromDegrees = 0.01745329238474369f; // 008fbc34/40
 
-// Native callers multiply in x87 and only then store a float. Keeping these
-// frontiers explicit also avoids compiler reassociation of unit conversions.
-float product32(float value, float scale) {
-    float result;
-    __asm {
-        fld value
-        fmul scale
-        fstp result
-    }
-    return result;
-}
-
 float product32(double value, float scale) {
-    float result;
-    __asm {
-        fld value
-        fmul scale
-        fstp result
-    }
-    return result;
+    return float(value * scale);
 }
 
 float readScaled(const foundation::IniReader& reader, const char* key,

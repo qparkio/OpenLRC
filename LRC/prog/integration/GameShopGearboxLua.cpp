@@ -22,16 +22,8 @@ void writeGearField(foundation::DataBlock& block, const char* format,
     block.SetReal(key.CStr(), value);
 }
 double engineRpmForLua(float angularSpeed) {
-    const float sixty = 60.0f; //008fc58c
-    const std::uint32_t twoPiBits = 0x40c90fdbu; //008fc590
-    double result;
-    __asm {
-        fld angularSpeed
-        fmul sixty
-        fdiv dword ptr [twoPiBits]
-        fstp result
-    }
-    return result;
+    constexpr float twoPi = 6.283185307179586f;
+    return double(angularSpeed) * 60 / twoPi;
 }
 }
 int shop_getCurEngineMaxRpm(lua_State* state) { //00528120

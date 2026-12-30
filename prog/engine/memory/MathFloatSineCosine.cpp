@@ -1,3 +1,4 @@
+#include "MathExtended.h"
 #include "MathFloatSineCosine.h"
 #include "MathFloatSineCosineTables.h"
 #include <emmintrin.h>
@@ -7,157 +8,14 @@ namespace {
 using Word = std::uint64_t;
 using namespace float_sincos_tables;
 
-// MSVC's double type cannot retain an x87 register's 64-bit significand.
-// These numbers store that register format without an intermediate double
-// conversion. Each arithmetic operation still obeys the caller's FPCW.
-struct ExtendedNumber {
-    unsigned char bytes[10];
-};
-
-static ExtendedNumber ExtendedNumber64(Word bits)
-{
-    ExtendedNumber value;
-    __asm {
-        fld qword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static ExtendedNumber ExtendedNumber32(unsigned bits)
-{
-    ExtendedNumber value;
-    __asm {
-        fld dword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Word Store64(const ExtendedNumber& value)
-{
-    Word result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp qword ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator+(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        faddp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator-(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fsubp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator*(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fmulp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static unsigned Store32(const ExtendedNumber& value)
-{
-    unsigned result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp dword ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber Integer(int value)
-{
-    ExtendedNumber result;
-    __asm {
-        fild value
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber Negate(ExtendedNumber value)
-{
-    value.bytes[9] ^= 0x80;
-    return value;
-}
-
-static int TruncateInteger(const ExtendedNumber& value)
-{
-    unsigned short previous, truncate;
-    int result;
-    const auto* source = &value;
-    __asm {
-        fnstcw previous
-    }
-    truncate = previous | 0xC00;
-    __asm {
-        fldcw truncate
-        mov eax, source
-        fld tbyte ptr [eax]
-        fistp result
-        fldcw previous
-    }
-    return result;
-}
-
-static bool Greater(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    unsigned short status;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, b
-        fld tbyte ptr [eax]
-        mov eax, a
-        fld tbyte ptr [eax]
-        fcom st(1)
-        fnstsw status
-        fstp st(0)
-        fstp st(0)
-    }
-    return (status & 0x4500) == 0;
-}
+using ExtendedNumber = wide::Number;
+using wide::From64;
+using wide::Store64;
+using wide::From32;
+using wide::Store32;
+using wide::Integer;
+using wide::ExtendedPrecisionGuard;
+using wide::TruncateInteger;
 
 static Word ReducerWord(unsigned address)
 {
@@ -166,7 +24,7 @@ static Word ReducerWord(unsigned address)
 
 static ExtendedNumber ReducerNumber(unsigned address)
 {
-    return ExtendedNumber64(ReducerWord(address));
+    return From64(ReducerWord(address));
 }
 
 static Word SelectorWord(unsigned address)
@@ -176,7 +34,7 @@ static Word SelectorWord(unsigned address)
 
 static ExtendedNumber SelectorNumber(unsigned address)
 {
-    return ExtendedNumber64(address >= 0x91B9B0 ? ReducerWord(address) : SelectorWord(address));
+    return From64(address >= 0x91B9B0 ? ReducerWord(address) : SelectorWord(address));
 }
 
 static Word BaselineWord(bool sine, unsigned offset)
@@ -186,7 +44,7 @@ static Word BaselineWord(bool sine, unsigned offset)
 
 static ExtendedNumber BaselineNumber(bool sine, unsigned offset)
 {
-    return ExtendedNumber64(BaselineWord(sine, offset));
+    return From64(BaselineWord(sine, offset));
 }
 
 static unsigned BaselineScalar(bool sine, unsigned offset)
@@ -196,7 +54,7 @@ static unsigned BaselineScalar(bool sine, unsigned offset)
 
 static ExtendedNumber SignedUnit(unsigned sign)
 {
-    return ExtendedNumber32(sign ? 0xBF800000 : 0x3F800000);
+    return From32(sign ? 0xBF800000 : 0x3F800000);
 }
 
 struct GridReduction {
@@ -206,7 +64,7 @@ struct GridReduction {
 
 static GridReduction ReduceGrid256(unsigned magnitude)
 {
-    const ExtendedNumber argument = ExtendedNumber32(magnitude);
+    const ExtendedNumber argument = From32(magnitude);
     const ExtendedNumber scale = SelectorNumber(0x91B960);
     const Word biased = Store64(scale * argument + SelectorNumber(0x91B970));
     const int quantum = static_cast<int>(static_cast<unsigned>(biased));
@@ -222,57 +80,44 @@ unsigned ReduceFloatPiOverTwo(std::uint32_t input, std::uint64_t* output)
 {
     const unsigned exponent = (input >> 23) & 255;
     if (exponent < 150) {
-        const ExtendedNumber argument = ExtendedNumber32(input);
+        const ExtendedNumber argument = From32(input);
         const int truncated = TruncateInteger(ReducerNumber(0x91BAB0) * argument);
         const unsigned next = static_cast<unsigned>(truncated) + 1;
         const ExtendedNumber even = Integer(static_cast<int>(next & 0xFFFFFFFEu));
         const ExtendedNumber high = ReducerNumber(0x91BAB8) * even;
         const ExtendedNumber low = even * ReducerNumber(0x91BAC0);
         const Word result = Store64((argument + high) + low);
-        *output = Store64(ExtendedNumber64(result));
+        *output = Store64(From64(result));
         return next & 7;
     }
 
-    unsigned short previous, extended;
-    __asm {
-        fnstcw previous
-    }
-    extended = previous | 0x300;
-    if ((previous & 0x300) != 0x300) {
-        __asm {
-            fldcw extended
-        }
-    }
+    ExtendedPrecisionGuard precision;
     const int partition = static_cast<int>(exponent) - 68;
     const unsigned index = static_cast<unsigned>(partition / 28);
-    const ExtendedNumber argument = ExtendedNumber32(input);
-    ExtendedNumber high = ExtendedNumber64(ReducerCoefficients[index]) * argument;
+    const ExtendedNumber argument = From32(input);
+    ExtendedNumber high = From64(ReducerCoefficients[index]) * argument;
     if (partition >= static_cast<int>(index * 28 + 19)) {
         const Word chopped = Store64(high) & 0xFFFFFFFF00000000ull;
-        high = high - ExtendedNumber64(chopped);
+        high = high - From64(chopped);
     }
-    const ExtendedNumber low = argument * ExtendedNumber64(ReducerCoefficients[index + 1]);
+    const ExtendedNumber low = argument * From64(ReducerCoefficients[index + 1]);
     const ExtendedNumber sum = high + low;
     const ExtendedNumber magic = ReducerNumber(0x91BAA8);
     const Word biased = Store64(magic + sum);
-    ExtendedNumber rounded = ExtendedNumber64(biased) - magic;
+    ExtendedNumber rounded = From64(biased) - magic;
     unsigned quantum = static_cast<unsigned>(biased);
     if (Greater(rounded, sum)) {
         rounded = rounded + ReducerNumber(0x91BA88);
         --quantum;
     }
     const ExtendedNumber remainderHigh = high - rounded;
-    const ExtendedNumber third = ExtendedNumber64(ReducerCoefficients[index + 2]) * argument;
+    const ExtendedNumber third = From64(ReducerCoefficients[index + 2]) * argument;
     const ExtendedNumber integerCorrection = ReducerNumber(0x91BA90 + (quantum & 1) * 8);
     const ExtendedNumber remainder = (third + (low + (remainderHigh + integerCorrection)))
-        + argument * ExtendedNumber64(ReducerCoefficients[index + 3]);
+        + argument * From64(ReducerCoefficients[index + 3]);
     const Word result = Store64(remainder * ReducerNumber(0x91BAA0));
-    if ((previous & 0x300) != 0x300) {
-        __asm {
-            fldcw previous
-        }
-    }
-    *output = Store64(ExtendedNumber64(result));
+    precision.Restore();
+    *output = Store64(From64(result));
     return (quantum + 1) & 7;
 }
 
@@ -296,7 +141,7 @@ static unsigned FloatWord(__m128 value)
 
 static unsigned LoadFloat(unsigned value)
 {
-    return Store32(ExtendedNumber32(value));
+    return Store32(From32(value));
 }
 
 static unsigned TrigSimd(unsigned input, bool sine)
@@ -342,7 +187,7 @@ static unsigned TrigSimd(unsigned input, bool sine)
         return LoadFloat(FloatWord(_mm_cvtsd_ss(_mm_setzero_ps(), result)));
     }
     if ((input & 0x7F800000) == 0x7F800000) {
-        const ExtendedNumber argument = ExtendedNumber32(input);
+        const ExtendedNumber argument = From32(input);
         return Store32(argument - argument);
     }
     FloatSineCosineWords result{};
@@ -397,8 +242,8 @@ static QuarterBases GridBases(int quantum)
     const unsigned cosineIndex = swapped ? index : 128 - index;
     const unsigned sineSign = static_cast<unsigned>(quantum >> 8) & 1;
     const unsigned cosineSign = static_cast<unsigned>(((quantum >> 6) + 2) >> 2) & 1;
-    return {ExtendedNumber64(QuarterWave[sineIndex]) * SignedUnit(sineSign),
-        ExtendedNumber64(QuarterWave[cosineIndex]) * SignedUnit(cosineSign)};
+    return {From64(QuarterWave[sineIndex]) * SignedUnit(sineSign),
+        From64(QuarterWave[cosineIndex]) * SignedUnit(cosineSign)};
 }
 
 } // namespace
@@ -434,7 +279,7 @@ void EvaluateFloatSineCosine(std::uint32_t input, FloatSineCosineWords* output,
             const ExtendedNumber cosFourth = cosCorrection * bases.cosine;
             const ExtendedNumber leadingSine = bases.cosine * reduced.residual + bases.sine;
             output->sine = Store32((leadingSine + (sinCross + sinFourth)) * SignedUnit(sign));
-            const ExtendedNumber leadingCosine = bases.sine * Negate(reduced.residual) + bases.cosine;
+            const ExtendedNumber leadingCosine = bases.sine * (-reduced.residual) + bases.cosine;
             output->cosine = Store32(leadingCosine + (cosFourth - cosCross));
             return;
         }
@@ -446,14 +291,14 @@ void EvaluateFloatSineCosine(std::uint32_t input, FloatSineCosineWords* output,
         }
         if (selection & 1) {
             const ExtendedNumber correction = cosCorrection * bases.cosine - sinCorrection * bases.sine;
-            const ExtendedNumber leading = bases.sine * Negate(ExtendedNumber64(storedResidual)) + bases.cosine;
+            const ExtendedNumber leading = bases.sine * (-From64(storedResidual)) + bases.cosine;
             output->cosine = Store32(leading + correction);
         }
         return;
     }
     Word residualWord;
     const unsigned octant = ReduceFloatPiOverTwo(magnitude, &residualWord);
-    const ExtendedNumber residual = ExtendedNumber64(residualWord);
+    const ExtendedNumber residual = From64(residualWord);
     const ExtendedNumber squared = residual * residual;
     const unsigned sineSign = sign ^ ((octant >> 2) & 1);
     const unsigned cosineSign = ((octant + 2) >> 2) & 1;
@@ -491,9 +336,9 @@ static unsigned TrigBaseline(unsigned input, bool sine)
         if (magnitude == 0x7F800000) {
             const unsigned infinity = BaselineScalar(sine, sine ? 0xFC : 0xF4);
             const unsigned zero = BaselineScalar(sine, sine ? 0x100 : 0xF8);
-            return Store32(ExtendedNumber32(infinity) * ExtendedNumber32(zero));
+            return Store32(From32(infinity) * From32(zero));
         }
-        return Store32(ExtendedNumber32(input) * ExtendedNumber32(
+        return Store32(From32(input) * From32(
             BaselineScalar(sine, sine ? 0xF8 : 0xF0)));
     }
     if (magnitude >= 0x4BC90FDB) {
@@ -504,7 +349,7 @@ static unsigned TrigBaseline(unsigned input, bool sine)
         }
         const unsigned resultSign = ((octant >> 2) & 1) ^ (sine ? sign : 0);
         const bool cosine = (octant & 2) != 0;
-        const ExtendedNumber residual = ExtendedNumber64(residualWord);
+        const ExtendedNumber residual = From64(residualWord);
         const ExtendedNumber squared = residual * residual;
         const ExtendedNumber fourth = squared * squared;
         const PolynomialSource source = sine ? PolynomialSource::BaselineSin : PolynomialSource::BaselineCos;
@@ -534,11 +379,11 @@ static unsigned TrigBaseline(unsigned input, bool sine)
             + BaselineNumber(false, 0xA0)) * reduced.residual * bases.sine;
         const ExtendedNumber cosinePolynomial = BaselineNumber(false, 0xB8) * squared
             + BaselineNumber(false, 0xB0);
-        const ExtendedNumber leading = bases.sine * Negate(reduced.residual);
+        const ExtendedNumber leading = bases.sine * (-reduced.residual);
         const ExtendedNumber correction = (cosinePolynomial * bases.cosine - sinePolynomial) * squared;
         return Store32(bases.cosine + (leading + correction));
     }
-    const ExtendedNumber argument = ExtendedNumber32(input);
+    const ExtendedNumber argument = From32(input);
     if (magnitude >= 0x3D000000) {
         const ExtendedNumber squared = argument * argument;
         const ExtendedNumber fourth = squared * squared;
@@ -562,15 +407,15 @@ static unsigned TrigBaseline(unsigned input, bool sine)
             + fourth * BaselineNumber(false, 0xB8) + BaselineNumber(false, 0xE8));
     }
     if (!sine) {
-        return Store32(BaselineNumber(false, 0xE8) - ExtendedNumber32(magnitude));
+        return Store32(BaselineNumber(false, 0xE8) - From32(magnitude));
     }
     if (magnitude >= 0x800000) {
-        const ExtendedNumber signedTiny = ExtendedNumber32(BaselineScalar(true, 0xF0 + sign * 4));
-        return Store32(signedTiny * ExtendedNumber32(BaselineScalar(true, 0x108)) + argument);
+        const ExtendedNumber signedTiny = From32(BaselineScalar(true, 0xF0 + sign * 4));
+        return Store32(signedTiny * From32(BaselineScalar(true, 0x108)) + argument);
     }
     if (magnitude != 0) {
-        const ExtendedNumber signedTiny = ExtendedNumber32(BaselineScalar(true, 0xF0 + sign * 4));
-        const ExtendedNumber product = signedTiny * ExtendedNumber32(BaselineScalar(true, 0x104));
+        const ExtendedNumber signedTiny = From32(BaselineScalar(true, 0xF0 + sign * 4));
+        const ExtendedNumber product = signedTiny * From32(BaselineScalar(true, 0x104));
         const unsigned discarded = Store32(product);
         (void)discarded;
         return Store32(argument - product);

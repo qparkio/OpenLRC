@@ -41,8 +41,7 @@ private:
     std::unique_ptr<State> state_;
 };
 
-//Narrow host binding implemented beside the already recovered ASM kernels.
-//These publish only renderer/driver/allocator cells and ctor/dtor imports.
+// Bind the shared renderer and driver services used by the city shadow pass.
 void BindNativeCityShadowRendererLeaf(GameProcessCityShadowRenderer&);
 void UnbindNativeCityShadowRendererLeaf(GameProcessCityShadowRenderer&);
 }

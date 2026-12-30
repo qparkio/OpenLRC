@@ -6,10 +6,10 @@
 
 namespace dagor_native::shaders {
 struct MaterialStaticVariable {
-    std::uint32_t unattributedPrefix[4];
+    ShaderGlobalText name;
     std::int32_t nameId;
     ShaderGlobalType type;
-    std::uint32_t unattributedValue[4];
+    MaterialStaticValue defaultValue;
     std::uint8_t dynamic,padding[3];
 }; // 0x2C, fields proven by 0066FA04 and 00666198
 struct MaterialVariableBinding {std::int32_t byteOffset,variableIndex;};
@@ -20,7 +20,7 @@ struct MaterialStateScript {
 }; // 44-byte script stride in 00666B71..00666B88
 struct MaterialPassGroup {
     ShaderValueTable<MaterialStateScript> passes;
-    std::uint32_t unattributed10[4];
+    ShaderValueTable<std::int32_t> captureCommands;
     ShaderValueTable<ShaderOverrideEntry> overrides; // +20, observed by 0066F660
 };
 struct MaterialElementCode {
@@ -58,6 +58,13 @@ MaterialStaticValue MaterialVectorValue(const ShaderMaterial&,std::int32_t index
 float MaterialRealValue(const ShaderMaterial&,std::int32_t index); //006524CC
 std::int32_t MaterialIntegerValue(const ShaderMaterial&,std::int32_t index); //006524E0
 void DeleteMaterialStateBlockGroup(MaterialElementRuntime&,MaterialStateBlockGroup&,std::uint32_t flags); //00666110
+
+void InitializeMaterialValues(const MaterialElementCode& code, const MaterialDescription& description,
+    lrc::resources::ManagedTextureManager& textures, ShaderValueTable<std::uint8_t>& staticValues,
+    ShaderValueTable<std::int32_t>& textureOffsets, ShaderValueTable<std::int32_t>& unresolvedTextures);
+void BindMaterialIntervals(const MaterialElementCode& code, const MaterialShaderClass& shader,
+    const ShaderNameRegistry& names, ShaderGlobalRuntime& globals, lrc::foundation::EngineDiagnostics& diagnostics,
+    ShaderValueTable<MaterialDynamicBinding>& dynamicBindings);
 
 // Semantic DObject composition. These named fields match the documented
 // native offsets after its 12-byte base, but the host DObject ABI is different.

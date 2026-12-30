@@ -15,19 +15,10 @@ namespace lrc::game {
 struct NativeGameWaterRenderer;
 struct NativePostFXPoint2 { float x,y; };
 struct NativePostFXColor { float r,g,b,a; };
-struct NativePostFXMaterial;
-struct NativePostFXMaterialMethods {
-    std::uintptr_t unknown00[13];
-    std::uint32_t (__thiscall* setInteger)(NativePostFXMaterial*,std::int32_t,std::int32_t); //+34
-    std::uintptr_t unused38;
-    std::uint32_t (__thiscall* setVector)(NativePostFXMaterial*,std::int32_t,const NativePostFXColor*); //+3c
-    std::uint32_t (__thiscall* setTexture)(NativePostFXMaterial*,std::int32_t,std::int32_t); //+40
-};
-struct NativePostFXMaterial { const NativePostFXMaterialMethods* methods; };
-// Actual PostFX2Renderer allocation, 00428034. The constructor writes only
-// methods, material, texture IDs and texture pointers; no value initialization.
+// Registered both as the render pipeline and as a singleton. The second
+// method table is reached through the subobject at offset 4.
 struct NativeGamePostFXRenderer {
-    const std::uintptr_t* methods;
+    const NativeGameRenderPipelineMethods* methods;
     const std::uintptr_t* singletonMethods;
     std::int32_t variables[7]; //+08..20
     NativeScoreVector velocity; //+24
@@ -42,7 +33,7 @@ struct NativeGamePostFXRenderer {
     std::int32_t textureIds[5]; //+ac..bc, final ID is the blur mask
     std::int32_t blurWidth,blurHeight; //+c0/+c4
     NativeGameShaderMesh* mesh; //+c8
-    NativePostFXMaterial* material; //+cc, borrowed native material0xc4 prefix
+    NativeGameShaderMaterial* material; //+cc, owned reference
     std::int32_t width,height; //+d0/+d4, sign-extended native texture dimensions
 };
 struct NativePostFXRenderModule {
@@ -98,7 +89,7 @@ void __fastcall InitializeGamePostFX(foundation::IniReader&); //0042a128
 void ReleaseGamePostFX(); //00427ca8
 void ResetGamePostFX(); //00427f98,reload original filename after release
 void __fastcall ActGamePostFX(NativePostFXRenderModule*,void*,std::int32_t elapsedMs); //00427a5c,RET04
-void __fastcall RenderGamePostFX(NativeGamePostFXRenderer*,void*,std::uint32_t); //00428140,RET04
+void __fastcall RenderGamePostFX(NativeGamePostFXRenderer*,void*,NativeGameRenderModules*); //00428140,RET04
 void __fastcall BuildGamePostFXGaussianSamples(ScoreNativeTable<NativePostFXPoint2>*,
     ScoreNativeTable<NativePostFXColor>*,std::int32_t count,float range,float radius,
     const NativePostFXPoint2* axis); //0042a23c,RET10

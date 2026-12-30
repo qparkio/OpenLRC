@@ -1,20 +1,15 @@
 #include "ShaderMeshPackingValues.h"
-#include "ShaderMeshTangentArithmetic.h"
+#include "../include/NumericConversion.h"
+#include <cmath>
 #include <cstring>
 
 namespace dagor_native::shaders {
 namespace {
-using tangent_detail::Extended;
-using tangent_detail::Store;
-
 // The original uses FISTP, including the caller's rounding mode and the
 // integer-indefinite result for nonfinite/out-of-range inputs.
-__declspec(noinline) std::int32_t Integer(float value)
+std::int32_t Integer(float value)
 {
-    std::int32_t result;
-    __asm fld value
-    __asm fistp result
-    return result;
+    return lrc::TruncateToInt(std::nearbyint(double(value)));
 }
 
 std::uint8_t Byte(float value)
@@ -23,7 +18,7 @@ std::uint8_t Byte(float value)
         return 0;
     if (!(value < 1.0f))
         return 255;
-    const float scaled = Store(Extended(value) * Extended(255.0f));
+    const float scaled = value * 255.0f;
     return static_cast<std::uint8_t>(Integer(scaled));
 }
 
@@ -45,16 +40,13 @@ std::uint32_t PackShaderMeshValue(ShaderMeshPackingValueState& state,
 
     if (modifier == 1 || modifier == 2) {
         for (unsigned component = 0; component != 4; ++component) {
-            const Extended input(value[component]);
-            const Extended unit(state.unit[component]);
-            value[component] = modifier == 1
-                ? Store(input * Extended(2.0f) - unit)
-                : Store((input + unit) / Extended(2.0f));
+            const double input = value[component], unit = state.unit[component];
+            value[component] = float(modifier == 1 ? input * 2 - unit : (input + unit) / 2);
         }
     } else if (modifier >= 3 && modifier <= 7) {
         const float scale = static_cast<float>(1024u << (modifier - 3));
         for (float& component : value)
-            component = Store(Extended(component) * Extended(scale));
+            component *= scale;
     }
 
     switch (format) {

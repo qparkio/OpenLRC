@@ -1,23 +1,10 @@
+#include "include/NumericConversion.h"
 #include "scoremods.h"
 #include "integration/GameLuaDataBlock.h"
 
 namespace {
 std::int32_t truncatedScore(const float* value) {
-    unsigned short savedControl;
-    unsigned short truncateControl;
-    std::int32_t result;
-    __asm {
-        mov ecx, value
-        fld dword ptr [ecx]
-        fnstcw savedControl
-        movzx eax, savedControl
-        or eax, 0c00h
-        mov truncateControl, ax
-        fldcw truncateControl
-        fistp result
-        fldcw savedControl
-    }
-    return result;
+    return lrc::TruncateToInt(*value);
 }
 }
 

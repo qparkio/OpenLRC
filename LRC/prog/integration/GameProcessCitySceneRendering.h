@@ -9,6 +9,7 @@
 
 namespace lrc::game {
 class NativeCitySceneResolverLease;
+struct NativeCityDecalShaderNames;
 
 //Explicit references to the SAME original scalar cells. This host aggregate
 //is not an overlay of the discontiguous PE addresses. The missing scene cells
@@ -36,9 +37,7 @@ struct NativeCitySceneRenderState {
     std::int32_t& transparencyName; //0092b780,Construction's sole Find(global_transp_r)
 };
 
-//Original x87 body; ECX=actual0x4c object, three STACK pointers,RET0c.
-//The optional box test reuses the verified Foundation00679c7c endpoint and
-//the canonical identity axes. No sphere visibility result is substituted.
+// Distance and portal tests apply before the optional camera box test.
 std::uint8_t __fastcall CheckNativeCitySceneObjectVisibility(
     NativeCitySceneObjectData*,void*,const dagor_native::dx9::MatrixTransform*,
     const float* projectionExtents,const foundation::PerspectiveFrustum*);
@@ -76,6 +75,7 @@ public:
     //A genuine ENVI may have zero lightmaps. The caller retains the lease
     //through actual End/Flush; this overload never owns/restores it.
     void Warmup(NativeCityShaderSceneMemberData&,NativeCitySceneResolverLease&);
+    const NativeCityDecalShaderNames& LightNames() const noexcept;
     const NativeCitySceneRenderState& Cells() const noexcept;
     GameProcessFoundation& Foundation() const noexcept;
     GameProcessShaderMaterials& Materials() const noexcept;

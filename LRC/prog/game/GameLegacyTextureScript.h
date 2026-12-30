@@ -2,6 +2,17 @@
 #include "GameLegacyMaterialTextures.h"
 
 namespace lrc::game {
+namespace texture_script {
+// Numeric token IDs are shared with the script method table and saved tokens.
+enum Token : std::int32_t {
+    End, Invalid, Space, LineBreak, Comment, Identifier, Real, Integer, Quoted, SingleQuoted,
+    Plus, Minus, Multiply, Divide, Modulo, Equal, Assign, Less, Greater, NotEqual, LessEqual, GreaterEqual,
+    LeftParen, RightParen, LogicalNot, LogicalAnd, LogicalOr, Complement, Xor, BitAnd, BitOr, RightShift, LeftShift,
+    LeftBracket, RightBracket, LeftBrace, RightBrace, DoubleAt, At, DoubleHash, Hash, Dollar, DoubleDollar, Arrow,
+    Question, Backslash, Comma, Dot, Semicolon, Colon, Scope,
+    Rate, Texture, U, V, Wrap, Clamp, Border, Quality, LodBias, Anisotropy
+};
+} // namespace texture_script
 struct NativeLegacyParser;
 struct NativeLegacyBParser;
 struct NativeLegacyParserInput;
@@ -41,8 +52,8 @@ struct NativeLegacyBParserMethods : NativeLegacyParserBaseMethods {
     std::int32_t (__thiscall* readToken)(NativeLegacyBParser*); //+70
     void (__thiscall* rollBack)(NativeLegacyBParser*); //+74
     std::int32_t (__thiscall* saveIndices)(NativeLegacyBParser*); //+78
-    void (__thiscall* popIndices)(NativeLegacyBParser*); //+7c
-    void (__thiscall* restoreIndices)(NativeLegacyBParser*); //+80
+    std::int32_t (__thiscall* popIndices)(NativeLegacyBParser*); //+7c
+    std::int32_t (__thiscall* restoreIndices)(NativeLegacyBParser*); //+80
     std::int32_t (__thiscall* addToken)(NativeLegacyBParser*, std::int32_t,
         std::int32_t, const char*); //+84,RET0c
     void (__thiscall* outOfMemory)(NativeLegacyBParser*); //+88
@@ -106,7 +117,8 @@ struct NativeLegacyBParser {
     float real; //+80
     std::int32_t index, previousIndex, textOffset; //+84/+88/+8c
     ScoreNativeTable<std::int32_t> savedIndices; //+90
-    std::uint8_t flags[7]; //+a0..a6,constructor1/1/1/0/1/1/1
+    std::uint8_t skipSpace, skipLineBreaks, skipComments, retainTokens;
+    std::uint8_t convertNumbers, decodeStrings, mergeQuotes;
     std::uint8_t unknowna7;
 };
 struct NativeLegacyParserSource {
@@ -131,8 +143,8 @@ struct NativeLegacyParserInput {
 struct NativeLegacyTextureScriptParser {
     NativeLegacyBParser parser; //+00
     NativeLegacyParserInput input; //+a8
-    NativeScoreString textdc, textec, textfc; //+dc/+ec/+fc
-    ScoreNativeTable<NativeScoreString> strings; //+10c
+    NativeScoreString diagnosticText, directory, stem; //+dc/+ec/+fc
+    ScoreNativeTable<NativeScoreString> frameNames; //+10c
     NativeLegacyTextureAnimation* animation; //+11c
     NativeLegacyTextureFactory* factory; //+120
     float lodBias; //+124,texture virtual+30 receives the original float bits

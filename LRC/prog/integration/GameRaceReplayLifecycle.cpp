@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "GameRaceReplayLifecycle.h"
 
 #include "game/GamePlayerCar.h"
@@ -21,34 +22,11 @@ std::int32_t Add32(std::int32_t a, std::int32_t b) noexcept {
 }
 
 std::int32_t TruncatedInteger(float value) {
-    std::uint16_t oldControl, truncateControl;
-    std::int32_t result;
-    __asm {
-        fld value
-        fnstcw oldControl
-        mov ax, oldControl
-        or ax, 0c00h
-        mov truncateControl, ax
-        fldcw truncateControl
-        fistp result
-        fldcw oldControl
-    }
-    return result;
+    return TruncateToInt(value);
 }
 
 std::uint8_t NativeNonzeroFloat(float value) {
-    std::uint8_t result;
-    //00511147..00511162 usesJNZ afterFCOMP0; unordered is alsofalse.
-    __asm {
-        fld value
-        fldz
-        fxch st(1)
-        fcompp
-        fnstsw ax
-        sahf
-        setne result
-    }
-    return result;
+    return value < 0 || value > 0;
 }
 
 void AssignPrefix(NativeScoreString& target, const char* text) {

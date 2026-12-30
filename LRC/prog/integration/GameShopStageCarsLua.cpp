@@ -1,3 +1,4 @@
+#include "GameLuaNumbers.h"
 #include "GamePlayerLua.h"
 #include "GameShopLua.h"
 #include "GameLuaStrings.h"
@@ -30,29 +31,8 @@ void __fastcall PushGarageCarsForStage(std::int32_t stage, NativeScorePlayer* pl
 }
 namespace GameShopLua {
 int shop_getCarListForStage(lua_State* state) { //00525e38
-    double stored;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp stored
-    }
+    const auto stage = lua_numbers::TruncateOneBased(state, 1);
     auto* player = lrc_score_players::getLocalPlayer();
-    const double minusOne = -1.0;
-    std::uint16_t saved, truncate;
-    std::int32_t stage;
-    __asm {
-        fld stored
-        fadd minusOne
-        fnstcw saved
-        mov ax, saved
-        or ax, 0c00h
-        mov truncate, ax
-        fldcw truncate
-        fistp stage
-        fldcw saved
-    }
     PushGarageCarsForStage(stage, player, state);
     return 1;
 }

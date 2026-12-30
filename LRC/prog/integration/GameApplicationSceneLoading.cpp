@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "GameApplicationSceneLoading.h"
 #include "LrcLog.h"
 #include "GameSceneFlareServices.h"
@@ -38,8 +39,7 @@ namespace lrc::game {
 namespace {
 GameApplicationSceneLoadingServices* activeSceneLoading;
 constexpr const char* sceneSource = "../..\\LRC/prog\\main.cpp"; //009c1284
-const float nativeZero = 0.0f; //008f9b40
-const std::uint32_t nativeSpectatorRadians = 0x3c8efa35u; //008f98cc,FLD operand
+constexpr float degreesToRadians = 0.01745329238474369f;
 
 struct CapturedText {
     NativeScoreString value{0,0,nullptr,lrc_score_host::stringAllocator};
@@ -65,25 +65,8 @@ struct CapturedText {
     }
 };
 void setSpectatorAngles(NativeGamePlayerActor* actor,const foundation::Vector3& angles) {
-    //The original keeps the radian multiplier in ST0 across all three
-    //multiplications, rounds each stack argument, then calls virtual+28.
-    __asm {
-        fld dword ptr nativeSpectatorRadians
-        mov ecx,actor
-        mov eax,dword ptr [ecx]
-        mov edx,angles
-        sub esp,0ch
-        fld dword ptr [edx]
-        fmul st(0), st(1)
-        fstp dword ptr [esp]
-        fld dword ptr [edx+4]
-        fmul st(0), st(1)
-        fstp dword ptr [esp+4]
-        fld dword ptr [edx+8]
-        fmulp st(1),st(0)
-        fstp dword ptr [esp+8]
-        call dword ptr [eax+28h]
-    }
+    actor->methods->setAngles(actor, angles.x * degreesToRadians, angles.y * degreesToRadians,
+                              angles.z * degreesToRadians);
 }
 const foundation::IniSection& selectedSection(const foundation::IniReader& reader) {
     const auto index = reader.SelectedSection();
@@ -97,79 +80,20 @@ void clockAndProgress() {
     GameStartupProgressPoint();
 }
 void optionalReal(const foundation::IniReader& reader, const char* key, float& output) {
-    // Keep GetReal's ST0 through FCOM/FST. JZ skips both zero and unordered;
-    // converting to a float before this test changes the original domain.
-    __asm {
-        push 0
-        push key
-        push reader
-        call ScoreIniReal
-        add esp, 12
-        mov edx, output
-        fcom nativeZero
-        fnstsw ax
-        sahf
-        jz skipStore
-        fst dword ptr [edx]
-    skipStore:
-        fstp st(0)
-    }
+    const double value = ScoreIniReal(reader, key, 0.0f);
+    if (value < 0 || value > 0) output = float(value);
 }
 std::int32_t truncateSoundVolume(const float& value) {
-    std::uint16_t previous, truncating;
-    std::int32_t result;
-    __asm {
-        mov eax, value
-        fld dword ptr [eax]
-        fnstcw previous
-        movzx eax, previous
-        or eax, 0c00h
-        mov truncating, ax
-        fldcw truncating
-        fistp result
-        fldcw previous
-    }
-    return result;
+    return TruncateToInt(value);
 }
 void transformSectorPosition(const NativeScoreTransform& matrix, NativeScoreVector& position) {
-    float x,y,z;
-    __asm {
-        mov ecx, matrix
-        mov edx, position
-        fld dword ptr [ecx]
-        fmul dword ptr [edx]
-        fld dword ptr [ecx+0ch]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [ecx+18h]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fadd dword ptr [ecx+24h]
-        fstp x
-        fld dword ptr [ecx+4]
-        fmul dword ptr [edx]
-        fld dword ptr [ecx+10h]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [ecx+1ch]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fadd dword ptr [ecx+28h]
-        fstp y
-        fld dword ptr [ecx+8]
-        fmul dword ptr [edx]
-        fld dword ptr [ecx+14h]
-        fmul dword ptr [edx+4]
-        faddp st(1),st(0)
-        fld dword ptr [ecx+20h]
-        fmul dword ptr [edx+8]
-        faddp st(1),st(0)
-        fadd dword ptr [ecx+2ch]
-        fstp z
-    }
-    std::memcpy(&position.x,&x,4);
-    std::memcpy(&position.y,&y,4);
-    std::memcpy(&position.z,&z,4);
+    // This path adds translation after all three basis products.
+    const auto* m = matrix.columns;
+    const auto component = [&](int row) {
+        return float(double(m[row]) * position.x + double(m[row + 3]) * position.y +
+                     double(m[row + 6]) * position.z + m[row + 9]);
+    };
+    position = {component(0), component(1), component(2)};
 }
 void releaseStaticSunFlareName(void*) { //00436a48, native leaves storage words untouched
     track_storage::Release(GameApplicationSceneLoadingServices::Required().state.sunFlareFilename);
@@ -557,20 +481,7 @@ std::int32_t __fastcall ConfigureVehiclePlacements005048a4(NativeVehiclePlacemen
     std::memcpy(&registry->direction,&direction,12);
     const auto position=reader->GetPoint3("pos",{0,3,0}); //009cdc48
     std::memcpy(&registry->position,&position,12);
-    const char* key="angle"; //009c3d90
-    const std::uint32_t nativeRadians=0x3c8efa35u; //008fc028,0.01745329238474369f
-    auto* angle=&registry->angle;
-    __asm {
-        push 0
-        push key
-        push reader
-        call ScoreIniReal
-        add esp,12
-        fld dword ptr [nativeRadians]
-        fmulp st(1),st(0)
-        mov edx,angle
-        fstp dword ptr [edx]
-    }
+    registry->angle = float(ScoreIniReal(*reader, "angle", 0.0f) * degreesToRadians);
     const auto step=reader->GetPoint2("step",{8,3}); //009d22e0
     std::memcpy(&registry->rowSpacing,&step,8);
     return 1;

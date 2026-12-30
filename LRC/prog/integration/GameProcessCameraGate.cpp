@@ -68,8 +68,8 @@ void __fastcall gateStop(Gate* gate) {
 void __fastcall gateForward18(Gate* gate, void*, std::uint32_t value) {
     if (auto* stage = gate->current) stage->methods->forward18(stage, value);
 }
-void __fastcall gateForward1C(Gate* gate, void*, std::uint32_t a, std::uint32_t b) {
-    if (auto* stage = gate->current) stage->methods->forward1C(stage, a, b);
+void __fastcall gateForward1C(Gate* gate, void*, NativeScoreTransform* inverse, NativeScoreTransform* world) {
+    if (auto* stage = gate->current) stage->methods->forward1C(stage, inverse, world);
 }
 void __fastcall gateForward20(Gate* gate, void*, std::uint32_t value) {
     if (auto* stage = gate->current) stage->methods->forward20(stage, value);

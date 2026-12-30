@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "GameMultiplayerLua.h"
 #include "net/GameNetworkNative.h"
 #include "GameDeferredActions.h"
@@ -23,17 +24,7 @@ void applyPresetUpgrades(NativeScoreCar* car) {
 //0052c950..96c reloads a qword stored before the password lookup, changes only
 //RC to truncate, and restores the current control word after FISTP.
 std::int32_t truncateStoredDouble(double value) {
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm { fnstcw saved }
-    truncating = saved | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+    return TruncateToInt(value);
 }
 struct FoundServerTable {
     ScoreNativeTable<NativeFoundNetworkServer> value;

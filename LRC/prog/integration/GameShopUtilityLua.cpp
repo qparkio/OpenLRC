@@ -37,12 +37,7 @@ const char* localizedField(const GameLuaString& prefix, const char* field) {
     return GamePlayerServices::Required().localization.Lookup(track_storage::Text(key.value));
 }
 float integerFloat(std::int32_t value) {
-    float stored;
-    __asm {
-        fild value
-        fstp stored
-    }
-    return stored;
+    return static_cast<float>(value);
 }
 }
 namespace GameShopLua {
@@ -91,21 +86,10 @@ int shop_carOpenDoors(lua_State* state) { //005274d4
         if (resource->vehicle) {
             auto* physical = reinterpret_cast<NativePhysicalCarStorage*>(resource->vehicle);
             const float amount = opened ? 1.0f : 0.0f;
-            float fraction;
-            const float leftScale = physical->bindings[11].scale;
-            __asm {
-                fld amount
-                fdiv leftScale
-                fstp fraction
+            for (int i = 11; i <= 12; ++i) {
+                const auto& binding = physical->bindings[i];
+                UpdateVehicleSceneParameter(binding.owner, nullptr, binding.handle, amount / binding.scale);
             }
-            UpdateVehicleSceneParameter(physical->bindings[11].owner, nullptr, physical->bindings[11].handle, fraction);
-            const float rightScale = physical->bindings[12].scale;
-            __asm {
-                fld amount
-                fdiv rightScale
-                fstp fraction
-            }
-            UpdateVehicleSceneParameter(physical->bindings[12].owner, nullptr, physical->bindings[12].handle, fraction);
         }
     }
     return 0;

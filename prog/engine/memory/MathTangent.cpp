@@ -1,3 +1,4 @@
+#include "MathExtended.h"
 #include "MathTangent.h"
 #include "MathTangentTables.h"
 #include "MathFloatSineCosine.h"
@@ -7,124 +8,14 @@
 
 namespace lrc::math {
 namespace {
-// Keep x87 values in their actual register representation between operations.
-// MSVC double would discard the additional eleven significand bits.
-struct ExtendedNumber { unsigned char bytes[10]; };
-
-static ExtendedNumber From32(std::uint32_t bits)
-{
-    ExtendedNumber result;
-    __asm { fld dword ptr bits
-            fstp tbyte ptr result }
-    return result;
-}
-
-static ExtendedNumber From64(std::uint64_t bits)
-{
-    ExtendedNumber result;
-    __asm { fld qword ptr bits
-            fstp tbyte ptr result }
-    return result;
-}
-
-static std::uint64_t Store64(const ExtendedNumber& value)
-{
-    std::uint64_t result;
-    const auto* source = &value;
-    __asm { mov eax, source
-            fld tbyte ptr [eax]
-            fstp qword ptr result }
-    return result;
-}
-
-static std::uint32_t Store32(const ExtendedNumber& value)
-{
-    std::uint32_t result;
-    const auto* source = &value;
-    __asm { mov eax, source
-            fld tbyte ptr [eax]
-            fstp dword ptr result }
-    return result;
-}
-
-static ExtendedNumber Integer(int value)
-{
-    ExtendedNumber result;
-    __asm { fild value
-            fstp tbyte ptr result }
-    return result;
-}
-
-static ExtendedNumber operator+(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm { mov eax, a
-            fld tbyte ptr [eax]
-            mov eax, b
-            fld tbyte ptr [eax]
-            faddp st(1), st(0)
-            fstp tbyte ptr result }
-    return result;
-}
-
-static ExtendedNumber operator*(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm { mov eax, a
-            fld tbyte ptr [eax]
-            mov eax, b
-            fld tbyte ptr [eax]
-            fmulp st(1), st(0)
-            fstp tbyte ptr result }
-    return result;
-}
-
-static ExtendedNumber operator-(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm { mov eax, a
-            fld tbyte ptr [eax]
-            mov eax, b
-            fld tbyte ptr [eax]
-            fsubp st(1), st(0)
-            fstp tbyte ptr result }
-    return result;
-}
-
-static ExtendedNumber operator/(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm { mov eax, a
-            fld tbyte ptr [eax]
-            mov eax, b
-            fld tbyte ptr [eax]
-            fdivp st(1), st(0)
-            fstp tbyte ptr result }
-    return result;
-}
-
-static int TruncateInteger(const ExtendedNumber& value)
-{
-    unsigned short saved, truncation;
-    int result;
-    const auto* source = &value;
-    __asm { fnstcw saved }
-    truncation = saved | 0x0C00;
-    __asm { fldcw truncation
-            mov eax, source
-            fld tbyte ptr [eax]
-            fistp result
-            fldcw saved }
-    return result;
-}
+using ExtendedNumber = wide::Number;
+using wide::From64;
+using wide::Store64;
+using wide::From32;
+using wide::Store32;
+using wide::Integer;
+using wide::ExtendedPrecisionGuard;
+using wide::TruncateInteger;
 
 static ExtendedNumber FloatConstant(unsigned address)
 {
@@ -227,34 +118,6 @@ static FloatReduction ReduceFloatTangent(std::uint32_t magnitude)
     return {From64(remainder), quantum};
 }
 
-class ExtendedPrecisionGuard {
-public:
-    ExtendedPrecisionGuard()
-    {
-        unsigned short saved;
-        __asm { fnstcw saved }
-        saved_ = saved;
-        changed_ = (saved_ & 0x300) != 0x300;
-        if (changed_) {
-            const unsigned short extended = saved_ | 0x300;
-            __asm { fldcw extended }
-        }
-    }
-    void Restore()
-    {
-        if (changed_) {
-            const unsigned short saved = saved_;
-            __asm { fldcw saved }
-            changed_ = false;
-        }
-    }
-    void Retain() { changed_ = false; }
-    ~ExtendedPrecisionGuard() { Restore(); }
-private:
-    unsigned short saved_;
-    bool changed_;
-};
-
 static ExtendedNumber DoubleSelectorConstant(unsigned address)
 {
     return From64(tangent_tables::DoubleSelector[(address - 0x91DE60) / 8]);
@@ -262,10 +125,8 @@ static ExtendedNumber DoubleSelectorConstant(unsigned address)
 
 static ExtendedNumber DoubleSelectorCoefficient(unsigned address)
 {
-    ExtendedNumber result;
-    const auto* bytes = reinterpret_cast<const unsigned char*>(tangent_tables::DoubleSelector);
-    std::memcpy(result.bytes, bytes + address - 0x91DE60, sizeof result.bytes);
-    return result;
+    const auto* words = tangent_tables::DoubleSelector + (address - 0x91DE60) / 8;
+    return {words[0], static_cast<std::uint16_t>(words[1])};
 }
 
 static unsigned DoubleScaledInteger(std::uint64_t word)
@@ -289,8 +150,7 @@ static DoubleReduction ReduceDoubleTangent(std::uint64_t magnitude,
 {
     if (static_cast<unsigned>(magnitude >> 32) >= 0x41D00000) {
         const auto absolute = From64(magnitude);
-        ExtendedMathArgument argument{};
-        std::memcpy(&argument, absolute.bytes, sizeof absolute.bytes);
+        const ExtendedMathArgument argument{absolute.significand, absolute.signExponent, {}};
         DoubleReductionWords output;
         const unsigned quantum = ReduceExtendedPiOverTwo(argument, 0, &output);
         return {From64(output.high) + From64(output.low), quantum};
@@ -360,10 +220,8 @@ static ExtendedNumber DoubleBaselineConstant(unsigned address)
 
 static ExtendedNumber DoubleBaselineCoefficient(unsigned address)
 {
-    ExtendedNumber result;
-    const auto* bytes = reinterpret_cast<const unsigned char*>(tangent_tables::DoubleBaseline);
-    std::memcpy(result.bytes, bytes + address - 0x90EA70, sizeof result.bytes);
-    return result;
+    const auto* words = tangent_tables::DoubleBaseline + (address - 0x90EA70) / 8;
+    return {words[0], static_cast<std::uint16_t>(words[1])};
 }
 
 static ExtendedNumber CompensatedSmallDoubleTangent(const ExtendedNumber& input)
@@ -625,16 +483,8 @@ std::uint64_t TanDoubleSimd(std::uint64_t input)
         }
         const auto absolute = _mm_xor_pd(_mm_and_pd(scalar(0x90EA48), argument), argument);
         const auto infinity = scalar(0x90EA40);
-        unsigned char equalOrUnordered;
-        const auto* absolutePointer = &absolute;
-        const auto* infinityPointer = &infinity;
-        // This original branch tests ZF alone after UCOMISD, including unordered.
-        __asm { mov eax, absolutePointer
-                movsd xmm0, qword ptr [eax]
-                mov eax, infinityPointer
-                ucomisd xmm0, qword ptr [eax]
-                sete equalOrUnordered }
-        if (equalOrUnordered) {
+        // Infinite and unordered arguments follow the same fallback.
+        if (_mm_ucomieq_sd(absolute, infinity) || (_mm_movemask_pd(_mm_cmpunord_sd(absolute, infinity)) & 1)) {
             const auto value = From64(input);
             return Store64(value - value);
         }

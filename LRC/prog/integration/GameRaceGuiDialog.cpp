@@ -51,7 +51,7 @@ void registerSoundOptions(lua_State* vm) {
 void openSoundOptions() {
     ClearGameRaceGuiDialog();
     OpenGameMenuVisual("resources/gui/scripts/race/SetupSound.gui",
-        reinterpret_cast<void (*)()>(&registerSoundOptions));
+        &registerSoundOptions);
 }
 void openControlOptions() {
     ClearGameRaceGuiDialog();

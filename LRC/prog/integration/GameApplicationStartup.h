@@ -17,7 +17,7 @@ void __fastcall initializeMainMenuUid(NativeGameInitialization*, void*);
 // The original 004380f8 entry receives WinMain's four values through the
 // Engine bootstrap, plus its input-mode byte. ECX/EDX are the first two values;
 // the three remaining values are stack arguments. No new game loop is used.
-using NativeLrcApplicationEntry = void (__fastcall*)(void*, void*, const char*,
+using NativeLrcApplicationEntry = std::int32_t (__fastcall*)(void*, void*, const char*,
     std::int32_t, std::uint8_t);
 
 // Mandatory boundaries of existing Engine/application owners. Their concrete
@@ -129,7 +129,7 @@ public:
     console::ConsoleFormatApi consoleFormatting;
 };
 
-void __fastcall RunNativeLrcApplication(void* instance, void* previousInstance,
+std::int32_t __fastcall RunNativeLrcApplication(void* instance, void* previousInstance,
     const char* commandLine, std::int32_t showCommand, std::uint8_t inputMode); //004380f8
 void InitializeNativeGaragePalette(); //004cf330, canonical palette00931bc0
 void __fastcall SetGameInputEnabled(std::uint8_t); //00516b00,same canonical0092abd0 byte

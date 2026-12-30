@@ -1,4 +1,5 @@
 #include "ShaderMeshDeclarations.h"
+#include "ShaderTableStorage.h"
 #include "../include/native_shader_functions.h"
 #include <cstring>
 
@@ -59,23 +60,8 @@ std::int32_t FindOrCreateShaderMeshDeclaration(ShaderMeshDeclarationRuntime& run
         const auto& declaration=table[i];
         if(declaration.tokenCount==tokens.storage.count&&std::memcmp(declaration.tokens,tokens.storage.data,std::size_t(tokens.storage.count)*4)==0)return i;
     }
-    std::int32_t index=storage.count;
-    if(storage.count+1<=storage.capacity)++storage.count;
-    else{
-        auto& allocator=*table.allocator;
-        const auto requested=std::uint32_t(storage.capacity+8)*16;
-        const auto resized=runtime.resizeInPlace(runtime.resizeContext,allocator,storage.data,requested);
-        const auto bytes=allocator.getSize(allocator.context,storage.data);
-        if(resized){
-            // The original stores the zero-extended low return byte as its
-            // pointer at 0066560D. Preserve that mutation before reporting the
-            // invalid host dereference boundary instead of correcting it.
-            storage.capacity=static_cast<std::int32_t>(bytes/16);storage.data=reinterpret_cast<unsigned char*>(std::uintptr_t(resized));++storage.count;
-            throw ShaderDeclarationStorageFailure();
-        }
-        index=lrc::foundation::InsertRecords(storage,allocator,storage.count,1,16,nullptr,8);
-        if(index<0)throw ShaderDeclarationStorageFailure();
-    }
+    const auto index = AppendShaderSlot(table, 8, runtime.resizeContext, runtime.resizeInPlace);
+    if (index < 0) throw ShaderDeclarationStorageFailure();
     table[index]={nullptr,0,-1,0};
     auto* permanent=static_cast<std::uint32_t*>(runtime.arrays->allocate(runtime.arrays->context,std::uint32_t(tokens.storage.count)*4));
     table[index].tokens=permanent;table[index].tokenCount=tokens.storage.count;

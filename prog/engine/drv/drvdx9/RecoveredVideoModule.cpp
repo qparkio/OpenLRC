@@ -1,4 +1,5 @@
 #define _CRT_SECURE_NO_WARNINGS
+#include "../../include/NumericConversion.h"
 #include "../../include/native_video_module.h"
 #include "LrcLog.h"
 #include <cmath>
@@ -12,18 +13,7 @@ bool EqualAscii(const char* a,const char* b){
     for(;;++a,++b){auto x=static_cast<unsigned char>(*a),y=static_cast<unsigned char>(*b);if(x>='A' && x<='Z')x+='a'-'A';if(y>='A' && y<='Z')y+='a'-'A';if(x!=y)return false;if(!x)return true;}
 }
 std::int32_t RoundRamp(float value){
-#if defined(_MSC_VER) && defined(_M_IX86)
-    std::int32_t result;
-    __asm {
-        fld value
-        fistp result
-    }
-    return result;
-#else
-    const auto rounded=std::nearbyint(static_cast<double>(value));
-    if(!(rounded>=-2147483648.0 && rounded<2147483648.0))return std::numeric_limits<std::int32_t>::min();
-    return static_cast<std::int32_t>(rounded);
-#endif
+    return lrc::TruncateToInt(std::nearbyint(double(value)));
 }
 void DiagnosticContext(void* context,const char* source,std::int32_t line){static_cast<lrc::foundation::EngineDiagnostics*>(context)->SetContext(source,line);}
 void DiagnosticFatal(void* context,const char* format,const char* first,const char* second){static_cast<lrc::foundation::EngineDiagnostics*>(context)->FatalWithShutdown(format,first,second);}

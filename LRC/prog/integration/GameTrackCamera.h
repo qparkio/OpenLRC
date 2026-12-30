@@ -50,10 +50,20 @@ struct NativeTrackCameraAnimationMethods {
     void (__thiscall* reset)(NativeTrackCameraAnimation*); //+10
     std::uintptr_t unknown14;
     void (__thiscall* advance)(NativeTrackCameraAnimation*,float); //+18,RET04
-    void (__thiscall* transform)(NativeTrackCameraAnimation*,void* result28,
-        NativeScoreTransform*); //+1c,RET08
+    void (__thiscall* transform)(NativeTrackCameraAnimation*, NativeScoreTransform* inverse,
+                                 NativeScoreTransform* world); //+1c
 };
-struct NativeTrackCameraAnimation { const NativeTrackCameraAnimationMethods* methods; };
+struct NativeTrackCameraAnimation {
+    const NativeTrackCameraAnimationMethods* methods;
+
+    void readWorld(NativeScoreTransform& world) {
+        // Every stage writes two full 3x4 matrices, even when the caller
+        // only consumes the world pose (e.g. on entering the pause menu).
+        NativeScoreTransform inverse{};
+        methods->transform(this, &inverse, &world);
+    }
+};
+static_assert(offsetof(NativeTrackCameraAnimationMethods, transform) == 0x1c);
 struct NativeTrackCameraPoolController : NativePreviewCameraController {
     std::int32_t identifier; //+04
     std::int32_t priority; //+08

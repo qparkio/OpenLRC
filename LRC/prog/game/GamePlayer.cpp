@@ -32,22 +32,10 @@ void initializeRanks(NativeScorePlayer& player) {
     player.totalScoreRank = 1;
 }
 void storeIntegerAsFloat(float* destination, std::int32_t value) {
-    __asm {
-        fild value
-        mov ecx, destination
-        fstp dword ptr [ecx]
-    }
+    *destination = static_cast<float>(value);
 }
 float storedChannelSum(const float* channels) {
-    float result;
-    __asm {
-        mov ecx, channels
-        fld dword ptr [ecx]
-        fadd dword ptr [ecx+4]
-        fadd dword ptr [ecx+8]
-        fstp result
-    }
-    return result;
+    return float(double(channels[0]) + channels[1] + channels[2]);
 }
 lrc::foundation::Vector3 scoreLevels(NativeScorePlayer& player, ScoreLevelType type) {
     lrc::foundation::Vector3 result;
@@ -136,12 +124,7 @@ NativeScorePlayer* NativeScorePlayer::initialize(std::int32_t index) {
         reader.LoadFile("resources/game/game_params.cfg", files);
         reader.SelectSection("lada");
         nitroEnergy = 0.0f;
-        const double increase = ScoreIniReal(reader, "nitroTimeIncRate", 0.0f);
-        __asm {
-            fld increase
-            mov ecx, this
-            fstp dword ptr [ecx+40h]
-        }
+        nitroIncreaseRate = float(ScoreIniReal(reader, "nitroTimeIncRate", 0.0f));
         nitroField44 = energyLimit = 0.0f;
         currentGameStage = 0;
         needGameStageUpdateActions = haveWonTheGame = 0;

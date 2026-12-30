@@ -14,7 +14,7 @@ OpenLRC — неофициальная реконструкция Lada Racing Cl
 
 ## Локальная сборка
 
-Нужны CMake 3.24 или новее, Visual Studio 2022 либо Build Tools с компонентами C++ для рабочего стола, MSVC v143 (x86/x64), MASM и Windows SDK. Запустите команды из корня репозитория в PowerShell.
+Нужны CMake 3.24 или новее, Visual Studio 2022 либо Build Tools с компонентами C++ для рабочего стола, MSVC v143 (x86/x64) и Windows SDK. Запустите команды из корня репозитория в PowerShell.
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A Win32 -T "v143,host=x64"
@@ -29,7 +29,7 @@ cmake --build build --config Release --parallel 1
 
 Чтобы пересобрать только одну цель, добавьте к команде сборки `--target lada`, `--target GameTraffic` или `--target Launcher`. Для сборки не нужны установленные файлы игры, старый исполняемый файл, готовые библиотеки движка или FMOD SDK.
 
-Выбирайте **Win32** даже на 64-разрядной Windows. Восстановленные структуры, соглашения о вызовах и вставки ассемблера рассчитаны на 32-битные указатели. Игра использует вычисления x87, модуль трафика собирается с SSE2. Оба используют статическую библиотеку времени выполнения MSVC.
+Выбирайте **Win32** даже на 64-разрядной Windows. Восстановленные структуры и соглашения о вызовах рассчитаны на 32-битные указатели. В исходниках нет ручных ассемблерных вставок. Для игры компилятор генерирует код x86 с вычислениями x87, а для модуля трафика используется SSE2. Обе цели используют статическую библиотеку времени выполнения MSVC.
 
 Для лаунчера нужны Windows PowerShell и .NET Framework 4.x с WPF. CMake запускает [build_launcher.ps1](Launcher/build_launcher.ps1). Внешние пакеты не нужны. Чтобы собрать только лаунчер из корня проекта, выполните `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Launcher\build_launcher.ps1`. Классическую версию на Win32 можно выбрать при конфигурации CMake с помощью `-DOPENLRC_CLASSIC_LAUNCHER=ON`.
 
@@ -65,7 +65,7 @@ cmake --build build --config Release --parallel 1
 
 Игровые настройки и общие структуры определены в [GameState.cpp](LRC/prog/integration/GameState.cpp) и [GameState.h](LRC/prog/integration/GameState.h). Строки, числа и таблицы для x86-кода находятся в [RaceConstants.h](LRC/prog/lifted/RaceConstants.h). Сборка не извлекает секции из EXE. Для сигнала машин модуль трафика обращается к функции игры `LrcSetTrafficHornV1`.
 
-[Lifted_race.cpp](LRC/prog/lifted/Lifted_race.cpp) связывает игровые объекты с таблицами виртуальных методов. Часть методов реализована на x86-ассемблере в [RaceVirtualMethods.inc](LRC/prog/lifted/RaceVirtualMethods.inc). Числа в именах функций и в комментариях помогают сопоставлять восстановленный код с исходным расположением инструкций. Адреса функций и данных определяет компоновщик.
+[Lifted_race.cpp](LRC/prog/lifted/Lifted_race.cpp) связывает игровые объекты с таблицами виртуальных методов. [RaceVirtualMethods.inc](LRC/prog/lifted/RaceVirtualMethods.inc) содержит объявления таблиц и реализации на C++. Числа в именах функций и в комментариях помогают сопоставлять восстановленный код с исходным расположением инструкций. Адреса функций и данных определяет компоновщик.
 
 [RaceRuntime.h](LRC/prog/lifted/RaceRuntime.h) содержит адаптеры для DataBlock, выделения памяти, исключений и функций стандартной библиотеки. [RaceMethodData.h](LRC/prog/lifted/RaceMethodData.h) содержит имена и типы свойств интерфейса, строки и числовые константы. Полное совпадение поведения во всех режимах игры не проверено.
 

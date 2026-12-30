@@ -1,4 +1,5 @@
 #include "GameProcessCityScenes.h"
+#include "GameShadowPass.h"
 #include "LrcLog.h"
 #include "GameProcessFoundation.h"
 #include "GameProcessShaderLibrary.h"
@@ -200,9 +201,7 @@ struct GameProcessCityScenes::State {
    if(&source!=sourceIdentity||&callback!=callbackIdentity||native->objects.entries!=source.objects.entries||native->objects.count!=source.objects.count||
     native->lightmaps.entries!=source.lightmaps.entries||native->lightmaps.count!=source.lightmaps.count||native->byte34!=readFlag)
     Fail("native per-scene source/headers/readFlag changed during borrow");
-   //shadowGeometry is the per-scene geometry cache that the native shadow drawer (0066b664) fills lazily during frames
-   //once the full shadow owner is active, so it legitimately differs from the load-time snapshot (BOUNDARY: the cache
-   //table is not yet released by this owner's teardown; checked when shadow teardown is restored).
+   // The draw pass grows shadowGeometry after the receiver tree is installed.
    if(native->shadowRenderer!=tree.renderer||native->shadowTree!=tree.root||native->shadowTreeDepth!=tree.depth)
     Fail("native per-scene receiver headers were replaced outside their owning lifetime");
    if(sharedDecalRefs){const auto& shared=owner.decals.Data();
@@ -212,7 +211,10 @@ struct GameProcessCityScenes::State {
   void ValidateFull()const{ValidatePrerequisites();if(!warm||!committed)Fail("native scene was not warmed and committed to ONE identity map");}
   void RemoveTree(){
    if(borrows)Fail("finish genuine queued scene borrows before removing shadow receivers");if(!native)return;
-   //Detach borrowed view FIRST.0066D6C8 consumes owned frame headers,not Loader.
+   // The cache belongs to the live scene after loading. Return its current
+   // allocation to the tree before detaching the scene view.
+   shadows::clearGroups(native->shadowGroups);
+   tree.geometry=native->shadowGeometry;
    native->shadowRenderer=nullptr;native->shadowGeometry.initialize(score);native->shadowTree=nullptr;native->shadowTreeDepth=0;
    auto* root=tree.root;ClearNativeCitySceneShadowTreeMembers(&tree);if(root)temporary->methods->release(temporary,root);
    tree.depth=0;removedShadows=true; //capturedTEMP root omitted by originalClear

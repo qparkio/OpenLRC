@@ -69,74 +69,23 @@ std::int32_t appendDuration(ScoreNativeTable<std::int32_t>& durations) {
     return at;
 }
 float expectedFraction(std::int32_t complete, std::int32_t total) {
-    float value;
-    __asm {
-        fild dword ptr [complete]
-        fild dword ptr [total]
-        fdivp st(1), st(0)
-        fstp dword ptr [value]
-    }
-    return value;
+    return float(double(complete) / total);
 }
 float pointFraction(std::int32_t count, std::int32_t expectedPoints) {
-    const auto quotient = count / expectedPoints; //004389ae IDIV precedes FILD
-    float value;
-    __asm {
-        fild dword ptr [quotient]
-        fld dword ptr [nativeOne]
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc preservePointFraction
-        fst st(1)
-    preservePointFraction:
-        fstp st(0)
-        fstp dword ptr [value]
-    }
-    return value;
+    const auto whole = count / expectedPoints;
+    return whole > 1 ? nativeOne : float(whole);
 }
 bool fractionNeedsDraw(float fraction, float previous) {
-    std::uint8_t draw;
-    __asm {
-        fld dword ptr [fraction]
-        fsub dword ptr [previous]
-        fcomp dword ptr [nativeDrawThreshold]
-        fnstsw ax
-        sahf
-        seta draw
-    }
-    return draw != 0;
+    return double(fraction) - previous > nativeDrawThreshold;
 }
 float elapsedSeconds(std::int32_t elapsed) {
-    float seconds;
-    __asm {
-        fild dword ptr [elapsed]
-        fdiv dword ptr [nativeThousand]
-        fstp dword ptr [seconds]
-    }
-    return seconds;
+    return float(double(elapsed) / nativeThousand);
 }
 void progressRectangle(float fraction, std::int32_t width, std::int32_t height,
     float& right, float& halfPixelX, float& halfPixelY) {
-    auto* storedRight = &right;
-    auto* storedHalfX = &halfPixelX;
-    auto* storedHalfY = &halfPixelY;
-    __asm {
-        fld dword ptr [nativeHalf]
-        fld dword ptr [nativeProgressWidth]
-        fmul dword ptr [fraction]
-        fadd dword ptr [nativeProgressLeft]
-        mov edx, storedRight
-        fstp dword ptr [edx]
-        fild dword ptr [width]
-        fdivr st(0), st(1)
-        mov edx, storedHalfX
-        fstp dword ptr [edx]
-        fild dword ptr [height]
-        fdivp st(1), st(0)
-        mov edx, storedHalfY
-        fstp dword ptr [edx]
-    }
+    right = float(double(nativeProgressWidth) * fraction + nativeProgressLeft);
+    halfPixelX = float(double(nativeHalf) / width);
+    halfPixelY = float(double(nativeHalf) / height);
 }
 void releaseProgressFilename(void* context) { //00438cc8
     track_storage::Release(static_cast<GameStartupProgressServices*>(context)->state.filename);

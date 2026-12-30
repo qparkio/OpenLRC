@@ -1,302 +1,323 @@
-#include "GameShaderMaterialBridge.h"
-#include "GameRenderCache.h"
-#include "game/GameVehicleNativeException.h"
+#include "GameShaderElement.h"
+#include "GameShaderStorage.h"
+#include "game/ScoreReplayServices.h"
+#include <algorithm>
 #include <cstdarg>
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <stdexcept>
-#include <d3d9.h>
-#include "include/native_dx9_driver_dispatch.h"
-
-extern "C" int __cdecl _purecall();
+#include <utility>
 
 namespace lrc::game {
 namespace shaders = dagor_native::shaders;
 namespace {
-GameShaderMaterialServices* activeMaterials;
+using namespace material;
 using lrc_score_host::scoreAllocator;
 using lrc_score_host::stringAllocator;
-extern const std::uintptr_t materialBaseMethods[35], materialDerivedMethods[35];
-extern const std::uintptr_t elementBaseMethods[14], elementDerivedMethods[14];
-std::uint8_t *inverseWorldViewValidCell, *worldValidCell;
-std::uint64_t *profileBeginCell, *profileEndCell, *profileElapsedCell;
-std::int32_t* profileDivisorCell;
-std::uint8_t *profileResetCell, *profileStartedCell;
-std::uint32_t *profileCountCell, *profileModeCell, *profileSelectionsCell;
-dagor_native::dx9::InitializingDriver** materialDriverCell;
-GameShaderMaterialServices& services() { return GameShaderMaterialServices::Required(); }
-void refreshDriverViews() {
-    auto& owner = services();
-    owner.stateBlocks.driver = reinterpret_cast<shaders::Driver3d*>(owner.driver);
-    owner.script.driver = reinterpret_cast<shaders::ShaderScriptDriver*>(owner.driver);
+using Overrides = NativeGameMaterialOverrides;
+using Description = shaders::MaterialDescription;
+GameShaderMaterialServices* activeMaterials;
+
+void releaseSlots(Material& mat) {
+    deleteVariantState(mat.variantState);
+    auto& slots = mat.elements;
+    for (int i = 0; i < slots.count; ++i)
+        if (auto* element = std::exchange(slots.entries[i], nullptr)) ReleaseGameShaderElement(element);
+    slots.release();
+    if (mat.description.staticValues)
+        scoreAllocator->methods->release(scoreAllocator, mat.description.staticValues);
+    mat.description.staticValues = nullptr;
+    mat.description.staticValueCount = 0;
+    DestroyActorReference(mat.reference);
 }
-void __fastcall materialConstructReference(NativeActorReferenceObject* value) {
-    ConstructActorReference(*value);
+void __fastcall destroyMaterial(Material* mat, void*, std::uint32_t flags) {
+    releaseSlots(*mat);
+    if (flags & 1u) services().foundation.ReleaseAnyMemory(mat);
 }
-void __fastcall materialDestroyReference(NativeActorReferenceObject* value) {
-    DestroyActorReference(*value);
-}
-void __fastcall materialAddReference(NativeActorReferenceObject* value) { AddActorReference(value); }
-void __fastcall materialReleaseReference(NativeActorReferenceObject* value) { ReleaseActorReference(value); }
-void __fastcall materialFreeAny(void* value) { services().foundation.ReleaseAnyMemory(value); }
-NativeScoreAllocator* __fastcall materialRequiredStrings() {
-    return services().foundation.RequiredStringAllocator();
-}
-NativeScoreAllocator* __stdcall materialNativeBackend(foundation::ContainerAllocator* backend) {
-    return services().foundation.NativeAllocatorForBackend(*backend);
-}
-void* __cdecl materialCopy(void* destination, const void* source, std::uint32_t count) {
-    return std::memcpy(destination, source, count);
-}
-void* __cdecl materialFill(void* destination, std::int32_t byte, std::uint32_t count) {
-    return std::memset(destination, byte, count);
-}
-std::int64_t __stdcall materialDivide64(std::int64_t numerator, std::int64_t denominator) {
-    return numerator / denominator; //same signed Win32 helper ABI, RET10 and EDX:EAX
-}
-void __fastcall materialDiagnosticContext(const char* file, std::int32_t line) {
-    services().foundation.Diagnostics().SetContext(file, line);
-}
-void __cdecl materialDiagnosticFatal(const char* format, ...) {
-    va_list arguments; va_start(arguments, format);
+
+Material* __fastcall cloneMaterial(Material* original, void*) {
+    auto* storage = scoreAllocator->methods->allocate(scoreAllocator, sizeof(Material));
+    if (!storage) return nullptr;
     try {
-        services().foundation.Diagnostics().VFatal(1, format,
-            reinterpret_cast<const unsigned char*>(arguments));
-    } catch (...) { va_end(arguments); throw; }
-    va_end(arguments);
-}
-std::int32_t __cdecl materialAppendPrintf(NativeScoreString* text, std::int32_t size,
-    const char* format, ...) {
-    va_list arguments; va_start(arguments, format);
-    try {
-        const auto result = services().foundation.AppendFormatString(*text, size, format,
-            {reinterpret_cast<const unsigned char*>(arguments)});
-        va_end(arguments);
-        return result;
-    } catch (...) { va_end(arguments); throw; }
-}
-void __fastcall materialReleaseString(const NativeScoreString* text) {
-    if (text->characters) text->allocator->methods->release(text->allocator, text->characters);
-}
-struct MaterialStaticStorage {
-    shaders::MaterialStaticValue* data;
-    std::int32_t count;
-};
-void __fastcall materialReleaseStaticStorage(MaterialStaticStorage* value) {
-    if (value->data) {
-        auto* allocator = scoreAllocator;
-        allocator->methods->release(allocator, value->data);
+        return ConstructGameShaderMaterialAt(storage, nullptr, &original->description);
+    } catch (...) {
+        services().foundation.ReleaseAnyMemory(storage);
+        throw;
     }
-    value->data = nullptr;
-    value->count = 0;
-}
-void __fastcall materialDestroyDescription(shaders::MaterialDescription* value) {
-    if (value->staticValues) {
-        auto* allocator = scoreAllocator;
-        allocator->methods->release(allocator, value->staticValues);
-    }
-    value->staticValues = nullptr;
-    value->staticValueCount = 0;
-}
-std::int32_t __fastcall materialFindName(const char* name) {
-    return shaders::FindMaterialShaderName(services().names, name);
-}
-std::int32_t __fastcall materialFindStatic(const shaders::MaterialShaderClass* shader,
-    void*, std::int32_t nameId) {
-    return shaders::FindMaterialStaticVariable(*shader, nameId);
-}
-std::int32_t __fastcall materialFindVariantParameter(const shaders::ShaderVariantProgram* program,
-    void*, std::uint8_t source, std::int8_t index) {
-    return shaders::FindMaterialVariantParameter(*program, source, index);
-}
-std::int32_t __fastcall materialNormalizeVariant(shaders::ShaderVariantProgram* program,
-    void*, std::int32_t index, float value) {
-    return shaders::NormalizeShaderVariantValue(services().variants, *program, index, value);
-}
-shaders::ShaderVariantState* __fastcall materialCreateVariantState(
-    shaders::ShaderVariantProgram* program, void*, std::uint8_t initialize,
-    NativeScoreAllocator* captured) {
-    auto& owner = services();
-    owner.variants.program.arrays = &owner.foundation.CapturedAllocator(scoreAllocator);
-    return shaders::CreateShaderVariantState(owner.variants.program, *program, initialize,
-        &owner.foundation.CapturedAllocator(captured));
-}
-shaders::ShaderVariantCode* __fastcall materialSelectVariant(shaders::ShaderVariantProgram* program,
-    void*, const shaders::ShaderVariantState* state) {
-    return shaders::FindShaderVariantCode(*program, state->bytes);
-}
-std::int32_t __fastcall materialRegisterTexture(const char*, std::int32_t,
-    const char* name) {
-    return resources::RegisterManagedTextureName(services().textures, name);
-}
-const char* __fastcall materialTextureName(const char*, std::int32_t,
-    std::int32_t id) {
-    return resources::ManagedTextureName(services().textures, id);
-}
-resources::RawTexture __fastcall materialAcquireTexture(const char*, std::int32_t,
-    std::int32_t id, std::int32_t variant) {
-    return resources::AcquireManagedTexture(services().textures, id, variant);
-}
-void __fastcall materialReleaseTexture(const char*, std::int32_t,
-    std::int32_t id, std::int32_t variant) {
-    resources::ReleaseManagedTexture(services().textures, id, variant);
-}
-std::int32_t __fastcall materialFindGlobal(std::int32_t nameId) {
-    return shaders::FindShaderGlobal(services().globals, nameId);
-}
-shaders::ShaderGlobalRecord* __fastcall materialGlobalRecord(std::uint32_t index) {
-    auto& owner = services();
-    shaders::ConnectShaderGlobalValues(owner.globals, owner.script);
-    return shaders::GetShaderGlobalRecord(owner.script, index);
-}
-shaders::ShaderScriptTexture* __fastcall materialResolveTexture(std::int32_t id) {
-    return shaders::ResolveShaderTextureParameter(services().script, id);
-}
-std::int32_t __fastcall materialRegisterState(const shaders::ShaderStateScript* script,
-    NativeGameShaderElement* element, const void* unused) {
-    refreshDriverViews();
-    return shaders::RegisterShaderStateBlock(services().stateBlocks, script, element, unused);
-}
-void __fastcall materialReleaseState(std::int32_t id) {
-    refreshDriverViews();
-    shaders::ReleaseShaderStateBlock(services().stateBlocks, id);
-}
-void __fastcall materialRefreshState(std::int32_t id) {
-    refreshDriverViews();
-    shaders::RefreshShaderStateBlock(services().stateBlocks, id);
-}
-std::int32_t __fastcall materialGetState(std::int32_t id) {
-    refreshDriverViews();
-    return shaders::GetShaderStateBlock(services().stateBlocks, id);
-}
-void __fastcall materialBindingsActive(std::uint32_t value) {
-    refreshDriverViews();
-    shaders::SetShaderBindingsActive(services().matrices, value);
-}
-std::uint32_t __fastcall materialApplyState(std::uint32_t value) {
-    refreshDriverViews();
-    return shaders::ApplyCachedShaderStateBlock(services().matrices, value) ? 1u : 0u;
-}
-void __fastcall materialCountCaptured() {
-    shaders::CountRenderElementCaptured(services().renderCache);
-}
-std::uint32_t __fastcall materialCacheEnabled() {
-    return GameRenderCacheEnabled();
-}
-const char* __fastcall materialOpcodeName(std::uint32_t value) {
-    return shaders::ShaderScriptOpcodeName(value);
-}
-// ShaderScriptElement/Class/OverrideMap are purpose-built borrowed native
-// prefixes. They carry no semantic DObject or owning destructor. Their exact
-// offsets describe this native element/code/pass group, so the interpreter
-// observes the same live fields and callback mutations, without a copy owner.
-void __fastcall materialExecuteScript(NativeGameShaderElement* element, void*,
-    shaders::ShaderScriptWords* words, std::uint8_t upload,
-    shaders::ShaderScriptBytes* overrides) {
-    auto& owner = services();
-    refreshDriverViews();
-    shaders::ConnectShaderGlobalValues(owner.globals, owner.script);
-    shaders::ExecuteShaderScript(owner.script,
-        *reinterpret_cast<shaders::ShaderScriptElement*>(element), *words, upload, overrides);
-}
-static_assert(sizeof(shaders::ShaderScriptElement) == sizeof(NativeGameShaderElement));
-static_assert(offsetof(shaders::ShaderScriptElement, staticValues) == 0x18);
-
-#include "GameShaderMaterialBridgeBodies.inc"
-#include "GameShaderMaterialBridgeUnwindActions.inc"
-#include "GameShaderMaterialBridgeUnwindInfo.inc"
-
-__declspec(naked) void materialReturnZero() {
-    __asm {
-        xor eax,eax
-        ret
-    }
-}
-__declspec(naked) void materialReturnEight() {
-    __asm {
-        mov eax,8
-        ret
-    }
-}
-template<class T> std::uintptr_t method(T value) { return reinterpret_cast<std::uintptr_t>(value); }
-const std::uintptr_t materialBaseMethods[35] = {
-    method(materialNative006501d8), ActorReferenceMethods().unknown04[0],
-    ActorReferenceMethods().unknown04[1], ActorReferenceMethods().unknown04[2],
-    method(ActorReferenceMethods().isClass), method(materialNative0065060c), method(materialReturnZero),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall),method(_purecall)
-};
-const std::uintptr_t materialDerivedMethods[35] = {
-    method(materialNative00650238), ActorReferenceMethods().unknown04[0],
-    ActorReferenceMethods().unknown04[1], ActorReferenceMethods().unknown04[2],
-    method(ActorReferenceMethods().isClass), method(materialNative0065060c), method(materialReturnZero),
-    method(materialNative00651c78),method(materialNative00650614),method(materialNative00652524),
-    method(materialNative0065061c),method(materialNative0065062c),method(materialNative00650634),
-    method(materialNative00652194),method(materialNative00652224),method(materialNative006522b4),
-    method(materialNative00652364),method(materialNative006523f4),method(materialNative00652410),
-    method(materialNative0065249c),method(materialNative006524f4),method(materialNative006524f4),
-    method(materialNative00652544),method(materialNative0065286c),method(materialNative006529d4),
-    method(materialReturnEight),method(materialNative006519b8),method(materialNative006519d4),
-    method(materialNative006519f0),method(materialNative00651b1c),method(materialNative00652a64),
-    method(materialNative0065064c),method(materialNative00650660),method(materialNative00650674),
-    method(materialNative00650808)
-};
-const std::uintptr_t elementBaseMethods[14] = {
-    method(materialNative00665d84), ActorReferenceMethods().unknown04[0],
-    ActorReferenceMethods().unknown04[1], ActorReferenceMethods().unknown04[2],
-    method(ActorReferenceMethods().isClass),method(materialNative006660f4),method(materialReturnZero),
-    method(_purecall),method(_purecall),method(_purecall),method(_purecall),method(_purecall),
-    method(_purecall),method(_purecall)
-};
-const std::uintptr_t elementDerivedMethods[14] = {
-    method(materialNative00665de4), ActorReferenceMethods().unknown04[0],
-    ActorReferenceMethods().unknown04[1], ActorReferenceMethods().unknown04[2],
-    method(ActorReferenceMethods().isClass),method(materialNative006660f4),method(materialReturnZero),
-    method(materialNative00667240),method(materialNative00668260),method(materialNative0066a2c0),
-    method(materialNative0066a438),method(materialNative0066a50c),
-    method(materialNative006660fc),method(materialNative00666108)
-};
 }
 
-GameShaderMaterialServices::GameShaderMaterialServices(GameFoundationBridge& foundation,
-    shaders::ShaderVariantValueRuntime& variants, shaders::ShaderNameRegistry& names,
-    resources::ManagedTextureManager& textures, shaders::ShaderStateRuntime& stateBlocks,
-    shaders::ShaderGlobalRuntime& globals, shaders::ShaderScriptRuntime& script,
-    shaders::ShaderMatrixRuntime& matrices, shaders::RenderElementCache& renderCache,
-    dagor_native::dx9::InitializingDriver*& driver, NativeGameShaderElementProfiling profiling) noexcept
-    : foundation(foundation), variants(variants), names(names), textures(textures),
-      stateBlocks(stateBlocks), globals(globals), script(script), matrices(matrices),
-      renderCache(renderCache), driver(driver), profiling(profiling) {}
-GameShaderMaterialServices::~GameShaderMaterialServices() { Deactivate(); }
+using OverrideTable = shaders::ShaderValueTable<shaders::MaterialVariantOverride>;
+OverrideTable viewOverrides(const Overrides* table) {
+    if (!table) return {};
+    return {{table->capacity, table->count, reinterpret_cast<unsigned char*>(table->entries)}, nullptr};
+}
+shaders::MaterialVariantView viewMaterial(const Material& material) {
+    return {material.description, material.variantState};
+}
+
+struct Channels final : shaders::MaterialMeshChannelConsumer {
+    ChannelReceiver* target;
+    explicit Channels(ChannelReceiver* target) : target(target) {}
+    void Add(int source, int index, int type, int usage, int usageIndex, int modifier) override {
+        target->methods->add(target, source, index, type, usage, usageIndex, modifier);
+    }
+};
+std::uint32_t __fastcall enumerateChannels(Material* mat, void*, ChannelReceiver* output,
+                                           const Overrides* options, std::uint32_t* flags) {
+    auto& owner = services();
+    Channels receiver(output);
+    const auto table = viewOverrides(options);
+    return shaders::EnumerateMaterialMeshChannels(owner.variants, owner.names, viewMaterial(*mat), receiver,
+                                                  &table, *flags);
+}
+
+const char* __fastcall materialName(Material*) {
+    return "ShaderMaterial";
+}
+std::uint32_t __fastcall materialFlags(Material* mat) {
+    return mat->description.property90;
+}
+void __fastcall setFlags(Material* mat, void*, std::uint32_t value, std::uint32_t mask) {
+    auto& flags = mat->description.property90;
+    mask &= ~3u; // Low two bits record the lighting mode.
+    flags = (flags & ~mask) | (value & mask);
+}
+void __fastcall setLightmap(Material* mat, void*, int value) {
+    mat->description.descriptorFlags = std::uint16_t(value);
+}
+int __fastcall lightmap(Material* mat) {
+    return std::int16_t(mat->description.descriptorFlags);
+}
+void __fastcall lightmapChannel(Material* mat, void*, int usage, int index) {
+    mat->description.option8a = std::uint8_t(usage);
+    mat->description.option8b = std::uint8_t(index);
+}
+int __fastcall parameterCount(Material* mat) {
+    return mat->vertexParameters ? mat->vertexParameters->count : 0;
+}
+int __fastcall maxConstantIndex(Material* mat) {
+    int highest = -1;
+    if (auto* shader = mat->description.shader) {
+        const auto& codes = shader->elementCodes;
+        for (int i = 0; i < codes.storage.count; ++i)
+            if (auto* code = codes[i]) highest = (std::max)(highest, int(code->unattributed88));
+    }
+    return highest;
+}
+std::uint32_t __fastcall bindVertexParameters(Material* mat, void*, ScoreNativeTable<float>* values) {
+    mat->vertexParameters = values;
+    for (int i = 0; i < mat->elements.count; ++i)
+        if (auto* element = mat->elements.entries[i]) element->vertexParameters = values;
+    return 1;
+}
+
+int __fastcall getTexture(Material* mat, void*, int index) {
+    return unsigned(index) < mat->description.textures.size() ? mat->description.textures[index] : -1;
+}
+void __fastcall setTexture(Material* mat, void*, int index, int texture) {
+    if (unsigned(index) < mat->description.textures.size()) mat->description.textures[index] = texture;
+}
+std::uint32_t __fastcall replaceTexture(Material* mat, void*, int previous, int replacement) {
+    bool changed = false;
+    using Replace = std::uint8_t(__thiscall*)(Element*, int, int);
+    for (int i = 0; i < mat->elements.count; ++i) {
+        auto* e = mat->elements.entries[i];
+        if (e && dispatch<Replace>(e, 10)(e, previous, replacement)) changed = true;
+    }
+    auto& desc = mat->description;
+    for (int i = 0; i < desc.staticValueCount; ++i) {
+        auto& id = desc.staticValues[i].words[0];
+        if (desc.shader->staticVariables[i].type == Type::Texture && int(id) == previous) id = replacement;
+    }
+    // Updating only a named static variable does not change the return flag.
+    for (auto& id : desc.textures)
+        if (id == previous) {
+            id = replacement;
+            changed = true;
+        }
+    return changed;
+}
+
+int variableIndex(const Material& mat, int name) {
+    return shaders::FindMaterialStaticVariable(*mat.description.shader, name);
+}
+std::uint32_t __fastcall hasVariable(Material* mat, void*, int name) {
+    return variableIndex(*mat, name) >= 0;
+}
+
+template <class T> std::uint32_t __fastcall readVariable(Material* mat, void*, int name, T* out) {
+    const int index = variableIndex(*mat, name);
+    if (index < 0 || index >= mat->description.staticValueCount) return 0;
+    std::memcpy(out, mat->description.staticValues[index].words.data(), sizeof(T));
+    return 1;
+}
+template <class T> std::uint32_t setVariable(Material& mat, int name, Type type, const T& input) {
+    if (name == -1) return 0;
+    const int index = variableIndex(mat, name);
+    auto& desc = mat.description;
+    if (index < 0 || index >= desc.staticValueCount || desc.shader->staticVariables[index].type != type)
+        return 0;
+    std::memmove(desc.staticValues[index].words.data(), &input, sizeof(T));
+    for (int i = 0; i < mat.elements.count; ++i)
+        if (auto* e = mat.elements.entries[i]) updateStaticValue(*e, mat, index);
+    return 1;
+}
+
+struct TextureMapping {
+    struct Methods {
+        int(__thiscall* map)(TextureMapping*, int);
+    };
+    const Methods* methods;
+};
+void __fastcall writeMaterial(Material* mat, void*, NativeReplayWriter* stream, TextureMapping* mappings) {
+    const auto& desc = mat->description;
+    const auto& name = desc.shader->name;
+    const int length = (std::max)(0, name.storage.count - 1);
+    const auto write = [&](const void* data, int bytes) { stream->methods->write(stream, data, bytes); };
+    const auto size = std::uint8_t(length);
+    write(&size, 1);
+    write(text(name), length);
+    write(desc.parameterWords.data(), sizeof(desc.parameterWords));
+    for (auto texture : desc.textures) {
+        const int mapped = mappings->methods->map(mappings, texture);
+        write(&mapped, sizeof(mapped));
+    }
+    write(desc.textureOptions.data(), sizeof(desc.textureOptions));
+    write(&desc.descriptorFlags, 2);
+    write(&desc.option8a, 1);
+    write(&desc.option8b, 1);
+    write(&desc.option8c, 1);
+    write(&desc.property90, 4);
+    write(&desc.staticValueCount, 4);
+    write(desc.staticValues, desc.staticValueCount * sizeof(Value));
+}
+
+float real(std::uint32_t bits) {
+    float x;
+    std::memcpy(&x, &bits, sizeof(x));
+    return x;
+}
+struct MaterialText {
+    NativeScoreString value{0, 0, nullptr, services().foundation.RequiredStringAllocator()};
+    ~MaterialText() {
+        if (value.characters) value.allocator->methods->release(value.allocator, value.characters);
+    }
+    void append(int size, const char* format, ...) {
+        va_list args;
+        va_start(args, format);
+        try {
+            services().foundation.AppendFormatString(value, size, format,
+                                                     {reinterpret_cast<const unsigned char*>(args)});
+        } catch (...) {
+            va_end(args);
+            throw;
+        }
+        va_end(args);
+    }
+};
+NativeScoreString* __fastcall describeDetails(Material* mat, void*, NativeScoreString* result) {
+    const auto& desc = mat->description;
+    MaterialText buffer;
+    buffer.append(128, "'%s' ", desc.shader ? text(desc.shader->name) : "<sclass==null>");
+    for (int i = 0; i < 3; i++) {
+        const auto id = desc.textures[i];
+        buffer.append(128, "%d='%s' ", id, resources::ManagedTextureName(services().textures, id));
+    }
+    buffer.append(128, "lm=%d f=%d ", int(std::int16_t(desc.descriptorFlags)), int(desc.property90));
+    buffer.append(128, "l=%d lmcu=%d lmcui=%d ", desc.option8c, desc.option8a, desc.option8b);
+    for (int i = 0; i < desc.staticValueCount; ++i) {
+        const auto& variable = desc.shader->staticVariables[i];
+        buffer.append(128, "%s=", text(variable.name));
+        const auto& v = desc.staticValues[i].words;
+        switch (variable.type) {
+        case Type::Integer:
+        case Type::Texture:
+            buffer.append(128, "(%d) ", int(v[0]));
+            break;
+        case Type::Real:
+            buffer.append(128, "(%.4f) ", real(v[0]));
+            break;
+        case Type::Vector:
+            buffer.append(128, "(%.4f %.4f %.4f %.4f) ", real(v[0]), real(v[1]), real(v[2]), real(v[3]));
+            break;
+        }
+    }
+    const auto& p = desc.parameterWords;
+    buffer.append(4096, "[(%g %g %g %g) (%g %g %g %g) (%g %g %g %g) (%g %g %g %g) pow=%g]", real(p[0]),
+                  real(p[1]), real(p[2]), real(p[3]), real(p[4]), real(p[5]), real(p[6]), real(p[7]),
+                  real(p[8]), real(p[9]), real(p[10]), real(p[11]), real(p[12]), real(p[13]), real(p[14]),
+                  real(p[15]), real(p[16]));
+    *result = std::exchange(buffer.value, NativeScoreString{});
+    return result;
+}
+int __fastcall noMaterialProperty(Material*) {
+    return 0;
+}
+int __fastcall textureSlotCount(Material*) {
+    return 8;
+}
+const std::uintptr_t materialMethods[35] = {method(destroyMaterial),
+                                            ActorReferenceMethods().unknown04[0],
+                                            ActorReferenceMethods().unknown04[1],
+                                            ActorReferenceMethods().unknown04[2],
+                                            method(ActorReferenceMethods().isClass),
+                                            method(materialName),
+                                            method(noMaterialProperty),
+                                            method(cloneMaterial),
+                                            method(materialFlags),
+                                            method(setFlags),
+                                            method(setLightmap),
+                                            method(lightmap),
+                                            method(lightmapChannel),
+                                            method(SetGameShaderMaterialInt),
+                                            method(SetGameShaderMaterialReal),
+                                            method(SetGameShaderMaterialVector),
+                                            method(SetGameShaderMaterialTexture),
+                                            method(hasVariable),
+                                            method(readVariable<Value>),
+                                            method(readVariable<float>),
+                                            method(readVariable<int>),
+                                            method(readVariable<int>),
+                                            method(enumerateChannels),
+                                            method(AcquireGameShaderMaterialElement),
+                                            method(MatchGameShaderMaterialChannels),
+                                            method(textureSlotCount),
+                                            method(getTexture),
+                                            method(setTexture),
+                                            method(replaceTexture),
+                                            method(writeMaterial),
+                                            method(bindVertexParameters),
+                                            method(parameterCount),
+                                            method(maxConstantIndex),
+                                            method(DescribeGameShaderMaterial),
+                                            method(describeDetails)};
+} // namespace
+
+GameShaderMaterialServices::GameShaderMaterialServices(
+    GameFoundationBridge& foundation, shaders::ShaderVariantValueRuntime& variants,
+    shaders::ShaderNameRegistry& names, resources::ManagedTextureManager& textures,
+    shaders::ShaderStateRuntime& stateBlocks, shaders::ShaderGlobalRuntime& globals,
+    shaders::ShaderScriptRuntime& script, shaders::ShaderMatrixRuntime& matrices,
+    shaders::RenderElementCache& renderCache, dagor_native::dx9::InitializingDriver*& driver,
+    NativeGameShaderElementProfiling profiling) noexcept
+    : foundation(foundation), variants(variants), names(names), textures(textures), stateBlocks(stateBlocks),
+      globals(globals), script(script), matrices(matrices), renderCache(renderCache), driver(driver),
+      profiling(profiling) {}
+GameShaderMaterialServices::~GameShaderMaterialServices() {
+    Deactivate();
+}
 void GameShaderMaterialServices::Activate() {
     if (activeMaterials && activeMaterials != this)
         throw std::logic_error("Another native material owner is active");
     if (activeMaterials == this) return;
     activeMaterials = this;
-    inverseWorldViewValidCell=&script.inverseWorldViewValid;
-    worldValidCell=&script.worldValid;
-    profileBeginCell=&profiling.beginTicks; profileEndCell=&profiling.endTicks;
-    profileElapsedCell=&profiling.elapsed; profileDivisorCell=&profiling.divisor;
-    profileResetCell=&profiling.reset; profileStartedCell=&profiling.started;
-    profileCountCell=&profiling.count; profileModeCell=&profiling.mode;
-    profileSelectionsCell=&profiling.selections; materialDriverCell=&driver;
-    previousVariantDispatch_=shaders::ActivateShaderVariantStateDispatch(&variants.program);
+    previousVariantDispatch_ = shaders::ActivateShaderVariantStateDispatch(&variants.program);
     shaders::ConnectShaderScriptMatrices(script, matrices);
     shaders::ConnectShaderScriptExecutor(stateBlocks, script);
 }
 void GameShaderMaterialServices::Deactivate() noexcept {
     if (activeMaterials != this) return;
     shaders::ActivateShaderVariantStateDispatch(previousVariantDispatch_);
-    activeMaterials=nullptr;
-    inverseWorldViewValidCell=nullptr;worldValidCell=nullptr;materialDriverCell=nullptr;
-    profileBeginCell=nullptr;profileEndCell=nullptr;profileElapsedCell=nullptr;
-    profileDivisorCell=nullptr;profileResetCell=nullptr;profileStartedCell=nullptr;
-    profileCountCell=nullptr;profileModeCell=nullptr;profileSelectionsCell=nullptr;
+    activeMaterials = nullptr;
 }
 GameShaderMaterialServices& GameShaderMaterialServices::Required() {
     if (!activeMaterials) throw std::logic_error("Canonical native material/element owners are required");
@@ -308,44 +329,114 @@ GameShaderMaterialServices& GameShaderMaterialServices::Required() {
 extern "C" std::int32_t __fastcall lrcHost_00646b18(const char* name) {
     return shaders::FindMaterialShaderName(GameShaderMaterialServices::Required().names, name);
 }
-__declspec(naked) NativeGameShaderMaterial* __fastcall ConstructGameShaderMaterialAt(
-    void*, void*, const shaders::MaterialDescription*) { __asm { jmp materialNative00650ef4 } }
 void AddGameShaderMaterialReference(NativeGameShaderMaterial* value) {
-    AddActorReference(value ? &value->reference : nullptr);
+    if (value) AddActorReference(&value->reference);
 }
 void ReleaseGameShaderMaterial(NativeGameShaderMaterial* value) {
-    ReleaseActorReference(value ? &value->reference : nullptr);
+    if (value) ReleaseActorReference(&value->reference);
 }
 void AddGameShaderElementReference(NativeGameShaderElement* value) {
-    AddActorReference(value ? &value->reference : nullptr);
+    if (value) AddActorReference(&value->reference);
 }
 void ReleaseGameShaderElement(NativeGameShaderElement* value) {
-    ReleaseActorReference(value ? &value->reference : nullptr);
+    if (value) ReleaseActorReference(&value->reference);
 }
-__declspec(naked) NativeScoreString* __fastcall DescribeGameShaderMaterial(
-    NativeGameShaderMaterial*, void*, NativeScoreString*) { __asm { jmp materialNative00650674 } }
-__declspec(naked) std::uint32_t __fastcall SetGameShaderMaterialInt(
-    NativeGameShaderMaterial*, void*, std::int32_t, std::int32_t) { __asm { jmp materialNative00652194 } }
-__declspec(naked) std::uint32_t __fastcall SetGameShaderMaterialReal(
-    NativeGameShaderMaterial*, void*, std::int32_t, float) { __asm { jmp materialNative00652224 } }
-__declspec(naked) std::uint32_t __fastcall SetGameShaderMaterialVector(
-    NativeGameShaderMaterial*, void*, std::int32_t,
-    const shaders::MaterialStaticValue*) { __asm { jmp materialNative006522b4 } }
-__declspec(naked) std::uint32_t __fastcall SetGameShaderMaterialTexture(
-    NativeGameShaderMaterial*, void*, std::int32_t, std::int32_t) { __asm { jmp materialNative00652364 } }
-__declspec(naked) std::uint32_t __fastcall MatchGameShaderMaterialChannels(
-    NativeGameShaderMaterial*, void*, const NativeGameMaterialOverrides*,
-    const shaders::ShaderVertexChannel*, std::int32_t) { __asm { jmp materialNative006529d4 } }
-__declspec(naked) NativeGameShaderElement* __fastcall AcquireGameShaderMaterialElement(
-    NativeGameShaderMaterial*, void*, const NativeGameMaterialOverrides*,
-    const void*, NativeGameMaterialElementProgress*) { __asm { jmp materialNative0065286c } }
-void RenderNativeGameShaderElement(NativeGameShaderElement* element, std::int32_t firstVertex,
-    std::int32_t vertices, std::int32_t firstFace, std::int32_t faces) {
-    const auto* methods=reinterpret_cast<const std::uintptr_t*>(element->reference.methods);
-    const auto render=reinterpret_cast<void(__thiscall*)(NativeGameShaderElement*,
-        std::int32_t,std::int32_t,std::int32_t,std::int32_t)>(methods[9]);
-    render(element,firstVertex,vertices,firstFace,faces);
+
+NativeGameShaderMaterial* __fastcall ConstructGameShaderMaterialAt(
+    void* storage, void*, const shaders::MaterialDescription* source) {
+    auto* mat = static_cast<Material*>(storage);
+    ConstructActorReference(mat->reference);
+    mat->reference.methods = reinterpret_cast<const NativeActorReferenceMethods*>(materialMethods);
+    mat->description.staticValues = nullptr;
+    mat->description.staticValueCount = 0;
+    mat->elements.initialize(scoreAllocator);
+    mat->vertexParameters = nullptr;
+    mat->cachedElementIndex = -1;
+    mat->variantState = nullptr;
+    try {
+        auto allocator = BorrowGameNativeAllocator(scoreAllocator);
+        shaders::CopyMaterialDescription(mat->description, *source, allocator);
+        auto* shader = mat->description.shader;
+        if (!shader) throw std::invalid_argument("material requires a shader class");
+        auto& table = mat->elements;
+        const int slots = shader->elementCodes.storage.count;
+        ResizeGameShaderTable(table, slots);
+        if (slots) std::fill_n(table.entries, slots, nullptr);
+        auto* state = makeVariantState(shader->variants, true);
+        if (mat->variantState != state) deleteVariantState(mat->variantState);
+        mat->variantState = state;
+    } catch (...) {
+        releaseSlots(*mat);
+        throw;
+    }
+    return mat;
 }
-void InitializeGameShaderElementProfiling() { materialNative0066a544(); }
+NativeScoreString* __fastcall DescribeGameShaderMaterial(Material* mat, void*, NativeScoreString* result) {
+    const auto* shader = mat->description.shader;
+    auto& foundation = services().foundation;
+    auto* allocator = shader ? foundation.NativeAllocatorForBackend(*shader->name.allocator)
+                             : foundation.RequiredStringAllocator();
+    *result = {0, 0, nullptr, allocator};
+    const int size = shader ? shader->name.storage.count : int(sizeof("<sclass==null>"));
+    if (size > 0) {
+        auto* data = static_cast<char*>(allocator->methods->allocate(allocator, size));
+        if (!data) throw shaders::MaterialAllocationFailure();
+        result->characters = data;
+        result->capacity = allocator->methods->blockSize(allocator, data);
+        result->count = size;
+        std::memcpy(data, shader ? text(shader->name) : "<sclass==null>", size);
+    }
+    return result;
 }
-#include "GameShaderMaterialBridge.lifted_thunks.inc"
+std::uint32_t __fastcall SetGameShaderMaterialInt(Material* mat, void*, int name, int value) {
+    return setVariable(*mat, name, Type::Integer, value);
+}
+std::uint32_t __fastcall SetGameShaderMaterialReal(Material* mat, void*, int name, float value) {
+    return setVariable(*mat, name, Type::Real, value);
+}
+std::uint32_t __fastcall SetGameShaderMaterialVector(Material* mat, void*, int name, const Value* value) {
+    return value && setVariable(*mat, name, Type::Vector, *value);
+}
+std::uint32_t __fastcall SetGameShaderMaterialTexture(Material* mat, void*, int name, int value) {
+    return setVariable(*mat, name, Type::Texture, value);
+}
+std::uint32_t __fastcall MatchGameShaderMaterialChannels(Material* mat, void*, const Overrides* overrides,
+                                                         const shaders::ShaderVertexChannel* supplied,
+                                                         int count) {
+    auto& owner = services();
+    const auto table = viewOverrides(overrides);
+    return shaders::MatchMaterialMeshChannels(owner.variants, owner.names, viewMaterial(*mat), &table,
+                                              supplied, count);
+}
+NativeGameShaderElement* __fastcall AcquireGameShaderMaterialElement(
+    Material* mat, void*, const Overrides* overrides, const void*,
+    NativeGameMaterialElementProgress* progress) {
+    auto& owner = services();
+    const auto table = viewOverrides(overrides);
+    auto* variant = shaders::SelectMaterialVariant(owner.variants, owner.names, viewMaterial(*mat), &table);
+    if (!variant || variant->codeId < 0 || variant->codeId >= mat->elements.count) return nullptr;
+    const auto id = variant->codeId;
+    auto** slots = mat->elements.entries;
+    if (slots[id]) return slots[id];
+    auto* code = mat->description.shader->elementCodes[id];
+    if (!code) return nullptr;
+    // Loading a pass may invoke callbacks that populate the slot recursively.
+    auto* element = createElement(*mat, *code, progress);
+    AddGameShaderElementReference(element);
+    auto* previous = std::exchange(slots[id], element);
+    AddGameShaderElementReference(element);
+    try {
+        ReleaseGameShaderElement(previous);
+    } catch (...) {
+        ReleaseGameShaderElement(element);
+        throw;
+    }
+    ReleaseGameShaderElement(element);
+    return mat->elements.entries[id];
+}
+void RenderNativeGameShaderElement(Element* element, int firstVertex, int vertices, int firstFace,
+                                   int faces) {
+    using Draw = void(__thiscall*)(Element*, int, int, int, int);
+    dispatch<Draw>(element, 9)(element, firstVertex, vertices, firstFace, faces);
+}
+} // namespace lrc::game

@@ -28,8 +28,7 @@ void setEnvironmentPosition(float x, float y, float z) {
 void deactivateScene(NativePhysicalSceneStorage& scene) {
     NativeScoreTransform pose{{1,0,0, 0,1,0, 0,0,1, 0,0,0}};
     if (auto* animation = static_cast<NativeTrackCameraAnimation*>(scene.sceneContext)) {
-        alignas(4) std::uint8_t result[0x28];
-        animation->methods->transform(animation, result, &pose);
+        animation->readWorld(pose);
     }
     const double x = pose.columns[6], y = pose.columns[7], z = pose.columns[8];
     const auto horizontal = float(std::atan2(z, x) - 1.57079637f);

@@ -96,8 +96,6 @@ GameLegacyMaterialTextureServices::~GameLegacyMaterialTextureServices() { Deacti
 void GameLegacyMaterialTextureServices::Activate() {
     if (active && active != this) throw std::logic_error("Legacy material texture services already active");
     active = this;
-    BindLegacyMaterialTextureNativeState(state);
-    BindLegacyTextureScriptState(*this);
 }
 void GameLegacyMaterialTextureServices::Deactivate() noexcept { if (active == this) active = nullptr; }
 GameLegacyMaterialTextureServices& GameLegacyMaterialTextureServices::Required() {

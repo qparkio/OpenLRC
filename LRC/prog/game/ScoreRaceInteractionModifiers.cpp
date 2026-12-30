@@ -1,3 +1,4 @@
+#include "GamePhysicalVector.h"
 #include "ScoreRaceInteractionModifiers.h"
 #include "ScoreModifierNames.h"
 #include "ScoreGameplayContext.h"
@@ -51,75 +52,25 @@ void adjustInteger32(std::int32_t& value, std::uint32_t delta) {
     std::memcpy(&value, &bits, sizeof(value));
 }
 float storedRead32(const float* value) {
-    float result;
-    __asm {
-        mov edx, value
-        fld dword ptr [edx]
-        fstp result
-    }
-    return result;
+    return *value;
 }
 float negate32(float value) {
-    float result;
-    __asm {
-        fld value
-        fchs
-        fstp result
-    }
-    return result;
+    return -value;
 }
 float sum32(float first, float second) {
-    float result;
-    __asm {
-        fld first
-        fadd second
-        fstp result
-    }
-    return result;
+    return first + second;
 }
 float accumulatedImpact32(float first, float impulse) {
-    float result;
-    // 004d65b8..004d65c2 has two FLDs before FADDP, unlike timer additions.
-    __asm {
-        fld first
-        fld impulse
-        faddp st(1), st(0)
-        fstp result
-    }
-    return result;
+    return first + impulse;
 }
 bool above(float first, float second) {
-    unsigned char result;
-    __asm {
-        fld first
-        fcomp second
-        fnstsw ax
-        sahf
-        seta result
-    }
-    return result != 0;
+    return first > second;
 }
 bool belowOrUnordered(float first, float second) {
-    unsigned char result;
-    __asm {
-        fld first
-        fcomp second
-        fnstsw ax
-        sahf
-        setb result
-    }
-    return result != 0;
+    return !(first >= second);
 }
 bool atLeast(float first, float second) {
-    unsigned char result;
-    __asm {
-        fld first
-        fcomp second
-        fnstsw ax
-        sahf
-        setae result
-    }
-    return result != 0;
+    return first >= second;
 }
 
 // 004f5584: native GamePlayer::physicalVehicle follows liveCar+08, and
@@ -148,12 +99,7 @@ std::int32_t pointerArgument(const void* value) noexcept {
     return result;
 }
 double promote32(float value) {
-    double result;
-    __asm {
-        fld value
-        fstp result
-    }
-    return result;
+    return value;
 }
 
 void initializeChannelToken(std::uintptr_t& token, const char* name, unsigned char channel) {
@@ -179,98 +125,31 @@ bool overtakeProgress(const float* opponentProgress, float selfProgress,
                       float previousOpponent, float previousSelf,
                       float pathLength, float negativeLength, float minimum,
                       OvertakeProgress* output, float* rawOpponent) {
-    constexpr float half = 0.5f; // 008fbb9c
-    unsigned char usable = 1;
-    __asm {
-        mov edx, output
-        mov dword ptr [edx + 8], 0
-        mov ecx, opponentProgress
-        fld dword ptr [ecx]
-        mov eax, dword ptr [ecx]
-        mov ecx, rawOpponent
-        mov dword ptr [ecx], eax
-        fld previousOpponent
-        fsub previousSelf
-        fstp dword ptr [edx]
-        fld selfProgress
-        fsubr st(0), st(1)
-        fst dword ptr [edx + 4]
-        fld half
-        fmul negativeLength
-        fxch st(1)
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jae overtakeWrapped
-    overtakeWrapLoop:
-        fld pathLength
-        fld dword ptr [edx + 4]
-        fadd st(0), st(1)
-        fcom st(2)
-        fnstsw ax
-        fstp dword ptr [edx + 4]
-        fld dword ptr [edx]
-        faddp st(1), st(0)
-        fstp dword ptr [edx]
-        inc dword ptr [edx + 8]
-        sahf
-        jb overtakeWrapLoop
-    overtakeWrapped:
-        fstp st(0)
-        fld minimum
-        fxch st(1)
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jb overtakeProgressTooLow
-        fld selfProgress
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jae overtakeProgressReady
-    overtakeProgressTooLow:
-        mov usable, 0
-    overtakeProgressReady:
-        fstp st(0)
+    const float opponent = *opponentProgress;
+    *rawOpponent = opponent;
+    output->previousDistance = previousOpponent - previousSelf;
+    output->lapCount = 0;
+    double distance = double(opponent) - selfProgress;
+    output->currentDistance = float(distance);
+    const double threshold = 0.5 * negativeLength;
+    while (!(distance >= threshold)) {
+        // Invalid lengths and a float that cannot advance must not hang the race.
+        const float previous = output->currentDistance;
+        distance = double(previous) + pathLength;
+        output->currentDistance = float(distance);
+        if (!(output->currentDistance > previous) || output->lapCount == INT32_MAX) return false;
+        output->previousDistance += pathLength;
+        ++output->lapCount;
     }
-    return usable != 0;
+    return opponent >= minimum && selfProgress >= minimum;
 }
 
 float squaredDistance(const NativeScoreVector* first, const NativeScoreVector* second) {
-    // 004d6780..004d67a0: neither the deltas nor partial squares are rounded.
-    float result;
-    __asm {
-        mov edx, first
-        mov ecx, second
-        fld dword ptr [edx]
-        fsub dword ptr [ecx]
-        fld dword ptr [edx + 4]
-        fxch st(1)
-        fmul st(0), st(0)
-        fxch st(1)
-        fsub dword ptr [ecx + 4]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld dword ptr [edx + 8]
-        fsub dword ptr [ecx + 8]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fstp result
-    }
-    return result;
+    using lrc::game::vehicle_math::Vector;
+    return float((Vector(*first) - *second).squared());
 }
 bool squaredDistanceAbove(float squared, float maximum) {
-    unsigned char result;
-    __asm {
-        fld maximum
-        fmul st(0), st(0)
-        fld squared
-        fcompp
-        fnstsw ax
-        sahf
-        seta result
-    }
-    return result != 0;
+    return squared > double(maximum) * maximum;
 }
 
 void logOvertakeFailure(lrc::game::ScoreGameplayContext& game, const ScoreModifier& base,
@@ -326,197 +205,47 @@ void logOvertakeRestart(lrc::game::ScoreGameplayContext& game, const ScoreOverta
 float overtakeGain(std::int32_t laps, float lapCoefficient, float coefficient,
                     float lapPerformance, float performanceCoefficient,
                     float* channel, float* performance) {
-    // 004d6c0f..004d6c44: the channel addition consumes the live gain after
-    // its FST float copy, while HUD subsequently receives that stored float.
-    float result;
-    __asm {
-        fild laps
-        fld lapCoefficient
-        fmul st(0), st(1)
-        fadd coefficient
-        fst result
-        mov edx, channel
-        fld dword ptr [edx]
-        faddp st(1), st(0)
-        fstp dword ptr [edx]
-        fld lapPerformance
-        fmulp st(1), st(0)
-        fadd performanceCoefficient
-        mov edx, performance
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-    }
-    return result;
+    const double gain = double(laps) * lapCoefficient + coefficient;
+    *channel = float(gain + *channel);
+    *performance = float(double(laps) * lapPerformance + performanceCoefficient + *performance);
+    return float(gain);
 }
 
 void negateTangent(const NativeScoreVector* input, NativeScoreVector* output) {
-    __asm {
-        mov ecx, input
-        mov edx, output
-        fld dword ptr [ecx]
-        fchs
-        fld dword ptr [ecx + 4]
-        fchs
-        fld dword ptr [ecx + 8]
-        fchs
-        fstp dword ptr [edx + 8]
-        fstp dword ptr [edx + 4]
-        fstp dword ptr [edx]
-    }
+    *output = {-input->x, -input->y, -input->z};
 }
 
 bool blockingProgressInRange(const float* opponentProgress, float selfProgress,
                              float back, float forward, float* comparedOpponent,
                              float* rawOpponent) {
-    // 004d757f..004d75b8. Difference comparisons consume the live FSUBRP.
-    unsigned char inside = 0;
-    __asm {
-        mov edx, comparedOpponent
-        mov ecx, opponentProgress
-        fld dword ptr [ecx]
-        mov eax, dword ptr [ecx]
-        mov ecx, rawOpponent
-        mov dword ptr [ecx], eax
-        fst dword ptr [edx]
-        fld selfProgress
-        fsubrp st(1), st(0)
-        fcom back
-        fnstsw ax
-        sahf
-        ja blockingOutsideProgress
-        fcom forward
-        fnstsw ax
-        sahf
-        jb blockingOutsideProgress
-        mov inside, 1
-    blockingOutsideProgress:
-        fstp st(0)
-    }
-    return inside != 0;
+    const float opponent = *opponentProgress;
+    *rawOpponent = *comparedOpponent = opponent;
+    const double gap = double(selfProgress) - opponent;
+    return !(gap > back) && gap >= forward;
 }
-
-// Scratch storage preserves the actual original stack offsets. Perpendicular
-// projection uses the native cross/normalization sequence and stored length;
-// it must not be reduced to a planar distance approximation.
-struct BlockingSeparationScratch {
-    NativeScoreVector tangent;          // +00, not read by this math fragment
-    NativeScoreVector selfPosition;     // +0c
-    NativeScoreVector opponentPosition; // +18
-    std::uint32_t unknown24;
-    float negativeY;                    // +28
-    float negativeX;                    // +2c
-    float negativeZ;                    // +30
-    float crossStored;                  // +34
-    float length;                       // +38
-    std::uint32_t unknown3c[4];
-    float deltaZ;                       // +4c
-};
-static_assert(sizeof(BlockingSeparationScratch) == 0x50);
-static_assert(offsetof(BlockingSeparationScratch, negativeY) == 0x28);
-static_assert(offsetof(BlockingSeparationScratch, deltaZ) == 0x4c);
 
 bool blockingSeparation(const NativeScoreVector& selfPosition,
                          const NativeScoreVector& opponentPosition,
                          const NativeScoreVector& negativeTangent, float maximum) {
-    BlockingSeparationScratch scratch;
-    std::memcpy(&scratch.selfPosition, &selfPosition, sizeof(selfPosition));
-    std::memcpy(&scratch.opponentPosition, &opponentPosition, sizeof(opponentPosition));
-    std::memcpy(&scratch.negativeX, &negativeTangent.x, sizeof(float));
-    std::memcpy(&scratch.negativeY, &negativeTangent.y, sizeof(float));
-    std::memcpy(&scratch.negativeZ, &negativeTangent.z, sizeof(float));
-    unsigned char inside;
-    __asm {
-        lea edx, scratch
-        fld dword ptr [edx + 0x18]
-        fsub dword ptr [edx + 0x0c]
-        fld dword ptr [edx + 0x1c]
-        fsub dword ptr [edx + 0x10]
-        fld dword ptr [edx + 0x20]
-        fsub dword ptr [edx + 0x14]
-        fstp dword ptr [edx + 0x4c]
-        fldz // 008fbba8
-        fld dword ptr [edx + 0x28]
-        fmul st(0), st(1)
-        fld dword ptr [edx + 0x30]
-        fld st(0)
-        fsubr st(0), st(2)
-        fst dword ptr [edx + 0x34]
-        fxch st(1)
-        fmul st(0), st(3)
-        fld dword ptr [edx + 0x2c]
-        fld st(0)
-        fmul st(0), st(5)
-        faddp st(2), st(0)
-        fsubrp st(3), st(0)
-        fxch st(1)
-        fmul st(0), st(0)
-        fld st(1)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld st(2)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        fcom st(3)
-        fnstsw ax
-        fstp dword ptr [edx + 0x38]
-        sahf
-        fld dword ptr [edx + 0x4c]
-        je blockingZeroNormal
-        fstp st(3)
-        fld dword ptr [edx + 0x34]
-        fld dword ptr [edx + 0x38]
-        fdiv st(1), st(0)
-        fdiv st(2), st(0)
-        fdivp st(3), st(0)
-        jmp blockingProjection
-    blockingZeroNormal:
-        fstp st(1)
-        fstp st(1)
-        fldz
-        fldz
-        fxch st(2)
-        fxch st(3)
-    blockingProjection:
-        fmulp st(5), st(0)
-        fmulp st(3), st(0)
-        fxch st(2)
-        faddp st(3), st(0)
-        fmulp st(1), st(0)
-        faddp st(1), st(0)
-        fabs
-        fcomp maximum
-        fnstsw ax
-        sahf
-        setb inside // Native JC includes unordered, unlike C's ordinary <.
-    }
-    return inside != 0;
+    using lrc::game::vehicle_math::Vector;
+    auto delta = Vector(opponentPosition) - selfPosition;
+    delta.z = float(delta.z);
+    // Compute the lateral normal in the XZ plane and normalize with the
+    // stored length. Preserve unordered comparisons and the zero-length case.
+    const Vector tangent = negativeTangent;
+    Vector lateral{tangent.y * 0 - tangent.z, tangent.z * 0 + tangent.x * 0,
+                   tangent.x - tangent.y * 0};
+    const double length = lateral.length();
+    lateral.x = float(lateral.x);
+    lateral = length > 0 ? lateral / float(length) : Vector{};
+    return !(std::abs(delta.dot(lateral)) >= maximum);
 }
 
 bool previousBeforeBack(float previous, float self, float back) {
-    unsigned char result;
-    __asm {
-        fld back
-        fsubr self
-        fcomp previous
-        fnstsw ax
-        sahf
-        seta result
-    }
-    return result != 0;
+    return double(self) - back > previous;
 }
 bool opponentBehindBack(float opponent, float self, float back) {
-    unsigned char result;
-    __asm {
-        fld back
-        fsubr self
-        fld opponent
-        fcompp
-        fnstsw ax
-        sahf
-        setb result
-    }
-    return result != 0;
+    return !(opponent >= double(self) - back);
 }
 
 } // namespace

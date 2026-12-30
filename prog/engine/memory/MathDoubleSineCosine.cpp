@@ -1,130 +1,37 @@
+#include "MathExtended.h"
 #include "MathDoubleSineCosine.h"
 #include "MathDoubleSineCosineTables.h"
 #include <emmintrin.h>
-#include <cstring>
 
 namespace lrc::math {
 namespace {
 using Word = std::uint64_t;
 using namespace double_sincos_tables;
 
-// MSVC's double type cannot retain an x87 register's 64-bit significand.
-// These numbers store that register format without an intermediate double
-// conversion. Each arithmetic operation still obeys the caller's FPCW.
-struct ExtendedNumber {
-    unsigned char bytes[10];
-};
-
-static ExtendedNumber ExtendedNumber64(Word bits)
-{
-    ExtendedNumber value;
-    __asm {
-        fld qword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Word Store64(const ExtendedNumber& value)
-{
-    Word result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp qword ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator+(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        faddp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator-(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fsubp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator*(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fmulp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber Integer(int value)
-{
-    ExtendedNumber result;
-    __asm {
-        fild value
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber Negate(ExtendedNumber value)
-{
-    value.bytes[9] ^= 0x80;
-    return value;
-}
+using ExtendedNumber = wide::Number;
+using wide::From64;
+using wide::Store64;
+using wide::Integer;
+using wide::ExtendedPrecisionGuard;
 
 static ExtendedNumber ExtendedLiteral(const Word* words)
 {
-    ExtendedNumber value;
-    std::memcpy(value.bytes, words, sizeof value.bytes);
-    return value;
+    return {words[0], static_cast<std::uint16_t>(words[1])};
 }
 
 static ExtendedNumber ExtendedArgument(ExtendedMathArgument argument)
 {
-    ExtendedNumber value;
-    std::memcpy(value.bytes, &argument, sizeof value.bytes);
-    return value;
+    return {argument.significand, argument.signExponent};
 }
 
 static ExtendedMathArgument ArgumentOf(const ExtendedNumber& value)
 {
-    ExtendedMathArgument argument{};
-    std::memcpy(&argument, value.bytes, sizeof value.bytes);
-    return argument;
+    return {value.significand, value.signExponent, {}};
 }
 
 static ExtendedNumber ReducerConstant(unsigned address)
 {
-    return ExtendedNumber64(ReducerCoefficients[(address - 0x91DDD0) / 8]);
+    return From64(ReducerCoefficients[(address - 0x91DDD0) / 8]);
 }
 
 struct CompensatedRemainder {
@@ -234,7 +141,7 @@ unsigned ReduceExtendedPiOverTwo(ExtendedMathArgument input, unsigned mode,
     const ExtendedNumber argumentLow = scaled - argumentHigh;
     const int partition = static_cast<int>(exponent) - 0x4021;
     int index = partition / 31;
-    CompensatedRemainder residual {ExtendedNumber64(0), ExtendedNumber64(0)};
+    CompensatedRemainder residual {From64(0), From64(0)};
     if (partition - index * 31 >= 17) {
         const ExtendedNumber first = ReducerChunk(static_cast<unsigned>(index)) * argumentLow;
         const ExtendedNumber second = ReducerChunk(static_cast<unsigned>(index + 1)) * argumentHigh;
@@ -287,38 +194,9 @@ unsigned ReduceExtendedPiOverTwo(ExtendedMathArgument input, unsigned mode,
 
 namespace {
 
-class ExtendedPrecisionGuard {
-public:
-    ExtendedPrecisionGuard()
-    {
-        unsigned short previous;
-        __asm { fnstcw previous }
-        previous_ = previous;
-        const unsigned short extended = previous | 0x300;
-        changed_ = (previous & 0x300) != 0x300;
-        if (changed_) {
-            __asm { fldcw extended }
-        }
-    }
-    void RetainExtendedPrecision()
-    {
-        changed_ = false;
-    }
-    ~ExtendedPrecisionGuard()
-    {
-        if (changed_) {
-            const unsigned short previous = previous_;
-            __asm { fldcw previous }
-        }
-    }
-private:
-    unsigned short previous_;
-    bool changed_;
-};
-
 static ExtendedNumber SelectorConstant(unsigned address)
 {
-    return ExtendedNumber64(SelectorCoefficients[(address - 0x91BBE0) / 8]);
+    return From64(SelectorCoefficients[(address - 0x91BBE0) / 8]);
 }
 
 static ExtendedNumber PolynomialCoefficient(bool cosine, unsigned index)
@@ -374,7 +252,7 @@ static ModerateReduction ReduceModerateDouble(Word magnitude, Word scaledWord)
     const unsigned high = static_cast<unsigned>(magnitude >> 32);
     const unsigned quantum = ScaledInteger(scaledWord) + 1;
     const ExtendedNumber integer = Integer(static_cast<int>(quantum & 0xFFFFFFFEu));
-    ExtendedNumber residual = ExtendedNumber64(magnitude);
+    ExtendedNumber residual = From64(magnitude);
     if (high < 0x41400000) {
         residual = residual + SelectorConstant(0x91BC10) * integer;
         residual = residual + SelectorConstant(0x91BC18) * integer;
@@ -398,7 +276,7 @@ void EvaluateDoubleSineCosine(Word input, DoubleSineCosineWords* output,
     const unsigned sign = static_cast<unsigned>(input >> 63);
     Word scaledWord = 0;
     if (high < 0x41D00000) {
-        scaledWord = Store64(SelectorConstant(0x91BBE0) * ExtendedNumber64(magnitude));
+        scaledWord = Store64(SelectorConstant(0x91BBE0) * From64(magnitude));
     }
     ExtendedPrecisionGuard precision;
     ExtendedNumber residual;
@@ -409,15 +287,15 @@ void EvaluateDoubleSineCosine(Word input, DoubleSineCosineWords* output,
         quantum = reduced.quantum;
     } else {
         DoubleReductionWords reduced;
-        quantum = ReduceExtendedPiOverTwo(ArgumentOf(ExtendedNumber64(magnitude)), 0, &reduced) + 1;
-        residual = ExtendedNumber64(reduced.high) + ExtendedNumber64(reduced.low);
+        quantum = ReduceExtendedPiOverTwo(ArgumentOf(From64(magnitude)), 0, &reduced) + 1;
+        residual = From64(reduced.high) + From64(reduced.low);
     }
     const unsigned sineSign = sign ^ ((quantum >> 2) & 1);
     const unsigned cosineSign = ((quantum + 2) >> 2) & 1;
     const bool swapped = (quantum & 2) != 0;
     if ((selection & 3) == 0) {
         // Original 7BC971 -> 7BCA88 bypasses the restoration path.
-        precision.RetainExtendedPrecision();
+        precision.Retain();
         return;
     }
     const ExtendedNumber squared = residual * residual;
@@ -486,7 +364,7 @@ static Word VectorWord(__m128d value)
 
 static Word LoadDoubleWord(Word word)
 {
-    return Store64(ExtendedNumber64(word));
+    return Store64(From64(word));
 }
 
 static Word TrigDoubleSimd(Word input, bool sine)
@@ -513,7 +391,7 @@ static Word TrigDoubleSimd(Word input, bool sine)
             return LoadDoubleWord(input);
         }
         if ((magnitude >> 52) == 0x7FF) {
-            return Store64(ExtendedNumber64(input) - ExtendedNumber64(input));
+            return Store64(From64(input) - From64(input));
         }
         DoubleSineCosineWords result{};
         EvaluateDoubleSineCosine(input, &result, sine ? 2 : 1);
@@ -586,19 +464,19 @@ namespace {
 
 static ExtendedNumber BaselineTail(bool sine, unsigned offset)
 {
-    return ExtendedNumber64((sine ? SinBaselineTail : CosBaselineTail)[offset / 8]);
+    return From64((sine ? SinBaselineTail : CosBaselineTail)[offset / 8]);
 }
 
 static ExtendedNumber CompensatedSmallTrig(Word input, bool sine)
 {
-    const ExtendedNumber argument = ExtendedNumber64(input);
+    const ExtendedNumber argument = From64(input);
     const ExtendedNumber squared = argument * argument;
     const Word storedSquare = Store64(squared);
     (void)storedSquare;
     const ExtendedNumber fourth = squared * squared;
     const ExtendedNumber magic = BaselineTail(sine, 0x80);
     const Word biased = Store64(argument + magic);
-    const ExtendedNumber highArgument = ExtendedNumber64(biased) - magic;
+    const ExtendedNumber highArgument = From64(biased) - magic;
     const ExtendedNumber lowArgument = argument - highArgument;
     const ExtendedNumber upper = (BaselineTail(sine, 0xA8) * fourth
         + BaselineTail(sine, 0x98)) * fourth;
@@ -634,11 +512,11 @@ static Word SmallDoubleBaseline(Word input, bool sine)
     const Word magnitude = input & 0x7FFFFFFFFFFFFFFFull;
     const unsigned high = static_cast<unsigned>(magnitude >> 32);
     const unsigned sign = static_cast<unsigned>(input >> 63);
-    const ExtendedNumber argument = ExtendedNumber64(input);
+    const ExtendedNumber argument = From64(input);
     if (high < 0x3C600000) {
-        if (!sine) return Store64(BaselineTail(false, 0) - ExtendedNumber64(magnitude));
+        if (!sine) return Store64(BaselineTail(false, 0) - From64(magnitude));
         if (high >= 0x00100000) {
-            return Store64(Negate(BaselineTail(true, 0xE0))
+            return Store64(-BaselineTail(true, 0xE0)
                 * BaselineTail(true, 0xE0 + sign * 8) + argument);
         }
         if (magnitude == 0) return Store64(argument);
@@ -650,7 +528,7 @@ static Word SmallDoubleBaseline(Word input, bool sine)
     }
     if (high >= 0x3FB00000) {
         ExtendedPrecisionGuard precision;
-        const ExtendedNumber extendedArgument = ExtendedNumber64(input);
+        const ExtendedNumber extendedArgument = From64(input);
         const ExtendedNumber extendedSquare = extendedArgument * extendedArgument;
         const ExtendedNumber fourth = extendedSquare * extendedSquare;
         const ExtendedNumber correction = SplitCorrection(!sine, extendedSquare, fourth, true);
@@ -684,11 +562,11 @@ static Word TrigDoubleBaseline(Word input, bool sine)
         if (magnitude == 0x7FF0000000000000ull) {
             return Store64(BaselineTail(sine, 0x10) * BaselineTail(sine, 0x20));
         }
-        return Store64(ExtendedNumber64(input) * BaselineTail(sine, 0));
+        return Store64(From64(input) * BaselineTail(sine, 0));
     }
     Word scaledWord = 0;
     if (high < 0x41D00000) {
-        scaledWord = Store64(SelectorConstant(0x91BBE0) * ExtendedNumber64(magnitude));
+        scaledWord = Store64(SelectorConstant(0x91BBE0) * From64(magnitude));
     }
     ExtendedPrecisionGuard precision;
     unsigned quantum;
@@ -699,8 +577,8 @@ static Word TrigDoubleBaseline(Word input, bool sine)
         residual = reduced.residual;
     } else {
         DoubleReductionWords reduced;
-        quantum = ReduceExtendedPiOverTwo(ArgumentOf(ExtendedNumber64(magnitude)), 0, &reduced) + 1;
-        residual = ExtendedNumber64(reduced.high) + ExtendedNumber64(reduced.low);
+        quantum = ReduceExtendedPiOverTwo(ArgumentOf(From64(magnitude)), 0, &reduced) + 1;
+        residual = From64(reduced.high) + From64(reduced.low);
     }
     const bool swapped = (quantum & 2) != 0;
     const bool cosine = sine ? swapped : !swapped;

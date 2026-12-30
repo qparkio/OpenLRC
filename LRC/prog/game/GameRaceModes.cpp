@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "TrackInfo.h"
 #include "GameTrackStorage.h"
 #include "integration/GameLuaStrings.h"
@@ -12,69 +13,20 @@ std::int32_t wrapAdd(std::int32_t value, std::uint32_t added) noexcept {
     return result;
 }
 float integerFloat(std::int32_t value) noexcept {
-    float result;
-    __asm {
-        fild value
-        fstp result
-    }
-    return result;
+    return static_cast<float>(value);
 }
 std::int32_t truncateReal(float value) noexcept {
-    std::uint16_t previous, temporary;
-    std::int32_t result;
-    __asm {
-        fnstcw previous
-        mov ax, previous
-        or ax, 0c00h
-        mov temporary, ax
-        fld value
-        fldcw temporary
-        fistp result
-        fldcw previous
-    }
-    return result;
+    return TruncateToInt(value);
 }
 std::int32_t truncateStyle(float value) noexcept {
-    constexpr float minusOne = -1.0f;
-    std::uint16_t previous, temporary;
-    std::int32_t result;
-    __asm {
-        fld value
-        fadd minusOne
-        fnstcw previous
-        mov ax, previous
-        or ax, 0c00h
-        mov temporary, ax
-        fldcw temporary
-        fistp result
-        fldcw previous
-    }
-    return result;
+    return TruncateToInt(double(value) - 1);
 }
 bool positiveDeviceCount(float value) noexcept {
-    constexpr float zero = 0.0f;
-    unsigned char result;
-    __asm {
-        fld value
-        fcomp zero
-        fnstsw ax
-        sahf
-        seta result
-    }
-    return result != 0;
+    return value > 0;
 }
 bool moreDevices(std::int32_t index, float count) noexcept {
-    unsigned char result;
-    __asm {
-        fld count
-        fild index
-        fcompp
-        fnstsw ax
-        sahf
-        setb result
-    }
-    //004feeb1 tests CF alone: a later unordered count also repeats the loop.
-    return result != 0;
+    // An unordered count also continues the native loop.
+    return !(double(index) >= count);
 }
 std::int32_t integerSetting(const foundation::DataBlock& block, const char* name) {
     const auto integer = block.GetInt(name, -1);

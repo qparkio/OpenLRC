@@ -37,37 +37,48 @@ struct NativeGamePortalFace {
     NativeScoreBoundingBox bounds;
     std::int32_t edgeIndices[3];
     float plane[3];
-    std::uint8_t unknown30[0x14];
+    float offset;
+    NativeScoreVector normal;
+    std::uint32_t surface;
     std::uint8_t reversed;
     std::uint8_t untouched45[3];
 };
 struct NativeGamePortalSectorGeometry {
     ScoreNativeTable<NativeGamePortalEdge> edges;
     ScoreNativeTable<NativeGamePortalFace> faces;
-    std::uint32_t unknown20[2];
+    std::int32_t group;
 };
 struct NativeGamePortalSector {
-    std::uint32_t unknown00;
+    NativeGamePortalComplex* owner;
     NativeGamePortalSectorGeometry* geometry;
     NativeScoreBoundingBox bounds;
-    std::uint32_t unknown20[2];
+    std::int32_t firstTriangle,triangleCount;
     ScoreNativeTable<std::int32_t> portalIndices;
     ScoreNativeTable<NativeGamePortalVisibilityTag*> tags;
     std::uint8_t visible;
-    std::uint8_t untouched49[3];
+    std::uint8_t previousVisible, padding[2];
 };
 struct NativeGamePortalPoint2 {float x,y;};
 struct NativeGamePortal {
     NativeGamePortalSector* sectors[2];
-    ScoreNativeTable<NativeScoreVector> points,normals,clippedPoints;
+    ScoreNativeTable<NativeScoreVector> points,viewPoints,clippedPoints;
     ScoreNativeTable<NativeGamePortalPoint2> projectedPoints,clippedProjectedPoints;
-    NativeScoreVector position;
+    NativeScoreVector normal;
     std::uint8_t enabled;
     std::uint8_t untouched65[3];
     NativeScoreBoundingBox bounds;
     float projectedBounds[4];
 };
-struct NativeGamePortalQueryMethods {std::uintptr_t entries[7];};
+struct NativeGamePortalQuery;
+struct NativeGamePortalQueryMethods {
+    void (__thiscall* drawSectors)(NativeGamePortalQuery*, ScoreNativeTable<std::uint32_t>*, int);
+    void (__thiscall* drawPortals)(NativeGamePortalQuery*, const std::uint32_t*, int);
+    void (__thiscall* drawSector)(NativeGamePortalQuery*, int);
+    void (__thiscall* drawSectorPortals)(NativeGamePortalQuery*, int);
+    void (__thiscall* drawPortal)(NativeGamePortalQuery*, int);
+    void (__thiscall* getPortal)(NativeGamePortalQuery*, ScoreNativeTable<NativeScoreVector>*, NativeScoreVector*, int);
+    int (__thiscall* portalCount)(NativeGamePortalQuery*);
+};
 struct NativeGamePortalQuery {const NativeGamePortalQueryMethods* methods;};
 struct NativeGamePortalComplexMethods {
     void (__thiscall* destroy)(NativeGamePortalComplex*); //006b5d18,RET0
@@ -87,6 +98,11 @@ struct NativeGamePortalComplex {
 };
 // One contiguous native storage record for009a1590..009a1693. Consumers borrow
 // the same record; the constructor initializes only the original CRT fields.
+struct NativeGamePortalRegistrationMethods {
+    void (__thiscall* inside)(const NativeGamePortalRegistrationMethods**, NativeGamePortalVisibilityTag*,
+                              NativeGamePortalSector*);
+    void (__thiscall* outside)(const NativeGamePortalRegistrationMethods**, NativeGamePortalVisibilityTag*);
+};
 struct NativeGamePortalVisibilityStorage {
     ScoreNativeTable<NativeGamePortalSector*> sectors; //+00
     ScoreNativeTable<std::int32_t> portalIndices,freePortalIndices; //+10,+20
@@ -96,18 +112,18 @@ struct NativeGamePortalVisibilityStorage {
     ScoreNativeTable<NativeGamePortalComplex*> complexes; //+60
     std::uint8_t drawDebug,untouched71[3]; //+70
     std::uint8_t outsideVisibility,untouched75[3]; //+74
-    std::uint8_t enabled,untouched79[3]; //+78
+    std::uint8_t previousOutsideVisibility,untouched79[3]; //+78
     NativeGameRenderModule* renderModule; //+7c
     NativeGameConsoleProcessor* consoleProcessor; //+80
-    ScoreNativeTable<std::uint32_t> traversalScratch,clipScratch; //+84,+94
+    ScoreNativeTable<NativeGamePortalSector*> traversalScratch,clipScratch; //+84,+94
     std::uint32_t fieldA4;
     float scaleX,scaleY,nearPlane; //+a8,+ac,+b0
     NativeScoreTransform transform; //+b4
     NativeScoreVector position; //+e4
-    const std::uintptr_t* tagClassifier; //+f0,inline one-word callback object
+    const NativeGamePortalRegistrationMethods* tagClassifier; //+f0,inline one-word callback object
     NativeGameModule* module; //+f4
     std::uint32_t fieldF8,fieldFC;
-    std::uint8_t field100,untouched101[3];
+    std::uint8_t restrictOutsideTags,untouched101[3];
 };
 struct NativeGamePortalVisibilityState {
     NativeGamePortalVisibilityStorage& registry;
@@ -149,11 +165,11 @@ void __fastcall RegisterGamePortalVisibilityTagGeometry(NativeGamePortalVisibili
     std::uint8_t includeSphere); //006ab8f0,ECX/EDX +five stackargs,RET14
 void __fastcall UnregisterGamePortalVisibilityTag(NativeGamePortalVisibilityTag*); //006ac024,RET0
 //Actual0042EF68..80 passes view009799CC in ECX and position009799C0 in
-//EDX, then scaleX/scaleY/nearPlane/flags on the stack. This is the same
+//EDX, then scaleX/scaleY/nearPlane/source query on the stack. This is the same
 //canonical registry's recovered006B1C3C, not a second camera/frustum owner.
 void __fastcall SetGamePortalCameraFrustum(const NativeScoreTransform*,
     const NativeScoreVector*,float scaleX,float scaleY,float nearPlane,
-    std::uint32_t flags); //006b1c3c,RET10
+    const NativeGamePortalQuery* source); //006b1c3c,RET10
 void InitializeGamePortalVisibilityStorage(); //006b6fb8,original nine CRT captures/exits
 void RegisterGamePortalVisibilityModule(); //006b5cd0,shared native module registry
 void ClearGamePortalVisibility(); //006ab704
@@ -173,7 +189,7 @@ static_assert(offsetof(lrc::game::NativeGamePortalVisibilityTag,visibilityCount)
 static_assert(sizeof(lrc::game::NativeGamePortalVisibilityTagMethods)==4);
 static_assert(sizeof(lrc::game::NativeGamePortalEdge)==0x1c);
 static_assert(sizeof(lrc::game::NativeGamePortalFace)==0x48);
-static_assert(sizeof(lrc::game::NativeGamePortalSectorGeometry)==0x28);
+static_assert(sizeof(lrc::game::NativeGamePortalSectorGeometry)==0x24);
 static_assert(sizeof(lrc::game::NativeGamePortalSector)==0x4c);
 static_assert(offsetof(lrc::game::NativeGamePortalSector,portalIndices)==0x28);
 static_assert(offsetof(lrc::game::NativeGamePortalSector,tags)==0x38);

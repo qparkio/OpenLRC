@@ -1,8 +1,7 @@
 #include "ShaderMeshPacking.h"
-#include "ShaderMeshTangentArithmetic.h"
 #include <algorithm>
 #include <cstring>
-#include <exception>
+#include <new>
 
 namespace dagor_native::shaders {
 namespace {
@@ -19,9 +18,7 @@ struct TemporaryTable {
     ContainerAllocator* allocator;
     ~TemporaryTable()
     {
-        // At an unsafe native dereference the oracle captures the prefix,
-        // before native SEH unwinding. Do not manufacture cleanup there.
-        if (!std::uncaught_exceptions() && storage.data)
+        if (storage.data)
             allocator->release(allocator->context, storage.data);
     }
 };
@@ -48,7 +45,9 @@ std::int32_t Append(RawStorage& storage, ContainerAllocator& allocator,
     const auto start = storage.count;
     if (count <= 0)
         return start;
-    const auto needed = Add(start, count);
+    if (start < 0 || !stride || std::uint64_t(start) + count + 7 > INT32_MAX / stride)
+        throw std::bad_alloc();
+    const auto needed = start + count;
     if (needed <= storage.capacity) {
         if (source)
             std::memcpy(storage.data + std::uint32_t(start) * stride,
@@ -61,7 +60,11 @@ std::int32_t Append(RawStorage& storage, ContainerAllocator& allocator,
         allocator.context, storage.data, std::uint32_t(capacity) * stride));
     const auto bytes = allocator.getSize(allocator.context, replacement);
     if (!replacement)
-        return lrc::foundation::InsertRecords(storage, allocator, start, count, stride, source, 8);
+    {
+        const auto inserted = lrc::foundation::InsertRecords(storage, allocator, start, count, stride, source, 8);
+        if (inserted < 0) throw std::bad_alloc();
+        return inserted;
+    }
     storage = {static_cast<std::int32_t>(bytes / stride), needed, replacement};
     if (source)
         std::memcpy(replacement + std::uint32_t(start) * stride,
@@ -86,13 +89,11 @@ template<class T> const T& Element(const ShaderValueTable<T>& table, std::int32_
 
 std::int32_t Extra(const ShaderMeshPackingInput& input, const MaterialMeshChannel& channel)
 {
-    ShaderMeshInputTopology view;
-    view.vertices = input.vertices.storage;
-    view.vertexAllocator = input.vertices.allocator;
-    view.faces = input.faces;
-    view.extraChannels.storage = input.extraChannels.storage;
-    view.extraChannels.allocator = input.extraChannels.allocator;
-    return FindShaderMeshInputChannel(view, channel.words[0], channel.words[1]);
+    for (int i = 0; i < input.extraChannels.storage.count; ++i) {
+        const auto& extra = input.extraChannels[i];
+        if (extra.usage == channel.words[0] && extra.index == channel.words[1]) return i;
+    }
+    return -1;
 }
 
 void Diagnostic(ShaderMeshPackingRuntime& runtime, std::int32_t line,
@@ -154,11 +155,9 @@ std::array<float, 4> SourceValue(ShaderMeshPackingRuntime& runtime,
         if (source.type >= 1 && source.type <= 4) {
             std::memcpy(value.data(), bytes, source.type * 4);
         } else if (source.type == 5) {
-            using tangent_detail::Extended;
-            using tangent_detail::Store;
             for (unsigned component = 0; component != 4; ++component) {
                 const unsigned order[] = {2, 1, 0, 3};
-                value[component] = Store(Extended(float(bytes[order[component]])) / Extended(255.0f));
+                value[component] = float(bytes[order[component]]) / 255.0f;
             }
         } else {
             // The original retains unspecified stack words for unknown types.
@@ -199,7 +198,20 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
     const MaterialMeshChannel* channels, ShaderMeshDataEntry& entry,
     ShaderMeshColorTransform* transform)
 {
-    auto& output = *static_cast<GlobalVertexDataSrc*>(entry.vertexData);
+    auto& source = *static_cast<GlobalVertexDataSrc*>(entry.vertexData);
+    const auto range = PackShaderMeshStreams(runtime, input, firstFace, faceCount, links, usedVertices,
+                                              channels, VertexStreams(source), transform);
+    entry.properties0c[2] = range.firstVertex;
+    entry.properties0c[3] = range.vertexCount;
+    entry.properties0c[4] = range.firstIndex;
+    entry.properties0c[5] = range.faceCount;
+}
+
+ShaderMeshDrawRange PackShaderMeshStreams(ShaderMeshPackingRuntime& runtime, const ShaderMeshPackingInput& input,
+    std::int32_t firstFace, std::int32_t faceCount, const ShaderMeshVertexFaceLinks& links,
+    unsigned char* usedVertices, const MaterialMeshChannel* channels, ShaderVertexStreams output,
+    ShaderMeshColorTransform* transform)
+{
     const auto vertices = input.vertices.storage.count;
     if (vertices > 0 && !usedVertices)
         throw ShaderMeshPackingStorageBoundary();
@@ -219,15 +231,16 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
     TemporaryTable tuple{{}, runtime.temporaryArrays};
     const auto channelCount = output.channels.storage.count;
     const auto indexCount = static_cast<std::int32_t>(std::uint32_t(faceCount) * 3);
-    const auto reserve = static_cast<std::int32_t>(std::uint32_t(indexCount) * std::uint32_t(channelCount));
+    if (channelCount < 0 || indexCount < 0 || std::uint64_t(indexCount) * channelCount > INT32_MAX / 4)
+        throw std::bad_alloc();
+    const auto reserve = indexCount * channelCount;
     if (reserve > 0) {
         Resize(accumulated.storage, *accumulated.allocator, reserve, 4);
         accumulated.storage.count = 0;
     }
-    Resize(tuple.storage, *tuple.allocator, channelCount, 4);
-    entry.properties0c[2] = output.vertexCount;
-    entry.properties0c[5] = faceCount;
-    output.property40 = Add(output.property40, faceCount);
+    if (!Resize(tuple.storage, *tuple.allocator, channelCount, 4)) throw std::bad_alloc();
+    const auto firstVertex = output.vertexCount;
+    output.faceCount = Add(output.faceCount, faceCount);
 
     std::int32_t bound = 0;
     for (auto vertex = vertices - 1; vertex >= 0; --vertex) {
@@ -240,8 +253,8 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
     }
     const bool wide = Add(std::min(bound, indexCount), output.vertexCount) >= 0xffff;
     if (wide && output.indices16.storage.count) {
-        Resize(output.indices32.storage, *output.indices32.allocator,
-            output.indices16.storage.count, 4);
+        if (!Resize(output.indices32.storage, *output.indices32.allocator,
+            output.indices16.storage.count, 4)) throw std::bad_alloc();
         for (auto i = output.indices32.storage.count - 1; i >= 0; --i) {
             const auto value = Element(output.indices16, i);
             std::memcpy(Span(output.indices32.storage, i, 4, 4), &value, 2);
@@ -255,7 +268,6 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
     auto& indexAllocator = wide ? *output.indices32.allocator : *output.indices16.allocator;
     const auto indexStride = wide ? 4u : 2u;
     const auto start = Append(indices, indexAllocator, indexCount, indexStride, nullptr);
-    entry.properties0c[4] = start;
     for (auto i = start; i < indices.count; ++i) {
         const std::uint32_t marker = 0x200;
         std::memcpy(Span(indices, i, indexStride, indexStride), &marker, indexStride);
@@ -297,13 +309,13 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
                 outputVertex = unique++;
             }
             const auto index = Add(start, Add(static_cast<std::int32_t>(std::uint32_t(face - firstFace) * 3), corner));
-            const auto global = std::uint32_t(outputVertex) + entry.properties0c[2];
+            const auto global = std::uint32_t(outputVertex) + std::uint32_t(firstVertex);
             std::memcpy(Span(indices, index, indexStride, indexStride), &global, indexStride);
         }
     }
-    entry.properties0c[3] = unique;
     output.vertexCount = Add(output.vertexCount, unique);
-    const auto payload = static_cast<std::int32_t>(std::uint32_t(unique) * std::uint32_t(output.property58));
+    if (output.stride < 0 || std::uint64_t(unique) * output.stride > INT32_MAX) throw std::bad_alloc();
+    const auto payload = unique * output.stride;
     auto destination = Append(output.vertices.storage, *output.vertices.allocator, payload, 1, nullptr);
     std::int32_t idOffset = 0;
     while (idOffset < accumulated.storage.count) {
@@ -321,5 +333,6 @@ void PackShaderMeshGeometry(ShaderMeshPackingRuntime& runtime, ShaderMeshPacking
             destination = Add(destination, bytes);
         }
     }
+    return {firstVertex, unique, start, faceCount};
 }
 }

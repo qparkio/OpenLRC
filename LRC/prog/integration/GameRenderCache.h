@@ -7,14 +7,11 @@ namespace lrc::game {
 struct NativeGameRenderCacheItem {
     NativeGameShaderGeometry* geometry;
     std::int32_t order;
-    std::uint32_t transform[12];
+    dagor_native::shaders::ShaderAffineMatrix transform;
     std::int32_t transformVersion;
     std::uint8_t stencilMode,padding3d[3];
-    ScoreNativeTable<std::uint8_t> captured;
-    std::uint32_t untouched50,untouched54;
-    const void* capturedClass;
-    std::uint8_t forceState,padding5d[3];
-    std::int32_t dynamicTexture;
+    NativeGameShaderCapture captured;
+    dagor_native::shaders::ShaderTextureResolver* dynamicTexture;
 };
 // Scalar policy/counter/matrix words are borrowed from the existing common
 // Engine owner used by GUI and shader services. The two native tables are
@@ -67,5 +64,5 @@ void __stdcall SubmitGameShaderGeometryRows(ScoreNativeTable<NativeGameShaderGeo
 }
 static_assert(sizeof(lrc::game::NativeGameRenderCacheItem)==0x64);
 static_assert(offsetof(lrc::game::NativeGameRenderCacheItem,captured)==0x40);
-static_assert(offsetof(lrc::game::NativeGameRenderCacheItem,capturedClass)==0x58);
+static_assert(offsetof(lrc::game::NativeGameRenderCacheItem,dynamicTexture)==0x60);
 static_assert(sizeof(lrc::game::NativeGameDrawCall)==0x24);

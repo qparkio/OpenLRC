@@ -1,3 +1,5 @@
+#include "include/NumericConversion.h"
+#include <cmath>
 #include <cstdio>
 #include "GameApplicationScene.h"
 #include "GameApplicationSceneCalls.h"
@@ -32,82 +34,22 @@ std::int32_t currentMode() {
     return mode->methods->current(mode);
 }
 float frameDelta(float scale) {
-    float result;
-    __asm {
-        fld dword ptr [nativeStep]
-        fmul dword ptr [scale]
-        fstp dword ptr [result]
-    }
-    return result;
+    return nativeStep * scale;
 }
 std::int32_t ambientWait(float deltaTime) {
-    std::int32_t result;
-    std::uint16_t previousControl, truncatingControl;
-    __asm {
-        fld dword ptr [nativeMillion]
-        fmul dword ptr [deltaTime]
-        fmul dword ptr [nativeWaitFraction]
-        fnstcw word ptr [previousControl]
-        mov ax, word ptr [previousControl]
-        or ax, 0c00h
-        mov word ptr [truncatingControl], ax
-        fldcw word ptr [truncatingControl]
-        fistp dword ptr [result]
-        fldcw word ptr [previousControl]
-    }
-    return result;
+    return TruncateToInt(double(nativeMillion) * deltaTime * nativeWaitFraction);
 }
 std::int32_t shaderTime(std::int32_t milliseconds, float& deltaTime) {
-    float scaled;
-    std::int32_t result;
-    float* storedDelta = &deltaTime;
-    //The first store is FST, retaining the extended quotient for the multiply.
-    //FISTP uses the caller's control word, unlike the ambient wait conversion.
-    __asm {
-        mov eax, dword ptr [storedDelta]
-        fild dword ptr [milliseconds]
-        fdiv dword ptr [nativeThousand]
-        fst dword ptr [eax]
-        fld dword ptr [nativeMillion]
-        fmulp st(1), st(0)
-        fstp dword ptr [scaled]
-        fld dword ptr [scaled]
-        fistp dword ptr [result]
-    }
-    return result;
+    const double seconds = double(milliseconds) / nativeThousand;
+    deltaTime = float(seconds);
+    const float microseconds = float(seconds * nativeMillion);
+    return TruncateToInt(std::nearbyint(microseconds));
 }
 NativeScoreVector listenerVelocity(const NativeScoreVector& position,
     const NativeScoreVector& previous, float deltaTime) {
-    NativeScoreVector result;
-    const auto* positionValues = &position;
-    const auto* previousValues = &previous;
-    auto* output = &result;
-    //0042eca6..0042ed36 keeps three subtractions in x87 registers until all
-    //three divisions. The operand order is confirmed by the instruction bytes.
-    __asm {
-        mov eax, dword ptr [positionValues]
-        mov edx, dword ptr [previousValues]
-        mov ecx, dword ptr [output]
-        fld dword ptr [eax]
-        fld dword ptr [eax + 4]
-        fld dword ptr [eax + 8]
-        fxch st(2)
-        fsub dword ptr [edx]
-        fxch st(1)
-        fsub dword ptr [edx + 4]
-        fxch st(2)
-        fsub dword ptr [edx + 8]
-        fld dword ptr [deltaTime]
-        fdiv st(2), st(0)
-        fdiv st(3), st(0)
-        fdivp st(1), st(0)
-        fxch st(1)
-        fstp dword ptr [ecx]
-        fxch st(1)
-        fstp dword ptr [ecx + 4]
-        fstp dword ptr [ecx + 8]
-    }
-    return result;
+    return {float((double(position.x) - previous.x) / deltaTime),
+            float((double(position.y) - previous.y) / deltaTime),
+            float((double(position.z) - previous.z) / deltaTime)};
 }
 //The native base tables use these verified RET4 and RET0 entries. They do not
 //stand in for any unresolved frame, draw or startup function.

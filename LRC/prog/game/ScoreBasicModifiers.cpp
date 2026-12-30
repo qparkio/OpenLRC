@@ -41,56 +41,22 @@ void increment32(std::int32_t& value) {
 }
 
 float sum32(float a, float b) {
-    float result;
-    __asm {
-        fld a
-        fadd b
-        fstp result
-    }
-    return result;
+    return a + b;
 }
 
 float product32(float a, float b) {
-    float result;
-    __asm {
-        fld a
-        fmul b
-        fstp result
-    }
-    return result;
+    return a * b;
 }
 
 bool belowOrUnordered(float a, float b) {
-    unsigned char below;
-    __asm {
-        fld a
-        fcomp b
-        fnstsw ax
-        sahf
-        setb below
-    }
-    return below != 0;
+    return !(a >= b);
 }
 
 bool speedAboveThreshold(const ScoreModifier* self, const float* threshold, float* cachedKmh) {
-    constexpr float toKmh = 3.5999999046325684f; // 008fbafc
-    float metresPerSecond;
-    unsigned char above;
-    __asm {
-        mov ecx, self
-        call lrc::game::ModifierSpeed
-        fstp metresPerSecond
-        fld metresPerSecond
-        fmul toKmh
-        mov edx, cachedKmh
-        fst dword ptr [edx]
-        mov edx, threshold
-        fcomp dword ptr [edx]
-        fnstsw ax
-        sahf
-        seta above
-    }
-    return above != 0;
+    const auto metresPerSecond = float(lrc::game::ModifierSpeed(self));
+    const double kmh = double(metresPerSecond) * 3.6f;
+    *cachedKmh = float(kmh);
+    return kmh > *threshold;
 }
 }
 

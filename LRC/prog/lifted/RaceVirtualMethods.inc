@@ -1,9 +1,6 @@
 // Win32 virtual methods and their private callees. The hex suffixes keep
 // the native call sites traceable. MSVC resolves all code and data symbols.
 extern "C" {
-void lrcExp_004492a0();
-void lrcExp_006934bc();
-void lrcExp_006a8f60();
 void* lrcVt_009c4640[8] = {};
 void* lrcVt_009c4660[8] = {};
 void* lrcVt_009c4680[8] = {};

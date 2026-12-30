@@ -16,12 +16,8 @@ struct NativeSceneTimingRecord {
 };
 static_assert(offsetof(NativeSceneTimingRecord, selected) == 0x14);
 
-__declspec(naked) void __fastcall TimingUnusedWord(NativeGameRenderModule*,void*,std::uint32_t) {
-    __asm { ret 4 } //004010c4
-}
-__declspec(naked) void __fastcall TimingUnused(NativeGameRenderModule*,void*) {
-    __asm { ret } //00453994
-}
+void __fastcall TimingUnusedWord(NativeGameRenderModule*,void*,std::uint32_t) {}
+void __fastcall TimingUnused(NativeGameRenderModule*,void*) {}
 const char* __fastcall TimingName(NativeGameRenderModule*,void*) {return "network";} //006d1240
 void __fastcall TickSceneTiming(NativeGameRenderModule* module,void*) { //006d122c
     auto* selected = reinterpret_cast<NativeSceneTimingRecord*>(module)->selected;
@@ -44,9 +40,7 @@ void __fastcall DestroyTimingConsole(NativeGameConsoleProcessor* processor,void*
     if(flags&1u) GameNativeConsoleProcessorBindings::Required().process.Bridge().ReleaseAnyMemory(processor);
 }
 void __fastcall ConsoleRemoved(NativeGameConsoleProcessor*,void*) {} //00453994
-__declspec(naked) void __fastcall ConsoleUnused(NativeGameConsoleProcessor*,void*,std::uint32_t) {
-    __asm { ret 4 } //004010c4
-}
+void __fastcall ConsoleUnused(NativeGameConsoleProcessor*,void*,std::uint32_t) {}
 std::uint32_t __fastcall ConsoleFalse(NativeGameConsoleProcessor*,void*,char* const*,std::int32_t) {
     return 0; //0049627c, RET8
 }

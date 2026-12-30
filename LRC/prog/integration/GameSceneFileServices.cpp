@@ -9,22 +9,8 @@ GameSceneFileServices* activeSceneFiles;
 std::uintptr_t activeBuilderMethods[41];
 }
 
-namespace scene_file_owner_bindings {
-const std::uintptr_t* builderMethodsCell;
-const NativeGameSectorTreeMethods* treeMethodsCell;
-
-std::int32_t __fastcall ParseSceneFile(const char* filename,NativeGameSceneBuilder* builder) {
-    return GameSceneFileServices::Required().native.ParseSceneFile(filename,*builder);
-}
-void __fastcall DestroyAnimationLinks(NativeGameSceneAnimationLinks* links) {
-    GameSceneFileServices::Required().native.DestroyAnimationLinks(*links);
-}
-void __fastcall ReleaseKeyLabel(std::int32_t id) {
-    GameSceneFileServices::Required().native.ReleaseKeyLabel(id);
-}
-std::int32_t __fastcall RegisterKeyLabel(const char* text) {
-    return GameSceneFileServices::Required().native.RegisterKeyLabel(text);
-}
+const std::uintptr_t* GameSceneBuilderMethods() noexcept {
+    return activeBuilderMethods;
 }
 
 GameSceneFileServices::~GameSceneFileServices() { Deactivate(); }
@@ -35,8 +21,7 @@ void GameSceneFileServices::Activate() {
     const auto* borrowed=native.BuilderMethods();
     if(!borrowed)
         throw std::logic_error("The complete SceneFile builder interface is required");
-    // Borrow all 41 original callback implementations, replacing only the
-    // seven bodies transferred within the approved model. Slots are bytes/4.
+    // Install the node and key-label callbacks in the parser interface.
     std::copy_n(borrowed,41,activeBuilderMethods);
     activeBuilderMethods[0x24/4]=reinterpret_cast<std::uintptr_t>(&BeginGameSceneBuilderNode);
     activeBuilderMethods[0x28/4]=reinterpret_cast<std::uintptr_t>(&CreateGameSceneBuilderChildren);
@@ -45,17 +30,11 @@ void GameSceneFileServices::Activate() {
     activeBuilderMethods[0x80/4]=reinterpret_cast<std::uintptr_t>(&SetGameSceneBuilderKeyLabel);
     activeBuilderMethods[0x84/4]=reinterpret_cast<std::uintptr_t>(&SetGameSceneBuilderRawRow);
     activeBuilderMethods[0x88/4]=reinterpret_cast<std::uintptr_t>(&SetGameSceneBuilderRowsIndex);
-    scene_file_owner_bindings::builderMethodsCell=activeBuilderMethods;
-    scene_file_owner_bindings::treeMethodsCell=&GameSectorTreeMethods();
     activeSceneFiles=this;
 }
 
 void GameSceneFileServices::Deactivate() noexcept {
-    if(activeSceneFiles==this) {
-        activeSceneFiles=nullptr;
-        scene_file_owner_bindings::builderMethodsCell=nullptr;
-        scene_file_owner_bindings::treeMethodsCell=nullptr;
-    }
+    if (activeSceneFiles == this) activeSceneFiles = nullptr;
 }
 
 GameSceneFileServices& GameSceneFileServices::Required() {

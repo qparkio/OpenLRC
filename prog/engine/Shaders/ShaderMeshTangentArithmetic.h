@@ -1,60 +1,45 @@
 #pragma once
-#if !defined(_MSC_VER) || !defined(_M_IX86)
-#error Tangent arithmetic currently requires the recovered Win32 x87 target
-#endif
+#include "ShaderMeshTangentBasis.h"
+#include "../memory/MathExtended.h"
+#include "../memory/MathScalarBits.h"
+#include "../memory/MathSquareRoot.h"
+#include <float.h>
+
 namespace dagor_native::shaders::tangent_detail {
-// Arithmetic values spill as 80-bit temporaries. Small x87 operations retain
-// the caller's precision/rounding control; float spills are explicit in the
-// readable tangent algorithm. MSVC long double is only 64 bits.
-struct Extended {
-    unsigned char bytes[10];
-    Extended()=default;
-    Extended(float value){unsigned char* target=bytes;__asm mov eax,target
-        __asm fld value
-        __asm fstp tbyte ptr [eax]
-    }
-};
-__declspec(noinline) inline float Store(Extended value){float result;__asm fld tbyte ptr value
-    __asm fstp result
-    return result;
-}
-__declspec(noinline) inline Extended operator+(Extended a,Extended b){Extended result;__asm fld tbyte ptr a
-    __asm fld tbyte ptr b
-    __asm faddp st(1),st(0)
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) inline Extended operator-(Extended a,Extended b){Extended result;__asm fld tbyte ptr a
-    __asm fld tbyte ptr b
-    __asm fsubp st(1),st(0)
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) inline Extended operator*(Extended a,Extended b){Extended result;__asm fld tbyte ptr a
-    __asm fld tbyte ptr b
-    __asm fmulp st(1),st(0)
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) inline Extended operator/(Extended a,Extended b){Extended result;__asm fld tbyte ptr a
-    __asm fld tbyte ptr b
-    __asm fdivp st(1),st(0)
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) inline Extended operator-(Extended value){value.bytes[9]^=0x80;return value;}
-__declspec(noinline) inline Extended Root(Extended value){Extended result;__asm fld tbyte ptr value
-    __asm fsqrt
-    __asm fstp tbyte ptr result
-    return result;
-}
-__declspec(noinline) inline unsigned short CompareZero(Extended value){float zero=0;unsigned short flags;__asm fld tbyte ptr value
-    __asm fcomp zero
-    __asm fnstsw ax
-    __asm mov flags,ax
-    return flags;
-}
-__declspec(noinline) inline bool ZeroOrUnordered(Extended value){return (CompareZero(value)&0x4000)!=0;}
-__declspec(noinline) inline bool NegativeOrUnordered(Extended value){return (CompareZero(value)&0x100)!=0;}
+using Extended = lrc::math::wide::Number;
+using lrc::math::wide::Root;
+
+// The input positions and texture coordinates are floats. Their products,
+// cross products and squared lengths fit the exponent range of a double.
+// Use the wider significand only when the caller has actually requested it.
+inline bool extendedPrecision() { return (_controlfp(0, 0) & _MCW_PC) == _PC_64; }
+
+inline double Root(double x) { return lrc::math::SquareRoot(x); }
+inline float Store(double x) { return float(x); }
+inline float Store(Extended value) {
+    return lrc::math::scalar::from32(lrc::math::wide::Store32(value));
 }
 
+inline bool ZeroOrUnordered(double x) { return !(x < 0 || x > 0); }
+inline bool ZeroOrUnordered(Extended value) {
+    return !value.significand || value.unordered();
+}
+
+inline bool NegativeOrUnordered(double x) { return !(x >= 0); }
+inline bool NegativeOrUnordered(Extended value) {
+    return (value.negative() && value.significand) || value.unordered();
+}
+
+template<class Real>
+struct Vector {
+    Real x, y, z;
+
+    ShaderMeshPoint3 store() const { return {Store(x), Store(y), Store(z)}; }
+
+    Vector normalized() const {
+        const auto length = Root(x * x + y * y + z * z);
+        if (ZeroOrUnordered(length)) return {0, 0, 0};
+        return {x / length, y / length, z / length};
+    }
+};
+} // namespace dagor_native::shaders::tangent_detail

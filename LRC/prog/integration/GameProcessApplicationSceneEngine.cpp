@@ -189,7 +189,8 @@ void GameProcessApplicationSceneEngine::SetShaderTimeMicroseconds(std::int32_t m
 void GameProcessApplicationSceneEngine::SetCameraFrustum(const NativeGameCamera& camera,
     float scaleX,float scaleY,float nearPlane,std::uint32_t flags){auto& s=*state_;s.RequireActive();
     if(&camera!=&s.portals.Services().state.camera)Fail("Portal camera must be the same canonical game camera");
-    SetGamePortalCameraFrustum(&camera.view,&camera.position,scaleX,scaleY,nearPlane,flags);
+    SetGamePortalCameraFrustum(&camera.view, &camera.position, scaleX, scaleY, nearPlane,
+        reinterpret_cast<const NativeGamePortalQuery*>(flags));
 }
 void GameProcessApplicationSceneEngine::UpdateEnvironment(void* value,const NativeGameCamera& camera){auto& s=*state_;auto& world=s.World();
     if(!value||value!=world.state.environment||!s.environment.Active()||value!=&s.environment.Native()||

@@ -11,13 +11,13 @@ struct NativeGameGaussianPass { std::int32_t pixelProgram,stateBlock; };
 struct NativeGameGaussianKernel {
     std::int32_t sampleCount,maxSamplesPerPass;
     ScoreNativeTable<NativeGameGaussianPass> passes;
-    std::int32_t declarationHandle;
+    std::int32_t vertexProgram;
 };
 struct NativeGameGaussianState {
     NativeGameGaussianKernel (&kernels)[3]; //0093075c/778/794, same PostFX records
     dagor_native::dx9::VertexBufferRecord*& vertices; //00934e50, shared quad buffer
     std::int32_t& references; //00934e54
-    std::int32_t& vertexProgram; //0092b770, initial native=-1
+    std::int32_t& vertexDeclaration; //0092b770, initial native=-1
 };
 class GameGaussianServices {
 public:
@@ -42,4 +42,4 @@ void __fastcall ApplyGameGaussian(NativeGameGaussianKernel*,void*,
 static_assert(sizeof(lrc::game::NativeGameGaussianPass)==8);
 static_assert(sizeof(lrc::game::NativeGameGaussianKernel)==0x1c);
 static_assert(offsetof(lrc::game::NativeGameGaussianKernel,passes)==8);
-static_assert(offsetof(lrc::game::NativeGameGaussianKernel,declarationHandle)==0x18);
+static_assert(offsetof(lrc::game::NativeGameGaussianKernel,vertexProgram)==0x18);

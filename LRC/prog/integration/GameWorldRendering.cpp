@@ -2,26 +2,13 @@
 #include "GameApplicationScene.h"
 #include "GameProcessCityScenes.h"
 #include "game/GameVehicleFlareRenderer.h"
-#include "game/ScoreAffineTransform.h"
+#include "GameSceneView.h"
 #include <stdexcept>
 
 namespace lrc::game {
 namespace {
 namespace dx9 = dagor_native::dx9;
 GameWorldRenderingServices* active;
-// The driver stores four rows with a stride of four. The scene uses
-// the three axes of the inverse view and the perspective origin.
-foundation::PerspectiveFrustum reflectionFrustum(const dx9::MatrixTransform& view) {
-    NativeScoreTransform affine;
-    for (int i = 0; i < 12; ++i) affine.columns[i] = view.value[i+i/3];
-    const auto inverse = InverseCameraTransform(affine);
-    const auto column = [&](int i) {
-        const auto* v = inverse.columns + 3*i;
-        return foundation::Vector3{v[0], v[1], v[2]};
-    };
-    return {{column(0), column(1), column(2)}, column(3)};
-}
-
 dx9::AffineTransform skyView(const dx9::AffineTransform& view, const NativeScoreVector& position) {
     auto result = view;
     for (int i = 0; i < 3; ++i)
@@ -120,7 +107,7 @@ void __fastcall DrawGameWorld(std::int32_t vertexThreshold) { //004357bc
             float extents[4];
             dx9::Methods(*driver).GetWorldViewProjection(driver,&projection,extents);
             dx9::Methods(*driver).GetMatrixTransform(driver,2,&view);
-            auto frustum = reflectionFrustum(view);
+            auto frustum = scene_view::fromView(view);
             dx9::Methods(*driver).GetPerspective(driver, &scaleX, &scaleY, &frustum.nearDistance, &frustum.farDistance);
             frustum.halfWidth = frustum.nearDistance / scaleX;
             frustum.halfHeight = frustum.nearDistance / scaleY;

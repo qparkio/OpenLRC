@@ -1,7 +1,7 @@
 #include "ShaderMeshGeometryBuilder.h"
+#include "ShaderTableStorage.h"
 #include <algorithm>
 #include <cstring>
-#include <exception>
 #include <vector>
 
 namespace dagor_native::shaders {
@@ -110,9 +110,7 @@ public:
     }
 
     ~ScratchTable() {
-        // A boundary captures the original fault prefix. Native EH ownership
-        // is not established by this host adapter.
-        if (!std::uncaught_exceptions() && table.storage.data)
+        if (table.storage.data)
             table.allocator->release(table.allocator->context, table.storage.data);
     }
 
@@ -121,31 +119,7 @@ public:
 
 std::int32_t AppendEntry(ShaderMeshGeometryBuilderRuntime& runtime,
                          ShaderValueTable<ShaderMeshDataEntry>& entries) {
-    const auto index = entries.storage.count;
-    const auto requestedCount = index + 1;
-    if (requestedCount <= entries.storage.capacity) {
-        entries.storage.count = requestedCount;
-        return index;
-    }
-
-    const auto requestedCapacity = std::max(entries.storage.capacity + 8,
-                                             requestedCount);
-    auto& allocator = *entries.allocator;
-    const auto hasCapacity = runtime.allocationHasCapacity(
-        runtime.managerContext, allocator, entries.storage.data,
-        std::uint32_t(requestedCapacity) * 36);
-    const auto bytes = allocator.getSize(allocator.context, entries.storage.data);
-    if (hasCapacity) {
-        entries.storage.capacity = static_cast<std::int32_t>(bytes / 36);
-        // Actual 006483F2/006482FA zero-extend AL and retain that value as
-        // data. Preserve this prefix only for undercounted-header fixtures.
-        entries.storage.data = reinterpret_cast<unsigned char*>(std::uintptr_t(1));
-        entries.storage.count = requestedCount;
-        return index;
-    }
-
-    return lrc::foundation::InsertRecords(entries.storage, allocator, index,
-                                          1, 36, nullptr, 8);
+    return AppendShaderSlot(entries, 8, runtime.managerContext, runtime.allocationHasCapacity);
 }
 
 std::int32_t AppendPool(ShaderValueTable<GlobalVertexDataSrc*>& pool) {

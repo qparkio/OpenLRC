@@ -171,7 +171,7 @@ Byte __fastcall shortcut(Scene* scene, void*, const int* id) {
     else if (matches(Chat)) {
         if (SavedProfileNetworkActive())
             OpenGameMenuVisual(raceText_resources_gui_scripts_race_chat_gui,
-                reinterpret_cast<void (*)()>(&RegisterMultiplayerLua));
+                &RegisterMultiplayerLua);
     } else if (matches(ResetPoint) && car) markReset(*scene,car->position);
     else return 0;
     return 1;

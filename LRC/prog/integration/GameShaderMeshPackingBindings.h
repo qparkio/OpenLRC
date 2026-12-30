@@ -26,6 +26,12 @@ NativeGameMeshPacking* __fastcall ConstructGameMeshPacking(NativeGameMeshPacking
 void __fastcall DestroyGameMeshPacking(NativeGameMeshPacking*); //00428c7c,shared original packing destructor
 std::uint32_t __fastcall ReorderGameMeshFaces(NativeGameMeshPacking*,void*,
     const std::int32_t* order,std::int32_t firstFace,std::int32_t faceCount); //0069b4cc,RET0c
+bool SortGameMeshFaces(NativeGameMeshPacking&);
+int FindGameMeshChannel(const NativeGameMeshPacking&, int usage, int index);
+int CreateGameMeshChannel(NativeGameMeshPacking&, int type, int usage, int index);
+bool ResizeGameMeshChannel(NativeGameMeshExtraChannel&, int samples, int type);
+bool BuildGameMeshTangents(NativeGameMeshPacking&, int usage, int tangentIndex, int bitangentIndex);
+
 using NativeGameVertexFaceMap=ScoreNativeTable<ScoreNativeTable<std::int32_t>>;
 std::uint32_t __fastcall BuildGameMeshVertexFaceMap(NativeGameMeshPacking*,void*,
     NativeGameVertexFaceMap*,std::int32_t firstFace,std::int32_t faceCount); //0069f48c,RET0c

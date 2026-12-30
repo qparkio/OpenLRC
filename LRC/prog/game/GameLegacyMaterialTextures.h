@@ -22,10 +22,11 @@ struct NativeLegacyTextureFactory;
 struct NativeLegacyTextureFactoryMethods {
     dagor_native::dx9::TextureResourceRecord* (__thiscall* load)(
         NativeLegacyTextureFactory*, const char*, std::uint8_t); //+00,RET08
-    void (__thiscall* noOperation04)(NativeLegacyTextureFactory*); //004010c4,RET00
-    void (__thiscall* noOperation08)(NativeLegacyTextureFactory*);
-    void (__thiscall* noOperation0c)(NativeLegacyTextureFactory*);
-    void (__thiscall* noOperation10)(NativeLegacyTextureFactory*);
+    // Optional notifications used by the animation script interpreter.
+    void (__thiscall* finishScript)(NativeLegacyTextureFactory*,const char*) = nullptr;
+    void (__thiscall* highQuality)(NativeLegacyTextureFactory*,std::uint32_t) = nullptr;
+    void (__thiscall* mediumQuality)(NativeLegacyTextureFactory*,std::uint32_t) = nullptr;
+    void (__thiscall* lowQuality)(NativeLegacyTextureFactory*,std::uint32_t) = nullptr;
 };
 struct NativeLegacyTextureFactory {
     const NativeLegacyTextureFactoryMethods* methods;
@@ -49,7 +50,6 @@ struct NativeLegacyMaterialTextureState {
     std::uint32_t& factoryField04; //009b24c0
     std::uint32_t& factoryField08; //009b24c4
     NativeScoreAllocator*& parserAllocator; //009b2f4c,00770e14 falls back to default28
-    std::uint32_t (&grayScratch)[12]; //009b64f0..009b651c,007a491c mutable scratch
 };
 class GameLegacyMaterialTextureServices {
 public:
@@ -69,12 +69,7 @@ public:
     std::uint32_t& mathCpuClassification; //canonical009b7508,007abef8 lazy dispatcher
     math::MathErrorProvider& mathErrors;
 };
-//Composition binding of the single canonical global words used by the source
-//kernels. This helper is not an original game/Engine entrypoint.
-void BindLegacyMaterialTextureNativeState(NativeLegacyMaterialTextureState&) noexcept;
-void BindLegacyTextureScriptState(GameLegacyMaterialTextureServices&) noexcept;
 const NativeLegacyTextureFactoryMethods& LegacyDdsTextureFactoryMethods() noexcept;
-NativeScoreString* __fastcall ResolveLegacyTextureFilename(NativeScoreString*, const NativeScoreString*);
 std::int32_t __fastcall AppendLegacyTextureBytes(NativeScoreString*, void*, const char*, std::int32_t);
 std::uint16_t LegacyMaterialTextureId(const char*); //006f9d34
 const char* LegacyMaterialTextureName(std::uint16_t); //006fa164

@@ -63,8 +63,8 @@ void __fastcall evaluatePool(NativePreviewCameraController* base, void*, float t
     animation->methods->advance(animation, time);
     // Advancing the animation can select a different track.
     animation = pool.selected;
-    NativeScoreTransform inverse{}, pose{};
-    animation->methods->transform(animation, &inverse, &pose);
+    NativeScoreTransform pose{};
+    animation->readWorld(pose);
     NativeReplaySample sample{};
     EncodeReplayPose(sample, pose, OrientationSource::Pool);
     *eye = sample.position;

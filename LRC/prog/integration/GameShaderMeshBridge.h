@@ -36,6 +36,23 @@ struct NativeGameMeshVertexFactoryMethods {
 struct NativeGameMeshVertexFactory {
     const NativeGameMeshVertexFactoryMethods* methods;
 };
+// Cache entries borrow the uploaded data, whose references are held by geometry rows.
+struct GameMeshVertexCache {
+    NativeGameMeshVertexFactory factory{};
+    struct Entry {
+        NativeGameGlobalVertexData* vertices;
+        NativeGameGlobalVertexDataSource* source;
+    };
+    ScoreNativeTable<Entry> cache{};
+    ~GameMeshVertexCache() { cache.release(); }
+    GameMeshVertexCache() = default;
+    GameMeshVertexCache(const GameMeshVertexCache&) = delete;
+    GameMeshVertexCache& operator=(const GameMeshVertexCache&) = delete;
+};
+static_assert(sizeof(GameMeshVertexCache) == 0x14);
+NativeGameGlobalVertexData* __fastcall AcquireGameMeshVertices(NativeGameMeshVertexFactory*, void*,
+    NativeGameGlobalVertexDataSource*, int sourceIndex); //0041B278
+
 struct NativeGameShaderGeometry {
     NativeGameShaderElement* element;
     NativeGameShaderMaterial* material;

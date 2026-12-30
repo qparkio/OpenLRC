@@ -50,11 +50,11 @@ void UpdateGameSceneTextures(); //0042a74c
 void AdvanceGameSceneTextures(float); //0042a5b0, frame delta in seconds
 void __stdcall RenderGameReflectionTextures(float); //0042a5b0,RET04
 void RenderGameReflectionEnvironment(); //0042aec4, first module named"environment"
-void __fastcall RenderGameVehicleReflection(NativeScoreVehicle*,std::uint8_t); //0042b210
+void __fastcall RenderGameVehicleReflection(NativeGamePlayerActor*,std::uint8_t); //0042b210
 void __fastcall RenderGamePhysicalReflections(std::uint8_t phase,void*,float deltaTime); //0042b9b0,RET04
 std::uint32_t __fastcall FitGameReflectionPlane(ScoreNativeTable<NativeScoreVector>*,
     NativeScoreVector* normal,NativeScoreVector* center); //0042ac34,RET04
-std::int32_t __fastcall SolveGameReflectionJacobi(void*,float* const* matrixRows,
-    float* eigenvalues,float* const* eigenvectorRows); //0042a7d0,RET08
-void ReleaseGameReflectionScratch(); //0042a764, CRT exit retains stored header
+std::int32_t SolveGameReflectionJacobi(float* const* matrixRows,
+    float* eigenvalues,float* const* eigenvectorRows); //0042a7d0
+void ReleaseGameReflectionScratch(); //0042a764, CRT exit
 }

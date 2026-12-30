@@ -1,17 +1,10 @@
+#include "integration/GameLuaNumbers.h"
 #include "ScorePresentation.h"
 #include <cstring>
 
 namespace {
 std::int32_t resultInteger(lua_State* state) {
-    const float value = static_cast<float>(lua_tonumber(state, -1));
-    std::int32_t result;
-    // Both native callers store a float then use the current x87 rounding
-    // mode for FISTP. A C++ int cast would force truncation instead.
-    __asm {
-        fld value
-        fistp result
-    }
-    return result;
+    return lrc::game::lua_numbers::RoundedFloat(state, -1);
 }
 }
 
@@ -123,18 +116,9 @@ void ScoreHudTable::remove(std::int32_t handle) {
 
 void ScoreHudTable::update(float dt) {
     constexpr float interval = 0.10000000149011612f; // 008fba50
-    float* elapsedPointer = &elapsed;
-    unsigned char due;
-    __asm {
-        fld dt
-        mov edx, elapsedPointer
-        fadd dword ptr [edx]
-        fst dword ptr [edx]
-        fcomp interval
-        fnstsw ax
-        sahf
-        setae due
-    }
+    const double next = double(dt) + elapsed;
+    elapsed = float(next);
+    const bool due = next >= interval;
     if (!due) return;
     for (auto index = records.count - 1; index >= 0; --index) {
         auto& record = records.entries[index];

@@ -27,7 +27,6 @@ struct GameProcessLegacyMaterialTextures::State final : resources::ManagedTextur
     NativeLegacyTextureFactory* factory0=nullptr; //009a14ec
     std::uint32_t factoryField04=0,factoryField08=0; //009b24c0/c4 BSS
     NativeScoreAllocator* parserAllocator=nullptr; //009b2f4c BSS; native fallback
-    std::uint32_t grayScratch[12]{}; //009b64f0..51c
     dagor_native::dx9::VideoModuleGlobals videoGlobals;
     textures::DtxFileRuntime files;
     math::MathErrorProvider errors;
@@ -50,7 +49,7 @@ struct GameProcessLegacyMaterialTextures::State final : resources::ManagedTextur
                 std::to_string(request.code));
         }},
         services({v.Driver().current,names,cache,factory3,factory2,factory1,factory0,
-            factoryField04,factoryField08,parserAllocator,grayScratch},
+            factoryField04,factoryField08,parserAllocator},
             f.Bridge(),v.ImageCodecs(),files,videoGlobals,f.MathCpuClassification(),errors) {
         files.report=[](void*,textures::DtxFileFailure failure,const char* name,
             std::uint32_t bytes,const char* error){

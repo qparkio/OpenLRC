@@ -1,5 +1,6 @@
 #pragma once
 #include "native_dx9_texture_access.h"
+#include "native_shader_variant_program.h"
 
 namespace dagor_native::shaders {
 // Verified slice of the original Driver3d table A106A0. These are native
@@ -43,8 +44,8 @@ struct ShaderProgramRecord {
 };
 struct ShaderStateScript {
     std::int32_t pixelProgram,vertexProgram;
-    std::uint32_t unrecovered[4];
-    // The original script Tab begins immediately after this prefix (+18).
+    ShaderValueTable<std::uint32_t> drawCommands; // +08 per-draw parameters
+    // MaterialStateScript::words follows at +18 for state-block creation.
 };
 struct ShaderStateBlockRecord {
     std::int32_t handle;

@@ -7,22 +7,7 @@
 namespace lrc::game {
 namespace {
 std::int32_t truncateUpgradeId(lua_State* state) {
-    std::uint16_t saved, truncate;
-    std::int32_t value;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fnstcw saved
-        mov ax, saved
-        or ax, 0c00h
-        mov truncate, ax
-        fldcw truncate
-        fistp value
-        fldcw saved
-    }
-    return value;
+    return lua_numbers::Truncate(state, 1);
 }
 std::int32_t resourceIndex(std::int32_t value) noexcept { return value >> 16; }
 std::int32_t upgradeIndex(std::int32_t value) noexcept { return static_cast<std::uint16_t>(value); }

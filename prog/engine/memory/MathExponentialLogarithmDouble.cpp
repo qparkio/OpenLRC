@@ -1,3 +1,5 @@
+#include "MathScalarBits.h"
+#include "MathExtended.h"
 #include "MathExponentialLogarithmDouble.h"
 #include "MathExponentialLogarithmDoubleTables.h"
 #include <emmintrin.h>
@@ -34,14 +36,9 @@ static __m128d ExpConstant(unsigned address)
     return Pair(ExpCoefficients + (address - 0x918340) / 8);
 }
 
-static Word LoadX87(Word value)
+static Word LoadScalar(Word value)
 {
-    Word result;
-    __asm {
-        fld qword ptr value
-        fstp qword ptr result
-    }
-    return result;
+    return scalar::bits64(scalar::load(scalar::from64(value)));
 }
 
 static Word UnaryError(DoubleUnaryMathErrorProvider& provider, unsigned code,
@@ -49,155 +46,33 @@ static Word UnaryError(DoubleUnaryMathErrorProvider& provider, unsigned code,
 {
     DoubleUnaryMathErrorRequest request{code, &argument, &argument, &result};
     provider.handle(provider.context, request);
-    return LoadX87(result);
+    return LoadScalar(result);
 }
 
-// MSVC's double type cannot retain an x87 register's 64-bit significand.
-// These numbers store that register format without an intermediate double
-// conversion. Each arithmetic operation still obeys the caller's FPCW.
-struct Extended {
-    unsigned char bytes[10];
-};
-
-static Extended Extended64(Word bits)
-{
-    Extended value;
-    __asm {
-        fld qword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Extended Extended32(unsigned bits)
-{
-    Extended value;
-    __asm {
-        fld dword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Extended ExtendedInteger(int integer)
-{
-    Extended value;
-    __asm {
-        fild integer
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Word Store64(const Extended& value)
-{
-    Word result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp qword ptr result
-    }
-    return result;
-}
-
-static Extended operator+(const Extended& left, const Extended& right)
-{
-    Extended result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        faddp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static Extended operator-(const Extended& left, const Extended& right)
-{
-    Extended result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fsubp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static Extended operator*(const Extended& left, const Extended& right)
-{
-    Extended result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fmulp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static Extended operator/(const Extended& left, const Extended& right)
-{
-    Extended result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fdivp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
+using Extended = wide::Number;
+using wide::From64;
+using wide::Store64;
+using wide::From32;
+using wide::Integer;
+using wide::ExtendedPrecisionGuard;
 
 static Extended LogCoefficient(unsigned address)
 {
-    return Extended64(LogCoefficients[(address - 0x917D90) / 8]);
+    return From64(LogCoefficients[(address - 0x917D90) / 8]);
 }
 
 static Extended ExpCoefficient(unsigned address)
 {
-    return Extended64(ExpCoefficients[(address - 0x918340) / 8]);
+    return From64(ExpCoefficients[(address - 0x918340) / 8]);
 }
 
 // A split power avoids intermediate binary64 overflow. The original explicitly
 // selects 64-bit x87 precision for this step and restores the caller's word.
 static Word ScaleExpTail(Word correction, Word firstScale, Word secondScale)
 {
-    Word result;
-    unsigned short previous;
-    unsigned short extended;
-    __asm {
-        fnstcw previous
-    }
-    extended = previous | 0x300;
-    __asm {
-        fldcw extended
-        fld qword ptr correction
-        fld qword ptr firstScale
-        fmul st(1), st(0)
-        faddp st(1), st(0)
-        fld qword ptr secondScale
-        fmulp st(1), st(0)
-        fstp qword ptr result
-        fldcw previous
-    }
-    return result;
+    ExtendedPrecisionGuard precision;
+    const auto scale = From64(firstScale);
+    return Store64((From64(correction) * scale + scale) * From64(secondScale));
 }
 
 Word ExpDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
@@ -207,13 +82,13 @@ Word ExpDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
     if (((0x408Fu - magnitudeTop) | (magnitudeTop - 0x3C90u)) >= 0x80000000u) {
         const unsigned magnitudeHigh = static_cast<unsigned>(argument >> 32) & 0x7FFFFFFF;
         if (magnitudeHigh < 0x40900000) {
-            return LoadX87(WordOf(_mm_add_sd(input, ExpConstant(0x9183D0))));
+            return LoadScalar(WordOf(_mm_add_sd(input, ExpConstant(0x9183D0))));
         }
         if (magnitudeHigh >= 0x7FF00000) {
             if ((argument & 0x7FFFFFFFFFFFFFFFull) == 0x7FF0000000000000ull) {
-                return LoadX87(argument >> 63 ? 0 : 0x7FF0000000000000ull);
+                return LoadScalar(argument >> 63 ? 0 : 0x7FF0000000000000ull);
             }
-            return LoadX87(WordOf(_mm_add_sd(input, input)));
+            return LoadScalar(WordOf(_mm_add_sd(input, input)));
         }
         const bool negative = (argument >> 63) != 0;
         const __m128d boundary = ExpConstant(negative ? 0x9183E8 : 0x9183F0);
@@ -246,7 +121,7 @@ Word ExpDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
     const __m128d scale = _mm_or_pd(table, _mm_castsi128_pd(powerEncoding));
     const __m128d correction = _mm_add_sd(_mm_unpackhi_pd(powers, powers), residual);
     if (static_cast<unsigned>(exponent + 0x37E) <= 0x77C) {
-        return LoadX87(WordOf(_mm_add_sd(_mm_mul_sd(correction, scale), scale)));
+        return LoadScalar(WordOf(_mm_add_sd(_mm_mul_sd(correction, scale), scale)));
     }
 
     const int firstExponent = exponent >> 1;
@@ -259,7 +134,7 @@ Word ExpDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
     if (resultExponent == 0x7FF || resultExponent == 0) {
         return UnaryError(provider, resultExponent ? 0xE : 0xF, argument, result);
     }
-    return LoadX87(result);
+    return LoadScalar(result);
 }
 
 Word LogDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
@@ -302,7 +177,7 @@ Word LogDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
             __m128d result = _mm_add_sd(polynomial, _mm_unpackhi_pd(polynomial, polynomial));
             result = _mm_add_sd(result, _mm_unpackhi_pd(table, table));
             result = _mm_add_sd(result, table);
-            return LoadX87(WordOf(result));
+            return LoadScalar(WordOf(result));
         }
 
         // The bucket preparation above also happens for exceptional inputs.
@@ -324,13 +199,13 @@ Word LogDoubleSimd(Word argument, DoubleUnaryMathErrorProvider& provider)
                 LogConstant(0x917D90));
             if (_mm_extract_epi16(_mm_castpd_si128(_mm_cmpeq_sd(
                 LogConstant(0x917D90), fraction)), 0) != 0) {
-                return LoadX87(0x7FF0000000000000ull);
+                return LoadScalar(0x7FF0000000000000ull);
             }
-            return LoadX87(WordOf(_mm_add_sd(input, input)));
+            return LoadScalar(WordOf(_mm_add_sd(input, input)));
         }
         if ((exponentCode & 0x7FF) == 0x7FF &&
             (argument & 0x000FFFFFFFFFFFFFull) != 0) {
-            return LoadX87(WordOf(_mm_add_sd(input, input)));
+            return LoadScalar(WordOf(_mm_add_sd(input, input)));
         }
         const __m128d zero = _mm_setzero_pd();
         return UnaryError(provider, 3, argument, WordOf(_mm_div_sd(zero, zero)));
@@ -346,9 +221,9 @@ struct ExpReduction {
 static ExpReduction ReduceExpBaseline(Word& argument, bool wide)
 {
     const Extended bias = ExpCoefficient(0x918450);
-    const Word biasedWord = Store64(Extended64(argument) * ExpCoefficient(0x918448) + bias);
-    const Extended quantum = Extended64(biasedWord) - bias;
-    const Extended highReduction = ExpCoefficient(0x918408) * quantum + Extended64(argument);
+    const Word biasedWord = Store64(From64(argument) * ExpCoefficient(0x918448) + bias);
+    const Extended quantum = From64(biasedWord) - bias;
+    const Extended highReduction = ExpCoefficient(0x918408) * quantum + From64(argument);
     const Extended lowReduction = quantum * ExpCoefficient(0x918410);
     argument = Store64(highReduction);
     const Extended mainResidual = highReduction - lowReduction;
@@ -356,7 +231,7 @@ static ExpReduction ReduceExpBaseline(Word& argument, bool wide)
     const Extended lowResidual = subtractionError - lowReduction;
     const Word roundedOne = Store64(ExpCoefficient(0x918400) + mainResidual)
         & 0xFFFFFFFF00000000ull;
-    const Extended rounded = Extended64(roundedOne);
+    const Extended rounded = From64(roundedOne);
     const Extended choppedResidual = ExpCoefficient(0x918418) + rounded;
     const Extended compensatedResidual = mainResidual - choppedResidual + lowResidual;
     const Extended residual = mainResidual + lowResidual;
@@ -373,8 +248,8 @@ static ExpReduction ReduceExpBaseline(Word& argument, bool wide)
 
 static Extended AssembleExpBaseline(const ExpReduction& reduced, unsigned tableIndex, bool wide)
 {
-    const Extended high = Extended64(ExpBaselineValues[tableIndex * 2]);
-    const Extended low = Extended64(ExpBaselineValues[tableIndex * 2 + 1]);
+    const Extended high = From64(ExpBaselineValues[tableIndex * 2]);
+    const Extended low = From64(ExpBaselineValues[tableIndex * 2 + 1]);
     const Extended sum = reduced.roundedOne + reduced.correction;
     const Extended highProduct = wide ? high * sum : sum * high;
     const Extended lowCorrection = reduced.correction * low;
@@ -389,7 +264,7 @@ Word ExpDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     const unsigned magnitudeHigh = static_cast<unsigned>(argument >> 32) & 0x7FFFFFFF;
     if (magnitudeHigh < 0x4055A92D) {
         if (magnitudeHigh < 0x3C600000) {
-            return Store64(ExpCoefficient(0x918400) + Extended64(argument));
+            return Store64(ExpCoefficient(0x918400) + From64(argument));
         }
         const ExpReduction reduced = ReduceExpBaseline(argument, false);
         const int bucket = static_cast<unsigned>(reduced.quantum) & 127;
@@ -397,7 +272,7 @@ Word ExpDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
         const int exponent = (reduced.quantum - centeredIndex) >> 7;
         const unsigned scale = static_cast<unsigned>(exponent + 127) << 23;
         return Store64(AssembleExpBaseline(reduced, static_cast<unsigned>(centeredIndex + 64), false)
-            * Extended32(scale));
+            * From32(scale));
     }
 
     const unsigned sign = static_cast<unsigned>(original >> 63);
@@ -406,9 +281,9 @@ Word ExpDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     if (magnitude > bound) {
         if (magnitudeHigh >= 0x7FF00000) {
             if (magnitude == 0x7FF0000000000000ull) {
-                return LoadX87(sign ? 0 : 0x7FF0000000000000ull);
+                return LoadScalar(sign ? 0 : 0x7FF0000000000000ull);
             }
-            return Store64(Extended64(argument) * ExpCoefficient(0x918400));
+            return Store64(From64(argument) * ExpCoefficient(0x918400));
         }
         const Extended boundary = ExpCoefficient(sign ? 0x9184A0 : 0x918490);
         return UnaryError(provider, sign ? 0xF : 0xE, argument, Store64(boundary * boundary));
@@ -422,47 +297,33 @@ Word ExpDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     const Extended secondScale = ExpCoefficient(sign ? 0x918478 : 0x918470);
     const unsigned tableIndex = static_cast<unsigned>(centeredIndex + 64);
     if (reduced.quantum > -130815) {
-        return Store64(AssembleExpBaseline(reduced, tableIndex, true) * Extended64(firstScale) * secondScale);
+        return Store64(AssembleExpBaseline(reduced, tableIndex, true) * From64(firstScale) * secondScale);
     }
 
     // Very small results retain a separate high/low product and clear twelve
     // low mantissa bits before the final 64-bit-precision scaling operation.
-    const Extended high = Extended64(ExpBaselineValues[tableIndex * 2]);
-    const Extended low = Extended64(ExpBaselineValues[tableIndex * 2 + 1]);
+    const Extended high = From64(ExpBaselineValues[tableIndex * 2]);
+    const Extended low = From64(ExpBaselineValues[tableIndex * 2 + 1]);
     const Extended lowRounded = low * reduced.roundedOne;
     const Extended lowCorrection = low * reduced.correction;
     const Extended highProduct = high * (reduced.correction + reduced.roundedOne);
     const Extended subtotal = lowCorrection + highProduct;
     const Word chopped = Store64(subtotal + lowRounded) & 0xFFFFFFFFFFFFF000ull;
-    const Extended remainder = (lowRounded - Extended64(chopped)) + subtotal;
+    const Extended remainder = (lowRounded - From64(chopped)) + subtotal;
     const Word remainderWord = Store64(remainder);
-    unsigned short previous;
-    unsigned short extended;
-    __asm {
-        fnstcw previous
-    }
-    extended = previous | 0x300;
-    if ((previous & 0x300) != 0x300) {
-        __asm {
-            fldcw extended
-        }
-    }
-    const Word result = Store64((Extended64(chopped) + Extended64(remainderWord))
-        * Extended64(firstScale) * secondScale);
-    if ((previous & 0x300) != 0x300) {
-        __asm {
-            fldcw previous
-        }
-    }
+    ExtendedPrecisionGuard precision;
+    const Word result = Store64((From64(chopped) + From64(remainderWord))
+        * From64(firstScale) * secondScale);
+    precision.Restore();
     if (static_cast<unsigned>(result >> 32) < 0x100000) {
         return UnaryError(provider, 0xF, argument, result);
     }
-    return LoadX87(result);
+    return LoadScalar(result);
 }
 
 static Word LogVeryNearOne(Word argument)
 {
-    const Extended residual = Extended64(argument) + LogCoefficient(0x917ED0);
+    const Extended residual = From64(argument) + LogCoefficient(0x917ED0);
     const Extended squared = residual * residual;
     const Extended even = (LogCoefficient(0x917F30) * squared + LogCoefficient(0x917F20)) * squared;
     const Extended odd = (squared * LogCoefficient(0x917F28) + LogCoefficient(0x917F18)) * residual;
@@ -471,9 +332,9 @@ static Word LogVeryNearOne(Word argument)
 
 static Word LogNearOne(Word argument)
 {
-    const Extended residual = Extended64(argument) + LogCoefficient(0x917ED0);
+    const Extended residual = From64(argument) + LogCoefficient(0x917ED0);
     const Word choppedWord = Store64(residual) & 0xFFFFFFFF00000000ull;
-    const Extended chopped = Extended64(choppedWord);
+    const Extended chopped = From64(choppedWord);
     const Extended squared = residual * residual;
     const Extended choppedSquared = chopped * chopped;
     const Word squaredHighWord = Store64(choppedSquared) & 0xFFFFFFFF00000000ull;
@@ -483,14 +344,14 @@ static Word LogNearOne(Word argument)
     odd = odd * squared + LogCoefficient(0x917E78);
     odd = odd * squared + LogCoefficient(0x917E68);
     odd = residual * odd;
-    const Extended squaredCorrection = squaredTail + (choppedSquared - Extended64(squaredHighWord));
+    const Extended squaredCorrection = squaredTail + (choppedSquared - From64(squaredHighWord));
     Extended even = LogCoefficient(0x917EA0) * squared + LogCoefficient(0x917E90);
     even = even * squared + LogCoefficient(0x917E80);
     even = even * squared + LogCoefficient(0x917E70);
     even = even * squared;
     const Extended polynomial = (odd + even) * squared;
     const Extended quadraticTail = squaredCorrection * LogCoefficient(0x917E60);
-    const Extended quadraticHigh = LogCoefficient(0x917E60) * Extended64(squaredHighWord);
+    const Extended quadraticHigh = LogCoefficient(0x917E60) * From64(squaredHighWord);
     return Store64(((polynomial + tail) + quadraticTail) + (chopped + quadraticHigh));
 }
 
@@ -500,10 +361,10 @@ Word LogDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     const Word magnitude = argument & 0x7FFFFFFFFFFFFFFFull;
     if (high >= 0x7FF00000) {
         if (magnitude > 0x7FF0000000000000ull) {
-            return Store64(Extended64(argument) * LogCoefficient(0x917EC8));
+            return Store64(From64(argument) * LogCoefficient(0x917EC8));
         }
         if ((argument >> 63) == 0) {
-            return LoadX87(argument);
+            return LoadScalar(argument);
         }
         if (magnitude != 0) {
             const Word invalid = Store64(LogCoefficient(0x917EA8) * LogCoefficient(0x917EB8));
@@ -516,21 +377,21 @@ Word LogDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     }
     if (high - 0x3FEF8000u < 0xC000) {
         if (high - 0x3FEFFF00u < 0x180) {
-            return argument == 0x3FF0000000000000ull ? LoadX87(0) : LogVeryNearOne(argument);
+            return argument == 0x3FF0000000000000ull ? LoadScalar(0) : LogVeryNearOne(argument);
         }
         return LogNearOne(argument);
     }
 
     int exponent = static_cast<int>(high >> 20) - 1023;
     if (high < 0x100000) {
-        argument = Store64(Extended64(argument) * LogCoefficient(0x917ED8));
+        argument = Store64(From64(argument) * LogCoefficient(0x917ED8));
         exponent = static_cast<int>(argument >> 52) - 1078;
     }
     const unsigned bucket = static_cast<unsigned>(argument >> 44) & 255;
     const Word normalized = (argument & 0x000FFFFFFFFFFFFFull) | 0x3FF0000000000000ull;
-    const Extended mantissa = Extended64(normalized);
-    const Extended reciprocal = Extended32(LogBaselineReciprocals[bucket]);
-    const Extended highMantissa = Extended64(normalized & 0xFFFFFFFF00000000ull);
+    const Extended mantissa = From64(normalized);
+    const Extended reciprocal = From32(LogBaselineReciprocals[bucket]);
+    const Extended highMantissa = From64(normalized & 0xFFFFFFFF00000000ull);
     const Extended lowResidual = (mantissa - highMantissa) * reciprocal;
     const Extended highResidual = highMantissa * reciprocal + LogCoefficient(0x917ED0);
     // Original FST does not pop; its rounding exceptions remain observable.
@@ -544,14 +405,14 @@ Word LogDoubleBaseline(Word argument, DoubleUnaryMathErrorProvider& provider)
     odd = odd * residual;
     even = even * squared;
     odd = odd * squared;
-    const Extended exponentValue = ExtendedInteger(exponent);
+    const Extended exponentValue = Integer(exponent);
     const Extended exponentLow = LogCoefficient(0x917F08) * exponentValue;
     const Extended exponentHigh = LogCoefficient(0x917F10) * exponentValue;
     const Word storedSquare = Store64(squared);
     (void)storedSquare;
     const Extended polynomial = even + odd;
-    const Extended tableLow = exponentLow + Extended64(LogBaselineValues[bucket * 2]);
-    const Extended tableHigh = exponentHigh + Extended64(LogBaselineValues[bucket * 2 + 1]);
+    const Extended tableLow = exponentLow + From64(LogBaselineValues[bucket * 2]);
+    const Extended tableHigh = exponentHigh + From64(LogBaselineValues[bucket * 2 + 1]);
     const Extended lowSum = lowResidual + polynomial;
     const Extended highSum = highResidual + tableHigh;
     return Store64(highSum + (lowSum + tableLow));

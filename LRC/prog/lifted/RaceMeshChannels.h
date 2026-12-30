@@ -156,13 +156,14 @@ NativeScoreVector faceTangent(const NativeScoreVector& normal,
 }
 
 int createChannel(InputMesh& input, int type, int usage, int index) {
-    using Create = int (__thiscall*)(InputMesh*, int, int, int);
-    return reinterpret_cast<Create>(lrcTarget_0069e288)(&input, type, usage, index);
+    static_assert(sizeof(InputMesh) == sizeof(lrc::game::NativeGameMeshPacking));
+    return lrc::game::CreateGameMeshChannel(reinterpret_cast<lrc::game::NativeGameMeshPacking&>(input),
+                                            type, usage, index);
 }
 
 void resizeChannel(Channel& channel, int samples, int faces) {
-    using Resize = void (__thiscall*)(Channel*, int, int);
-    reinterpret_cast<Resize>(lrcTarget_0069e714)(&channel, samples, channel.type);
+    if (!lrc::game::ResizeGameMeshChannel(reinterpret_cast<lrc::game::NativeGameMeshExtraChannel&>(channel),
+                                          samples, channel.type)) throw std::bad_alloc();
     resizeRows(channel.corners, faces);
 }
 

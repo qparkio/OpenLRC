@@ -107,15 +107,7 @@ void toggleOrParse(std::uint8_t& value,char* const* arguments,std::int32_t count
     value=count<3 ? value==0 : console::ParseBoolean(argument(arguments,2));
 }
 float kickCoordinate(float value,std::int32_t divisor) {
-    float result;
-    __asm {
-        fild divisor
-        fld value
-        fdiv st(0),st(1)
-        fstp result
-        fstp st(0)
-    }
-    return result;
+    return float(double(value) / divisor);
 }
 void kickFirstBody(GameVehiclePhysicsWorld& world,char* const* arguments,std::int32_t count) {
     //00498e07..00498ef5 moves body point positions (+20), not velocity.

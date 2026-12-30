@@ -39,9 +39,7 @@ struct HdrTextureRuntime {
     // provide the recovered parser/RLE body. Supplies exposure[0] and gamma[1].
     HdrImageHeader* (*readImage)(void*,void* input,std::int32_t bytes,const dx9::BufferAllocator&,float exposureGamma[2])=nullptr;
 };
-//0070F7F4 consumes image on success/create/info errors. Its original upload
-// failure retains the source image. Positive pixel count requires allocation
-// success, as the original dereferences allocation failure without a guard.
+// 0070F7F4 takes ownership of the source image, including on upload failure.
 dx9::Texture2DRecord* CreateHdrTexture(HdrTextureRuntime&,HdrImageHeader* image,
     const float* exposureGamma,const char* name,std::uint32_t flags,bool fatalOnError,
     HdrEncoding,float toneScale,float whitePoint,float toneDenominator);

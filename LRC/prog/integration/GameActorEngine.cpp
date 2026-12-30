@@ -2,7 +2,7 @@
 #include "GameActorStorage.h"
 #include "GameActorPostBlend.h"
 #include "game/ScoreAffineTransform.h"
-#include "game/GamePhysicalVector.h"
+#include "GameSceneView.h"
 #include <memory>
 #include "GameActorBlendContext.h"
 #include "GameActorGraph.h"
@@ -774,22 +774,6 @@ NativeScoreVector* __fastcall actorEngineEvaluatePosition(NativeGamePlayerActor*
     return output;
 }
 
-bool actorSphereVisible(Vector center, double radius, const float* matrix, const float* scale) {
-    const auto project = [&](int row) {
-        return matrix[row] * center.x + matrix[row+12] +
-               matrix[row+4] * center.y + matrix[row+8] * center.z;
-    };
-    const double z = project(2), rz = radius * scale[2];
-    if (!(z + rz > 0)) return false;
-    const double w = project(3), rw = radius * scale[3];
-    if (!(w - rw >= z - rz)) return false;
-    const double limit = double(float(w)) + float(rw);
-    const double x = project(0), rx = radius * scale[0];
-    if (!(x + rx > -limit) || double(float(x)) - float(rx) > limit) return false;
-    const double y = project(1), ry = radius * scale[1];
-    return y + ry > -float(limit) && !(y - ry > float(limit));
-}
-
 bool checkActorVisibility(NativeActorEngineCharacter& value, double& distanceSquared) {
     if (!value.visible) return false;
     value.inView = 0;
@@ -800,7 +784,7 @@ bool checkActorVisibility(NativeActorEngineCharacter& value, double& distanceSqu
     distanceSquared = (Vector(state.viewPosition) - center).squared();
     if (!(double(value.noRenderDistance) * value.noRenderDistance > distanceSquared)) return false;
     const double radius = axis(root->local, 1).length() * value.boundingSphereRadius;
-    value.inView = actorSphereVisible(center, radius, state.frustumMatrix.value, state.frustumPlaneScale);
+    value.inView = scene_view::sphereVisible(center, radius, state.frustumMatrix.value, state.frustumPlaneScale);
     return value.inView != 0;
 }
 

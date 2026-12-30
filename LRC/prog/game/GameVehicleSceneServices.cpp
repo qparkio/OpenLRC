@@ -316,7 +316,7 @@ std::uint32_t __fastcall QueryVehicleSceneLighting(const NativeScoreVector* posi
         return 0;
     }
     const double height = position->y - surface;
-    const float levels[] = {map->minimumHeight, map->unknown98, map->maximumHeight};
+    const float levels[] = {map->minimumHeight, map->middleHeight, map->maximumHeight};
     int layer = 0;
     float blend = 0;
     if (height >= levels[2]) layer = 2;

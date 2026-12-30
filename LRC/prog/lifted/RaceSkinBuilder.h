@@ -253,13 +253,11 @@ int __fastcall build(SkinSource* skin, void*, InputMesh* input, const Skeleton* 
                      Material* const* materials, int count, int registers, SceneNames* names) {
     if (!names || !materials || count <= 0 || !skeleton || !input || skin->secondary > 4) return 0;
     for (int i = 0; i < input->faces.count; ++i) input->faces.entries[i].material %= count;
-    using Sort = int (__thiscall*)(InputMesh*);
-    using TextureSpace = Byte (__thiscall*)(InputMesh*, int, int, int);
-    if (!reinterpret_cast<Sort>(lrcTarget_0069b148)(input)) return 0;
     auto* packed = reinterpret_cast<PackedMesh*>(input);
+    if (!lrc::game::SortGameMeshFaces(*packed)) return 0;
     if (!compactMeshChannels(input) || !lrc::game::BuildGameMeshNormalGroups(packed) ||
         !lrc::game::BuildGameMeshNormals(packed) || !buildFaceTangents(input, nullptr, 5, 100) ||
-        !reinterpret_cast<TextureSpace>(lrcTarget_0069d794)(input, 5, 50, 51)) return 0;
+        !lrc::game::BuildGameMeshTangents(*packed, 5, 50, 51)) return 0;
     for (int i = 0; i < input->groupNormals.count; ++i) {
         auto& n = input->groupNormals.entries[i];
         n = {-n.x, -n.y, -n.z};

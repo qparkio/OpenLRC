@@ -101,6 +101,9 @@ add_library(lrc_engine_recovered STATIC
     memory/Dlmalloc.c
     memory/MemoryManagers.cpp
     memory/MathCpuDispatch.cpp
+    memory/MathSquareRoot.cpp
+    memory/MathScalarBits.cpp
+    memory/MathExtended.cpp
     recovery/async_file_handles.cpp
     recovery/resource_loading.cpp
     recovery/foundation_physical_filesystem.cpp

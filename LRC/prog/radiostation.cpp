@@ -28,30 +28,11 @@ std::int32_t radioRandom15(GameRadioState& state) {
     state.randomSeed = state.randomSeed * 0x41c64e6du + 0x3039u;
     return static_cast<std::int32_t>((state.randomSeed >> 16) & 0x7fff);
 }
-const float radioUnsignedLengthAdjustment[]{0.0f, 4294967296.0f}; //008f95d8/dc
 const float radioRandomUnit = 1.0f / 32768.0f; //008f95ec,38000000
 const float radioRandomFraction = 0.8f; //008f95f0,3f4ccccd
 std::uint32_t randomRadioPosition(std::uint32_t radioLength, std::int32_t random) {
-    std::uint16_t previousControl, truncatedControl;
-    std::int64_t position;
-    __asm {
-        mov edx, radioLength
-        shr edx, 31
-        fild random
-        fmul dword ptr [radioRandomUnit]
-        fild radioLength
-        fadd dword ptr [radioUnsignedLengthAdjustment + edx * 4]
-        fmul dword ptr [radioRandomFraction]
-        fmulp st(1), st(0)
-        fnstcw previousControl
-        movzx eax, previousControl
-        or eax, 0c00h
-        mov truncatedControl, ax
-        fldcw truncatedControl
-        fistp qword ptr [position]
-        fldcw previousControl
-    }
-    return static_cast<std::uint32_t>(position);
+    const double offset = (double(random) * radioRandomUnit) * (double(radioLength) * radioRandomFraction);
+    return static_cast<std::uint32_t>(static_cast<std::int64_t>(offset));
 }
 void initializeStation(NativeRadioStation& station) {
     track_storage::Initialize(station.name, true);

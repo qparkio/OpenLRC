@@ -1,3 +1,4 @@
+#include "memory/MathScalarBits.h"
 #include "GameProcessPhysicalControls.h"
 #include "GameState.h"
 #include "GameProcessFoundation.h"
@@ -23,74 +24,34 @@ struct DeviceField {std::uint32_t offset;const char* key;std::uint32_t fallback;
 struct InputField {std::uint32_t index;const char* name;};
 #include "GamePhysicalControlConfiguration.inc"
 
-float wordFloat(std::uint32_t word) {float result;std::memcpy(&result,&word,4);return result;}
+float wordFloat(std::uint32_t word) { return math::scalar::from32(word); }
 float convert(float value,DeviceConversion conversion,std::uint32_t& cpu) {
-    //These are the original data constants/widths from004a9cc8. Keep x87
-    //evaluation until its final FSTP; the cosine argument has its own float
-    //store and dispatch through the already recovered007abc50 backends.
-    const float pi=wordFloat(0x40490fdb),degree=wordFloat(0x3c8efa35),
-        speedDivisor=wordFloat(0x40666666),speedCoefficient=wordFloat(0x3e8e38e4),
-        degrees180=180.0f;
-    const double divisor180=180.0,divisor36=3.6;
-    float result=value;
-    if(conversion==DeviceConversion::AngleDouble) {
-        __asm {
-            fld value
-            fmul pi
-            fdiv divisor180
-            fstp result
+    // Separate the two speed divisors. Rounding 3.6 to float before
+    // division can change the stored value by one unit in its last place.
+    constexpr float pi = 3.14159265358979323846f;
+    constexpr float degree = 0.01745329238474369f;
+    switch (conversion) {
+        case DeviceConversion::AngleDouble:
+        case DeviceConversion::AngleFloat: return float(double(value) * pi / 180);
+        case DeviceConversion::SpeedDouble: return float(double(value) / 3.6);
+        case DeviceConversion::SpeedFloat: return value / 3.6f;
+        case DeviceConversion::MultiplySpeedFloat: return value * wordFloat(0x3e8e38e4);
+        case DeviceConversion::DegreeFloat: return value * degree;
+        case DeviceConversion::CosDegree: {
+            const auto angle = math::scalar::bits32(value * degree);
+            auto backend = math::SelectMathBackend(cpu);
+            if (backend == math::MathBackend::Initialize) {
+                math::InitializeMathCpu(cpu);
+                backend = math::SelectMathBackend(cpu);
+            }
+            return math::scalar::from32(backend == math::MathBackend::Simd
+                ? math::CosFloatSimd(angle) : math::CosFloatBaseline(angle));
         }
-    } else if(conversion==DeviceConversion::SpeedDouble) {
-        __asm {
-            fld value
-            fdiv divisor36
-            fstp result
-        }
-    } else if(conversion==DeviceConversion::AngleFloat) {
-        __asm {
-            fld value
-            fmul pi
-            fdiv degrees180
-            fstp result
-        }
-    } else if(conversion==DeviceConversion::DegreeFloat || conversion==DeviceConversion::CosDegree) {
-        __asm {
-            fld value
-            fmul degree
-            fstp result
-        }
-    } else if(conversion==DeviceConversion::SpeedFloat) {
-        __asm {
-            fld value
-            fdiv speedDivisor
-            fstp result
-        }
-    } else if(conversion==DeviceConversion::MultiplySpeedFloat) {
-        __asm {
-            fld value
-            fmul speedCoefficient
-            fstp result
-        }
+        default: return value;
     }
-    if(conversion==DeviceConversion::CosDegree) {
-        auto backend=math::SelectMathBackend(cpu);
-        if(backend==math::MathBackend::Initialize) {math::InitializeMathCpu(cpu);backend=math::SelectMathBackend(cpu);}
-        std::uint32_t bits;std::memcpy(&bits,&result,4);
-        bits=backend==math::MathBackend::Simd ? math::CosFloatSimd(bits) : math::CosFloatBaseline(bits);
-        std::memcpy(&result,&bits,4);
-    }
-    return result;
 }
 float brakeOverturnVelocitySlope(float minimum) {
-    const double maximum=27.77777777777778,one=1.0;
-    float result;
-    __asm {
-        fld maximum
-        fsub minimum
-        fdivr one
-        fstp result
-    }
-    return result;
+    return float(1.0 / (27.77777777777778 - minimum));
 }
 void replaceClass(foundation::GlobalNameMap*& names,std::int32_t& value,const char* text) {
     const auto previous=value;

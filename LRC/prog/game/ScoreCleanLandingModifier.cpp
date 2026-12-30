@@ -22,47 +22,17 @@ const ScoreModifierMethods methods{
 };
 
 float add32(float a, float b) {
-    float value;
-    __asm {
-        fld a
-        fadd b
-        fstp value
-    }
-    return value;
+    return a + b;
 }
 
 bool addElapsed(float* elapsed, float dt, bool skipComparison) {
-    constexpr float minimumElapsed = 2.0f; // 008fbc14
-    unsigned char below = 0;
-    __asm {
-        mov edx, elapsed
-        fld dword ptr [edx]
-        fadd dt
-        fst dword ptr [edx]
-        cmp skipComparison, 0
-        jne discardSum
-        fcomp minimumElapsed
-        fnstsw ax
-        sahf
-        setb below
-        jmp finished
-    discardSum:
-        fstp st(0)
-    finished:
-    }
-    return below != 0; // JC includes an unordered live sum.
+    const double next = double(*elapsed) + dt;
+    *elapsed = float(next);
+    return !skipComparison && !(next >= 2);
 }
 
 bool belowOrUnordered(float a, float b) {
-    unsigned char result;
-    __asm {
-        fld a
-        fcomp b
-        fnstsw ax
-        sahf
-        setb result
-    }
-    return result != 0;
+    return !(a >= b);
 }
 
 std::int32_t groundedWheels(const NativeScoreVehicle& vehicle) {

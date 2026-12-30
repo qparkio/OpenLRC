@@ -1,6 +1,5 @@
 #include "ShaderMeshChannelCollector.h"
 #include <cstring>
-#include <exception>
 
 namespace dagor_native::shaders {
 namespace {
@@ -55,8 +54,6 @@ ShaderMeshChannelCollector::ShaderMeshChannelCollector(
 }
 
 ShaderMeshChannelCollector::~ShaderMeshChannelCollector() {
-    if (std::uncaught_exceptions())
-        return;
     Release(vertexChannels);
     Release(channels);
 }

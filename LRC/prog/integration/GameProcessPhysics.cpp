@@ -32,13 +32,7 @@ ScoreNativeTable<NativePhysicalRenderRecord>& physicalRenderRecords(NativeGarage
 }
 
 float squareTimestep(float value) {
-    float result;
-    __asm {
-        fld value
-        fmul st(0), st(0)
-        fstp result
-    }
-    return result;
+    return value * value;
 }
 void reserveVehicles(ScoreNativeTable<NativeScoreVehicle*>& table, std::int32_t capacity) {
     if (table.capacity >= capacity) return;

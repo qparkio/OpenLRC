@@ -62,42 +62,63 @@ void ClearHdrPixelBuffer(HdrPixelBuffer& buffer,const dx9::BufferAllocator& allo
 }
 dx9::Texture2DRecord* CreateHdrTexture(HdrTextureRuntime& r,HdrImageHeader* image,const float* exposureGamma,
     const char* name,std::uint32_t flags,bool fatalOnError,HdrEncoding encoding,float toneScale,float whitePoint,float toneDenominator) {
-    HdrPixelBuffer pixels{nullptr,static_cast<std::int32_t>(image->width)*image->height};
-    if(pixels.count>0)pixels.pixels=r.temporaryAllocator.allocate(r.temporaryAllocator.context,static_cast<std::uint32_t>(pixels.count)*4);
+    if (!image) return nullptr;
+    HdrPixelBuffer pixels{nullptr, static_cast<std::int32_t>(image->width) * image->height};
+    struct ImageOwner {
+        const dx9::BufferAllocator& allocator;
+        HdrImageHeader* image;
+        HdrPixelBuffer& pixels;
+        ~ImageOwner() {
+            allocator.release(allocator.context, image);
+            ClearHdrPixelBuffer(pixels, allocator);
+        }
+    } owner{r.temporaryAllocator, image, pixels};
+    if (image->width <= 0 || image->height <= 0) return nullptr;
+    pixels.pixels = r.temporaryAllocator.allocate(r.temporaryAllocator.context,
+                                                  static_cast<std::uint32_t>(pixels.count)*4);
+    if (!pixels.pixels) {
+        if (fatalOnError) Report(r, HdrTextureFailure::CreateTexture, name);
+        return nullptr;
+    }
     const auto* rgb=reinterpret_cast<const float*>(image+1);auto* output=static_cast<std::uint8_t*>(pixels.pixels);
     for(auto count=pixels.count;count!=0;--count,rgb+=3,output+=4)Convert(rgb,exposureGamma,output,encoding,toneScale,whitePoint,toneDenominator);
     dx9::Texture2DRecord* texture;
     if(encoding==HdrEncoding::ToneMappedDxt) {
         std::uint32_t bytes;const auto* dds=r.compressDxt(r.codecContext,0,pixels.pixels,image->width*4,image->width,image->height,1,&bytes,0);
+        if (!dds || bytes < 32) {
+            if (fatalOnError) Report(r, HdrTextureFailure::CreateTexture, name);
+            return nullptr;
+        }
         // The native driver returns the common resource type. This encoder
         // emits only two-dimensional DDS images, so this path has a 2D result.
         texture=static_cast<dx9::Texture2DRecord*>(r.driver->methods->CreateDds(r.driver,dds,bytes,0xf0,static_cast<std::int32_t>(dds[7]),0));
     } else texture=r.driver->methods->CreateImage(r.driver,nullptr,image->width,image->height,(flags&0xffffff00u)|0x2f0u,1);
-    if(!texture) {
-        r.temporaryAllocator.release(r.temporaryAllocator.context,image);
-        if(fatalOnError)Report(r,HdrTextureFailure::CreateTexture,name);
-        ClearHdrPixelBuffer(pixels,r.temporaryAllocator);return nullptr;
+    if (!texture) {
+        if (fatalOnError) Report(r, HdrTextureFailure::CreateTexture, name);
+        return nullptr;
     }
-    if(encoding!=HdrEncoding::ToneMappedDxt) {
-        dx9::TextureLevelInfo info;
-        if(!Methods(texture)->GetLevelInfo(texture,&info,0)) {
-            texture->methods->Release(texture);r.temporaryAllocator.release(r.temporaryAllocator.context,image);
-            if(fatalOnError)Report(r,HdrTextureFailure::GetLevelInfo,name);
-            ClearHdrPixelBuffer(pixels,r.temporaryAllocator);return nullptr;
+    struct TextureOwner {
+        dx9::Texture2DRecord* texture;
+        ~TextureOwner() { if (texture) texture->methods->Release(texture); }
+    } resource{texture};
+    if (encoding != HdrEncoding::ToneMappedDxt) {
+        dx9::TextureLevelInfo info{};
+        if (!Methods(texture)->GetLevelInfo(texture, &info, 0)) {
+            if (fatalOnError) Report(r, HdrTextureFailure::GetLevelInfo, name);
+            return nullptr;
         }
-        if(image->width!=static_cast<std::int16_t>(info.width)||image->height!=static_cast<std::int16_t>(info.height)) {
-            texture->methods->Release(texture);r.temporaryAllocator.release(r.temporaryAllocator.context,image);
-            // Original fatal diagnostics read dimensions after the source release.
-            if(fatalOnError)Report(r,HdrTextureFailure::DimensionsChanged,name,static_cast<std::int16_t>(info.width),static_cast<std::int16_t>(info.height),image->width,image->height);
-            ClearHdrPixelBuffer(pixels,r.temporaryAllocator);return nullptr;
+        if (image->width != info.width || image->height != info.height) {
+            if (fatalOnError) Report(r, HdrTextureFailure::DimensionsChanged, name,
+                info.width, info.height, image->width, image->height);
+            return nullptr;
         }
-        if(!Methods(texture)->UploadPixels(texture,pixels.pixels,image->width*4,0,1)) {
-            texture->methods->Release(texture);
-            if(fatalOnError)Report(r,HdrTextureFailure::UploadPixels,name);
-            ClearHdrPixelBuffer(pixels,r.temporaryAllocator);return nullptr;
+        if (!Methods(texture)->UploadPixels(texture, pixels.pixels, image->width * 4, 0, 1)) {
+            if (fatalOnError) Report(r, HdrTextureFailure::UploadPixels, name);
+            return nullptr;
         }
     }
-    r.temporaryAllocator.release(r.temporaryAllocator.context,image);ClearHdrPixelBuffer(pixels,r.temporaryAllocator);return texture;
+    resource.texture = nullptr;
+    return texture;
 }
 dx9::Texture2DRecord* LoadHdrTexture(HdrTextureRuntime& r,void* input,std::int32_t bytes,std::uint32_t flags,
     bool fatalOnError,HdrEncoding encoding,float toneScale,float whitePoint,float toneDenominator) {

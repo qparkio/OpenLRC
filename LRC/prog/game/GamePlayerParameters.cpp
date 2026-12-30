@@ -1,3 +1,4 @@
+#include <cmath>
 #include "GamePlayerParameters.h"
 #include "integration/GameIniFiles.h"
 #include "ScoreGameplayContext.h"
@@ -8,24 +9,11 @@ namespace {
 constexpr float degreesToRadians = 0.01745329238474369f; // 008fbe88
 
 float squared32(double value) {
-    float result;
-    __asm {
-        fld value
-        fmul st(0), st(0)
-        fstp result
-    }
-    return result;
+    return float(value * value);
 }
 
 float absoluteRadians32(double value) {
-    float result;
-    __asm {
-        fld value
-        fmul degreesToRadians
-        fabs
-        fstp result
-    }
-    return result;
+    return float(std::abs(value * degreesToRadians));
 }
 }
 

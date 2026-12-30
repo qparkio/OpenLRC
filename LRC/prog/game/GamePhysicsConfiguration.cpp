@@ -1,3 +1,5 @@
+#include "memory/MathSquareRoot.h"
+#include <cmath>
 #include "GamePhysicsConfiguration.h"
 #include "integration/GameIniFiles.h"
 #include <cstring>
@@ -40,25 +42,10 @@ std::int32_t appendRestClass(NativePhysicalClasses& table) {
 }
 
 float storeNegatedReal(double value) {
-    float result;
-    __asm {
-        fld value
-        fchs
-        fstp result
-    }
-    return result;
+    return float(-value);
 }
 float derivedFallEpsilon(float gravityY, std::int32_t configured) {
-    float result;
-    __asm {
-        fld gravityY
-        fabs
-        fild configured
-        fmulp st(1), st(0)
-        fsqrt
-        fstp result
-    }
-    return result;
+    return float(lrc::math::SquareRoot(std::abs(double(gravityY)) * configured));
 }
 const char* cloneName(const char* name, NativeScoreAllocator& allocator) {
     const auto bytes = std::strlen(name) + 1;

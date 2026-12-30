@@ -18,7 +18,7 @@ struct NativeCameraGateMethods {
     void (__thiscall* start)(NativeCameraGateBacking*); //006E0D54
     void (__thiscall* stop)(NativeCameraGateBacking*); //006E0D64
     void (__thiscall* forward18)(NativeCameraGateBacking*,std::uint32_t); //006E0D74,RET4
-    void (__thiscall* forward1C)(NativeCameraGateBacking*,std::uint32_t,std::uint32_t); //006E0D88,RET8
+    void (__thiscall* forward1C)(NativeCameraGateBacking*, NativeScoreTransform* inverse, NativeScoreTransform* world); //006E0D88,RET8
     void (__thiscall* forward20)(NativeCameraGateBacking*,std::uint32_t); //006E0DA0,RET4
     void (__thiscall* unused24)(NativeCameraGateBacking*,std::uint32_t); //004010C4,actual RET4
     void (__thiscall* unused28)(NativeCameraGateBacking*,std::uint32_t); //004010C4,actual RET4

@@ -20,6 +20,9 @@ struct ShaderMeshTangentChannelsStorageBoundary : std::runtime_error {
     ShaderMeshTangentChannelsStorageBoundary()
         : std::runtime_error("original tangent-channel storage dereference boundary") {}
 };
+bool BuildShaderMeshGroupNormals(ShaderMeshTangentChannelsInput&); //0069AE14
+bool FillShaderMeshTangents(ShaderMeshTangentChannelsInput&, ShaderMeshExtraChannel&, ShaderMeshExtraChannel&,
+                            lrc::foundation::ContainerAllocator*& temporary);
 bool BuildShaderMeshTangentChannels(ShaderMeshExtraChannelRuntime&,
     ShaderMeshTangentChannelsInput&, std::int32_t usage,
     std::int32_t tangentIndex, std::int32_t bitangentIndex); //0069D794

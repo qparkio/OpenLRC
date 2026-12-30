@@ -124,7 +124,7 @@ int __fastcall readEvent(ItemEvent* self, void*, lua_State* state) {
 int __fastcall writeEvent(ItemEvent* self, void*, lua_State* state) {
     const auto* key = luaStringAt(state, 1);
     if (!key || std::strcmp(key, raceText_canSelect))
-        return reinterpret_cast<int (__thiscall*)(void*, lua_State*)>(lrcTarget_0048fda8)(self, state);
+        return 0;
     self->canSelect = lua_toboolean(state, 2) != 0;
     return 1;
 }

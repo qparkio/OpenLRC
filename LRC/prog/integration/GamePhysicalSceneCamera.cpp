@@ -36,8 +36,7 @@ Transform blendedCamera(const Transform& from, const Transform& to, float t, Ori
 void readTransform(void* writer, Transform& output) {
     auto* camera = static_cast<NativeTrackCameraAnimation*>(writer);
     CheckTransformWriter(camera);
-    Transform inverse{};
-    camera->methods->transform(camera, &inverse, &output);
+    camera->readWorld(output);
 }
 
 NativeReplaySceneStage* startingCamera(NativeReplaySceneGate& gate, NativeScoreVehicle& vehicle) {

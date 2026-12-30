@@ -93,7 +93,7 @@ void ReleaseGameMenuVisualResources() {
     for(std::int32_t i=0;i<table.count;++i)track_storage::Release(table.entries[i].filename);
     table.release();
 }
-void OpenGameMenuVisual(const char* filename,void (*initializer)()) { //005181e8, ECX/EDX
+void OpenGameMenuVisual(const char* filename,void (*initializer)(lua_State*)) { //005181e8, ECX/EDX
     auto& state=GameMenuVisualLifetimeServices::Required().state;
     state.audioEnabled=raceGameAudio.get<std::uint32_t>()==0;
     if(state.audioEnabled) PauseGameScene();
@@ -110,14 +110,7 @@ void OpenGameMenuVisual(const char* filename,void (*initializer)()) { //005181e8
     auto& process=GameProcessGui::Required();
     state.lua=process.CreateScriptState();
     auto* vm=state.lua;
-    if(initializer) {
-        //Original registrars use ECX. A restored cdecl registrar instead
-        //reads the same VM from the stack; both have plain RET here.
-        __asm push vm
-        __asm mov ecx, vm
-        __asm call initializer
-        __asm add esp, 4
-    }
+    if (initializer) initializer(vm);
     lua_pushliteral(vm,"gui_color");
     std::uint32_t color;
     PilotGuiColor(&color,lrc_score_players::getLocalPlayer()->characterIndex);
@@ -134,6 +127,6 @@ void OpenGameMenuVisual(const char* filename,void (*initializer)()) { //005181e8
     LrcLog("[SCRIPT_DIALOG] Opened %s root=%p Lua=%p\n",filename,root,vm);
 }
 }
-extern "C" void __fastcall lrcHost_005181e8(const char* filename,void (*initializer)()) {
+extern "C" void __fastcall lrcHost_005181e8(const char* filename,void (*initializer)(lua_State*)) {
     lrc::game::OpenGameMenuVisual(filename,initializer);
 }

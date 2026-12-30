@@ -2147,8 +2147,7 @@ static size_t traverse_and_check(mstate m);
   else if (X > 0xFFFF)\
     I = NTREEBINS-1;\
   else {\
-    unsigned int K;\
-    __asm__("bsrl %1,%0\n\t" : "=r" (K) : "rm"  (X));\
+    unsigned int K = 31u - __builtin_clz((unsigned int)X);\
     I =  (bindex_t)((K << 1) + ((S >> (K + (TREEBIN_SHIFT-1)) & 1)));\
   }\
 }
@@ -2206,9 +2205,7 @@ static size_t traverse_and_check(mstate m);
 #if defined(__GNUC__) && defined(i386)
 #define compute_bit2idx(X, I)\
 {\
-  unsigned int J;\
-  __asm__("bsfl %1,%0\n\t" : "=r" (J) : "rm" (X));\
-  I = (bindex_t)J;\
+  I = (bindex_t)__builtin_ctz((unsigned int)(X));\
 }
 
 #else

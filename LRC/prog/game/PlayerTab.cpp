@@ -71,12 +71,11 @@ lrc::foundation::Color32 colorValue(std::uint32_t value) {
     return result;
 }
 void writePreference(lrc::game::NativePilotDefinition* definition, std::int32_t channel, float value) {
-    // Unknown names keep the native unchecked indexed write (including -1).
-    __asm {
-        mov edx, definition
-        mov ecx, channel
-        fld value
-        fstp dword ptr [edx+ecx*4+3ch]
+    if (channel >= 0 && channel < 3) {
+        definition->stylePreference[channel] = value;
+    } else if (channel == -1) {
+        // Unknown styles used the preceding word. Address that field explicitly.
+        std::memcpy(&definition->experience[2], &value, sizeof value);
     }
 }
 void appendNullPlayer() {
@@ -124,24 +123,11 @@ void readShopPlacement(foundation::IniReader& reader,const char* key,NativeScore
     std::memcpy(&output,&position,12);
 }
 void readShopAngles(foundation::IniReader& reader,const char* key,NativeScoreVector& output) {
-    const auto value=reader.GetPoint3(key,{0,0,0});
-    std::memcpy(&output,&value,12); //native publishes the words before applying x87 radians
-    const std::uint32_t radians=0x3c8efa35u; //008fbe04
-    auto* destination=&output;
-    __asm {
-        mov edx,destination
-        fld dword ptr [edx]
-        fld dword ptr [edx+4]
-        fld dword ptr [edx+8]
-        fld dword ptr [radians]
-        fmul st(3),st(0)
-        fmul st(2),st(0)
-        fxch st(3)
-        fstp dword ptr [edx]
-        fmulp st(2),st(0)
-        fstp dword ptr [edx+4]
-        fstp dword ptr [edx+8]
-    }
+    readShopPlacement(reader, key, output);
+    constexpr float radians = 0.01745329238474369f;
+    output.x *= radians;
+    output.y *= radians;
+    output.z *= radians;
 }
 }
 void __fastcall ConfigurePlayerShopPlacements(foundation::IniReader& reader) { //004dd5e8

@@ -13,6 +13,32 @@ namespace dagor_native::shaders {
             }
         };
     } // namespace
+    void CopyMaterialDescription(MaterialDescription& description, const MaterialDescription& source,
+                                 lrc::foundation::ContainerAllocator& allocator) {
+        description.shader = source.shader;
+        description.parameterWords = source.parameterWords;
+        description.textures = source.textures;
+        description.textureOptions = source.textureOptions;
+        description.descriptorFlags = source.descriptorFlags;
+        description.option8a = source.option8a;
+        description.option8b = source.option8b;
+        description.option8c = source.option8c;
+        description.property90 = source.property90;
+        const auto count = source.staticValueCount;
+        if (count < 0 || static_cast<std::uint32_t>(count) > 0x07ffffffu)
+            throw MaterialAllocationFailure();
+        description.staticValues = nullptr;
+        description.staticValueCount = count;
+        if (count > 0) {
+            if (!source.staticValues) throw MaterialAllocationFailure();
+            description.staticValues = static_cast<MaterialStaticValue *>(
+                allocator.allocate(allocator.context, static_cast<std::uint32_t>(count) * 16));
+            if (!description.staticValues)
+                throw MaterialAllocationFailure();
+            std::memcpy(description.staticValues, source.staticValues,
+                        static_cast<std::uint32_t>(count) * 16);
+        }
+    }
     ShaderMaterial::ShaderMaterial(MaterialObjectRuntime &runtime,
                                    const MaterialDescription &source)
         : DObject(runtime.objects), runtime_(runtime) {
@@ -24,29 +50,7 @@ namespace dagor_native::shaders {
         cachedElementIndex = -1;
         variantState = nullptr;
         try {
-            description.shader = source.shader;
-            description.parameterWords = source.parameterWords;
-            description.textures = source.textures;
-            description.textureOptions = source.textureOptions;
-            description.descriptorFlags = source.descriptorFlags;
-            description.option8a = source.option8a;
-            description.option8b = source.option8b;
-            description.option8c = source.option8c;
-            description.property90 = source.property90;
-            // The three padding bytes are deliberately not copied by the image.
-            const auto count = source.staticValueCount;
-            description.staticValueCount = count;
-            if (count < 0 || static_cast<std::uint32_t>(count) > 0x07ffffffu)
-                throw MaterialAllocationFailure();
-            if (count > 0) {
-                auto &allocator = *runtime.materials.arrays;
-                description.staticValues = static_cast<MaterialStaticValue *>(
-                    allocator.allocate(allocator.context, static_cast<std::uint32_t>(count) * 16));
-                if (!description.staticValues || !source.staticValues)
-                    throw MaterialAllocationFailure();
-                std::memcpy(description.staticValues, source.staticValues,
-                            static_cast<std::uint32_t>(count) * 16);
-            }
+            CopyMaterialDescription(description, source, *runtime.materials.arrays);
             if (!description.shader)
                 throw std::invalid_argument("material requires a shader class");
             const auto slots = description.shader->elementCodes.storage.count;

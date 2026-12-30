@@ -34,6 +34,17 @@ struct NativeGameShaderElement {
     std::uint32_t property94;
     std::uint8_t vertexParametersUploaded, untouched99[3];
 };
+// The shader records both selected pass tables and dynamic parameter bytes.
+// Geometry in the queue borrows the selections until the batch is flushed.
+struct NativeGameShaderCapture {
+    ScoreNativeTable<std::uint8_t> values;
+    NativeGameMaterialStateBlocks* selectedBlocks;
+    dagor_native::shaders::MaterialPassGroup* selectedPasses;
+    std::int32_t groupIndex;
+    std::uint8_t forceState;
+};
+static_assert(sizeof(NativeGameShaderCapture) == 0x20);
+
 struct NativeGameShaderElementProfiling {
     std::uint64_t& beginTicks; //00934fe0/e4
     std::uint64_t& endTicks; //00934fe8/ec, GameApplicationScene.profileStart
@@ -53,7 +64,7 @@ struct NativeGameShaderMaterial {
     NativeActorReferenceObject reference; //+00
     dagor_native::shaders::MaterialDescription description; //+0c..a7
     ScoreNativeTable<NativeGameShaderElement*> elements; //+a8
-    std::uint32_t propertyB8; //+b8
+    ScoreNativeTable<float>* vertexParameters; //+b8, borrowed by all instantiated elements
     std::int32_t cachedElementIndex; //+bc
     dagor_native::shaders::ShaderVariantState* variantState; //+c0
 };

@@ -3,9 +3,7 @@
 
 namespace lrc::game {
 
-// Required implementations outside the approved SceneFile owner transfer.
-// These are composition contracts, not replacement bodies or success stubs.
-// In particular, animation data at Node+74 is separate from its controller+78.
+// The reader supplies the DAG parser, label pool and animation storage.
 struct GameSceneFileNativeDependencies {
     virtual ~GameSceneFileNativeDependencies() = default;
     virtual const std::uintptr_t* BuilderMethods() = 0; // 41 slots at 009ffc40
@@ -17,14 +15,7 @@ struct GameSceneFileNativeDependencies {
         foundation::LifecycleExitRegistration) = 0; // 00754bb0, 0075a808
 };
 
-namespace scene_file_owner_bindings {
-extern const std::uintptr_t* builderMethodsCell;
-extern const NativeGameSectorTreeMethods* treeMethodsCell;
-std::int32_t __fastcall ParseSceneFile(const char*,NativeGameSceneBuilder*); //00756f80
-void __fastcall DestroyAnimationLinks(NativeGameSceneAnimationLinks*); //007549d4
-void __fastcall ReleaseKeyLabel(std::int32_t); //007543a8
-std::int32_t __fastcall RegisterKeyLabel(const char*); //00754024
-}
+const std::uintptr_t* GameSceneBuilderMethods() noexcept;
 
 NativeGameSceneBuilder* __fastcall ConstructGameSceneBuilder(NativeGameSceneBuilder*,void*,
     const char*,NativeGameSectorTree*,std::uint32_t flags,std::uint32_t fatal); //006d6cac,RET10

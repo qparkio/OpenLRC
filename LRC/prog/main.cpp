@@ -10,6 +10,7 @@
 #include "gui/GameMenuGuiServices.h"
 #include "ScriptSys/ScriptRuntime.h"
 #include "integration/GameApplicationStartup.h"
+#include <float.h>
 #include "integration/GameProcessFoundation.h"
 #include "integration/GameNativeNoise.h"
 #include "integration/GameProcessPhysicalSceneActivation.h"
@@ -349,7 +350,7 @@ const char* describe(const LuaException& exception) {
     ::ExitProcess(static_cast<UINT>(code));
 }
 
-void __fastcall RunNativeLrcApplication(void* instance, void* previousInstance,
+std::int32_t __fastcall RunNativeLrcApplication(void* instance, void* previousInstance,
     const char* commandLine, std::int32_t showCommand, std::uint8_t inputMode) { //004380f8
     LrcLog("[APP] Entering RunNativeLrcApplication\n");
     auto& service = GameApplicationStartupServices::Required();
@@ -1731,10 +1732,10 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     //The three PostFX gaussian kernels use this owner and the shared quad buffer cells.
     static dagor_native::dx9::VertexBufferRecord* s_gaussianVertices = nullptr; //00934e50
     static std::int32_t s_gaussianReferences = 0;                              //00934e54
-    static std::int32_t s_gaussianVertexProgram = -1;                          //0092b770, PE -1
+    static std::int32_t s_gaussianVertexDeclaration = -1;                          //0092b770, PE -1
     static GameGaussianServices s_gaussian(
         NativeGameGaussianState{s_postfxGaussian, s_gaussianVertices, s_gaussianReferences,
-            s_gaussianVertexProgram},
+            s_gaussianVertexDeclaration},
         processFoundation.Bridge(), s_video.Driver().current);
     s_gaussian.Activate();
     //HDR owner scalar cells, borrowed by the HDR constructor 00654914 that PostFX
@@ -2427,7 +2428,7 @@ static LONG WINAPI LrcCrashHandler(EXCEPTION_POINTERS* pException) {
         // Logging compiled with /fp:strict may execute FWAIT. Clear the live
         // handler's pending flags; keep the faulting CONTEXT completely intact
         // and continue exception dispatch, rather than resuming bad physics.
-        __asm { fnclex }
+        _clearfp();
     }
     if (code == 0x406d1388 || code == 0x40010006 || code == 0x4001000A) {
         return EXCEPTION_CONTINUE_SEARCH;

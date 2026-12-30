@@ -247,7 +247,7 @@ struct GameProcessShaderLibrary::State {
         }
     }
     void DeriveOverrides(sh::MaterialPassGroup& group) { //006703E8
-        auto words=loadView<sh::ShaderValueTable<std::int32_t>>(group.unattributed10);
+        const auto& words=group.captureCommands;
         std::int32_t offset=0;
         for(std::int32_t i=0;i<words.storage.count;) {
             const auto opcode=words[i++];
@@ -272,19 +272,16 @@ struct GameProcessShaderLibrary::State {
         allocate(group.passes,count(input,44));
         for(std::int32_t i=0;i<group.passes.storage.count;++i) {
             auto& pass=group.passes[i];pass={};pass.state.pixelProgram=pass.state.vertexProgram=-1;
-            sh::ShaderValueTable<std::uint32_t> stateWords{{},arrays};storeView(pass.state.unrecovered,stateWords);
+            pass.state.drawCommands.allocator=arrays;
             pass.words.allocator=arrays;pass.unattributed28=0xffffffffu;
         }
         for(std::int32_t i=0;i<group.passes.storage.count;++i) {
             auto& pass=group.passes[i];pass.state.pixelProgram=integer(input);pass.state.vertexProgram=integer(input);
-            auto stateWords=loadView<sh::ShaderValueTable<std::uint32_t>>(pass.state.unrecovered);
-            try {values(stateWords,input);} catch(...) {storeView(pass.state.unrecovered,stateWords);throw;}
-            storeView(pass.state.unrecovered,stateWords);
+            values(pass.state.drawCommands,input);
             values(pass.words,input);input.Read(&pass.unattributed28,4);
         }
-        auto initial=loadView<sh::ShaderValueTable<std::int32_t>>(group.unattributed10);
-        try {values(initial,input);} catch(...) {storeView(group.unattributed10,initial);throw;}
-        storeView(group.unattributed10,initial);DeriveOverrides(group);
+        values(group.captureCommands,input);
+        DeriveOverrides(group);
         ++counts.passGroups;counts.passes+=group.passes.storage.count;
     }
     void ReadCode(OwnedElementCode& owner,foundation::ByteInput& input,SerializedNames& serialized) { //0066F0B4
@@ -304,7 +301,7 @@ struct GameProcessShaderLibrary::State {
         for(std::int32_t i=0;i<n;++i) if(!missing[i]) {
             auto* group=object<sh::MaterialPassGroup>(process.TemporaryBackend());code.passGroups[i]=group;
             group->passes.allocator=arrays;group->overrides.allocator=arrays;
-            sh::ShaderValueTable<std::int32_t> initial{{},arrays};storeView(group->unattributed10,initial);
+            group->captureCommands.allocator=arrays;
             ReadPassGroup(*group,input);
         }
         input.Read(&owner.serializedA0,4);input.Read(&code.unattributed8c,4);++counts.elementCodes;
@@ -327,25 +324,24 @@ struct GameProcessShaderLibrary::State {
         }
         allocate(shader.staticVariables,count(input,44));
         for(std::int32_t i=0;i<shader.staticVariables.storage.count;++i) {
-            shader.staticVariables[i]={};sh::ShaderGlobalText name{{},arrays};
-            storeView(shader.staticVariables[i].unattributedPrefix,name);
+            shader.staticVariables[i]={};
+            shader.staticVariables[i].name.allocator=arrays;
         }
         for(std::int32_t i=0;i<shader.staticVariables.storage.count;++i) {
             auto& variable=shader.staticVariables[i];
-            auto name=loadView<sh::ShaderGlobalText>(variable.unattributedPrefix);
+            auto& name=variable.name;
             foundation::AssignStringStorage(name.storage,*name.allocator,serialized.Lookup(integer(input),1));
-            storeView(variable.unattributedPrefix,name);variable.nameId=sh::InternShaderName(names,text(name));
-            input.Read(&variable.type,4);input.Read(variable.unattributedValue,16);input.Read(&variable.dynamic,1);
+            variable.nameId=sh::InternShaderName(names,text(name));
+            input.Read(&variable.type,4);input.Read(variable.defaultValue.words.data(),16);input.Read(&variable.dynamic,1);
         }
         ++counts.classes;counts.staticVariables+=shader.staticVariables.storage.count;
     }
     void DeletePassGroup(sh::MaterialPassGroup& group) { //0066EC9C
         for(std::int32_t i=0;i<group.passes.storage.count;++i) {
-            auto stateWords=loadView<sh::ShaderValueTable<std::uint32_t>>(group.passes[i].state.unrecovered);
-            release(stateWords);release(group.passes[i].words);
+            release(group.passes[i].state.drawCommands);release(group.passes[i].words);
         }
         release(group.passes);
-        auto initial=loadView<sh::ShaderValueTable<std::int32_t>>(group.unattributed10);release(initial);
+        release(group.captureCommands);
         release(group.overrides);process.Bridge().ReleaseAnyMemory(&group);
     }
     void DeleteCode(sh::MaterialElementCode& code) { //0066EECC
@@ -362,7 +358,7 @@ struct GameProcessShaderLibrary::State {
         for(std::int32_t i=0;i<shader.elementCodes.storage.count;++i) if(shader.elementCodes[i])DeleteCode(*shader.elementCodes[i]);
         sh::ShaderValueTable<sh::MaterialElementCode*> codes{shader.elementCodes.storage,shader.elementCodes.allocator};release(codes);
         for(std::int32_t i=0;i<shader.staticVariables.storage.count;++i) {
-            auto name=loadView<sh::ShaderGlobalText>(shader.staticVariables[i].unattributedPrefix);releaseText(name);
+            releaseText(shader.staticVariables[i].name);
         }
         release(shader.staticVariables);releaseText(shader.name);
         sh::DestroyShaderVariantProgram(programs,shader.variants);process.Bridge().ReleaseAnyMemory(&shader);

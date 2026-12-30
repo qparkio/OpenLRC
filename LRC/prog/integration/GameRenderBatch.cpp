@@ -1,5 +1,6 @@
 #include "GameRenderBatch.h"
 #include "GameRenderCache.h"
+#include "GameProjectionMath.h"
 #include "game/GameRendererRoutines.h"
 #include <cstring>
 #include <stdexcept>
@@ -9,15 +10,6 @@ namespace {
 namespace dx9 = dagor_native::dx9;
 namespace shaders = dagor_native::shaders;
 GameRenderBatchServices* active;
-dx9::InitializingDriver** renderDriverCell;
-std::uint32_t* renderClipMaskCell;
-std::uint8_t* renderInverseValidCell;
-std::uint8_t* renderWorldValidCell;
-dx9::ClipPlane9* renderClipPlanesBase;
-void resetNativeShaderMatrices() {
-    shaders::ResetShaderMatrixState(GameRenderBatchServices::Required().matrices);
-}
-#include "GameRenderBatchMath.inc"
 }
 GameRenderBatchServices::GameRenderBatchServices(NativeGameRenderBatchState state,
     shaders::ShaderScriptRuntime& script, shaders::ShaderMatrixRuntime& matrices,
@@ -27,29 +19,34 @@ GameRenderBatchServices::~GameRenderBatchServices() { Deactivate(); }
 void GameRenderBatchServices::Activate() {
     if (active && active != this) throw std::logic_error("Game render batch is already active");
     active = this;
-    renderDriverCell = &state.driver;
-    renderClipMaskCell = &state.clipMask;
-    renderInverseValidCell = &script.inverseWorldViewValid;
-    renderWorldValidCell = &script.worldValid;
-    renderClipPlanesBase = state.clipPlanes;
 }
 void GameRenderBatchServices::Deactivate() noexcept {
-    if (active == this) {
-        active = nullptr;
-        renderDriverCell = nullptr;
-        renderClipMaskCell = nullptr;
-        renderInverseValidCell = nullptr;
-        renderWorldValidCell = nullptr;
-        renderClipPlanesBase = nullptr;
-    }
+    if (active == this) active = nullptr;
 }
 GameRenderBatchServices& GameRenderBatchServices::Required() {
     if (!active) throw std::logic_error("Existing Engine render owners are required");
     return *active;
 }
 void EngineBeginRenderCall0064d138() {
-    (void)GameRenderBatchServices::Required();
-    beginNativeRenderBatch();
+    auto& owner = GameRenderBatchServices::Required();
+    owner.script.inverseWorldViewValid = owner.script.worldValid = 0;
+    auto& state = owner.state;
+    auto mask = state.clipMask;
+    if (mask) {
+        auto*& driver = state.driver;
+        dx9::MatrixTransform projectionMatrix{}, view{};
+        dx9::Methods(*driver).GetMatrixTransform(driver, 3, &projectionMatrix);
+        dx9::Methods(*driver).GetMatrixTransform(driver, 2, &view);
+        const auto planes = projection::inverseTranspose(projection::multiply(view, projectionMatrix));
+        for (std::uint32_t index = 0; mask; ++index, mask >>= 1) {
+            if (!(mask & 1u)) continue;
+            auto& saved = state.clipPlanes[index];
+            dx9::Methods(*driver).GetClipPlane(driver, index, &saved);
+            const auto transformed = projection::transform(saved, planes);
+            dx9::Methods(*driver).SetClipPlane(driver, index, &transformed);
+        }
+    }
+    shaders::ResetShaderMatrixState(owner.matrices);
 }
 void __fastcall SetGameShaderWorldTransform(const shaders::ShaderAffineMatrix* matrix) {
     auto& owner = GameRenderBatchServices::Required();

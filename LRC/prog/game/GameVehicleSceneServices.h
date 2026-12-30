@@ -43,7 +43,7 @@ struct NativeVehicleSceneLightmap {
     ScoreNativeTable<NativeVehicleSceneLightVertex> vertices; //+74, stride0x150
     ScoreNativeTable<NativeVehicleSceneLightTriangle> triangles; //+84, stride0x2c
     float minimumHeight;
-    float unknown98;
+    float middleHeight;
     float maximumHeight;
     ScoreNativeTable<NativeVehicleSceneLightRoot*> roots; //+a0
     std::int32_t treeDepth;

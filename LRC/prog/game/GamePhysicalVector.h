@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ScoreGameplayNative.h"
+#include "memory/MathSquareRoot.h"
 #include <cmath>
 
 namespace lrc::game::vehicle_math {
@@ -25,7 +26,7 @@ struct Vector {
         return {y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x};
     }
     double squared() const { return dot(*this); }
-    double length() const { return std::sqrt(squared()); }
+    double length() const { return math::SquareRoot(squared()); }
     Vector unit() const {
         const double size = length();
         return size == 0 ? Vector{} : *this / size;

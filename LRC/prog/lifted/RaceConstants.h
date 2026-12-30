@@ -1,6 +1,6 @@
 #pragma once
 
-// Native operands for the MSVC x86 assembly in Lifted_race.cpp.
+// Constants and text shared by the Win32 race callbacks.
 // Keep the string objects addressable, including the empty string.
 #include "integration/GamePreferenceMethods.h"
 #include <cstdio>

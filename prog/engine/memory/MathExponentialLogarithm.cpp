@@ -1,3 +1,5 @@
+#include "MathExtended.h"
+#include "MathScalarBits.h"
 #include "MathExponentialLogarithm.h"
 #include "MathExponentialLogarithmTables.h"
 #include <emmintrin.h>
@@ -5,9 +7,9 @@
 namespace lrc::math {
 using namespace exp_log_tables;
 
-struct ExtendedPolynomial {
-    unsigned char bytes[10];
-};
+using wide::From32;
+using wide::From64;
+using wide::Store32;
 
 static __m128 FloatVector(FloatBits value)
 {
@@ -39,12 +41,7 @@ static FloatBits ProjectFloat(__m128d value)
 
 static FloatBits LoadFloat(FloatBits value)
 {
-    FloatBits result;
-    __asm {
-        fld dword ptr value
-        fstp dword ptr result
-    }
-    return result;
+    return scalar::bits32(scalar::load(scalar::from32(value)));
 }
 
 static FloatBits FloatError(FloatMathErrorProvider& provider, unsigned code,
@@ -55,105 +52,48 @@ static FloatBits FloatError(FloatMathErrorProvider& provider, unsigned code,
     return LoadFloat(result);
 }
 
-static FloatBits AddOneX87(FloatBits value)
+static FloatBits AddOneScalar(FloatBits value)
 {
-    FloatBits result;
-    __asm {
-        fld dword ptr ExpOne
-        fadd dword ptr value
-        fstp dword ptr result
-    }
-    return result;
+    return scalar::bits32(scalar::from32(ExpOne) + scalar::from32(value));
 }
 
-static FloatBits QuietFloatX87(FloatBits value)
+static FloatBits QuietFloatScalar(FloatBits value)
 {
-    FloatBits result;
-    __asm {
-        fld dword ptr value
-        fmul dword ptr ExpOne
-        fstp dword ptr result
-    }
-    return result;
+    return scalar::bits32(scalar::from32(value) * scalar::from32(ExpOne));
 }
 
-// Range quantization intentionally stores binary32. The polynomial remains
-// extended x87 precision; storing it as a C++ double would change rounding.
-static ExtendedPolynomial ReduceExpFloat(FloatBits value, unsigned& quantum)
+// Quantize the range to binary32 before evaluating the polynomial in extended precision.
+static wide::Number ReduceExpFloat(FloatBits value, unsigned& quantum)
 {
-    unsigned roundedWord;
-    ExtendedPolynomial polynomial;
-    __asm {
-        fld dword ptr value
-        fmul qword ptr ExpReductionScale
-        fadd qword ptr ExpMagicBias
-        fld qword ptr ExpEvenQuartic
-        fld qword ptr ExpOddCubic
-        fxch st(2)
-        fstp dword ptr roundedWord
-        fld dword ptr roundedWord
-        fsub dword ptr ExpMagicBiasFloat
-        fmul qword ptr ExpNegativeReductionStep
-        fadd dword ptr value
-        fld st(0)
-        fmul st(0), st(0)
-        fmul st(2), st(0)
-        fxch st(2)
-        fadd qword ptr ExpEvenQuadratic
-        fmul st(0), st(2)
-        fxch st(3)
-        fmulp st(2), st(0)
-        fxch st(1)
-        fadd qword ptr ExpOddLinear
-        fmulp st(1), st(0)
-        faddp st(1), st(0)
-        fstp tbyte ptr polynomial
-    }
-    quantum = roundedWord;
-    return polynomial;
+    const auto input = From32(value);
+    quantum = Store32(input * From64(ExpReductionScale) + From64(ExpMagicBias));
+    const auto step = From32(quantum) - From32(ExpMagicBiasFloat);
+    const auto residual = step * From64(ExpNegativeReductionStep) + input;
+    const auto squared = residual * residual;
+    const auto even = (From64(ExpEvenQuartic) * squared + From64(ExpEvenQuadratic)) * squared;
+    const auto odd = (From64(ExpOddCubic) * squared + From64(ExpOddLinear)) * residual;
+    return even + odd;
 }
 
-static FloatBits ScaleExpFloat(const ExtendedPolynomial& polynomial,
+static FloatBits ScaleExpFloat(const wide::Number& polynomial,
     std::uint64_t table, unsigned encodedScale, bool wideScale)
 {
-    FloatBits result;
-    const unsigned char* reduced = polynomial.bytes;
-    const std::uint64_t doubleScale = std::uint64_t(encodedScale) << 32;
-    if (wideScale) {
-        __asm {
-            mov eax, reduced
-            fld tbyte ptr [eax]
-            fld qword ptr table
-            fmul st(1), st(0)
-            faddp st(1), st(0)
-            fmul qword ptr doubleScale
-            fstp dword ptr result
-        }
-    } else {
-        __asm {
-            mov eax, reduced
-            fld tbyte ptr [eax]
-            fld qword ptr table
-            fmul st(1), st(0)
-            faddp st(1), st(0)
-            fmul dword ptr encodedScale
-            fstp dword ptr result
-        }
-    }
-    return result;
+    const auto factor = From64(table);
+    const auto scale = wideScale ? From64(std::uint64_t(encodedScale) << 32) : From32(encodedScale);
+    return Store32((polynomial * factor + factor) * scale);
 }
 
 FloatBits ExpFloatBaseline(FloatBits value, FloatMathErrorProvider& provider)
 {
     const unsigned magnitude = value & 0x7FFFFFFFu;
     if (magnitude < 0x31800000u) {
-        return AddOneX87(value);
+        return AddOneScalar(value);
     }
     const bool wideScale = magnitude >= 0x42AD496Bu;
     const unsigned bound = (value >> 31) ? ExpUnderflowBound : ExpOverflowBound;
     if (wideScale && magnitude > bound) {
         if (magnitude > 0x7F800000u) {
-            return QuietFloatX87(value);
+            return QuietFloatScalar(value);
         }
         if (magnitude == 0x7F800000u) {
             return LoadFloat(value >> 31 ? 0 : 0x7F800000u);
@@ -212,76 +152,28 @@ FloatBits ExpFloatSimd(FloatBits value, FloatMathErrorProvider& provider)
     return LoadFloat(result);
 }
 
-static FloatBits LogNearOneX87(FloatBits value)
+static FloatBits LogNearOneScalar(FloatBits value)
 {
-    FloatBits result;
-    __asm {
-        fld dword ptr value
-        fadd dword ptr LogMinusOneFloat
-        fld st(0)
-        fmul st(0), st(0)
-        fld qword ptr LogNearSextic
-        fmul st(0), st(1)
-        fadd qword ptr LogNearQuartic
-        fmul st(0), st(1)
-        fld qword ptr LogNearQuintic
-        fmul st(0), st(2)
-        fadd qword ptr LogNearCubic
-        fmul st(0), st(3)
-        faddp st(1), st(0)
-        fadd qword ptr LogNearQuadratic
-        fmulp st(1), st(0)
-        faddp st(1), st(0)
-        fstp dword ptr result
-    }
-    return result;
+    const auto x = From32(value) + From32(LogMinusOneFloat);
+    const auto squared = x * x;
+    const auto even = (From64(LogNearSextic) * squared + From64(LogNearQuartic)) * squared;
+    const auto odd = (From64(LogNearQuintic) * squared + From64(LogNearCubic)) * x;
+    return Store32(x + squared * (even + odd + From64(LogNearQuadratic)));
 }
 
-static FloatBits LogGeneralX87(FloatBits mantissa, int exponent, unsigned index)
+static FloatBits LogGeneralScalar(FloatBits mantissa, int exponent, unsigned index)
 {
-    FloatBits result;
-    const FloatBits reciprocal = LogX87Reciprocals[index];
-    const std::uint64_t tableLog = LogX87Values[index];
-    __asm {
-        fld qword ptr LogGeneralCubic
-        fld dword ptr mantissa
-        fild dword ptr exponent
-        fmul qword ptr LogX87LnTwo
-        fxch st(1)
-        fmul dword ptr reciprocal
-        fxch st(1)
-        fadd qword ptr tableLog
-        fxch st(1)
-        fadd qword ptr LogMinusOneDouble
-        fmul st(2), st(0)
-        fxch st(2)
-        fadd qword ptr LogGeneralQuadratic
-        fmul st(0), st(2)
-        fmul st(0), st(2)
-        faddp st(2), st(0)
-        faddp st(1), st(0)
-        fstp dword ptr result
-    }
-    return result;
+    const auto base = wide::Integer(exponent) * From64(LogX87LnTwo) + From64(LogX87Values[index]);
+    const auto x = From32(mantissa) * From32(LogX87Reciprocals[index]) + From64(LogMinusOneDouble);
+    const auto correction = (From64(LogGeneralCubic) * x + From64(LogGeneralQuadratic)) * x * x;
+    return Store32((x + correction) + base);
 }
 
-static FloatBits LogInvalidX87(bool zero)
+static FloatBits LogInvalidScalar(bool zero)
 {
-    FloatBits result;
-    if (zero) {
-        __asm {
-            fld dword ptr LogMinusOneFloat
-            fdiv dword ptr LogZero
-            fstp dword ptr result
-        }
-    } else {
-        __asm {
-            fld dword ptr LogZero
-            fmul dword ptr LogInfinity
-            fstp dword ptr result
-        }
-    }
-    return result;
+    const float divisor = scalar::load(scalar::from32(LogZero));
+    return scalar::bits32(zero ? scalar::from32(LogMinusOneFloat) / divisor
+                               : divisor * scalar::from32(LogInfinity));
 }
 
 FloatBits LogFloatBaseline(FloatBits value, FloatMathErrorProvider& provider)
@@ -289,34 +181,29 @@ FloatBits LogFloatBaseline(FloatBits value, FloatMathErrorProvider& provider)
     if (value >= 0x7F800000u) {
         const unsigned magnitude = value & 0x7FFFFFFFu;
         if (magnitude > 0x7F800000u) {
-            return QuietFloatX87(value);
+            return QuietFloatScalar(value);
         }
         if ((value >> 31) == 0) {
             return LoadFloat(value);
         }
-        return FloatError(provider, magnitude == 0 ? 4 : 5, value, LogInvalidX87(magnitude == 0));
+        return FloatError(provider, magnitude == 0 ? 4 : 5, value, LogInvalidScalar(magnitude == 0));
     }
     if (value - 0x3F7C0000u < 0x80000u) {
-        return value == 0x3F800000u ? LoadFloat(LogZero) : LogNearOneX87(value);
+        return value == 0x3F800000u ? LoadFloat(LogZero) : LogNearOneScalar(value);
     }
     int exponent = static_cast<int>(value >> 23) - 127;
     FloatBits mantissa = value & 0x7FFFFFu;
     if (value < 0x00800000u) {
         if (value == 0) {
-            return FloatError(provider, 4, value, LogInvalidX87(true));
+            return FloatError(provider, 4, value, LogInvalidScalar(true));
         }
-        FloatBits scaled;
-        __asm {
-            fld dword ptr value
-            fmul dword ptr LogX87Normalization
-            fstp dword ptr scaled
-        }
+        const FloatBits scaled = scalar::bits32(scalar::from32(value) * scalar::from32(LogX87Normalization));
         value = scaled;
         mantissa = scaled;
         exponent = static_cast<int>(scaled >> 23) - 152;
     }
     mantissa |= 0x3F800000u;
-    return LogGeneralX87(mantissa, exponent, (value >> 15) & 255);
+    return LogGeneralScalar(mantissa, exponent, (value >> 15) & 255);
 }
 
 FloatBits LogFloatSimd(FloatBits value, FloatMathErrorProvider& provider)

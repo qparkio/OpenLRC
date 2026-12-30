@@ -1,6 +1,7 @@
+#include "MathScalarBits.h"
 #include "MathExponentAndRemainder.h"
 #include <emmintrin.h>
-#include <cstring>
+#include <cmath>
 
 namespace lrc::math {
 
@@ -15,25 +16,14 @@ static constexpr DoubleBits SubnormalScale = 0x3C80000000000000ull; // 2^-55
 static constexpr DoubleBits Tiny = 0x0170000000000000ull;
 static constexpr DoubleBits Huge = 0x7E70000000000000ull;
 
-static DoubleBits LoadX87(DoubleBits value)
+static DoubleBits LoadScalar(DoubleBits value)
 {
-    DoubleBits result;
-    __asm {
-        fld qword ptr value
-        fstp qword ptr result
-    }
-    return result;
+    return scalar::bits64(scalar::load(scalar::from64(value)));
 }
 
-static DoubleBits MultiplyX87(DoubleBits first, DoubleBits second)
+static DoubleBits MultiplyScalar(DoubleBits first, DoubleBits second)
 {
-    DoubleBits result;
-    __asm {
-        fld qword ptr first
-        fmul qword ptr second
-        fstp qword ptr result
-    }
-    return result;
+    return scalar::bits64(scalar::from64(first) * scalar::from64(second));
 }
 
 static __m128d Vector(DoubleBits value)
@@ -64,7 +54,7 @@ static DoubleBits HandleError(MathErrorProvider& provider, unsigned code,
 {
     MathErrorRequest request{code, &first, second, secondBytes, &result};
     provider.handle(provider.context, request);
-    return LoadX87(result);
+    return LoadScalar(result);
 }
 
 DoubleBits FrexpBaseline(DoubleBits value, int* exponent)
@@ -72,15 +62,15 @@ DoubleBits FrexpBaseline(DoubleBits value, int* exponent)
     const DoubleBits magnitude = value & Magnitude;
     if (magnitude >= 0x0010000000000000ull && magnitude < Infinity) {
         *exponent = static_cast<int>(magnitude >> 52) - 1022;
-        return LoadX87((value & (Sign | Fraction)) | Half);
+        return LoadScalar((value & (Sign | Fraction)) | Half);
     }
     if (magnitude == 0 || magnitude >= Infinity) {
         *exponent = 0;
-        return LoadX87(value);
+        return LoadScalar(value);
     }
-    value = MultiplyX87(value, NormalizeScale);
+    value = MultiplyScalar(value, NormalizeScale);
     *exponent = static_cast<int>((value & Magnitude) >> 52) - 1077;
-    return LoadX87((value & (Sign | Fraction)) | Half);
+    return LoadScalar((value & (Sign | Fraction)) | Half);
 }
 
 DoubleBits FrexpSimd(DoubleBits value, int* exponent)
@@ -88,19 +78,19 @@ DoubleBits FrexpSimd(DoubleBits value, int* exponent)
     const DoubleBits magnitude = value & Magnitude;
     if (magnitude >= 0x0010000000000000ull && magnitude < Infinity) {
         *exponent = static_cast<int>(magnitude >> 52) - 1022;
-        return LoadX87((value & (Sign | Fraction)) | Half);
+        return LoadScalar((value & (Sign | Fraction)) | Half);
     }
     if (magnitude >= Infinity) {
         *exponent = 0;
-        return MultiplyX87(One, value);
+        return MultiplyScalar(One, value);
     }
     if (SimdZero(value)) {
         *exponent = 0;
-        return LoadX87(value);
+        return LoadScalar(value);
     }
     value = MultiplySimd(value, NormalizeScale);
     *exponent = static_cast<int>((value & Magnitude) >> 52) - 1077;
-    return LoadX87((value & (Sign | Fraction)) | Half);
+    return LoadScalar((value & (Sign | Fraction)) | Half);
 }
 
 static int ClampExponent(int exponent)
@@ -118,30 +108,30 @@ DoubleBits LdexpBaseline(DoubleBits value, int exponent, MathErrorProvider& prov
 {
     int encoded = static_cast<int>((value >> 52) & 0x7FF);
     if (encoded == 0x7FF) {
-        return MultiplyX87(value, One);
+        return MultiplyScalar(value, One);
     }
     if (encoded == 0) {
         if ((value & Magnitude) == 0) {
-            return LoadX87(value);
+            return LoadScalar(value);
         }
-        value = MultiplyX87(value, NormalizeScale);
+        value = MultiplyScalar(value, NormalizeScale);
         encoded = static_cast<int>((value >> 52) & 0x7FF) - 55;
     }
     exponent = ClampExponent(exponent);
     encoded += exponent;
     if (encoded > 0 && encoded < 0x7FF) {
-        return LoadX87((value & (Sign | Fraction)) | (DoubleBits(encoded) << 52));
+        return LoadScalar((value & (Sign | Fraction)) | (DoubleBits(encoded) << 52));
     }
     if (encoded >= 0x7FF) {
-        const DoubleBits result = MultiplyX87(Huge | (value & Sign), Huge);
+        const DoubleBits result = MultiplyScalar(Huge | (value & Sign), Huge);
         return HandleError(provider, 0x92, value, &exponent, 4, result);
     }
     if (encoded < -52) {
-        const DoubleBits result = MultiplyX87(Tiny | (value & Sign), Tiny);
+        const DoubleBits result = MultiplyScalar(Tiny | (value & Sign), Tiny);
         return HandleError(provider, 0x93, value, &exponent, 4, result);
     }
     const DoubleBits normalized = (value & (Sign | Fraction)) | (DoubleBits(encoded + 55) << 52);
-    const DoubleBits result = MultiplyX87(normalized, SubnormalScale);
+    const DoubleBits result = MultiplyScalar(normalized, SubnormalScale);
     if ((result & Magnitude) == 0) {
         return HandleError(provider, 0x93, value, &exponent, 4, result);
     }
@@ -157,19 +147,19 @@ DoubleBits LdexpSimd(DoubleBits value, int exponent, MathErrorProvider& provider
     volatile int infinityComparison = _mm_ucomieq_sd(Vector(magnitude), Vector(Infinity));
     (void)infinityComparison;
     if (magnitude >= Infinity) {
-        return LoadX87(value);
+        return LoadScalar(value);
     }
     int adjusted = clamped;
     if (magnitude < 0x0010000000000000ull) {
         if (SimdZero(magnitude)) {
-            return LoadX87(value);
+            return LoadScalar(value);
         }
         magnitude = MultiplySimd(magnitude, NormalizeScale);
         adjusted -= 55;
     }
     const int encoded = static_cast<int>(magnitude >> 52) + adjusted;
     if (encoded > 0 && encoded < 0x7FF) {
-        return LoadX87((value & Sign) | (magnitude & Fraction) | (DoubleBits(encoded) << 52));
+        return LoadScalar((value & Sign) | (magnitude & Fraction) | (DoubleBits(encoded) << 52));
     }
     if (encoded >= 0x7FF) {
         const DoubleBits result = MultiplySimd(Huge, Huge | (value & Sign));
@@ -186,37 +176,18 @@ DoubleBits LdexpSimd(DoubleBits value, int exponent, MathErrorProvider& provider
         const DoubleBits fallback = MultiplySimd(Tiny, Tiny | (value & Sign));
         return HandleError(provider, 0x93, value, &exponent, 4, fallback);
     }
-    return LoadX87(result);
+    return LoadScalar(result);
 }
 
-static DoubleBits RemainderX87(DoubleBits value, DoubleBits divisor)
+static DoubleBits RemainderScalar(DoubleBits value, DoubleBits divisor)
 {
-    DoubleBits result;
-    __asm {
-        fld qword ptr divisor
-        fld qword ptr value
-    reduce:
-        fprem
-        fwait
-        fnstsw ax
-        test ax, 400h
-        jnz reduce
-        fstp st(1)
-        fstp qword ptr result
-    }
-    return result;
+    return scalar::bits64(std::fmod(scalar::from64(value), scalar::from64(divisor)));
 }
 
-static DoubleBits AddX87(DoubleBits value, DoubleBits divisor)
+static DoubleBits AddScalar(DoubleBits value, DoubleBits divisor)
 {
-    DoubleBits result;
-    __asm {
-        fld qword ptr divisor
-        fld qword ptr value
-        faddp st(1), st(0)
-        fstp qword ptr result
-    }
-    return result;
+    // Both inputs are quieted before choosing which NaN payload survives.
+    return scalar::bits64(scalar::load(scalar::from64(divisor)) + scalar::load(scalar::from64(value)));
 }
 
 static DoubleBits FmodSpecial(DoubleBits value, DoubleBits divisor, MathErrorProvider& provider)
@@ -224,35 +195,33 @@ static DoubleBits FmodSpecial(DoubleBits value, DoubleBits divisor, MathErrorPro
     const DoubleBits first = value & Magnitude;
     const DoubleBits second = divisor & Magnitude;
     if (second == 0 && first <= Infinity) {
-        const DoubleBits result = MultiplyX87(0, Infinity);
+        const DoubleBits result = MultiplyScalar(0, Infinity);
         return HandleError(provider, 0x79, value, &divisor, 8, result);
     }
     if (first > Infinity || second > Infinity) {
-        return AddX87(value, divisor);
+        return AddScalar(value, divisor);
     }
     if (first == Infinity) {
-        return MultiplyX87(value, 0);
+        return MultiplyScalar(value, 0);
     }
-    return LoadX87(value);
+    return LoadScalar(value);
 }
 
 DoubleBits FmodBaseline(DoubleBits value, DoubleBits divisor, MathErrorProvider& provider)
 {
     if ((value & Magnitude) < Infinity && (divisor & Magnitude) < Infinity
         && (divisor & Magnitude) != 0) {
-        return RemainderX87(value, divisor);
+        return RemainderScalar(value, divisor);
     }
     // Both operands are loaded before the original slow-path classification.
     // Those loads raise denormal/signaling-NaN exceptions even if discarded.
-    LoadX87(divisor);
-    LoadX87(value);
+    LoadScalar(divisor);
+    LoadScalar(value);
     return FmodSpecial(value, divisor, provider);
 }
 
 DoubleBits FmodSimd(DoubleBits value, DoubleBits divisor, MathErrorProvider& provider)
 {
-    // The SIMD precheck detects zero divisor and all-ones exponent words;
-    // the numerical remainder itself is the same x87 FPREM reduction.
     return FmodBaseline(value, divisor, provider);
 }
 

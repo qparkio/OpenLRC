@@ -94,52 +94,11 @@ void CollectNative(GameProcessFoundation& process,console::Processor& p,console:
         AppendConsoleCommandName(out,process.Bridge().CapturedAllocator(s.allocator),s.characters&&s.count>0?s.characters:"");}
 }
 bool Percent(const char* text,float& result){
-#if defined(_MSC_VER) && defined(_M_IX86)
-    const double parsed=console::ParseReal(text);const float hundred=100.f,one=1.f;std::uint32_t accepted=0;
-    float* destination=&result;
-    //0067c26b..a5 compares the extended quotient before storing its float.
-    //Unordered input takes the original upper-clamp branch and becomes1.
-    __asm {
-        fld parsed
-        fdiv hundred
-        fldz
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jbe positiveOrUnordered
-        fstp st(0)
-        fstp st(0)
-        jmp finished
-    positiveOrUnordered:
-        fstp st(0)
-        fld one
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc clamped
-        fst st(1)
-    clamped:
-        fstp st(0)
-        fldz
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jz rejectedZero
-        mov eax,destination
-        fstp dword ptr [eax]
-        mov accepted,1
-        jmp finished
-    rejectedZero:
-        fstp st(0)
-    finished:
-    }
-    return accepted!=0;
-#else
-    auto value=static_cast<long double>(console::ParseReal(text))/100.0L;
-    if(value<=0)return false;
-    if(!(value<=1))value=1; //the original unordered upper comparison also clamps
-    result=static_cast<float>(value);return true;
-#endif
+    const double value = console::ParseReal(text) / 100;
+    if (value <= 0) return false;
+    // The native upper clamp maps unordered input to full volume.
+    result = value <= 1 ? float(value) : 1.0f;
+    return true;
 }
 GameConsoleBuiltins& Owner(NativeGameConsoleProcessor* record){auto& s=GameConsoleBuiltins::Required();
     if(record!=&s.Processor())throw std::invalid_argument("Foreign native builtin console processor");return s;}

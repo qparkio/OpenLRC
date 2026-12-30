@@ -11,10 +11,14 @@ set(LRC_SOURCES
     PaintableTexture.cpp
     pause.cpp
     postfx.cpp
+    GamePostFXSetup.cpp
+    GamePostFXRender.cpp
     progress.cpp
     projector.cpp
+    GameLighting2D.cpp
     radiostation.cpp
     reftex.cpp
+    GameReflectionPlane.cpp
     screenvideo.cpp
     SparkTrails.cpp
     UserPrefs.cpp
@@ -114,6 +118,8 @@ set(LRC_SOURCES
     game/GameVehicleFlareRenderer.cpp
     game/GameLegacyMaterialTextures.cpp
     game/GameLegacyTextureFactories.cpp
+    game/GameLegacyParserInput.cpp
+    game/GameLegacyParser.cpp
     game/GameLegacyTextureScript.cpp
     game/GameCubemap.cpp
     game/GameRendererRoutines.cpp
@@ -189,7 +195,10 @@ set(LRC_SOURCES
     integration/GameFlyScene.cpp
     game/GameParticles.cpp
     game/GameGaussianServices.cpp
+    game/GameScreenQuad.cpp
     game/GameHdrWaterServices.cpp
+    game/GameHdrComposition.cpp
+    game/GameWaterRenderer.cpp
     integration/GameApplicationModules.cpp
     integration/GameProcessVehicleEffectComposition.cpp
     integration/GameNativeModules.cpp
@@ -251,6 +260,9 @@ set(LRC_SOURCES
     integration/GameJoystickDevice.cpp
     integration/GameJoystickEffects.cpp
     integration/GameSceneShadowServices.cpp
+    integration/GameShadowGeometry.cpp
+    integration/GameShadowDraw.cpp
+    integration/GameShadowQueue.cpp
     integration/GameNativeVertexData.cpp
     integration/GameProcessVideo.cpp
     integration/GameProcessMovies.cpp
@@ -406,12 +418,23 @@ set(LRC_SOURCES
     integration/GameGuiEventDispatch.cpp
     integration/GameGuiStartup.cpp
     integration/GameSceneFlareServices.cpp
+    integration/GameSceneFlareRender.cpp
+    integration/GameSceneFlareLoading.cpp
     integration/GamePortalVisibility.cpp
+    integration/GamePortalSectors.cpp
+    integration/GamePortalCamera.cpp
+    integration/GamePortalMesh.cpp
+    integration/GamePortalProjection.cpp
+    integration/GamePortalTags.cpp
+    integration/GamePortalLoading.cpp
+    integration/GamePortalDebug.cpp
     integration/GameNativeConsoleProcessors.cpp
     integration/GameShaderMeshPackingBindings.cpp
     integration/GameShaderMaterialSource.cpp
     integration/GameMaterialDescriptionBindings.cpp
     integration/GameShaderMaterialBridge.cpp
+    integration/GameShaderElement.cpp
+    integration/GameShaderExecution.cpp
     game/GamePhysicalMaterialViews.cpp
     integration/GameNativeInverseMath.cpp
     integration/GameDebugDrawing.cpp
@@ -479,28 +502,9 @@ set(LRC_SOURCES
     integration/GameReplayLua.cpp
     integration/GameDeferredActions.cpp
     integration/GameInitialization.cpp
-    GameLighting2DHandlers.asm
-    GamePostFXHandlers.asm
-    GameRefTexHandlers.asm
-    integration/GameShaderMaterialSourceHandlers.asm
-    integration/GameMaterialDescriptionHandlers.asm
-    integration/GameShaderMaterialBridgeHandlers.asm
-    game/GameGaussianHandlers.asm
-    game/GameHdrWaterHandlers.asm
-    integration/GameSceneFlareHandlers.asm
-    integration/GameSceneFileOwnerHandlers.asm
-    integration/GamePortalVisibilityHandlers.asm
-    integration/GameRenderCacheHandlers.asm
-    integration/GameSceneShadowsHandlers.asm
-    integration/GameShaderMeshBridgeHandlers.asm
-    integration/GameShaderMeshPackingHandlers.asm
-    integration/GameNativeVertexDataHandlers.asm
-    game/GameLegacyTextureFactoryHandlers.asm
-    game/GameLegacyTextureScriptHandlers.asm
 )
 
 add_library(LRC_Core STATIC ${LRC_SOURCES})
-target_compile_options(LRC_Core PRIVATE "$<$<COMPILE_LANGUAGE:ASM_MASM>:/safeseh>")
 target_link_libraries(LRC_Core PUBLIC ws2_32 winmm dxguid)
 
 target_include_directories(LRC_Core PUBLIC

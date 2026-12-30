@@ -1,3 +1,5 @@
+#include "GameLuaNumbers.h"
+#include <cstring>
 #include "GameGaragePaletteLua.h"
 #include "game/GameGarageVisualServices.h"
 #include "game/GameTrackStorage.h"
@@ -9,24 +11,7 @@ namespace {
 // All native palette getters index directly. No bounds or null checks are
 // inserted into these Lua callbacks.008fb9d0/d8/e0 are the same qword -1.0.
 std::int32_t paletteIndex(lua_State* state, std::int32_t argument) {
-    const double minusOne = -1.0;
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm {
-        push argument
-        push state
-        call lua_tonumber
-        add esp, 8
-        fadd minusOne
-        fnstcw saved
-    }
-    truncating = saved | 0x0c00;
-    __asm {
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+    return lua_numbers::TruncateOneBased(state, argument);
 }
 NativeGaragePaletteGroup& group(std::int32_t index) { //004ceff8
     return *GameGarageVisualServices::Required().state.palette->groups.entries[index];
@@ -60,26 +45,17 @@ int getResultColor(lua_State* state) { //004cf07c
     const auto groupIndex = paletteIndex(state, -2);
     const auto colorIndex = paletteIndex(state, -1);
     const auto& preset = group(groupIndex).colors->entries[colorIndex]; //004cee84,stride34
-    const auto* components = &preset.specularColor;
-    const float one = 1.0f; //008fb9ec
-    std::uint32_t alphaBits, redBits, greenBits, blueBits;
-    __asm {
-        mov ecx, components
-        fld dword ptr [ecx+12]
-        fld one
-        fadd st(1), st(0)
-        fxch
-        fstp alphaBits
-        fld dword ptr [ecx]
-        fadd st(0), st(1)
-        fstp redBits
-        fld dword ptr [ecx+4]
-        fadd st(0), st(1)
-        fstp greenBits
-        fld dword ptr [ecx+8]
-        faddp st(1), st(0)
-        fstp blueBits
-    }
+    const auto& color = preset.specularColor;
+    const auto biasedBits = [](float channel) {
+        const float biased = channel + 1.0f;
+        std::uint32_t bits;
+        std::memcpy(&bits, &biased, sizeof bits);
+        return bits;
+    };
+    const auto alphaBits = biasedBits(color.w);
+    const auto redBits = biasedBits(color.x);
+    const auto greenBits = biasedBits(color.y);
+    const auto blueBits = biasedBits(color.z);
     const auto base = preset.packedColor;
     const auto sum = [](std::uint32_t first, std::uint32_t second) {
         const auto value = first + second;

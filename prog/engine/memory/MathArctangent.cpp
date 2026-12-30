@@ -1,142 +1,29 @@
+#include "MathScalarBits.h"
+#include "MathExtended.h"
 #include "MathArctangent.h"
 #include "MathArctangentTables.h"
 #include <emmintrin.h>
+#include <cmath>
 
 namespace lrc::math {
 namespace {
 using Word = std::uint64_t;
 using namespace arctangent_tables;
 
-// MSVC's double type cannot retain an x87 register's 64-bit significand.
-// These numbers store that register format without an intermediate double
-// conversion. Each arithmetic operation still obeys the caller's FPCW.
-struct ExtendedNumber {
-    unsigned char bytes[10];
-};
-
-static ExtendedNumber ExtendedNumber64(Word bits)
-{
-    ExtendedNumber value;
-    __asm {
-        fld qword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static ExtendedNumber ExtendedNumber32(unsigned bits)
-{
-    ExtendedNumber value;
-    __asm {
-        fld dword ptr bits
-        fstp tbyte ptr value
-    }
-    return value;
-}
-
-static Word Store64(const ExtendedNumber& value)
-{
-    Word result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp qword ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator+(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        faddp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator-(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fsubp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator*(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fmulp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber operator/(const ExtendedNumber& left, const ExtendedNumber& right)
-{
-    ExtendedNumber result;
-    const auto* a = &left;
-    const auto* b = &right;
-    __asm {
-        mov eax, a
-        fld tbyte ptr [eax]
-        mov eax, b
-        fld tbyte ptr [eax]
-        fdivp st(1), st(0)
-        fstp tbyte ptr result
-    }
-    return result;
-}
-
+using ExtendedNumber = wide::Number;
+using wide::From64;
+using wide::Store64;
+using wide::From32;
+using wide::Store32;
 
 static ExtendedNumber FloatCoefficient(unsigned address)
 {
-    return ExtendedNumber64(FloatCoefficients[(address - 0x90B950) / 8]);
+    return From64(FloatCoefficients[(address - 0x90B950) / 8]);
 }
 
 static ExtendedNumber DoubleCoefficient(unsigned address)
 {
-    return ExtendedNumber64(DoubleCoefficients[(address - 0x917360) / 8]);
-}
-
-static unsigned Store32(const ExtendedNumber& value)
-{
-    unsigned result;
-    const auto* source = &value;
-    __asm {
-        mov eax, source
-        fld tbyte ptr [eax]
-        fstp dword ptr result
-    }
-    return result;
-}
-
-static ExtendedNumber Negate(ExtendedNumber value)
-{
-    value.bytes[9] ^= 0x80;
-    return value;
+    return From64(DoubleCoefficients[(address - 0x917360) / 8]);
 }
 
 static __m128d Vector(Word word)
@@ -182,12 +69,12 @@ static unsigned FloatScalar(unsigned address)
 
 static unsigned LoadFloat(unsigned value)
 {
-    return Store32(ExtendedNumber32(value));
+    return Store32(From32(value));
 }
 
 static Word LoadDouble(Word value)
 {
-    return Store64(ExtendedNumber64(value));
+    return Store64(From64(value));
 }
 
 } // namespace
@@ -330,22 +217,22 @@ static ExtendedNumber FloatSmallCorrection(const ExtendedNumber& input, bool inv
     even = even * fourth + FloatCoefficient(0x90B9B0);
     const ExtendedNumber oddPart = squared * odd;
     const ExtendedNumber evenPart = fourth * even;
-    return inverted ? (oddPart + evenPart) * input : Negate(input) * (evenPart + oddPart);
+    return inverted ? (oddPart + evenPart) * input : (-input) * (evenPart + oddPart);
 }
 
 } // namespace
 
 std::uint32_t AtanFloatBaseline(std::uint32_t input)
 {
-    const ExtendedNumber argument = ExtendedNumber32(input);
+    const ExtendedNumber argument = From32(input);
     const unsigned magnitude = input & 0x7FFFFFFF;
     const unsigned sign = input >> 31;
     if (magnitude >= 0x4D800000) {
         if (magnitude > 0x7F800000) {
-            return Store32(argument * ExtendedNumber32(FloatScalar(0x90BA20)));
+            return Store32(argument * From32(FloatScalar(0x90BA20)));
         }
-        const ExtendedNumber high = ExtendedNumber32(FloatScalar(0x90BA2C + sign * 4));
-        const ExtendedNumber tail = ExtendedNumber32(FloatScalar(0x90BA34 + sign * 4));
+        const ExtendedNumber high = From32(FloatScalar(0x90BA2C + sign * 4));
+        const ExtendedNumber tail = From32(FloatScalar(0x90BA34 + sign * 4));
         return Store32(high - tail);
     }
     if (magnitude >= 0x40000000) {
@@ -355,7 +242,7 @@ std::uint32_t AtanFloatBaseline(std::uint32_t input)
         return Store32((high - reciprocal) + correction);
     }
     if (magnitude >= 0x3F000000) {
-        const ExtendedNumber absolute = ExtendedNumber32(magnitude);
+        const ExtendedNumber absolute = From32(magnitude);
         const ExtendedNumber numerator = FloatCoefficient(0x90B9D0) + absolute;
         const ExtendedNumber denominator = FloatCoefficient(0x90B980) + absolute;
         const ExtendedNumber residual = numerator / denominator;
@@ -367,7 +254,7 @@ std::uint32_t AtanFloatBaseline(std::uint32_t input)
             + FloatCoefficient(0x90B9F8)) + FloatCoefficient(0x90B9F0);
         ExtendedNumber result = (odd + even) * residual + FloatCoefficient(0x90BA18);
         if (sign) {
-            result = Negate(result);
+            result = -result;
         }
         return Store32(result);
     }
@@ -375,12 +262,12 @@ std::uint32_t AtanFloatBaseline(std::uint32_t input)
         return Store32(argument + FloatSmallCorrection(argument, false));
     }
     if (magnitude >= 0x800000) {
-        const ExtendedNumber signedTiny = ExtendedNumber32(FloatScalar(0x90BA34 + sign * 4));
-        return Store32(argument + signedTiny * ExtendedNumber32(FloatScalar(0x90BA28)));
+        const ExtendedNumber signedTiny = From32(FloatScalar(0x90BA34 + sign * 4));
+        return Store32(argument + signedTiny * From32(FloatScalar(0x90BA28)));
     }
     if (magnitude != 0) {
-        const ExtendedNumber signedTiny = ExtendedNumber32(FloatScalar(0x90BA34 + sign * 4));
-        const ExtendedNumber tinyProduct = signedTiny * ExtendedNumber32(FloatScalar(0x90BA24));
+        const ExtendedNumber signedTiny = From32(FloatScalar(0x90BA34 + sign * 4));
+        const ExtendedNumber tinyProduct = signedTiny * From32(FloatScalar(0x90BA24));
         const unsigned discarded = Store32(tinyProduct);
         (void)discarded;
         return Store32(argument - tinyProduct);
@@ -388,19 +275,20 @@ std::uint32_t AtanFloatBaseline(std::uint32_t input)
     return Store32(argument);
 }
 
+// Let the Win32 compiler evaluate atan directly in the current rounding mode.
+#if defined(_MSC_VER) && defined(_M_IX86)
+#pragma float_control(except, off, push)
+#pragma fenv_access(off)
+#pragma float_control(precise, off)
+#pragma intrinsic(atan)
+#endif
 std::uint64_t AtanDoubleX87(const std::uint64_t* input)
 {
-    Word result;
-    const Word one = DoubleCoefficients[(0x9173C0 - 0x917360) / 8];
-    __asm {
-        mov eax, input
-        fld qword ptr [eax]
-        fld qword ptr one
-        fpatan
-        fstp qword ptr result
-    }
-    return result;
+    return scalar::bits64(::atan(scalar::from64(*input)));
 }
+#if defined(_MSC_VER) && defined(_M_IX86)
+#pragma float_control(pop)
+#endif
 
 namespace {
 
@@ -438,9 +326,9 @@ static ExtendedNumber DoubleSeventeenthPolynomial(const ExtendedNumber& squared,
 
 static Word DoubleCompensatedSmall(Word input)
 {
-    const ExtendedNumber argument = ExtendedNumber64(input);
+    const ExtendedNumber argument = From64(input);
     const ExtendedNumber magic = DoubleCoefficient(0x917520);
-    const ExtendedNumber chopped = ExtendedNumber64(Store64(argument + magic)) - magic;
+    const ExtendedNumber chopped = From64(Store64(argument + magic)) - magic;
     const Word choppedWord = Store64(chopped);
     const ExtendedNumber tail = argument - chopped;
     const ExtendedNumber squareTail = chopped * tail + argument * tail;
@@ -460,7 +348,7 @@ static Word DoubleCompensatedSmall(Word input)
     const ExtendedNumber quadraticHigh = squareHigh * DoubleCoefficient(0x917470);
     const ExtendedNumber correction = tail + ((quadraticTail + polynomial) * argument
         + tail * quadraticHigh);
-    const ExtendedNumber rounded = ExtendedNumber64(choppedWord);
+    const ExtendedNumber rounded = From64(choppedWord);
     return Store64((quadraticHigh * rounded + rounded) + correction);
 }
 
@@ -471,23 +359,23 @@ static Word DoubleReciprocalRange(Word input, unsigned magnitudeHigh, unsigned s
     ExtendedNumber chopped;
     ExtendedNumber error;
     if (magnitudeHigh < 0x40600000) {
-        const ExtendedNumber argument = ExtendedNumber64(input);
-        const ExtendedNumber inputHigh = ExtendedNumber64(Store64(magic + argument)) - magic;
+        const ExtendedNumber argument = From64(input);
+        const ExtendedNumber inputHigh = From64(Store64(magic + argument)) - magic;
         const ExtendedNumber inputLow = argument - inputHigh;
         reciprocal = DoubleCoefficient(0x917480) / (inputHigh + inputLow);
         const Word storedArgument = Store64(reciprocal);
         (void)storedArgument;
-        chopped = ExtendedNumber64(Store64(magic + reciprocal)) - magic;
+        chopped = From64(Store64(magic + reciprocal)) - magic;
         const ExtendedNumber low = reciprocal - chopped;
         const ExtendedNumber reconstructed = chopped + low;
         const ExtendedNumber highProduct = inputHigh * chopped + DoubleCoefficient(0x917478);
         const ExtendedNumber lowProduct = inputHigh * low + inputLow * reconstructed;
         error = low + reconstructed * (lowProduct + highProduct);
     } else {
-        reciprocal = DoubleCoefficient(0x917480) / ExtendedNumber64(input);
+        reciprocal = DoubleCoefficient(0x917480) / From64(input);
         const Word storedArgument = Store64(reciprocal);
         (void)storedArgument;
-        chopped = ExtendedNumber64(Store64(magic + reciprocal)) - magic;
+        chopped = From64(Store64(magic + reciprocal)) - magic;
         error = reciprocal - chopped;
     }
     const ExtendedNumber squared = reciprocal * reciprocal;
@@ -520,7 +408,7 @@ std::uint64_t AtanDoubleBaseline(std::uint64_t input)
     if (magnitudeHigh >= 0x43600000) {
         const Word magnitude = input & 0x7FFFFFFFFFFFFFFFull;
         if (magnitude > 0x7FF0000000000000ull) {
-            return Store64(ExtendedNumber64(input) * DoubleCoefficient(0x917478));
+            return Store64(From64(input) * DoubleCoefficient(0x917478));
         }
         return Store64(DoubleCoefficient(0x917488 + sign * 8)
             - DoubleCoefficient(0x917498 + sign * 8));
@@ -535,7 +423,7 @@ std::uint64_t AtanDoubleBaseline(std::uint64_t input)
         return DoubleCompensatedSmall(input);
     }
     if (magnitudeHigh >= 0x3F000000) {
-        const ExtendedNumber argument = ExtendedNumber64(input);
+        const ExtendedNumber argument = From64(input);
         const ExtendedNumber squared = argument * argument;
         const ExtendedNumber fourth = squared * squared;
         const ExtendedNumber polynomial = magnitudeHigh >= 0x3F800000
@@ -544,7 +432,7 @@ std::uint64_t AtanDoubleBaseline(std::uint64_t input)
         return Store64(argument + polynomial * argument);
     }
     if (magnitudeHigh >= 0x3E400000) {
-        const ExtendedNumber argument = ExtendedNumber64(input);
+        const ExtendedNumber argument = From64(input);
         const ExtendedNumber squared = argument * argument;
         const ExtendedNumber polynomial = (DoubleCoefficient(0x9174B8) * squared
             + DoubleCoefficient(0x9174B0)) * squared;
@@ -553,7 +441,7 @@ std::uint64_t AtanDoubleBaseline(std::uint64_t input)
     const ExtendedNumber signedTiny = DoubleCoefficient(0x917498 + sign * 8);
     const ExtendedNumber tiny = DoubleCoefficient(0x917498);
     if (magnitudeHigh >= 0x100000) {
-        return Store64(Negate(tiny) * signedTiny + ExtendedNumber64(input));
+        return Store64(-tiny * signedTiny + From64(input));
     }
     if ((input & 0x7FFFFFFFFFFFFFFFull) != 0) {
         const Word discarded = Store64(signedTiny * tiny);

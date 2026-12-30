@@ -54,6 +54,16 @@ void writeMember(void* object, std::size_t offset, T value) {
 }
 
 
+// Shared defaults for method tables with a single 32-bit argument.
+void __fastcall ignoreNotification(void*, void*, Word) {}
+Word __fastcall unsupportedQuery(const void*, void*, Word) { return 0; }
+Word __fastcall setObjectWord04(void* self, void*, Word value) {
+    writeMember(self, 4, value);
+    return value;
+}
+void __fastcall clearObjectFlag20(void* self) { writeMember<Byte>(self, 0x20, 0); }
+Byte* __fastcall objectMember24(Byte* self) { return self + 0x24; }
+
 // Class and property names share the same stable string storage as the registry.
 
 // 004145d0
@@ -433,6 +443,7 @@ int __fastcall propertyCountSeven(const void*) {
 
 
 // 005df22c
+template<int count> int __fastcall propertyCount(const void*) { return count; }
 int __fastcall propertyCountTen(const void*) {
     return 10;
 }

@@ -209,7 +209,7 @@ struct NativeReplaySceneStageMethods {
     void (__thiscall* start)(NativeReplaySceneStage*); // +10 in 0050a4a5
     void (__thiscall* stop)(NativeReplaySceneStage*); //+14,006e053c/006e0628
     void (__thiscall* forward18)(NativeReplaySceneStage*, std::uint32_t);
-    void (__thiscall* forward1C)(NativeReplaySceneStage*, std::uint32_t, std::uint32_t);
+    void (__thiscall* forward1C)(NativeReplaySceneStage*, NativeScoreTransform* inverse, NativeScoreTransform* world);
     void (__thiscall* forward20)(NativeReplaySceneStage*, std::uint32_t);
     std::uintptr_t unknown24[2];
     std::uint8_t (__thiscall* showsController)(NativeReplaySceneStage*, NativeScoreVehicleController*); //+2c

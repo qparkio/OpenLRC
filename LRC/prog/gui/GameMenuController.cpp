@@ -106,10 +106,6 @@ const NativeMenuControllerMethods methods{
     reinterpret_cast<decltype(NativeMenuControllerMethods::unwatch)>(&unwatch),
     reinterpret_cast<decltype(NativeMenuControllerMethods::container)>(&container)};
 void __fastcall baseUnused(NativeMenuController*, void*) { _purecall(); } //007be2be, CRT purecall
-// The original purecall body has no callee cleanup if its fatal CRT path returns.
-__declspec(naked) void __fastcall baseReportUnused(NativeMenuController*, void*, const LuaException*) {
-    __asm jmp _purecall
-}
 void __fastcall baseClear(NativeMenuController* controller, void*) {
     if (controller->lua) {
         dagor::script::closeGameLuaState(controller->lua);
@@ -120,7 +116,7 @@ const NativeMenuControllerMethods baseMethods{methods.loaded, methods.failed,
     reinterpret_cast<decltype(NativeMenuControllerMethods::registerGame)>(&baseUnused),
     reinterpret_cast<decltype(NativeMenuControllerMethods::clear)>(&baseClear),
     methods.reload, methods.load,
-    reinterpret_cast<decltype(NativeMenuControllerMethods::reportError)>(&baseReportUnused),
+    reinterpret_cast<decltype(NativeMenuControllerMethods::reportError)>(&_purecall),
     methods.watch, methods.unwatch, methods.container};
 std::int32_t tickCallback(void* handler, events::EventRecord& event, events::EventHubStorage& sender) {
     auto* node = static_cast<NativeMenuScriptHandler*>(handler);
@@ -317,27 +313,11 @@ void GameMenuServices::Unwatch(NativeMenuController& controller) {
 }
 std::int32_t GameMenuServices::Tick(NativeMenuController& controller, const events::EventRecord& event) {
     const auto delta = *reinterpret_cast<const float*>(reinterpret_cast<const std::uint8_t*>(&event) + 0x14);
-    float stored;
-    std::uint32_t thresholdReached = 0;
-    const auto elapsed = controller.elapsed, interval = controller.pollInterval;
-    const auto enabled = controller.pollEnabled;
-    __asm {
-        fld delta
-        fadd elapsed
-        cmp enabled, 0
-        je storeElapsed
-        fcom interval
-        fnstsw ax
-        sahf
-        jc storeElapsed
-        fstp st(0)
-        mov thresholdReached, 1
-        jmp tickArithmeticDone
-    storeElapsed:
-        fstp stored
-    tickArithmeticDone:
+    const double elapsed = double(delta) + controller.elapsed;
+    if (!controller.pollEnabled || !(elapsed >= controller.pollInterval)) {
+        controller.elapsed = float(elapsed);
+        return 0;
     }
-    if (!thresholdReached) { controller.elapsed = stored; return 0; }
     controller.elapsed = 0.0f;
     for (std::int32_t i = 0; i < controller.files.count; ++i) {
         auto& file = controller.files.entries[i];

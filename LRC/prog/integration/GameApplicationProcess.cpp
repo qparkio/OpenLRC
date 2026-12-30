@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 #include <eh.h>
+#include <immintrin.h>
 #include <stdexcept>
 
 namespace lrc::game {
@@ -15,22 +16,13 @@ GameProcessBootstrapServices* activeProcess;
 void initializeProcessMath(std::uint32_t& classification) { //007cff4c/007cff74
     while (!classification) math::InitializeMathCpu(classification);
     if (!(classification & 0xffffff80u)) return; //00453994 is a RET
-    __declspec(align(16)) unsigned char floatingState[512]{};
-    std::uint32_t control;
-    __asm {
-        lea eax,floatingState
-        fxsave [eax]
-        stmxcsr control
-    }
-    control |= 0x8000u;
-    __asm { ldmxcsr control }
+    alignas(16) unsigned char state[512]{};
+    _fxsave(state);
     std::uint32_t mask;
-    std::memcpy(&mask,floatingState+0x1c,4);
-    if (mask) {
-        __asm { stmxcsr control }
-        control |= 0x40u;
-        __asm { ldmxcsr control }
-    }
+    std::memcpy(&mask, state + 0x1c, sizeof mask);
+    // Flush underflows to zero. DAZ is optional, even on CPUs supporting SSE.
+    constexpr unsigned flushToZero = 0x8000, denormalsAreZero = 0x40;
+    _mm_setcsr(_mm_getcsr() | flushToZero | (mask & denormalsAreZero));
 }
 
 void saveAccessibilitySettings(GameProcessBootstrapState state) {
@@ -183,24 +175,6 @@ struct CapturedEmptyStack {
             "Unhandled Exception",0x10);
     ::ExitProcess(2);
 }
-
-std::int32_t callApplication(NativeLrcApplicationEntry entry, void* instance,
-    void* previous, const char* commandLine, std::int32_t show, std::uint8_t inputMode) {
-    const std::uint32_t mode = inputMode;
-    std::int32_t result;
-    //004380f8 does not normally return. If it does,5452a8 retains its actual
-    // EAX rather than inventing a return value for the typed void entry.
-    __asm {
-        push mode
-        push show
-        push commandLine
-        mov ecx,instance
-        mov edx,previous
-        call entry
-        mov result,eax
-    }
-    return result;
-}
 }
 
 void __cdecl TranslateGameHardwareException(unsigned int code, EXCEPTION_POINTERS* pointers) {
@@ -292,7 +266,7 @@ std::int32_t GameProcessBootstrapServices::Bootstrap(void* instance, void* previ
                 else if (!_strnicmp(argument,"splash:",7)) state.splashFilename = original+8;
                 else if (!_stricmp(argument,"quiet")) foundation.DiagnosticState().hideDialog = 1;
             }
-            const auto result = callApplication(entry,instance,previousInstance,commandLine,showCommand,inputMode);
+            const auto result = entry(instance, previousInstance, commandLine, showCommand, inputMode);
             ::DeleteFileA("running");
             return result;
         } catch (const GameHardwareException& exception) {

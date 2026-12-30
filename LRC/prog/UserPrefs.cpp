@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "UserPrefs.h"
 #include "game/GamePlayerActors.h"
 #include "game/GamePlayerCar.h"
@@ -17,43 +18,14 @@ const float decibelCoefficient = [] {
 
 // Preserve FISTP integer-indefinite and the caller's original FPCW.
 std::int32_t truncateFloat(float value) {
-    std::uint16_t previous, truncating;
-    std::int32_t result;
-    __asm fnstcw previous
-    truncating = previous | 0x0c00;
-    __asm {
-        fld value
-        fldcw truncating
-        fistp result
-        fldcw previous
-    }
-    return result;
+    return lrc::TruncateToInt(value);
 }
 std::int32_t truncateLogDecibels(float logarithm) {
-    std::uint16_t previous, truncating;
-    std::int32_t result;
-    __asm fnstcw previous
-    truncating = previous | 0x0c00;
-    __asm {
-        fld logarithm
-        fdiv decibelCoefficient
-        fldcw truncating
-        fistp result
-        fldcw previous
-    }
-    return result;
+    return lrc::TruncateToInt(double(logarithm) / decibelCoefficient);
 }
 // FCOM/SAHF/JZ takes the same branch for equality and unordered operands.
 bool equalOrUnordered(float a, float b) {
-    unsigned char result;
-    __asm {
-        fld a
-        fcomp b
-        fnstsw ax
-        sahf
-        sete result
-    }
-    return result != 0;
+    return !(a < b || a > b);
 }
 
 float nativeUnary(float value, bool logarithm) {
@@ -76,12 +48,7 @@ float nativeUnary(float value, bool logarithm) {
 float decibelsToLinear(std::int32_t value) {
     if (value <= -10000) return 0.0f;
     if (value >= 0) return 1.0f;
-    float argument;
-    __asm {
-        fild value
-        fmul decibelCoefficient
-        fstp argument
-    }
+    const float argument = float(double(value) * decibelCoefficient);
     const float result = nativeUnary(argument, false);
     if (!(result <= 1.0f)) return 1.0f;
     if (!(result >= 0.0f)) return 0.0f;
@@ -167,12 +134,7 @@ void UserPreferenceServices::ApplyModeMusicVolume() {
         const auto* race = configuration.GetBlockByName("race");
         const float raceVolume = (race ? *race : empty).GetReal("vol", 0.3f);
         const float sound = decibelsToLinear(truncateFloat(NativeUserOptions()->soundDecibels));
-        float volume;
-        __asm {
-            fld raceVolume
-            fmul sound
-            fstp volume
-        }
+        const float volume = raceVolume * sound;
         audio.setChannelVolume(musicOwner->channel, volume);
     } else {
         const float volume = decibelsToLinear(truncateFloat(NativeUserOptions()->musicDecibels));

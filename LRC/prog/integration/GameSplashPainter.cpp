@@ -16,8 +16,8 @@ GameSplashPainter& owner(dx::VideoFramePainter* painter) {
     return *static_cast<GameSplashPainter*>(painter);
 }
 void __fastcall draw(dx::VideoFramePainter* painter, void*) { owner(painter).Draw(); }
-__declspec(naked) void __fastcall begin(dx::VideoFramePainter*,void*) {__asm ret} //00453994
-__declspec(naked) void __fastcall unused(dx::VideoFramePainter*,void*,std::uint32_t,std::uint32_t) {__asm ret 8} //0070310c
+void __fastcall begin(dx::VideoFramePainter*,void*) {} //00453994
+void __fastcall unused(dx::VideoFramePainter*,void*,std::uint32_t,std::uint32_t) {} //0070310c
 void __fastcall prepare(dx::VideoFramePainter* painter, void*, std::uint32_t milliseconds) { owner(painter).Prepare(milliseconds); }
 void __fastcall bind(dx::VideoFramePainter* painter, void*) { owner(painter).Bind(); }
 void __fastcall replaced(dx::VideoFramePainter* painter, void*, dx::VideoFramePainter* next) { owner(painter).Replaced(next); }

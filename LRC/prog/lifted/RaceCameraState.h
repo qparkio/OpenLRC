@@ -172,8 +172,7 @@ void __fastcall setStageTarget(State* camera, void*, NativeScoreVehicleControlle
     if (stage) {
         auto* animation = reinterpret_cast<lrc::game::NativeTrackCameraAnimation*>(stage);
         Transform t;
-        alignas(4) Byte scratch[0x30];
-        animation->methods->transform(animation, scratch, &t);
+        animation->readWorld(t);
         Vector point{t.columns[9], t.columns[10], t.columns[11]};
         guiMethod<void (__thiscall*)(State*, Vector*)>(camera, 0x28)(camera, &point);
     }

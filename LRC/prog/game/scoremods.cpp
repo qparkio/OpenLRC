@@ -64,72 +64,15 @@ namespace {
 void decayChannel(float* level, float* remaining, float dt, float fall,
                   float activate, float duration, std::int32_t first) {
     const float old = *level;
-    __asm {
-        fld fall
-        fchs
-        fmul dt
-        fadd old
-        fldz
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc clampLevel
-        cmp first, 0
-        jne retainLevel
-        // Channels 1/2 use an ordered positive comparison; channel 0's
-        // native JC also retains an unordered result.
-        fld st(1)
-        fcom st(1)
-        fnstsw ax
-        sahf
-        fstp st(0)
-        jp clampLevel
-        jmp retainLevel
-    clampLevel:
-        fst st(1)
-    retainLevel:
-        fxch st(1)
-        mov ecx, level
-        fst dword ptr [ecx]
-        fld activate
-        fld old
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jc decayDuration
-        fxch st(1)
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc decayDuration
-        mov ecx, remaining
-        mov eax, duration
-        mov dword ptr [ecx], eax
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        jmp finished
-    decayDuration:
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        mov ecx, remaining
-        fld dword ptr [ecx]
-        fsub dt
-        fldz
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc clampDuration
-        jp clampDuration
-        jmp retainDuration
-    clampDuration:
-        fst st(1)
-    retainDuration:
-        fxch st(1)
-        fstp dword ptr [ecx]
-        fstp st(0)
-    finished:
+    double next = -double(fall) * dt + old;
+    // The first channel alone retains an unordered level.
+    if (first ? next <= 0 : !(next > 0)) next = 0;
+    *level = float(next);
+    if (old >= activate && !(next >= activate)) {
+        *remaining = duration;
+    } else {
+        const double left = double(*remaining) - dt;
+        *remaining = left > 0 ? float(left) : 0.0f;
     }
 }
 }

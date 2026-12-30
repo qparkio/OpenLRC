@@ -1,22 +1,11 @@
 #include "RenderElementCache.h"
-#include <cstring>
-#include <algorithm>
+#include "ShaderTableStorage.h"
+#include "RenderQueue.h"
 
 namespace dagor_native::shaders {
 namespace {
 std::int32_t Add(std::int32_t a, std::int32_t b) {
     return std::int32_t(std::uint32_t(a) + std::uint32_t(b));
-}
-std::int32_t Difference(std::uint32_t a, std::uint32_t b) {
-    return std::int32_t(a - b);
-}
-std::uint32_t Identity(RenderElementCacheRuntime& runtime, const void* object) {
-    return runtime.addressOf(runtime.context, object);
-}
-bool SameBytes(const RenderElementCacheItem& a, const RenderElementCacheItem& b) {
-    return a.captured.storage.count == b.captured.storage.count &&
-        std::memcmp(a.captured.storage.data, b.captured.storage.data,
-            std::uint32_t(a.captured.storage.count)) == 0;
 }
 void InitializeItem(RenderElementCacheRuntime& runtime, RenderElementCacheItem& item) {
     item.geometry = nullptr;
@@ -28,51 +17,51 @@ void InitializeItem(RenderElementCacheRuntime& runtime, RenderElementCacheItem& 
     item.forceState = 0;
     item.dynamicTexture = 0;
 }
-void SetBatch(RenderElementCache& cache, const RenderCachedGeometry& geometry) {
-    cache.nextSequence = Add(geometry.sequence, 1);
-    cache.firstVertex = geometry.firstVertex;
-    cache.vertexCount = geometry.vertexCount;
-    cache.faceCount = geometry.faceCount;
-}
-bool CanMerge(const RenderElementCache& cache,
-    const RenderElementCacheItem& a, const RenderElementCacheItem& b) {
-    const auto& left = *a.geometry;
-    const auto& right = *b.geometry;
-    return cache.merge && a.transformVersion == b.transformVersion &&
-        left.vertexData == right.vertexData && cache.nextSequence == right.sequence &&
-        a.stencilMode == b.stencilMode && left.element->code == right.element->code &&
-        left.element == right.element && SameBytes(a, b);
-}
-void Draw(RenderElementCacheRuntime& runtime, RenderElementCacheItem& item,
-    RenderElementCacheItem* previous) {
-    auto& cache = runtime.cache;
-    auto* geometry = item.geometry;
-    if (std::uint8_t(runtime.applyTransform(runtime.context, item.transformVersion, item.transform))) {
-        cache.stateChanged = 1;
+struct EngineDraws {
+    using Item = RenderElementCacheItem;
+    RenderElementCacheRuntime& runtime;
+    RenderElementCache& cache = runtime.cache;
+    GlobalVertexData*& boundVertices = cache.boundVertices;
+    std::int32_t& dynamicTexture = cache.dynamicTexture;
+
+    Item& item(int index) const { return cache.items[index]; }
+    std::uint32_t groupKey(const Item& item) const { return addressOf(item.capturedClass); }
+    bool sameGroup(const Item& a, const Item& b) const { return a.capturedClass == b.capturedClass; }
+    const Item& capture(const Item& item) const { return item; }
+    detail::CapturedBytes bytes(const Item& item) const {
+        return {item.captured.storage.data, item.captured.storage.count};
     }
-    if (item.stencilMode != cache.stencilMode) {
-        cache.stencilMode = item.stencilMode;
-        runtime.applyStencil(runtime.context, cache.stencilMode);
+    std::uint32_t addressOf(const void* object) const { return runtime.addressOf(runtime.context, object); }
+    bool applyTransform(const Item& item) const {
+        return std::uint8_t(runtime.applyTransform(runtime.context, item.transformVersion, item.transform)) !=
+               0;
     }
-    if (geometry->vertexData != cache.boundVertices) {
-        cache.boundVertices = geometry->vertexData;
-        runtime.bindVertices(runtime.context, *cache.boundVertices);
+    void applyStencil(std::uint8_t mode) const { runtime.applyStencil(runtime.context, mode); }
+    void bindVertices(GlobalVertexData& vertices) const { runtime.bindVertices(runtime.context, vertices); }
+    void resetTransform() const { runtime.resetTransform(runtime.context); }
+    void render(Item& item, bool dynamicChanged) const {
+        runtime.render(runtime.context, *item.geometry->element, cache.firstVertex, cache.vertexCount,
+                       item.geometry->firstFace, cache.faceCount, cache.stateChanged, dynamicChanged,
+                       item.captured);
     }
-    if (previous && !cache.stateChanged) {
-        if (item.forceState || item.capturedClass != previous->capturedClass || !SameBytes(item, *previous)) {
-            cache.stateChanged = 1;
-        } else {
-            cache.stateChanged = 0;
+    std::int32_t* indices(std::int32_t count) {
+        auto& storage = cache.sorted.storage;
+        if (count > storage.capacity) {
+            if (std::uint32_t(count) > UINT32_MAX / sizeof(std::int32_t))
+                throw RenderElementCacheStorageBoundary();
+            auto& allocator = *cache.sorted.allocator;
+            auto* data = static_cast<unsigned char*>(
+                allocator.reallocate(allocator.context, storage.data, count * sizeof(std::int32_t)));
+            if (!data) throw RenderElementCacheStorageBoundary();
+            storage.data = data;
+            storage.capacity = allocator.getSize(allocator.context, data) / sizeof(std::int32_t);
+            if (storage.capacity < count) throw RenderElementCacheStorageBoundary();
         }
+        storage.count = count;
+        return reinterpret_cast<std::int32_t*>(storage.data);
     }
-    const auto dynamicChanged = !cache.stateChanged && item.dynamicTexture != cache.dynamicTexture;
-    ++cache.rendered;
-    cache.dynamicTexture = item.dynamicTexture;
-    runtime.render(runtime.context, *geometry->element, cache.firstVertex, cache.vertexCount,
-        geometry->firstFace, cache.faceCount, cache.stateChanged, dynamicChanged, item.captured);
-    cache.stateChanged = 0;
-}
-}
+};
+} // namespace
 
 std::uint32_t SetRenderElementCacheEnabled(RenderElementCache& cache, std::uint8_t enabled) {
     if (enabled == cache.enabled) return cache.enabled;
@@ -87,7 +76,8 @@ void ResetRenderElementCache(RenderElementCache& cache) {
     cache.unattributedTransform = 0;
     cache.order = -1;
 }
-std::uint32_t CaptureRenderElementCacheItem(RenderElementCacheRuntime& runtime, RenderElementCacheItem& item) {
+std::uint32_t CaptureRenderElementCacheItem(RenderElementCacheRuntime& runtime,
+                                            RenderElementCacheItem& item) {
     if (!std::uint8_t(runtime.capture(runtime.context, *item.geometry->element, item.captured))) return 0;
     auto& cache = runtime.cache;
     item.stencilMode = cache.stencilMode;
@@ -99,9 +89,15 @@ std::uint32_t CaptureRenderElementCacheItem(RenderElementCacheRuntime& runtime, 
 void ResetRenderElementCacheCounters(RenderElementCache& cache) {
     cache.submitted = cache.captured = cache.rendered = cache.queued = 0;
 }
-void CountRenderElementSubmitted(RenderElementCache& cache) { ++cache.submitted; }
-void CountRenderElementCaptured(RenderElementCache& cache) { ++cache.captured; }
-std::uint32_t RenderElementCacheEnabled(const RenderElementCache& cache) { return cache.enabled; }
+void CountRenderElementSubmitted(RenderElementCache& cache) {
+    ++cache.submitted;
+}
+void CountRenderElementCaptured(RenderElementCache& cache) {
+    ++cache.captured;
+}
+std::uint32_t RenderElementCacheEnabled(const RenderElementCache& cache) {
+    return cache.enabled;
+}
 
 RenderElementCacheItem* ReserveRenderElementCacheItem(RenderElementCacheRuntime& runtime) {
     auto& cache = runtime.cache;
@@ -109,29 +105,9 @@ RenderElementCacheItem* ReserveRenderElementCacheItem(RenderElementCacheRuntime&
     auto& table = cache.items;
     auto& storage = table.storage;
     if (cache.used == storage.count) {
-        auto index = storage.count;
-        if (Add(storage.count, 1) <= storage.capacity) {
-            storage.count = Add(storage.count, 1);
-        } else {
-            const auto requested = std::max(Add(storage.count, 1), Add(storage.capacity, 128));
-            auto* allocator = table.allocator;
-            auto* previous = storage.data;
-            const auto resized = runtime.resizeInPlace(runtime.context, *allocator, previous,
-                std::uint32_t(requested) * sizeof(RenderElementCacheItem));
-            const auto bytes = allocator->getSize(allocator->context, previous);
-            if (resized) {
-                storage.capacity = std::int32_t(bytes / sizeof(RenderElementCacheItem));
-                index = storage.count;
-                storage.data = reinterpret_cast<unsigned char*>(std::uintptr_t(resized));
-                storage.count = Add(storage.count, 1);
-                // Preserve the low-byte pointer write before exposing the
-                // original invalid-dereference boundary to the wider host.
-                throw RenderElementCacheStorageBoundary();
-            }
-            index = lrc::foundation::InsertRecords(storage, *table.allocator,
-                storage.count, 1, sizeof(RenderElementCacheItem), nullptr, 128);
-        }
-        if (index >= 0) InitializeItem(runtime, table[index]);
+        const auto index = AppendShaderSlot(table, 128, runtime.context, runtime.resizeInPlace);
+        if (index < 0) throw RenderElementCacheStorageBoundary();
+        InitializeItem(runtime, table[index]);
     }
     const auto index = cache.used;
     cache.used = Add(cache.used, 1);
@@ -140,133 +116,25 @@ RenderElementCacheItem* ReserveRenderElementCacheItem(RenderElementCacheRuntime&
 void DestroyRenderElementCapturedBytes(ShaderValueTable<std::uint8_t>& bytes) {
     if (bytes.storage.data) bytes.allocator->release(bytes.allocator->context, bytes.storage.data);
 }
-void CancelRenderElementCacheItem(RenderElementCache& cache) { if (cache.used > 0) --cache.used; }
-void AdvanceRenderElementOrder(RenderElementCache& cache) { cache.order = Add(cache.order, 1); }
+void CancelRenderElementCacheItem(RenderElementCache& cache) {
+    if (cache.used > 0) --cache.used;
+}
+void AdvanceRenderElementOrder(RenderElementCache& cache) {
+    cache.order = Add(cache.order, 1);
+}
 
 std::int32_t CompareRenderElementCacheItems(RenderElementCacheRuntime& runtime,
-    const RenderElementCacheItem& a, const RenderElementCacheItem& b) {
-    if (a.order >= 0) {
-        const auto order = Difference(std::uint32_t(a.order), std::uint32_t(b.order));
-        if (order) return order;
-    }
-    const auto& left = *a.geometry;
-    const auto& right = *b.geometry;
-    auto difference = Difference(Identity(runtime, left.element->code), Identity(runtime, right.element->code)) / 164;
-    if (difference) return difference;
-    difference = Difference(Identity(runtime, left.element), Identity(runtime, right.element)) / 12;
-    if (difference) return difference;
-    difference = std::int32_t(a.forceState) - std::int32_t(b.forceState);
-    if (difference) return difference;
-    difference = Difference(Identity(runtime, a.capturedClass), Identity(runtime, b.capturedClass)) / 48;
-    if (difference) return difference;
-    if (a.captured.storage.count && a.captured.storage.count == b.captured.storage.count) {
-        difference = std::memcmp(a.captured.storage.data, b.captured.storage.data,
-            std::uint32_t(a.captured.storage.count));
-        if (difference) return difference;
-    }
-    difference = Difference(Identity(runtime, left.vertexData), Identity(runtime, right.vertexData)) / 24;
-    if (difference) return difference;
-    return Difference(std::uint32_t(left.sequence), std::uint32_t(right.sequence));
+                                            const RenderElementCacheItem& a,
+                                            const RenderElementCacheItem& b) {
+    EngineDraws draws{runtime};
+    return detail::RenderQueue<EngineDraws>(draws, runtime.cache).compare(a, b);
 }
-
 void SortRenderElementIndices(RenderElementCacheRuntime& runtime, std::int32_t* indices, std::int32_t count) {
-    while (count > 1) {
-        std::swap(indices[0], indices[count / 2]);
-        const auto pivot = indices[0];
-        auto lower = 1;
-        auto upper = count;
-        while (lower < upper) {
-            if (CompareRenderElementCacheItems(runtime,
-                runtime.cache.items[indices[lower]], runtime.cache.items[pivot]) <= 0) {
-                ++lower;
-            } else {
-                --upper;
-                while (lower < upper && CompareRenderElementCacheItems(runtime,
-                    runtime.cache.items[indices[upper]], runtime.cache.items[pivot]) >= 0) --upper;
-                std::swap(indices[lower], indices[upper]);
-            }
-        }
-        std::swap(indices[0], indices[lower - 1]);
-        const auto leftCount = lower - 1;
-        const auto rightCount = count - upper;
-        if (leftCount > 1) {
-            if (rightCount > 1) {
-                SortRenderElementIndices(runtime, indices, leftCount);
-                indices += upper;
-                count = rightCount;
-            } else {
-                count = leftCount;
-            }
-        } else {
-            indices += upper;
-            count = rightCount;
-        }
-    }
+    EngineDraws draws{runtime};
+    detail::RenderQueue<EngineDraws>(draws, runtime.cache).sort(indices, count);
 }
-
 void FlushRenderElementCache(RenderElementCacheRuntime& runtime) {
-    auto& cache = runtime.cache;
-    if (!cache.enabled || !cache.used) {
-        runtime.resetTransform(runtime.context);
-        return;
-    }
-    auto count = cache.used;
-    cache.queued += std::uint64_t(std::int64_t(count));
-    auto& indices = cache.sorted.storage;
-    if (count <= indices.capacity) {
-        indices.count = count;
-    } else {
-        auto* allocator = cache.sorted.allocator;
-        auto* replacement = static_cast<unsigned char*>(allocator->reallocate(
-            allocator->context, indices.data, std::uint32_t(count) * 4));
-        const auto bytes = allocator->getSize(allocator->context, replacement);
-        if (replacement) indices = {std::int32_t(bytes / 4), count, replacement};
-    }
-    for (std::int32_t i = 0; i < count; ++i) cache.sorted[i] = i;
-    SortRenderElementIndices(runtime, reinterpret_cast<std::int32_t*>(indices.data), indices.count);
-    const auto savedDynamicTexture = cache.dynamicTexture;
-    cache.previousElement = -1;
-    cache.previousCode = -1;
-    cache.boundVertices = nullptr;
-    cache.stateChanged = 1;
-    cache.stencilMode = 0;
-    cache.dynamicTexture = 0;
-    count = cache.used;
-    if (count <= 0) {
-        cache.nextSequence = cache.vertexCount = cache.faceCount = 0;
-        cache.firstVertex = -1;
-    } else {
-        RenderElementCacheItem* batch = nullptr;
-        RenderElementCacheItem* previouslyDrawn = nullptr;
-        for (std::int32_t i = 0; i < count; ++i) {
-            auto* item = &cache.items[cache.sorted[i]];
-            if (!batch) {
-                batch = item;
-                SetBatch(cache, *item->geometry);
-            } else if (CanMerge(cache, *batch, *item)) {
-                ++cache.nextSequence;
-                const auto end = std::max(Add(cache.firstVertex, cache.vertexCount),
-                    Add(item->geometry->firstVertex, item->geometry->vertexCount));
-                cache.firstVertex = std::min(cache.firstVertex, item->geometry->firstVertex);
-                cache.vertexCount = Difference(std::uint32_t(end), std::uint32_t(cache.firstVertex));
-                cache.faceCount = Add(cache.faceCount, item->geometry->faceCount);
-            } else {
-                Draw(runtime, *batch, previouslyDrawn);
-                previouslyDrawn = batch;
-                count = cache.used;
-                batch = item;
-                SetBatch(cache, *item->geometry);
-            }
-        }
-        if (batch) Draw(runtime, *batch, previouslyDrawn);
-    }
-    if (cache.stencilMode) {
-        cache.stencilMode = 0;
-        runtime.applyStencil(runtime.context, 0);
-    }
-    ResetRenderElementCache(cache);
-    runtime.resetTransform(runtime.context);
-    cache.dynamicTexture = savedDynamicTexture;
+    EngineDraws draws{runtime};
+    detail::RenderQueue<EngineDraws>(draws, runtime.cache).flush(runtime.cache.enabled != 0);
 }
-
 } // namespace dagor_native::shaders

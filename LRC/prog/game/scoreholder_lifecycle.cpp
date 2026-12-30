@@ -1,3 +1,4 @@
+#include "include/NumericConversion.h"
 #include "scoreholder_native.h"
 #include "GamePlayerCar.h"
 
@@ -53,27 +54,11 @@ private:
 // the caller's control word. In particular this avoids an undefined C++ cast
 // for NaN or an out-of-range float.
 float levelToReal(std::int32_t level) {
-    float value;
-    __asm {
-        fild dword ptr level
-        fstp dword ptr value
-    }
-    return value;
+    return float(level);
 }
 
 std::int32_t realToLevel(float value) {
-    std::uint16_t savedControl;
-    std::uint16_t truncateControl;
-    std::int32_t level;
-    __asm fnstcw savedControl
-    truncateControl = static_cast<std::uint16_t>(savedControl | 0x0c00);
-    __asm {
-        fld dword ptr value
-        fldcw truncateControl
-        fistp dword ptr level
-        fldcw savedControl
-    }
-    return level;
+    return lrc::TruncateToInt(value);
 }
 
 void appendLevel(ScoreLevelTable& table, const ScoreLevel& entry) {

@@ -56,25 +56,12 @@ CpuIdentity QueryMathCpu() noexcept
 {
     CpuIdentity result{};
 #if defined(_WIN32) && defined(_M_IX86)
-    unsigned originalFlags;
-    unsigned changedFlags;
-    __asm {
-        pushfd
-        pop eax
-        mov originalFlags, eax
-        xor eax, 200000h
-        push eax
-        popfd
-        pushfd
-        pop eax
-        mov changedFlags, eax
-        mov eax, originalFlags
-        push eax
-        popfd
-    }
-    if (changedFlags == originalFlags) {
-        return result;
-    }
+    constexpr unsigned idBit = 1u << 21;
+    const auto flags = __readeflags();
+    __writeeflags(flags ^ idBit);
+    const auto changed = __readeflags();
+    __writeeflags(flags);
+    if (((changed ^ flags) & idBit) == 0) return result;
     int registers[4];
     __cpuid(registers, 0);
     result.maximumLeaf = static_cast<std::uint32_t>(registers[0]);

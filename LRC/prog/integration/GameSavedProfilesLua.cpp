@@ -1,3 +1,4 @@
+#include "GameLuaNumbers.h"
 #include "GameSavedProfilesLua.h"
 #include "game/GameSavedProfiles.h"
 #include "game/GameTrackStorage.h"
@@ -9,40 +10,12 @@ namespace {
 // original qword constants008fc4d8/008fc4e0 are -1.0. There is no binary32
 // store before FISTP; only these two callbacks temporarily select truncation.
 std::int32_t selectedArgument(lua_State* state) {
-    const double minusOne = -1.0;
-    std::uint16_t saved, truncating;
-    std::int32_t result;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fadd minusOne
-        fnstcw saved
-    }
-    truncating = saved | 0x0c00;
-    __asm {
-        fldcw truncating
-        fistp result
-        fldcw saved
-    }
-    return result;
+    return lua_numbers::TruncateOneBased(state, 1);
 }
 //0052bfb4 instead stores binary32 and converts with the caller's existing
 // x87 rounding mode. Preserve its DEC after conversion, including wrapping.
 std::int32_t nameArgument(lua_State* state) {
-    float value;
-    std::int32_t index;
-    __asm {
-        push 1
-        push state
-        call lua_tonumber
-        add esp, 8
-        fstp value
-        fld value
-        fistp index
-    }
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(index) - 1u);
+    return lua_numbers::RoundedFloatOneBased(state, 1);
 }
 std::int32_t oneBased(std::int32_t index) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(index) + 1u);

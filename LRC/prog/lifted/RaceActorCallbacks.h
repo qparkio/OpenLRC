@@ -1,5 +1,7 @@
 #pragma once
 #include "game/GameSavedProfiles.h"
+#include "game/GameHdrWaterServices.h"
+#include "postfx.h"
 #include "integration/GameRaceGuiDialog.h"
 #include "game/GameCarNetwork.h"
 #include "game/GameParticles.h"
@@ -105,10 +107,10 @@ void __fastcall releaseModules() {
     resetRaceResources();
     lrc::game::ReloadGameParticlesConfiguration();
     if (auto* owner = raceDialogs.get<void*, 0x1d4c>())
-        reinterpret_cast<void (__thiscall*)(void*)>(lrcTarget_00659584)(owner);
+        lrc::game::EndGameWater(static_cast<lrc::game::NativeGameWaterRenderer*>(owner));
 }
 void __fastcall pauseMenu() {
-    lrcTarget_00427f98();
+    lrc::game::ResetGamePostFX();
     lrc::game::RefreshGamePauseFrame();
 }
 Word __fastcall queryScene(void*, void*, Word arg) {

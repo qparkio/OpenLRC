@@ -58,7 +58,6 @@ std::uint32_t __fastcall getCamera(NativeMenuScene*,void*,NativeScoreTransform* 
 void __fastcall setCamera(NativeMenuScene*,void*,const NativeScoreTransform*) {} //004010c4,actual RET4 body
 std::uint32_t __fastcall showCursor(NativeMenuScene*,void*) {return 1;} //00525288
 std::uint32_t __fastcall reserved34(NativeMenuScene*,void*) {return 0;} //007ef7e8
-__declspec(naked) void __fastcall purecall(NativeMenuScene*, void*) { __asm jmp _purecall }
 const NativeMenuSceneMethods sceneMethods{
     reinterpret_cast<decltype(NativeMenuSceneMethods::destroy)>(&destroy),
     reinterpret_cast<decltype(NativeMenuSceneMethods::className)>(&className),
@@ -76,19 +75,19 @@ const NativeMenuSceneMethods sceneMethods{
     reinterpret_cast<decltype(NativeMenuSceneMethods::reserved34)>(&reserved34)}; //009d6314,all14 native slots
 const NativeMenuSceneMethods baseMethods{
     reinterpret_cast<decltype(NativeMenuSceneMethods::destroy)>(&destroyBase),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::className)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::activate)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::deactivate)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::input5)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::input3)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::unused)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::tick)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::update)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::render)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::getCamera)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::setCamera)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::showCursor)>(&purecall),
-    reinterpret_cast<decltype(NativeMenuSceneMethods::reserved34)>(&purecall)}; //009c93d8,all13 non-destroy slots are original purecall
+    reinterpret_cast<decltype(NativeMenuSceneMethods::className)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::activate)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::deactivate)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::input5)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::input3)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::unused)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::tick)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::update)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::render)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::getCamera)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::setCamera)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::showCursor)>(&_purecall),
+    reinterpret_cast<decltype(NativeMenuSceneMethods::reserved34)>(&_purecall)}; //009c93d8,all13 non-destroy slots are original purecall
 void setMethods(NativeMenuScene& scene, const NativeMenuSceneMethods& methods) {
     scene.activation.methods = reinterpret_cast<const NativeReplaySceneActivationMethods*>(&methods);
 }
@@ -103,162 +102,37 @@ std::int32_t inputCallback(void*, events::EventRecord&, events::EventHubStorage&
 // Preserve the x87 comparison direction, unordered branches and store before
 // deciding to switch menus. The scene consumes no supplied delta-time word.
 std::uint32_t advanceFade(NativeMenuScene& scene) {
-    auto* storage = &scene;
-    const float zero = 0.0f, decrement = -0.00999999977648258209228515625f;
-    std::uint32_t transition = 0;
-    __asm {
-        mov ecx, storage
-        fld dword ptr [ecx+24h]
-        fld zero
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jnc checkFadeIn
-        fld decrement
-        faddp st(2), st(0)
-        fcomp st(1)
-        fnstsw ax
-        fstp dword ptr [ecx+24h]
-        sahf
-        jc finishedFade
-        mov transition, 1
-        jmp finishedFade
-    checkFadeIn:
-        fstp st(1)
-        fld dword ptr [ecx+28h]
-        fcom st(1)
-        fxch st(1)
-        fstp st(0)
-        fnstsw ax
-        sahf
-        jbe discardFadeIn
-        fld decrement
-        faddp st(1), st(0)
-        fstp dword ptr [ecx+28h]
-        jmp finishedFade
-    discardFadeIn:
-        fstp st(0)
-    finishedFade:
+    constexpr float step = 0.01f;
+    if (!(scene.fadeOut <= 0)) {
+        const double next = double(scene.fadeOut) - step;
+        scene.fadeOut = float(next);
+        return next <= 0;
     }
-    return transition;
+    if (scene.fadeIn > 0) scene.fadeIn -= step;
+    return 0;
 }
 std::uint32_t overlayFlags(NativeMenuScene& scene, const float& duration) {
-    auto* storage = &scene;
-    const auto* durationWord = &duration;
-    const float zero = 0.0f;
-    std::uint32_t flags = 0;
-    __asm {
-        mov ecx, storage
-        fld zero
-        fcom dword ptr [ecx+24h]
-        fnstsw ax
-        sahf
-        jc hasFade
-        fcom dword ptr [ecx+28h]
-        fnstsw ax
-        sahf
-        jnc checkFlash
-    hasFade:
-        mov flags, 1
-    checkFlash:
-        cmp byte ptr [ecx+30h], 0
-        je discardZero
-        fld dword ptr [ecx+2ch]
-        fcom st(1)
-        fnstsw ax
-        sahf
-        ja discardFlashAndZero
-        fstp st(1)
-        mov edx, durationWord
-        fld dword ptr [edx]
-        fchs
-        fxch st(1)
-        fcomp st(1)
-        fnstsw ax
-        sahf
-        jbe discardZero
-        or flags, 2
-    discardZero:
-        fstp st(0)
-        jmp flagsDone
-    discardFlashAndZero:
-        fstp st(0)
-        jmp discardZero
-    flagsDone:
-    }
-    return flags;
+    const bool fade = !(scene.fadeOut <= 0 && scene.fadeIn <= 0);
+    const bool flash = scene.flashEnabled && scene.flash <= 0 && scene.flash > -duration;
+    return (fade ? 1u : 0u) | (flash ? 2u : 0u);
+}
+// Colors keep only the low byte of a truncated signed 64-bit value.
+// Overflow and nonfinite inputs have a zero low byte.
+std::uint32_t colorByte(double value) {
+    if (!(value >= -0x1p63 && value < 0x1p63)) return 0;
+    return static_cast<std::uint8_t>(static_cast<std::int64_t>(value));
 }
 std::uint32_t fadeColor(NativeMenuScene& scene, const float& duration) {
-    auto* storage = &scene;
-    const auto* durationWord = &duration;
-    const float zero = 0.0f, one = 1.0f, scale = 255.0f;
-    std::uint16_t oldControl, truncateControl;
-    std::int64_t alpha;
-    __asm {
-        mov ecx, storage
-        mov edx, durationWord
-        fld dword ptr [ecx+24h]
-        fld dword ptr [edx]
-        fxch st(1)
-        fcom zero
-        fnstsw ax
-        sahf
-        jbe useFadeIn
-        fxch st(1)
-        fchs
-        fdivp st(1), st(0)
-        fadd one
-        jmp scaleFade
-    useFadeIn:
-        fstp st(0)
-        fld dword ptr [ecx+28h]
-        fdivrp st(1), st(0)
-    scaleFade:
-        fmul scale
-        fnstcw oldControl
-        mov ax, oldControl
-        or ax, 0c00h
-        mov truncateControl, ax
-        fldcw truncateControl
-        fistp alpha
-        fldcw oldControl
-    }
-    return static_cast<std::uint32_t>(static_cast<std::uint8_t>(alpha)) << 24;
+    // Negate the divisor before division. With directed rounding the
+    // quotient rounded before negation is not necessarily its inverse.
+    const volatile float divisor = scene.fadeOut > 0 ? -duration : duration;
+    const double intensity = scene.fadeOut > 0 ? 1 + double(scene.fadeOut) / divisor
+                                           : double(scene.fadeIn) / divisor;
+    return colorByte(255 * intensity) << 24;
 }
 std::uint32_t flashColor(NativeMenuScene& scene, const float& duration) {
-    auto* storage = &scene;
-    const auto* durationWord = &duration;
-    const float one = 1.0f, colorScale = 255.0f, alphaScale = 100.0f;
-    std::uint16_t oldControl, truncateControl;
-    std::int64_t rgb, alpha;
-    __asm {
-        mov ecx, storage
-        mov edx, durationWord
-        fld dword ptr [ecx+2ch]
-        fdiv dword ptr [edx]
-        fadd one
-        fld colorScale
-        fmul st(0), st(1)
-        fnstcw oldControl
-        mov ax, oldControl
-        or ax, 0c00h
-        mov truncateControl, ax
-        fldcw truncateControl
-        fistp rgb
-        fldcw oldControl
-        fld alphaScale
-        fmulp st(1), st(0)
-        fnstcw oldControl
-        mov ax, oldControl
-        or ax, 0c00h
-        mov truncateControl, ax
-        fldcw truncateControl
-        fistp alpha
-        fldcw oldControl
-    }
-    const auto byte = static_cast<std::uint32_t>(static_cast<std::uint8_t>(rgb));
-    return byte | (byte << 8) | (byte << 16)
-        | (static_cast<std::uint32_t>(static_cast<std::uint8_t>(alpha)) << 24);
+    const double intensity = 1 + double(scene.flash) / duration;
+    return colorByte(255 * intensity) * 0x010101u | (colorByte(100 * intensity) << 24);
 }
 const foundation::DataBlock& childOrEmpty(const foundation::DataBlock& block,
     const char* name, const foundation::DataBlock& empty) {

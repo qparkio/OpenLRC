@@ -1,3 +1,4 @@
+#include "GamePhysicalVector.h"
 #include "ScoreContactEvents.h"
 #include "scoremods.h"
 #include "ScoreModifierNames.h"
@@ -14,21 +15,9 @@
 namespace {
 
 void addVector(NativeScoreVector* destination, const NativeScoreVector* source) {
-    // 004d0232..004d0249 / 004d0289..004d02ba load each input component
-    // before FADD of the accumulated float and store each result immediately.
-    __asm {
-        mov edx, destination
-        mov ecx, source
-        fld dword ptr [ecx]
-        fadd dword ptr [edx]
-        fstp dword ptr [edx]
-        fld dword ptr [ecx + 4]
-        fadd dword ptr [edx + 4]
-        fstp dword ptr [edx + 4]
-        fld dword ptr [ecx + 8]
-        fadd dword ptr [edx + 8]
-        fstp dword ptr [edx + 8]
-    }
+    destination->x = source->x + destination->x;
+    destination->y = source->y + destination->y;
+    destination->z = source->z + destination->z;
 }
 
 } // namespace
@@ -59,14 +48,7 @@ std::int32_t ScoreContactServices::CurrentState() const {
     return state_->methods->currentState(state_);
 }
 float ScoreContactServices::ImpulseScale() const {
-    const float* value = &impulseScale_;
-    float result;
-    __asm {
-        mov ecx, value
-        fld dword ptr [ecx]
-        fstp result
-    }
-    return result;
+    return impulseScale_;
 }
 void ScoreContactServices::PlayImpactSound(NativeScoreVehicle* vehicle,
                                          std::int32_t tier, float intensity) {
@@ -185,248 +167,45 @@ void AccumulateVehicleScoreContact(NativeScoreVehicle* owner, NativeScoreVehicle
 namespace {
 
 bool nonzeroVector(const NativeScoreVector* vector) {
-    // FCOM/JZ regards unordered as equal. A vector containing only zero/NaN
-    // components is therefore absent here, unlike ordinary C++ != zero.
-    unsigned char present = 0;
-    __asm {
-        mov edx, vector
-        fldz // 008fba1c
-        fld dword ptr [edx]
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jne contactVectorPresent
-        fxch st(1)
-        fcom dword ptr [edx + 4]
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jne contactVectorPresent
-        fxch st(1)
-        fcom dword ptr [edx + 8]
-        fnstsw ax
-        sahf
-        fxch st(1)
-        je contactVectorFinished
-    contactVectorPresent:
-        mov present, 1
-    contactVectorFinished:
-        fstp st(0)
-        fstp st(0)
-    }
-    return present != 0;
+    // An unordered component alone does not count as an impulse.
+    const auto present = [](float x) { return x < 0 || x > 0; };
+    return present(vector->x) || present(vector->y) || present(vector->z);
 }
 
 bool orderedAbove(float first, float second) {
-    unsigned char result;
-    __asm {
-        fld first
-        fcomp second
-        fnstsw ax
-        sahf
-        seta result
-    }
-    return result != 0;
+    return first > second;
 }
 
 float vectorNorm32(const NativeScoreVector* vector) {
-    float result;
-    __asm {
-        mov edx, vector
-        fld dword ptr [edx]
-        fmul st(0), st(0)
-        fld dword ptr [edx + 4]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld dword ptr [edx + 8]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        fstp result
-    }
-    return result;
+    return float(lrc::game::vehicle_math::Vector(*vector).length());
 }
 
 float scaledVectorNorm32(const NativeScoreVector* vector, float scale) {
-    // 004cfd1e..004cfd44 multiplies the still-live FSQRT result by scale;
-    // rounding the norm before that multiplication would change this branch.
-    float result;
-    __asm {
-        mov edx, vector
-        fld dword ptr [edx]
-        fmul st(0), st(0)
-        fld dword ptr [edx + 4]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fld dword ptr [edx + 8]
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        fmul scale
-        fstp result
-    }
-    return result;
+    return float(lrc::game::vehicle_math::Vector(*vector).length() * scale);
 }
 
 float multiply32(float first, float second) {
-    float result;
-    __asm {
-        fld first
-        fmul second
-        fstp result
-    }
-    return result;
+    return first * second;
 }
 
 void scaledVector(const NativeScoreVector* vector, float scale, NativeScoreVector* output) {
-    // 004cfceb..004cfd0d preserves the original three live products and
-    // their X/Y/Z FSTP order before Accuracy receives the native Point3.
-    __asm {
-        mov edx, vector
-        mov ecx, output
-        fld dword ptr [edx]
-        fld scale
-        fmul st(1), st(0)
-        fld dword ptr [edx + 4]
-        fmul st(0), st(1)
-        fld dword ptr [edx + 8]
-        fmulp st(2), st(0)
-        fxch st(2)
-        fstp dword ptr [ecx]
-        fxch st(1)
-        fstp dword ptr [ecx + 4]
-        fstp dword ptr [ecx + 8]
-    }
+    *output = {vector->x * scale, vector->y * scale, vector->z * scale};
 }
 
 bool primaryPressureImpulse(const NativeScoreVector* first, NativeScoreVehicle* other,
                             NativeScoreVehicle* self, lrc::game::ScorePressureModifier* pressure,
                             float* impulse) {
-    constexpr float minimumDot = -0.5f; // 008fba20
-    constexpr float minimumLength = 9.999999747378752e-05f; // 008fba24, 17b7d138
-    unsigned char accepted = 0;
-    __asm {
-        mov esi, first
-        // 004cfad0 plus004d0069: keep the original first X live through
-        // both the nonzero test and the full seven-value pressure gate.
-        fldz
-        fld dword ptr [esi]
-        fcom st(1)
-        fnstsw ax
-        sahf
-        jne contactFirstPresent
-        fxch st(1)
-        fcom dword ptr [esi + 4]
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jne contactFirstPresent
-        fxch st(1)
-        fcom dword ptr [esi + 8]
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jne contactFirstPresent
-        fstp st(0)
-        fstp st(0)
-        jmp contactPressureFinished
-    contactFirstPresent:
-        fstp st(1)
-        mov edx, other
-        mov ecx, dword ptr [edx + 0x794]
-        mov eax, self
-        fld dword ptr [ecx + 0x20]
-        fld dword ptr [ecx + 0x24]
-        fld dword ptr [ecx + 0x28]
-        fld dword ptr [edx + 0x180]
-        fsub dword ptr [eax + 0x180]
-        fld dword ptr [edx + 0x184]
-        fsub dword ptr [eax + 0x184]
-        fld dword ptr [edx + 0x188]
-        fsub dword ptr [eax + 0x188]
-        // Native null tests are AFTER these reads (004cfb30..004cfb45).
-        // The real vehicle/contact owners are required; no early safe fallback.
-        cmp pressure, 0
-        je contactPressureDropSeven
-        test edx, edx
-        je contactPressureDropSeven
-        test ecx, ecx
-        je contactPressureDropSeven
-        fxch st(2)
-        fmul st(0), st(5)
-        fxch st(1)
-        fmul st(0), st(4)
-        faddp st(1), st(0)
-        fxch st(1)
-        fmul st(0), st(2)
-        faddp st(1), st(0)
-        fcomp minimumDot
-        fnstsw ax
-        sahf
-        jb contactPressureDistance
-        // 004cfb66..004cfb6c: four remaining values.
-        fstp st(3)
-        fstp st(0)
-        fstp st(1)
-        fstp st(0)
-        jmp contactPressureFinished
-    contactPressureDistance:
-        fxch st(2)
-        fmul st(0), st(0)
-        fxch st(1)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fxch st(1)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        fcomp minimumLength
-        fnstsw ax
-        sahf
-        ja contactPressureAccepted
-        fstp st(0)
-        jmp contactPressureFinished
-    contactPressureAccepted:
-        fld dword ptr [esi + 4]
-        fxch st(1)
-        fmul st(0), st(0)
-        fxch st(1)
-        fmul st(0), st(0)
-        fld dword ptr [esi + 8]
-        fxch st(1)
-        faddp st(2), st(0)
-        fmul st(0), st(0)
-        faddp st(1), st(0)
-        fsqrt
-        mov ecx, impulse
-        fstp dword ptr [ecx]
-        mov accepted, 1
-        jmp contactPressureFinished
-    contactPressureDropSeven:
-        // Exact cold cleanup004d00b5,00c8,00db; no value is awarded.
-        fstp st(6)
-        fstp st(0)
-        fstp st(4)
-        fstp st(3)
-        fstp st(0)
-        fstp st(1)
-        fstp st(0)
-    contactPressureFinished:
-    }
-    return accepted != 0;
+    if (!nonzeroVector(first) || !pressure || !other || !other->contacts || !self) return false;
+    using lrc::game::vehicle_math::Vector;
+    const Vector filtered = other->contacts->filtered;
+    const Vector separation = Vector(other->position) - self->position;
+    if (separation.dot(filtered) >= -0.5 || !(filtered.length() > 0.0001f)) return false;
+    *impulse = vectorNorm32(first);
+    return true;
 }
 
 float impactIntensity(float norm, float negativeThreshold, double impactOffset) {
-    constexpr float divisor = 100.0f; // 008fba3c
-    float result;
-    __asm {
-        fld norm
-        fadd negativeThreshold
-        fdiv divisor
-        fadd impactOffset
-        fstp result
-    }
-    return result;
+    return float((double(norm) + negativeThreshold) / 100 + impactOffset);
 }
 
 } // namespace

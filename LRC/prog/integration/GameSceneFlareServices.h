@@ -15,7 +15,7 @@ struct NativeSceneFlareTextureMap {
 struct NativeGameSceneFlare {
     NativeScoreVector direction; //+00
     NativeScoreVector position; //+0c
-    std::uint32_t field18;
+    float inverseFadeTime; //+18
     float nearSize; //+1c
     float farSize; //+20
     float maximumDistance; //+24
@@ -30,7 +30,7 @@ struct NativeGameSceneFlare {
     std::uint8_t untouched45[3];
     std::uint32_t color; //+48
     std::int32_t textureId; //+4c
-    std::uint32_t field50;
+    std::uint32_t nameIndex; //+50
     resources::RawTexture texture; //+54, same ManagedTextureManager
     NativeGamePortalVisibilityTag* visibility; //+58, owned allocation8
 };

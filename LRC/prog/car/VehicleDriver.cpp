@@ -4,20 +4,8 @@
 
 namespace {
 lrc::car::VehicleDriverServices* activeDriverServices = nullptr;
-const std::uint32_t nativeDefaultControlValue = 0; //008fb13c, literal bytes in evidence
 void storeControlValue(NativeScoreVehicle* vehicle, NativeDriverControlState* state) {
-    __asm {
-        mov ecx, state
-        test ecx, ecx
-        jz defaultValue
-        fld dword ptr [ecx + 0x114]
-        jmp storeValue
-    defaultValue:
-        fld dword ptr [nativeDefaultControlValue]
-    storeValue:
-        mov ecx, vehicle
-        fstp dword ptr [ecx + 0x990]
-    }
+    vehicle->driverControlValue = state ? state->value : 0.0f;
 }
 }
 

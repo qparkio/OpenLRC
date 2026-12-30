@@ -5,156 +5,50 @@
 
 namespace {
 bool zeroOrUnordered(float value) {
-    unsigned char result;
-    __asm {
-        fld value
-        ftst
-        fnstsw ax
-        sahf
-        sete result
-        fstp st(0)
-    }
-    return result != 0;
+    return !(value > 0 || value < 0);
 }
 
 bool orderedPositive(const float* value) {
-    unsigned char result;
-    __asm {
-        mov ecx, value
-        fld dword ptr [ecx]
-        ftst
-        fnstsw ax
-        sahf
-        seta result
-        fstp st(0)
-    }
-    return result != 0;
+    return *value > 0;
 }
 
 void addStoredFloat(float* destination, const float* value) {
-    __asm {
-        mov ecx, value
-        fld dword ptr [ecx]
-        mov ecx, destination
-        fadd dword ptr [ecx]
-        fstp dword ptr [ecx]
-    }
+    *destination = *value + *destination;
 }
 
 void addChannelSum(float* destination, const float* channels) {
-    __asm {
-        mov ecx, channels
-        fld dword ptr [ecx]
-        fadd dword ptr [ecx+4]
-        fadd dword ptr [ecx+8]
-        mov ecx, destination
-        fadd dword ptr [ecx]
-        fstp dword ptr [ecx]
-    }
+    *destination = float(double(channels[0]) + channels[1] + channels[2] + *destination);
 }
 
 void writeChannelSum(float* destination, const float* channels) {
-    __asm {
-        mov ecx, channels
-        fld dword ptr [ecx]
-        fadd dword ptr [ecx+4]
-        fadd dword ptr [ecx+8]
-        mov ecx, destination
-        fstp dword ptr [ecx]
-    }
+    *destination = float(double(channels[0]) + channels[1] + channels[2]);
 }
 
 void growEnergy(float* energy, float coefficient, const float* raw, const float* limit) {
-    // 004d08e5..0911 stores once before comparing the still-live result.
-    // An unordered comparison selects the limit, like the original JC.
-    __asm {
-        fld coefficient
-        mov ecx, raw
-        fmul dword ptr [ecx]
-        mov edx, energy
-        fadd dword ptr [edx]
-        fst dword ptr [edx]
-        mov ecx, limit
-        fld dword ptr [ecx]
-        fcom st(1)
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jc selectLimit
-        fst st(1)
-    selectLimit:
-        fstp st(0)
-        fstp dword ptr [edx]
-    }
+    const double next = double(coefficient) * *raw + *energy;
+    *energy = float(next);
+    if (!(*limit >= next)) *energy = *limit;
 }
 
 bool growCombo(float* level, const float* raw, float growth, float limit, float activation) {
-    unsigned char activated;
-    __asm {
-        mov ecx, raw
-        fld dword ptr [ecx]
-        fmul growth
-        mov edx, level
-        fadd dword ptr [edx]
-        fst dword ptr [edx]
-        fld limit
-        fcom st(1)
-        fnstsw ax
-        sahf
-        fxch st(1)
-        jc selectLimit
-        fst st(1)
-    selectLimit:
-        fstp st(0)
-        fst dword ptr [edx]
-        fcomp activation
-        fnstsw ax
-        sahf
-        setae activated
-    }
-    return activated != 0;
+    const double next = double(*raw) * growth + *level;
+    const double capped = limit >= next ? next : limit;
+    *level = float(capped);
+    return capped >= activation;
 }
 
 bool storeGain(float* gain, float multiplier, const float* raw, float coefficient) {
-    unsigned char negativeOrUnordered;
-    constexpr float zero = 0.0f;
-    __asm {
-        fld multiplier
-        mov ecx, raw
-        fmul dword ptr [ecx]
-        fmul coefficient
-        mov ecx, gain
-        fst dword ptr [ecx]
-        fcomp zero
-        fnstsw ax
-        sahf
-        setb negativeOrUnordered
-    }
-    return negativeOrUnordered != 0;
+    const double next = double(multiplier) * *raw * coefficient;
+    *gain = float(next);
+    return !(next >= 0);
 }
 
 bool performanceAccepted(const float* performance) {
-    unsigned char result;
-    __asm {
-        fldz
-        mov ecx, performance
-        fcomp dword ptr [ecx]
-        fnstsw ax
-        sahf
-        setb result
-    }
-    // 004d1061 uses JNC: an unordered performance also reaches addSessionScore.
-    return result != 0;
+    return !(*performance <= 0);
 }
 
 std::int32_t readNativeLevelWord(const std::int32_t* levelWord) {
-    std::int32_t result;
-    __asm {
-        mov ecx, levelWord
-        mov eax, dword ptr [ecx]
-        mov result, eax
-    }
-    return result;
+    return *levelWord;
 }
 
 void levelPopup(lrc::game::ScoreGameplayContext& game, std::int32_t channel, std::int32_t level) {

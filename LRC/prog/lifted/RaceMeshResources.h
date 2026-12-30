@@ -1,5 +1,7 @@
 #pragma once
 #include "RaceMeshCache.h"
+#include "integration/GameRenderCache.h"
+#include "integration/GameShaderMeshBridge.h"
 #include <climits>
 #include <new>
 #include <stdexcept>
@@ -11,12 +13,7 @@ namespace {
 namespace mesh {
 template<class T> using Table = ScoreNativeTable<T>;
 using Input = race_mesh::Element;
-struct Geometry {
-    void* shader;
-    void* material;
-    void* vertices;
-    Word fields[5];
-};
+using Geometry = lrc::game::NativeGameShaderGeometry;
 template<class T> struct Passes { Table<T> groups[2]; };
 struct Resource {
     RaceReference reference;
@@ -59,6 +56,7 @@ struct SkinSource {
     int primary, secondary;
     Word flags;
 };
+Table<Input>* __fastcall skinPasses(SkinSource* self) { return self->mesh.groups; }
 Word __fastcall skinFlags(const SkinSource* self) { return self->flags; }
 struct Palette {
     void* material;
@@ -96,10 +94,10 @@ inline void dispose(void*& field) {
     }
 }
 inline void destroyInput(void* input) {
-    reinterpret_cast<void (__thiscall*)(void*)>(lrcTarget_00647e68)(input);
+    lrc::game::DestroyGameShaderMeshData(static_cast<lrc::game::NativeGameShaderMeshData*>(input));
 }
 inline void destroyGeometry(void* geometry) {
-    reinterpret_cast<void (__thiscall*)(void*)>(lrcTarget_0064c2d4)(geometry);
+    lrc::game::DestroyGameShaderMesh(static_cast<lrc::game::NativeGameShaderMesh*>(geometry));
 }
 template<class T>
 bool updateMaterials(Passes<T>& mesh, int id, const void* value) {
@@ -176,7 +174,8 @@ void __fastcall destroyResource(Resource* owner, void*, unsigned flags) {
     owner->reference.methods = reinterpret_cast<const NativeActorReferenceMethods*>(Methods);
     if constexpr (Methods == lrcVt_00a21e60) {
         if (owner->compiled) {
-            reinterpret_cast<void (__thiscall*)(void*, unsigned)>(lrcTarget_004278d4)(owner->compiled, 1);
+            destroyGeometry(owner->compiled);
+            lrc_score_host::releaseAnyMemory(owner->compiled);
             owner->compiled = nullptr;
         }
         if (owner->source) {
@@ -226,9 +225,9 @@ void copyPasses(Passes<T>& dst, const Passes<T>& src) {
         for (int i = 0; i < table.count; ++i) {
             auto& row = table.entries[i];
             if constexpr (std::is_same_v<T, Geometry>) {
-                if (row.shader) retainObject(row.shader);
+                if (row.element) retainObject(row.element);
                 if (row.material) retainObject(row.material);
-                if (row.vertices) retainObject(row.vertices);
+                if (row.vertexData) retainObject(row.vertexData);
             } else {
                 if (row.material) retainObject(row.material);
                 if (row.data) retainObject(row.data);
@@ -353,7 +352,7 @@ void __fastcall visitVertices(race_mesh::Skin* mesh, void*, void* visitor) {
             guiMethod<Visit>(visitor, 4)(visitor, group.entries[i].data);
 }
 inline void submit(Table<Geometry>& pass) {
-    reinterpret_cast<void (__stdcall*)(Table<Geometry>*)>(lrcTarget_0064ce08)(&pass);
+    lrc::game::SubmitGameShaderGeometryRows(&pass);
 }
 template<int pass>
 void __fastcall renderSkin(SkinGeometry* skin) {

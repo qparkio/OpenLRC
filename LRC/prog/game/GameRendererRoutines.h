@@ -18,11 +18,15 @@ struct NativeGameHdrTextureOwner {
     std::uint8_t floatingPoint; //00657188 reads this actual owner field
     std::uint8_t resourcesCreated,bloom;
     std::int32_t width,height;
-    std::uint32_t unknown44;
+    std::uint32_t lastAdaptationMs;
     float averageLuminosity;
-    std::uint8_t unknown4c[0x68];
+    std::int32_t sourceName, sourceSizeName, opaqueName, multiplierName, inverseLuminanceName;
+    std::int32_t filterNames[16];
+    std::uint8_t historyReady, measured[4], paddinga5[3];
+    std::int32_t historyIndex;
+    std::int32_t thresholdName, bloomName;
     std::int32_t shader; //+b4, shader name ID for00653b4c
-    std::uint8_t unknownb8[8];
+    std::int32_t tonemappingName, bloomSourceName;
     std::int32_t currentAdaptation;
     std::uint8_t useAdaptation;
     std::uint8_t fieldc5; //00571f5c reads the same canonical HDR owner
@@ -48,6 +52,9 @@ NativeScoreVector* __fastcall ReplayVehicleRoadPosition(NativeScoreVector*, Nati
     std::int32_t); //00509bbc,RET04
 }
 static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, floatingPoint) == 0x39);
+static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, filterNames) == 0x60);
+static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, historyReady) == 0xa0);
+static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, historyIndex) == 0xa8);
 static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, shader) == 0xb4);
 static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, fieldc5) == 0xc5);
 static_assert(offsetof(lrc::game::NativeGameHdrTextureOwner, fieldc6) == 0xc6);

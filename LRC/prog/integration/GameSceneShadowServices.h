@@ -32,11 +32,9 @@ struct NativeGameSceneShadowGroup {
     NativePhysicalControllerBounds bounds;
 };
 struct NativeGameSceneShadowGeometry {
-    dagor_native::dx9::IndexBufferRecord* indices;
-    NativeGameShaderElement* element;
-    dagor_native::dx9::VertexBufferRecord* vertices;
-    std::int32_t declaration;
-    std::int32_t faceCount;
+    dagor_native::dx9::IndexBufferRecord* indices; // owned subset of the source triangles
+    dagor_native::dx9::VertexBufferRecord* vertices; // borrowed
+    std::int32_t declaration, stride, faceCount;
 };
 struct NativeGameSceneShadowGeometryCache {
     std::int32_t expires;
@@ -58,7 +56,11 @@ struct NativeGameSceneShadowRenderer {
     std::int32_t blurredTargetId;
     NativeGameShaderMaterial* blurMaterial;
     NativeGameDrawCall blurQuad;
-    std::int32_t shadowNames[15];
+    struct {
+        std::int32_t worldToTexture[3], blurOrigin, blurAxis;
+        std::int32_t textureToBlur, texture, blurredTexture, footPoint;
+        std::int32_t intensity, blurness, fade, type, renderModel, backProjectionOffset;
+    } shadowNames;
     std::int32_t references;
 };
 struct NativeGameSceneShadowState {

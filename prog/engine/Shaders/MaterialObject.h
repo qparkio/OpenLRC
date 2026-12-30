@@ -3,6 +3,9 @@
 #include "MaterialDescription.h"
 
 namespace dagor_native::shaders {
+    // Initialize a fresh descriptor and own a separate copy of the static values.
+    void CopyMaterialDescription(MaterialDescription&, const MaterialDescription&,
+                                 lrc::foundation::ContainerAllocator&);
     struct MaterialObjectRuntime {
         lrc::foundation::DObjectRegistry &objects;
         MaterialLoadRuntime &materials;

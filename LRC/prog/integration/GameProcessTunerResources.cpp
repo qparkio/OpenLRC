@@ -115,37 +115,13 @@ void readParameters(NativeTunerProperty& property, const foundation::DataBlock& 
 }
 //00552FD0/00553020: FCOM against zero, JE includes unordered.
 bool zeroOrUnordered(float value) {
-    std::uint32_t answer;
-    __asm {
-        FLD value
-        FLDZ
-        FCOMPP
-        FNSTSW AX
-        SAHF
-        MOV EAX,0
-        SETE AL
-        MOV answer,EAX
-    }
-    return answer != 0;
+    return !(value > 0 || value < 0);
 }
 void applyDelta(NativeVehicleDamageParameter& target, float multiplier, float addend) {
-    auto* destination = target.destination;
-    const float original = target.original;
-    //00552FDA..00552FF0 /0055469A..005546B0. Preserve the x87 order;
-    //modifiers add their delta against original, never compound current.
-    __asm {
-        MOV EAX,destination
-        FLD multiplier
-        FLD original
-        FLD addend
-        FXCH ST(1)
-        FMUL ST(2),ST(0)
-        FXCH ST(1)
-        FADD dword ptr [EAX]
-        FADDP ST(2),ST(0)
-        FSUBP ST(1),ST(0)
-        FSTP dword ptr [EAX]
-    }
+    // Add the modifier relative to the original rating, not the current one.
+    const double original = target.original;
+    const double adjusted = double(addend) + *target.destination;
+    *target.destination = float(multiplier * original + adjusted - original);
 }
 std::uint32_t __fastcall applyBaseProperty(NativeTunerProperty* property, void*,
     ScoreNativeTable<NativeVehicleDamageParameter>* targets) { //00552F68

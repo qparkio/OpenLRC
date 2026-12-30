@@ -1,19 +1,12 @@
 #include "ShaderMeshExtraChannelCreate.h"
+#include "ShaderTableStorage.h"
 #include <cstring>
 namespace dagor_native::shaders {
 std::int32_t CreateShaderMeshExtraChannel(ShaderMeshExtraChannelRuntime& runtime,ShaderMeshExtraChannelInput& input,std::int32_t type,std::int32_t usage,std::int32_t index){
     auto& table=input.extraChannels;auto& storage=table.storage;
     for(std::int32_t i=0;i<storage.count;++i)if(table[i].usage==usage&&table[i].index==index)return -1;
-    std::int32_t position=storage.count;
-    if(storage.count+1<=storage.capacity)++storage.count;
-    else{
-        auto& allocator=*table.allocator;const auto capacity=storage.capacity+8;
-        const auto resized=runtime.resizeInPlace(runtime.resizeContext,allocator,storage.data,std::uint32_t(capacity)*36);
-        const auto bytes=allocator.getSize(allocator.context,storage.data);
-        if(resized){storage.capacity=static_cast<std::int32_t>(bytes/36);storage.data=reinterpret_cast<unsigned char*>(std::uintptr_t(resized));++storage.count;throw ShaderMeshExtraChannelStorageBoundary();}
-        position=lrc::foundation::InsertRecords(storage,allocator,storage.count,1,36,nullptr,8);
-        if(position<0)return position;
-    }
+    const auto position = AppendShaderSlot(table, 8, runtime.resizeContext, runtime.resizeInPlace);
+    if (position < 0) return position;
     auto& channel=table[position];channel={};channel.corners.allocator=runtime.temporaryArrays;channel.values.allocator=runtime.temporaryArrays;
     channel.type=static_cast<std::uint8_t>(type);
     switch(type){case 1:case 5:channel.stride=4;break;case 2:channel.stride=8;break;case 3:channel.stride=12;break;case 4:channel.stride=16;break;default:channel.stride=0;break;}

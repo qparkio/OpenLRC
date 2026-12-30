@@ -75,14 +75,19 @@ std::int32_t ReadRadiancePixels(HdrInput& input,float* rgb,std::int32_t width,st
         RawPixels(input,rgb,count);return 0;
     }
     std::uint8_t* scanline=nullptr;
+    struct LineOwner {
+        const dx9::BufferAllocator& allocator;
+        std::uint8_t*& line;
+        ~LineOwner() { if (line) allocator.release(allocator.context, line); }
+    } owner{allocator,scanline};
     for(auto remaining=height;remaining>0;--remaining) {
         std::uint8_t marker[4];input.methods->Read(&input,marker,4);
         if(marker[0]!=2||marker[1]!=2||(marker[2]&128)) {
-            Decode(marker,rgb);rgb+=3;allocator.release(allocator.context,scanline);
+            Decode(marker,rgb);rgb+=3;
             const auto count=static_cast<std::int32_t>(static_cast<std::uint32_t>(remaining)*static_cast<std::uint32_t>(width)-1);
             RawPixels(input,rgb,count);return 0;
         }
-        if((static_cast<std::uint32_t>(marker[2])*256+marker[3])!=static_cast<std::uint32_t>(width)) {allocator.release(allocator.context,scanline);return -1;}
+        if((static_cast<std::uint32_t>(marker[2])*256+marker[3])!=static_cast<std::uint32_t>(width)) {return -1;}
         if(!scanline) {scanline=static_cast<std::uint8_t*>(allocator.allocate(allocator.context,static_cast<std::uint32_t>(width)*4));if(!scanline)return -1;}
         auto* output=scanline;
         for(unsigned channel=0;channel<4;++channel) {
@@ -91,11 +96,11 @@ std::int32_t ReadRadiancePixels(HdrInput& input,float* rgb,std::int32_t width,st
                 std::uint8_t pair[2];input.methods->Read(&input,pair,2);
                 if(pair[0]>128) {
                     const auto count=pair[0]-128;
-                    if(count>end-output) {allocator.release(allocator.context,scanline);return -1;}
+                    if(count>end-output) {return -1;}
                     for(int n=0;n<count;++n)*output++=pair[1];
                 } else {
                     const auto count=pair[0];
-                    if(!count||count>end-output) {allocator.release(allocator.context,scanline);return -1;}
+                    if(!count||count>end-output) {return -1;}
                     *output++=pair[1];
                     if(count>1) {input.methods->Read(&input,output,count-1);output+=count-1;}
                 }
@@ -105,18 +110,26 @@ std::int32_t ReadRadiancePixels(HdrInput& input,float* rgb,std::int32_t width,st
             const std::uint8_t value[]={scanline[x],scanline[width+x],scanline[width*2+x],scanline[width*3+x]};Decode(value,rgb);
         }
     }
-    allocator.release(allocator.context,scanline);return 0;
+    return 0;
 }
 HdrImageHeader* ReadRadianceImage(HdrInput& input,std::int32_t bytes,const dx9::BufferAllocator& imageAllocator,
     const dx9::BufferAllocator& temporary,float exposureGamma[2]) {
     const auto start=input.methods->Tell(&input);std::int32_t width,height;RadianceHeader info;
     HdrImageHeader* image=nullptr;
-    if(ReadRadianceHeader(input,width,height,&info)!=-1) {
+    if(ReadRadianceHeader(input,width,height,&info)!=-1 && width>0 && height>0 &&
+       width<=INT16_MAX && height<=INT16_MAX && std::uint64_t(width)*height<=(INT32_MAX-4)/12) {
         const auto count=static_cast<std::uint32_t>(width)*12*static_cast<std::uint32_t>(height)+4;
         image=static_cast<HdrImageHeader*>(imageAllocator.allocate(imageAllocator.context,count));
         if(image) {
             image->width=static_cast<std::int16_t>(width);image->height=static_cast<std::int16_t>(height);
-            if(ReadRadiancePixels(input,reinterpret_cast<float*>(image+1),width,height,temporary)==-1) {imageAllocator.release(imageAllocator.context,image);image=nullptr;}
+            int result;
+            try {
+                result=ReadRadiancePixels(input,reinterpret_cast<float*>(image+1),width,height,temporary);
+            } catch (...) {
+                imageAllocator.release(imageAllocator.context,image);
+                throw;
+            }
+            if(result==-1) {imageAllocator.release(imageAllocator.context,image);image=nullptr;}
             else {
                 if(exposureGamma) {exposureGamma[0]=(info.valid&4) ? info.exposure : 1;exposureGamma[1]=(info.valid&2) ? info.gamma : 1;}
                 input.methods->Tell(&input); // Original redundant Tell remains observable.

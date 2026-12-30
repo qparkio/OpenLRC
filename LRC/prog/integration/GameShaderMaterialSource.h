@@ -12,7 +12,7 @@ struct NativeGameMaterialSourceMethods {
     float (__thiscall* textureOption)(NativeGameMaterialSource*,std::int32_t);
     std::uint32_t (__thiscall* flags)(NativeGameMaterialSource*,std::uint32_t);
     std::int32_t (__thiscall* sourceType)(NativeGameMaterialSource*);
-    std::uintptr_t (__thiscall* unusedNull)(NativeGameMaterialSource*);
+    std::uintptr_t (__thiscall* childCount)(NativeGameMaterialSource*);
     NativeGameMaterialSource* (__thiscall* identity)(NativeGameMaterialSource*,std::uint32_t);
     const char* (__thiscall* shaderClass)(NativeGameMaterialSource*);
     void (__thiscall* setShaderClass)(NativeGameMaterialSource*,const char*);
@@ -33,7 +33,7 @@ struct NativeGameMaterialSource {
 // The DAG loader's composite source has the same reference prefix, followed
 // by a captured Tab at+14. It is not a native0x8c single material source.
 struct NativeGameMaterialGroup {
-    const std::uintptr_t* methods;
+    const NativeGameMaterialSourceMethods* methods;
     std::uint32_t sourceFlags;
     std::int32_t references;
     char* name;

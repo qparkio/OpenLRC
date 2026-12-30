@@ -4,7 +4,6 @@ project(LadaRacingClub LANGUAGES C CXX)
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "Use the 32-bit MSVC toolchain (-A Win32).")
 endif()
-enable_language(ASM_MASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
