@@ -14,7 +14,7 @@ void ConfigurePhysicalTrashParameters(NativeTrashParameters*,
     foundation::DataBlock&); //00465520
 void ConfigurePhysicalTrashContainer(NativeVehicleImpactEffectData*,
     foundation::DataBlock&); //004656c4,four records of stride0x70
-void ConfigurePhysicalAttachedTrash(NativeVehicleImpactEffects*,
+bool ConfigurePhysicalAttachedTrash(NativeVehicleImpactEffects*,
     foundation::DataBlock&); //00466ab8
 void ConfigurePhysicalBurnSmoke(NativeVehicleImpactEffects*,
     const foundation::DataBlock&); //00466934

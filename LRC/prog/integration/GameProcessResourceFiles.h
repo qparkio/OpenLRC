@@ -12,6 +12,7 @@ public:
     explicit GameProcessResourceFiles(foundation::FileSystemRegistry&);
     ~GameProcessResourceFiles();
     std::unique_ptr<resources::ResourcePackInput> OpenPack(const char*) override;
+    std::unique_ptr<resources::ResourcePackInput> OpenSizedPack(const char* name, std::int32_t& size);
     bool FindFirst(const char*, std::uint32_t, resources::ResourceSearchHandle&,
         resources::ResourceDirectoryEntry&) override;
     bool FindNext(resources::ResourceSearchHandle, resources::ResourceDirectoryEntry&) override;

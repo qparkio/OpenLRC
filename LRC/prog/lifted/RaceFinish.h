@@ -4,6 +4,7 @@
 #include "game/TrackInfo.h"
 #include "integration/GameAudioScene.h"
 #include "integration/GameHudState.h"
+#include "integration/GameRaceGuiDialog.h"
 #include "integration/GameLuaDataBlock.h"
 #include <stdexcept>
 
@@ -108,6 +109,7 @@ void showResults() {
         lua_getglobal(script, "showMenu");
         PushDataBlockTable(script, results);
         lua_call(script, 1, 0);
+        AddRecordedRaceActions(script);
     }
 }
 

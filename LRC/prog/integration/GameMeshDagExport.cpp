@@ -66,7 +66,10 @@ void writeGeometry(DagStream& stream, const NativeGameMeshPacking& mesh) {
         stream.put(uv.count);
         stream.put<std::uint8_t>(2);
         stream.put<std::uint8_t>(ch + 1);
-        for (int v = 0; v < uv.count; ++v) stream.put(uv.entries[v]);
+        for (int v = 0; v < uv.count; ++v) {
+            stream.put(uv.entries[v].u);
+            stream.put(1.0f - uv.entries[v].v);
+        }
         for (int f = 0; f < faces.count; ++f) {
             for (auto index : corners.entries[f].words) {
                 if (index < 0 || index >= uv.count) throw std::out_of_range("DAG UV");

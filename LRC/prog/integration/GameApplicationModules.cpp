@@ -1,3 +1,4 @@
+#include "GameEffectPlugins.h"
 #include "GameApplicationModules.h"
 #include "GameApplicationSceneLoading.h"
 #include "GameStartupProgress.h"
@@ -52,12 +53,6 @@ void carsInitialize(foundation::InitializationModule& module) { owner(module).In
 void carsShutdown(foundation::InitializationModule&) {} //actual00453994 RET
 void latestInitialize(foundation::InitializationModule& module) { owner(module).InitializeLatest(); }
 void latestShutdown(foundation::InitializationModule& module) { owner(module).ShutdownLatest(); }
-
-struct DiagnosticEnvironmentIdentity;
-struct DiagnosticEnvironmentMethods {
-    void (__thiscall* destroy)(DiagnosticEnvironmentIdentity*,std::uint32_t);
-};
-struct DiagnosticEnvironmentIdentity { const DiagnosticEnvironmentMethods* methods; };
 
 void drainInputEvents() {
     auto& input=GameModeServices::Required().input;
@@ -216,8 +211,7 @@ void GameApplicationModules::ActivateCurrentVehicleScene() { //0049d12c
 }
 void GameApplicationModules::ShutdownLatest() { drainInputEvents(); } //004315d0
 void GameApplicationModules::ShutdownRacers() { //004350c8
-    auto* environment=static_cast<DiagnosticEnvironmentIdentity*>(state.diagnosticEnvironment);
-    if(environment) { environment->methods->destroy(environment,1); state.diagnosticEnvironment=nullptr; }
+    ReleaseSceneDiagnosticEffects(state.diagnosticEnvironment);
     if(NativeSavedProfileOwner().enabled) {
         NativeSavedProfileOwner().Save(0);
         NativeSavedProfileOwner().SetEnabled(0);

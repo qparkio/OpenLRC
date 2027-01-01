@@ -190,7 +190,7 @@ template<class T>struct HeldRef {
 }
 
 CityShaderSceneData ReadNativeCityShaderSceneData(resources::ResourcePackInput& input,
-    std::int32_t payloadBytes,foundation::ZlibWorkspace& workspace) {
+    std::int32_t payloadBytes,foundation::ZlibWorkspace& workspace, bool standalone) {
     if(payloadBytes<0||payloadBytes>0x04000000)Fail("invalid scene payload size");
     CityShaderSceneData result{};result.beginPosition=input.Tell();
     if(std::int64_t(result.beginPosition)+payloadBytes>std::numeric_limits<std::int32_t>::max())Fail("native input offset overflow");
@@ -199,19 +199,40 @@ CityShaderSceneData ReadNativeCityShaderSceneData(resources::ResourcePackInput& 
         input.Read(bytes.data(),payloadBytes);
     }
     result.endPosition=input.Tell();Cursor cursor(bytes);Decoder reader(cursor);
-    result.inputVersion=reader.Word<std::uint32_t>();result.version=reader.Word<std::uint32_t>();
-    //0065D3C5: a version below 0x20051221 is the legacy layout (water blocks, version 0): the version word itself is the
-    //lightmap count (no separate count word) and the vertex sources are stored raw, not zlib-compressed (65D984 selects the
-    //raw stream for the per-object reads). Any other value is not a shipped layout.
-    const bool legacy=result.version<sceneVersion;
-    if(legacy&&result.version!=0)Fail("legacy scene versions other than 0 (no lightmaps) are not shipped");
-    if(!legacy&&result.version!=sceneVersion)Fail("this finite reader requires genuine20051221 binary scene data");
-    const auto lightmapCount=legacy?std::size_t(result.version):reader.Count(0x10000u);result.lightmapFormat=reader.Word<std::uint32_t>();
-    result.legacyLayout=legacy;
-    if(result.lightmapFormat!=ddsFormat&&result.lightmapFormat!=hdrFormat)Fail("lightmap requires the uncomposed DUAL/TGA reader");
-    const auto offsetTable=cursor.position;std::vector<std::uint32_t> offsets(lightmapCount);
-    reader.Read(offsets.data(),offsets.size()*4);
-    reader.Array(result.textureIndices,0x40000u);result.reservedWord=reader.Word<std::uint32_t>();
+    if (standalone) {
+        if (reader.Word<std::uint32_t>() != 0x316e6373u ||
+            reader.Word<std::uint32_t>() != 0x72657620u ||
+            reader.Word<std::uint32_t>() != 0x31312e31u)
+            Fail("expected an scn1 scene with version 1.11");
+        result.inputVersion = 0x31312e31u;
+    } else result.inputVersion = reader.Word<std::uint32_t>();
+    result.version = reader.Word<std::uint32_t>();
+    // Before 20051221 the first DWORD is the lightmap count, and both
+    // vertex sources and lightmaps are stored without zlib compression.
+    const bool legacy = result.version < sceneVersion;
+    if (legacy && result.version > 0x10000u) Fail("invalid legacy scene lightmap count");
+    if (!legacy && result.version != sceneVersion) Fail("unsupported scene version");
+    const auto lightmapCount = legacy ? std::size_t(result.version) : reader.Count(0x10000u);
+    result.lightmapFormat = reader.Word<std::uint32_t>();
+    result.legacyLayout = legacy;
+    const bool dual = result.lightmapFormat == 0x4c415544u;
+    if (lightmapCount && !dual && result.lightmapFormat != ddsFormat && result.lightmapFormat != hdrFormat)
+        Fail("unsupported scene lightmap format");
+    const auto offsetTable = cursor.position;
+    std::vector<std::uint32_t> offsets(lightmapCount * (dual ? 2 : 1));
+    reader.Read(offsets.data(), offsets.size()*4);
+    if (standalone) {
+        const auto count = reader.Count(0x10000u);
+        result.textureNames.reserve(count);
+        result.textureIndices.reserve(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            result.textureNames.push_back(reader.Text());
+            result.textureIndices.push_back(static_cast<std::uint32_t>(i));
+        }
+    } else {
+        reader.Array(result.textureIndices,0x40000u);
+        result.reservedWord=reader.Word<std::uint32_t>();
+    }
     const auto materialCount=reader.Count(0x10000u);result.materials.reserve(materialCount);
     for(std::size_t at=0;at<materialCount;++at)result.materials.push_back(ReadMaterial(reader));
     const auto vertexCount=reader.Count(0x10000u);result.vertices.reserve(vertexCount);
@@ -236,17 +257,21 @@ CityShaderSceneData ReadNativeCityShaderSceneData(resources::ResourcePackInput& 
     if(firstLightmap<cursor.position||firstLightmap>bytes.size())Fail("lightmap offset overlaps the object records");
     result.shadowSerialized.assign(bytes.begin()+cursor.position,bytes.begin()+static_cast<std::size_t>(firstLightmap));
     std::size_t consumed=static_cast<std::size_t>(firstLightmap);
-    result.lightmaps.reserve(offsets.size());
-    for(auto offset:offsets) {
+    result.lightmaps.reserve(lightmapCount);
+    for (std::size_t i = 0; i < lightmapCount; ++i) {
+        // The DX9 DUAL path chooses the second stream of each pair.
+        const auto offset = offsets[dual ? 2*i+1 : i];
         const auto position=std::uint64_t(offsetTable)+offset;
         if(position>bytes.size())Fail("lightmap offset exceeds the original scene payload");
         cursor.Seek(static_cast<std::size_t>(position));CitySceneLightmapData lightmap{};lightmap.relativeOffset=offset;
-        lightmap.decodedBytes=reader.Word<std::uint32_t>();lightmap.compressedBytes=reader.Word<std::uint32_t>();
+        lightmap.decodedBytes=reader.Word<std::uint32_t>();
+        lightmap.compressedBytes=legacy ? lightmap.decodedBytes : reader.Word<std::uint32_t>();
         if(lightmap.decodedBytes<128||lightmap.decodedBytes>0x04000000u)Fail("invalid serialized DDS size");
         if(lightmap.compressedBytes>0x04000000u||lightmap.compressedBytes>bytes.size()-cursor.position)Fail("invalid compressed DDS size");
         lightmap.compressed.resize(lightmap.compressedBytes);reader.Read(lightmap.compressed.data(),lightmap.compressed.size());
         Cursor compressed(lightmap.compressed);lightmap.dds.resize(lightmap.decodedBytes);
-        Inflate(compressed,workspace,[&](foundation::ByteInput& stream){
+        if (legacy) compressed.Read(lightmap.dds.data(), static_cast<std::int32_t>(lightmap.dds.size()));
+        else Inflate(compressed,workspace,[&](foundation::ByteInput& stream){
             stream.Read(lightmap.dds.data(),static_cast<std::int32_t>(lightmap.dds.size()));
         });
         if(compressed.position!=lightmap.compressed.size()||std::memcmp(lightmap.dds.data(),"DDS ",4))Fail("lightmap does not contain its exact compressed DDS");

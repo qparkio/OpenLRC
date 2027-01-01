@@ -5,6 +5,7 @@
 
 namespace lrc::game {
 class GameProcessBinaryDumpResources;
+class GameProcessCityScenes;
 class GameProcessStreamingEnvironmentData;
 class GameProcessStreamingEnvironment;
 class GameProcessPhysicalObjects;
@@ -13,13 +14,14 @@ class GameProcessCarModelVisual;
 class GameProcessTextureResources;
 class GameProcessShaderLibrary;
 class GameSceneEffectResources;
+class GameEffectPlugins;
 
 // The Moscow streaming path uses the world dump listener. Static DAG files
 // supply sectors, track cameras and placement scripts. Separate scene effects
 // and sky loaders have their own entry points.
 class GameProcessSceneLoadingEngine final:public GameApplicationSceneLoadingEngine {
 public:
-    GameProcessSceneLoadingEngine(GameProcessBinaryDumpResources&,
+    GameProcessSceneLoadingEngine(GameProcessBinaryDumpResources&, GameProcessCityScenes&,
         GameProcessStreamingEnvironmentData&,GameProcessStreamingEnvironment&,
         GameProcessPhysicalObjects&,GameSceneEffectResources&,float& farPlane,std::int32_t& lensFlareCount,
         void*& lensFlareRenderer) noexcept;
@@ -63,6 +65,7 @@ public:
         std::uint32_t,std::int32_t)override;
 private:
     GameProcessBinaryDumpResources& dumps_;
+    GameProcessCityScenes& scenes_;
     GameProcessStreamingEnvironmentData& environmentData_;
     GameProcessStreamingEnvironment& environment_;
     GameProcessPhysicalObjects& objects_;
@@ -78,11 +81,17 @@ public:
     GameSceneEffectResources(resources::GameResources&, GameProcessTextureResources&,
         GameProcessActorEngine&, GameProcessCarModelVisual&, GameProcessShaderLibrary&);
     ~GameSceneEffectResources();
+    GameEffectPlugins& Plugins() noexcept;
+    resources::GameResources& Resources() noexcept;
+    void SelectShader(int index);
+    void SetTexture(int index, int textureId);
+    void Shutdown();
     void RegisterBuiltinEffects();
     resources::DefaultResourceFactories& Factories() noexcept;
     physics::CollisionFxInterface& CollisionEffects() noexcept;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
+    std::unique_ptr<GameEffectPlugins> plugins_;
 };
 }

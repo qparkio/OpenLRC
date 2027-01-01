@@ -14,5 +14,7 @@ void DrawStreamingRegions(NativeStreamingEnvironmentData& environment);
 void DrawGameStreamingRegions();
 void DrawGameRoadDiagnostics();
 void DrawGamePhysicalDebugGeometry();
-void ConfigureGroundOverlay(bool enabled, bool depth, float radius, float lift);
+void ConfigureGroundOverlay(bool enabled, bool depth, float radius, float lift, bool wire = false);
+void SetWheelOverlay(bool enabled);
+void GroundOverlayCommand(char* const* args, int count);
 }

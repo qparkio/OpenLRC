@@ -88,7 +88,7 @@ void AdvanceGameSparkTrails(float); //00418C50,original kernelRET04
 void PrepareGameSparkTrails(float); //00418D40,original kernelRET04
 void DrawGameSparkTrails(); //00419364
 void ReleaseGameSparkTrails(); //00419AD4
-void ReloadGameSparkTrailsConfiguration(); //00419C80
+bool ReloadGameSparkTrailsConfiguration(); //00419C80
 void InitializeGameSparkTrails(); //00419F74
 void __fastcall ConfigureGameSparkSlide(const foundation::DataBlock&); //0041A788
 void __fastcall ConfigureGameSparkExplosion(const foundation::DataBlock&); //0041A5E0

@@ -1,3 +1,5 @@
+#include "GameReplaySceneTable.h"
+#include "LrcLog.h"
 #include "GameReplayOrdinaryScene.h"
 #include "OrdinaryReplaySlice.h"
 #include "OrdinaryReplayPose.h"
@@ -168,20 +170,26 @@ void ResetExpiredTrickLabel(float& timer, bool deviceLabel) {
 
 extern "C" void __fastcall ReplayOrdinaryBeginFrame(NativeReplaySceneActivation* scene, void*,
                                                    std::uint32_t first, std::uint32_t second) {
-    if (scene!=&raceReplay.get<NativeReplaySceneActivation, 0x20>())
-        throw std::logic_error("Unexpected ordinary replay scene identity");
-    if (auto* wrapped=raceReplay.get<NativeReplaySceneActivation*, 0x44>())
-        DispatchGameSceneBeginFrame(wrapped,first,second);
-    auto& replay=ScoreReplayServices::Required();
-    const auto& native=replay.NativeState();
-    const auto& lua=GameReplayLuaServices::Required().state;
-    if (lua.paused && !lua.progressSuppressed) return;
-    if (lua.stopRequested) {
-        lua.stopRequested=0;
+    // A queued frame may outlive a menu/scene transition. Check both the
+    // singleton and its published table before reading anything from it.
+    if (!IsOrdinaryReplayScene(scene) || GameCurrentScene() != scene) {
+        LrcLog("[REPLAY] Discarded a frame belonging to an inactive scene\n");
+        return;
+    }
+    auto& replay = ScoreReplayServices::Required();
+    const auto& native = replay.NativeState();
+    if (!native.playback) return;
+    const auto& lua = GameReplayLuaServices::Required().state;
+    if (lua.stopRequested || !native.storage) {
+        lua.stopRequested = 0;
         StopReplay(replay);
         return;
     }
-    if (!native.storage) throw std::logic_error("Ordinary replay has no recorded storage");
+    if (auto* camera = ReplayCameraDelegate(*scene)) {
+        DispatchGameSceneBeginFrame(camera, first, second);
+        if (GameCurrentScene() != scene || !native.playback || !native.storage) return;
+    }
+    if (lua.paused && !lua.progressSuppressed) return;
     OrdinaryReplayPosition position{native.currentFrame,native.eventCursor,
         raceReplay.get<std::int32_t, 0x50>(),native.interpolation,lua.currentTime,lua.otherTime};
     const bool smartMode=lua.smartMode != 0;

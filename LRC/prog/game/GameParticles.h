@@ -68,7 +68,7 @@ public:
 void __cdecl InitializeGameParticlesCRT(); //004177e8,actual six static dtors
 void __cdecl InitializeGameParticles(); //0041797c,resources/game/ExplodeFx.blk
 void __cdecl ReleaseGameParticles(); //00417134
-void __cdecl ReloadGameParticlesConfiguration(); //00417328
+bool __cdecl ReloadGameParticlesConfiguration(); //00417328
 void __fastcall ConfigureGameParticles(foundation::DataBlock*); //00417388
 void __fastcall ConfigureGameParticleContinuousFlame(foundation::DataBlock*); //00417e9c
 void __fastcall ConfigureGameParticleExplosionBurst(foundation::DataBlock*); //00417df4

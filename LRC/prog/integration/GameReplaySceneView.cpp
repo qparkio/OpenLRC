@@ -27,10 +27,6 @@ T ReadReplaySceneField(const NativeReplaySceneActivation& scene, std::size_t off
     return value;
 }
 
-NativeReplaySceneActivation* WrappedReplayScene(const NativeReplaySceneActivation& scene) {
-    return ReadReplaySceneField<NativeReplaySceneActivation*>(scene, 0x24);
-}
-
 NativeReplayStorage& ReplayStorage(const NativeReplayState& state) {
     if (!state.storage)
         throw std::logic_error("Replay scene requires active replay storage");
@@ -133,7 +129,7 @@ const char* __fastcall ReplaySceneName00504AD8(NativeReplaySceneActivation*) {
 std::uint8_t __fastcall ReplaySceneMouse00504AE0(NativeReplaySceneActivation* scene, void*,
     float x, float y, std::uint32_t buttons, std::uint32_t previousButtons,
     events::EventRecord* event) {
-    auto* wrapped = WrappedReplayScene(*scene);
+    auto* wrapped = ReplayCameraDelegate(*scene);
     if (!wrapped)
         return 0;
     return GameExtendedSceneDispatch(*wrapped).mouse(wrapped, x, y, buttons, previousButtons, event);
@@ -166,7 +162,7 @@ void __fastcall RenderReplaySceneOverlay00509C74(NativeReplaySceneActivation*) {
 
 std::uint32_t __fastcall ReadOrdinaryReplaySceneCamera00509994(
     NativeReplaySceneActivation* scene, void*, NativeScoreTransform* output) {
-    auto* wrapped = WrappedReplayScene(*scene);
+    auto* wrapped = ReplayCameraDelegate(*scene);
     if (wrapped)
         return GameExtendedSceneDispatch(*wrapped).getCamera(wrapped, output);
 
@@ -185,14 +181,14 @@ std::uint32_t __fastcall ReadOrdinaryReplaySceneCamera00509994(
 }
 
 std::uint8_t __fastcall ReplaySceneShowCursor00504B08(NativeReplaySceneActivation* scene) {
-    auto* wrapped = WrappedReplayScene(*scene);
+    auto* wrapped = ReplayCameraDelegate(*scene);
     if (!wrapped)
         return 1;
     return GameExtendedSceneDispatch(*wrapped).showCursor(wrapped);
 }
 
 std::uint32_t __fastcall ReplaySceneFlag00504B1C(NativeReplaySceneActivation* scene) {
-    auto* wrapped = WrappedReplayScene(*scene);
+    auto* wrapped = ReplayCameraDelegate(*scene);
     if (!wrapped)
         return 0;
     // Original PhysicalScene and MenuScene supply the extended +34 slot.

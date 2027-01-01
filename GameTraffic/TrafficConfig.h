@@ -87,6 +87,7 @@ struct TrafficPoliceModelConfig {
 };
 struct TrafficPoliceConfig {
     std::string configPath;
+    std::string wallFile;
     float minImpulse = 30.0f;
     int raceMode = 0; // Original 1003A434 reads settings.RaceMode, not init arg2.
     std::vector<std::string> zoneFiles; // CollizionControl.statics, authored order

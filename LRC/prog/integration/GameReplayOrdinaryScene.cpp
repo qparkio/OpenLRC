@@ -1,3 +1,6 @@
+#include "GameReplaySceneTable.h"
+#include "GameReplayLua.h"
+#include "LrcLog.h"
 #include "GameReplayOrdinaryScene.h"
 #include "GameCarPlayerLuaNotifications.h"
 #include "GameHudState.h"
@@ -76,6 +79,7 @@ static_assert(offsetof(ReplaySceneLifecycle, savedPerspective) == 0x70);
 // A zero-frame activation can return to results before applying these changes.
 // On regular exit the playback byte is already clear before +0C runs.
 NativeReplaySceneActivation* appliedScene;
+float savedTimeScale = 1.f;
 
 struct ReplayCameraBodyMode {
     NativeReplayCameraController* controller = nullptr;
@@ -379,6 +383,11 @@ void LeaveReplay() {
 }
 
 void ReleasePlaybackState(ReplaySceneLifecycle& state) {
+    auto& clock = GameReplayLuaServices::Required().state;
+    clock.paused = clock.stopRequested = 0;
+    clock.timeScale = savedTimeScale;
+    state.wrapped = nullptr;
+    LrcLog("[REPLAY] Released playback at frame %d, smart=%d\n", state.frame, int(raceSmartMode));
     state.cutscene = nullptr;
     if (state.preview) {
         auto& sampledPosition = raceFrame.get<NativeNewGamePreviewPosition*, 0x30>();
@@ -555,6 +564,11 @@ bool StartPlayback(ReplaySceneLifecycle& scene, NativeReplayStorage& storage) {
         LeaveReplay();
         return false;
     }
+    scene.wrapped = nullptr;
+    auto& clock = GameReplayLuaServices::Required().state;
+    savedTimeScale = clock.timeScale;
+    clock.paused = 0;
+    clock.timeScale = 1.f;
     scene.trickTime = scene.secondTrickTime = -1.f;
     scene.interpolation = 0.f;
     ModeOwnerCall00510d50();
@@ -578,14 +592,16 @@ bool StartPlayback(ReplaySceneLifecycle& scene, NativeReplayStorage& storage) {
     AdjustReplayCollisionGeometry(true);
     scene.duration = 0.f;
     ConfigureReplayLog();
+    LrcLog("[REPLAY] Playback started: %d frames, %d events, %d players, smart=%d, intervals=%d\n",
+        storage.frameCount, storage.eventCount, storage.playerCount, int(raceSmartMode), scene.steps.count);
     return true;
 }
 } // namespace
 
 void __fastcall StopGameReplayPlayback(std::uint8_t resume) {
     auto* storage = raceReplay.get<NativeReplayStorage*, 0x94>();
-    if (!storage || !raceReplayPlayback) return;
-    if (!raceSmartMode && resume && CanShowSmartReplay()) {
+    if (!raceReplayPlayback || GameCurrentScene() != &OrdinaryReplayScene()) return;
+    if (storage && !raceSmartMode && resume && CanShowSmartReplay()) {
         auto& scene = raceReplay.get<ReplaySceneLifecycle, 0x20>();
         ReleasePlaybackState(scene);
         raceSmartMode = 1;
@@ -600,7 +616,8 @@ void __fastcall StopGameReplayPlayback(std::uint8_t resume) {
 
 extern "C" void __fastcall ReplayOrdinaryActivate(NativeReplaySceneActivation* scene) {
     auto* storage = raceReplay.get<NativeReplayStorage*, 0x94>();
-    if (!storage || storage->frameCount == 0) {
+    if (!IsOrdinaryReplayScene(scene) || GameCurrentScene() != scene) return;
+    if (!storage || !CanPlayRecordedRace(*storage)) {
         FinishGameRace(0);
         return;
     }
@@ -618,6 +635,7 @@ extern "C" void __fastcall ReplayOrdinaryDeactivate(NativeReplaySceneActivation*
 
 extern "C" std::uint8_t __fastcall ReplayOrdinaryKeyboard(NativeReplaySceneActivation* scene, void*,
     std::int32_t key, std::uint32_t down, events::EventRecord* event) {
+    if (!IsOrdinaryReplayScene(scene) || GameCurrentScene() != scene || !event) return 0;
     auto& state = *reinterpret_cast<ReplaySceneLifecycle*>(scene);
     auto& runtime = GameInputShortcutServices::Required().runtime;
     const auto& inputEvent = *reinterpret_cast<const input::InputEvent*>(event);
@@ -633,7 +651,7 @@ extern "C" std::uint8_t __fastcall ReplayOrdinaryKeyboard(NativeReplaySceneActiv
     else if (shortcut.Matches(state.classes[Fly]))
         state.wrapped = state.wrapped ? nullptr : FindGameScene("flymode");
 
-    auto* wrapped = state.wrapped;
+    auto* wrapped = ReplayCameraDelegate(*scene);
     return wrapped ? GameExtendedSceneDispatch(*wrapped).key(wrapped, key, down, event) : 0;
 }
 }

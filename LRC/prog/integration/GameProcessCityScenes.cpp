@@ -1,3 +1,6 @@
+#include "GameProcessResourceFiles.h"
+#include "recovery/foundation_ini.h"
+#include <cstdlib>
 #include "GameProcessCityScenes.h"
 #include "GameShadowPass.h"
 #include "LrcLog.h"
@@ -118,10 +121,10 @@ struct GameProcessCityScenes::State {
   const NativeCityShaderSceneMemberData& Source()const{return loader?loader->Members():environment->Members();}
   const NativeCitySceneLoadCallbackMemberData& Callback()const{return loader?loader->LoadCallbackMembers():environment->LoadCallbackMembers();}
   const CityShaderSceneData& Serialized()const{return loader?loader->SerializedData():environment->SerializedData();}
-  void Construct(NativeGameMaterialElementProgress* progress){
+  void Construct(NativeGameMaterialElementProgress* progress, void* storage = nullptr){
    owner.construction.InitializeProgressStorage();
    //0065C884:8 Tabs capture009B6A30;only shadowGroups+40/+4C captures009B6A28.
-   native=static_cast<NativeCityShaderSceneMemberData*>(score->methods->allocate(score,0xdc));if(!native)throw std::bad_alloc();std::memset(native,0,0xdc);
+   native=static_cast<NativeCityShaderSceneMemberData*>(storage ? storage : score->methods->allocate(score,0xdc));if(!native)throw std::bad_alloc();std::memset(native,0,0xdc);
    native->objects.initialize(score);native->lightmaps.initialize(score);native->decalObjects.initialize(score);
    native->shadowGroups.initialize(defaults);native->shadowData50.initialize(score);native->shadowGeometry.initialize(score);
    native->dataAC.initialize(score);native->objectIndicesFlags05.initialize(score);native->objectOpacity.initialize(score);
@@ -136,13 +139,14 @@ struct GameProcessCityScenes::State {
    }
    native->unavailableMethods=&owner.construction.Methods();ctor=true;SetNativeCitySceneProgress(native,nullptr,progress);
   }
-  void Read(resources::ResourcePackInput& input,const NativeCityDbldBlock& block,sh::MaterialTextureResolver& resolver){
+  void Read(resources::ResourcePackInput& input,const NativeCityDbldBlock& block,sh::MaterialTextureResolver* resolver){
    auto* progress=native->progress;if(!progress||!progress->methods||!progress->methods->step)Fail("actual scene read has no genuine source/line progress callback");
    if(block.tag==enviTag){if(loadTextures)Fail("original ENVI family requires loadTextures=0");
     environment=std::make_unique<GameProcessEnvironmentSceneData>(owner.foundation,owner.library,owner.materials,owner.cache,owner.vertices,owner.meshes,owner.loading,progressPrefix.native,owner.workspace);
-    environment->ReadEnviData(input,block,resolver,name.c_str());
+    environment->ReadEnviData(input,block,*resolver,name.c_str());
    }else{loader=std::make_unique<GameProcessCitySceneLoader>(owner.foundation,owner.library,owner.materials,owner.cache,owner.vertices,owner.meshes,owner.loading,progressPrefix.native,owner.workspace);
-    loader->ReadDbldPayload(input,block,resolver,name.c_str());}
+    if (resolver) loader->ReadDbldPayload(input,block,*resolver,name.c_str());
+    else loader->ReadStandalone(input,block.payloadBytes,name.c_str());}
    sourceIdentity=&Source();callbackIdentity=&Callback();const auto& source=Source();
    native->objects=source.objects;native->objectIndicesFlags05=source.objectIndicesFlags05;native->objectOpacity=source.objectOpacity;
    native->byte34=readFlag;
@@ -171,6 +175,7 @@ struct GameProcessCityScenes::State {
    }
   }
   void BuildReceivers(){
+   if (Serialized().shadowSerialized.empty()) { receivers = true; return; }
    shadowSummary=InspectNativeCityShadowTreeData(Serialized());treeBorrow=Callback();
    if(treeBorrow.vertex.factory.methods!=&NativeCityVertexFactoryMethods(NativeCityVertexFactoryKind::BinaryScene))Fail("receiver requires genuine SAME BinaryScene GVD factory");
    const auto& source=treeBorrow.vertex.sources;const auto& cached=treeBorrow.vertex.vertexData;
@@ -297,6 +302,43 @@ struct GameProcessCityScenes::State {
  Record* Find(const streaming::StreamingScene* scene)const noexcept{for(const auto& r:records)if(&r->identity==scene)return r.get();return nullptr;}
  Record& Required(const NativeGameShaderScene* scene)const{auto* r=Find(scene);if(!r)Fail("native scene address has no owned live identity");r->ValidateFull();return *r;}
  Record& Required(const streaming::StreamingScene* scene)const{auto* r=Find(scene);if(!r)Fail("semantic scene address has no owned native payload");r->ValidateFull();return *r;}
+ std::unique_ptr<Record> pendingSky;
+ NativeGameShaderScene* Complete(std::unique_ptr<Record> pending, resources::ResourcePackInput& input,
+     const NativeCityDbldBlock& block, sh::MaterialTextureResolver* textures,
+     NativeGameMaterialElementProgress* progress) {
+    RequireDriver();
+    if (frameActive || loadingScene) Fail("finish render/read scope before another scene load");
+    const auto before = input.Tell();
+    loadingScene = true;
+    loadingRecord = pending.get();
+    try {
+        if (!pending->ctor) pending->Construct(progress);
+        pending->Read(input, block, textures);
+        pending->RegisterPortalTags();
+        pending->BuildMeshes();
+        pending->BuildReceivers();
+        pending->LoadLightmaps();
+        {
+            Lease lease(*pending);
+            rendering.Warmup(*pending->native, lease);
+        }
+        pending->warm = true;
+        SetNativeCitySceneProgress(pending->native, nullptr, nullptr);
+        pending->committed = true;
+        pending->ValidateFull();
+        auto* native = NativeView(pending->native);
+        records.push_back(std::move(pending));
+        loadingRecord = nullptr;
+        loadingScene = false;
+        return native;
+    } catch (...) {
+        pending.reset();
+        loadingRecord = nullptr;
+        loadingScene = false;
+        try { input.SeekTo(before); } catch (...) {}
+        throw;
+    }
+ }
  void Submit(Record& record,bool additional){
   RequireDriver();if(!frameActive)Fail("begin SAME genuine Batch lifetime before submitting scene");
   auto scope=std::make_unique<Lease>(record);auto* lease=scope.get();frameLeases.push_back(std::move(scope));
@@ -337,19 +379,67 @@ void GameProcessCityScenes::ValidateBorrowedOwners(GameProcessFoundation& f,reso
 NativeGameShaderScene* GameProcessCityScenes::LoadScene(resources::ResourcePackInput& input,const NativeCityDbldBlock& block,sh::MaterialTextureResolver& textures,
  bool loadTextures,std::int32_t targetMode,NativeGameMaterialElementProgress* progress,std::uint8_t readFlag,const char* name){
  auto& s=*state_;ValidateRange(block);if(!name||!*name)Fail("original diagnostic filename is absent");if(block.tag==enviTag&&loadTextures)Fail("actual ENVI loadTextures must remain0");
- s.RequireDriver();if(s.frameActive||s.loadingScene)Fail("finish SAME render/read scope before another scene load");const auto before=input.Tell();s.loadingScene=true;
- try{auto pending=std::make_unique<State::Record>(s,name,loadTextures,targetMode,readFlag);
-  s.loadingRecord=pending.get();
-  pending->Construct(progress);pending->Read(input,block,textures);pending->RegisterPortalTags();pending->BuildMeshes();
-  {pending->BuildReceivers();}
-  pending->LoadLightmaps();
-  {State::Lease lease(*pending);s.rendering.Warmup(*pending->native,lease);}pending->warm=true;
-  SetNativeCitySceneProgress(pending->native,nullptr,nullptr); //same actual defaultprogress,not fake-null
-  pending->committed=true;pending->ValidateFull();auto* native=NativeView(pending->native);
-  s.records.push_back(std::move(pending));s.loadingRecord=nullptr;s.loadingScene=false;
-  return native;
- }catch(...){s.loadingRecord=nullptr;s.loadingScene=false;try{input.SeekTo(before);}catch(...){}throw;}
+ auto pending = std::make_unique<State::Record>(s, name, loadTextures, targetMode, readFlag);
+ return s.Complete(std::move(pending), input, block, &textures, progress);
 }
+
+void GameProcessCityScenes::ConstructFileSky(void* storage) {
+    auto& s = *state_;
+    if (!storage) throw std::bad_alloc();
+    if (s.loadingScene || s.frameActive || s.pendingSky) Fail("unfinished scene before sky construction");
+    s.RequireDriver();
+    auto sky = std::make_unique<State::Record>(s, "envi", false, 2, 0);
+    // Construction failure leaves the outer allocation with the caller.
+    sky->transferredOuter = true;
+    sky->Construct(nullptr, storage);
+    sky->transferredOuter = false;
+    s.pendingSky = std::move(sky);
+}
+
+NativeGameShaderScene* GameProcessCityScenes::LoadFile(const char* filename, void* sky,
+    bool loadTextures, std::int32_t mode) {
+    auto& s = *state_;
+    if (sky && (!s.pendingSky || s.pendingSky->native != sky)) Fail("sky storage is not the prepared scene");
+    auto pending = sky ? std::move(s.pendingSky) :
+        std::make_unique<State::Record>(s, "scene", loadTextures, mode, 0);
+    if (!filename || !*filename) throw foundation::StreamError("empty static scene name");
+    std::string path(filename);
+    if (path.size() < 4 || _stricmp(path.c_str() + path.size() - 4, ".scn")) {
+        if (path.back() != '/' && path.back() != '\\') path += '/';
+        path += "scene.scn";
+    }
+    GameProcessResourceFiles files(s.foundation.Files());
+    std::int32_t size = 0;
+    auto input = files.OpenSizedPack(path.c_str(), size);
+    if (!input) throw resources::ResourceError("Cannot open scene file " + path);
+    if (size < 24) throw foundation::StreamError("static scene header is truncated");
+    pending->name = path;
+    pending->targetMode = mode;
+    pending->loadTextures = loadTextures;
+    return s.Complete(std::move(pending), *input, {0x316e6373u, 0, size}, nullptr, nullptr);
+}
+
+void ApplySceneTransparency(NativeCityShaderSceneMemberData& data, const foundation::IniSection& section) {
+    // The byte at SceneObject+38 is the primary sort key used by the
+    // transparent pass. Only the first matching object is changed per key.
+    for (const auto& entry : section.entries) {
+        if (entry.name.empty() || entry.name.front() != '_') continue;
+        for (int i = 0; i < data.objects.count; ++i) {
+            auto& obj = data.objects.entries[i];
+            if (!obj.name || _stricmp(obj.name, entry.name.c_str() + 1)) continue;
+            obj.lod = static_cast<std::uint8_t>(std::strtol(entry.value.c_str(), nullptr, 0));
+            break;
+        }
+    }
+}
+
+void GameProcessCityScenes::ConfigureTransparency(streaming::StreamingScene& scene,
+    const foundation::IniSection& section) {
+    auto& record = state_->Required(&scene);
+    if (record.borrows) Fail("cannot change transparency while the render pass is queued");
+    ApplySceneTransparency(*record.native, section);
+}
+
 void GameProcessCityScenes::RemoveShadows(NativeGameShaderScene& scene){auto& record=state_->Required(&scene);record.RemoveTree();record.ValidateFull();}
 streaming::StreamingScene& GameProcessCityScenes::SemanticIdentity(NativeGameShaderScene& scene){return state_->Required(&scene).identity;}
 void GameProcessCityScenes::DestroyScene(NativeGameShaderScene* scene,std::uint32_t flags){
@@ -374,7 +464,7 @@ bool GameProcessCityScenes::OwnsScene(const NativeGameShaderScene& scene)const n
 NativeGameShaderScene& GameProcessCityScenes::NativeScene(streaming::StreamingScene& scene){return *NativeView(state_->Required(&scene).native);}
 streaming::StreamingScene* GameProcessCityScenes::FindIdentity(const NativeGameShaderScene* scene)const noexcept{auto* record=state_->Find(scene);return record?&record->identity:nullptr;}
 streaming::StreamingScene* GameProcessCityScenes::CreateScene(foundation::ByteInput& input,bool textures,int mode){
- auto* actual=dynamic_cast<CityDbldSceneInput*>(&input);if(!actual)Fail("filename0065D060 family unresolved;explicit actual DBLD input context is required");
+ auto* actual=dynamic_cast<CityDbldSceneInput*>(&input);if(!actual)Fail("expected CityDbldSceneInput for a binary pack, use LoadFile for a scene directory");
  auto* scene=LoadScene(actual->Pack(),actual->Block(),actual->Textures(),textures,mode,actual->Progress(),actual->ReadFlag(),actual->Name());return &SemanticIdentity(*scene);
 }
 void GameProcessCityScenes::DestroyScene(streaming::StreamingScene* scene){auto& record=state_->Required(scene);DestroyScene(NativeView(record.native),1);}
@@ -415,6 +505,7 @@ const NativeCityShadowTreeDataSummary& GameProcessCityScenes::ShadowData(const N
 std::size_t GameProcessCityScenes::SceneCount()const noexcept{return state_->records.size();}
 bool GameProcessCityScenes::RenderScopeActive()const noexcept{return state_->frameActive;}
 void GameProcessCityScenes::Clear(){auto& s=*state_;if(s.frameActive||s.loadingScene||!s.frameLeases.empty())Fail("finish real render/read scopes before scene owner cleanup");
+ s.pendingSky.reset();
  while(!s.records.empty())DestroyScene(NativeView(s.records.back()->native),1);
 }
 }

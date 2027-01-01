@@ -20,6 +20,9 @@ struct OrdinaryReplaySceneCallbacks {
 // Publishes the existing original-image object with the original table identity.
 // Lifecycle owners establish and retire the state behind the callbacks.
 NativeReplaySceneActivation& PublishOrdinaryReplayScene(const OrdinaryReplaySceneCallbacks&);
+NativeReplaySceneActivation& OrdinaryReplayScene() noexcept;
+bool IsOrdinaryReplayScene(const NativeReplaySceneActivation*) noexcept;
+NativeReplaySceneActivation* ReplayCameraDelegate(const NativeReplaySceneActivation&);
 void RetireOrdinaryReplayScene();
 NativeReplaySceneActivation* __fastcall DestroyOrdinaryReplayScene00504A1C(
     NativeReplaySceneActivation*, void* unusedEDX, std::uint32_t flags);

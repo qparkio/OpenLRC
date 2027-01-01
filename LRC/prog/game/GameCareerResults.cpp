@@ -79,7 +79,11 @@ void NativeCareerRace::WriteResult(foundation::DataBlock& result, std::uint8_t a
     if (player->raceStatus < 0 || player->raceStatus >= 7)
         throw std::out_of_range("Race result status is outside the seven native statuses");
     result.SetStr("status", playerStatusNames[player->raceStatus]);
-    if (player->raceStatus == 3 || player->raceStatus == 5 || player->raceStatus == 4) return;
+    // Maxspeed and survival can end by elimination without a finish-line
+    // event. In a normal race the same initial status means no finish.
+    if (player->raceStatus == 2) result.SetBool("cancelled", 1);
+    const bool rankedByElimination = player->raceStatus == 0 && (mode == 2 || mode == 5);
+    if (player->raceStatus != 1 && !rankedByElimination) return;
     if (player->rankingField < 1)
         throw std::out_of_range("Race result has no valid one-based finishing place");
     result.SetInt("place", player->rankingField);
@@ -143,9 +147,11 @@ void NativeGameCareer::WriteRaceResult(foundation::DataBlock& result, std::uint8
     bool showNextModel = false;
     try {
         currentRace->WriteResult(result, apply, forceWin, stages.entries[currentStage]);
+        // The live ranking can still say first after a retirement. Only the
+        // classified result is allowed to grant awards or advance a stage.
+        const auto place = result.GetInt("place", 0);
         if (forceWin || result.GetBool("win", 0)) {
             const std::int32_t points[] = {6, 3, 1};
-            const auto place = forceWin ? 1 : player->rankingField;
             if (place >= 1 && place <= 3) {
                 if (apply) stages.entries[currentStage].winPoints =
                     add(stages.entries[currentStage].winPoints, points[place - 1]);
@@ -166,15 +172,15 @@ void NativeGameCareer::WriteRaceResult(foundation::DataBlock& result, std::uint8
         ScoreNativeTable<const char*> missing;
         missing.initialize(lrc_score_host::defaultAllocator);
         try {
-            stages.entries[currentStage].MissingUpgrades(missing);
-            if (missing.count == 0) {
+            if (place) stages.entries[currentStage].MissingUpgrades(missing);
+            if (place && missing.count == 0) {
                 auto* model = registry->classes.entries[currentStage].raceModel;
                 if (model) {
                     result.SetStr("raceCar", track_storage::Text(model->modelName));
                     if (apply) AddGarageCar(player, model, false);
                 }
             }
-            if (currentStage == maximumStage) {
+            if (place && currentStage == maximumStage) {
                 bool finished = true;
                 const auto& races = stages.entries[currentStage].finalRaces;
                 for (std::int32_t i = 0; i < races.count && finished; ++i) {
@@ -213,7 +219,7 @@ void NativeGameCareer::WriteRaceResult(foundation::DataBlock& result, std::uint8
             }
         } catch (...) { missing.release(); throw; }
         missing.release();
-        const std::uint8_t won = player->rankingField == 1 && !player->cancelledRace;
+        const std::uint8_t won = place == 1;
         if (won) {
             // Compare before rounding the prize to the saved binary32 value.
             const float rate = static_cast<float>(StakeRate());

@@ -40,6 +40,7 @@ void __fastcall initializeResource(NativeSimplePhysicalResource* self, void*,
     const std::int32_t* references, std::int32_t count) {
     if (count <= 0 || self->visual) return; //00547006/0054701e native guards
     if (!references) throw resources::ResourceError("SimplePhysObject reference array is absent");
+    if (references[0] == -1) return; // optional DynModel slot
     const auto found = contexts().find(self);
     if (found == contexts().end() || !found->second.visualOwner.requireOwnedVisual)
         throw resources::ResourceError("SimplePhysObject requires the genuine DynModel visual owner");
@@ -154,7 +155,6 @@ struct GameProcessSimplePhysicalResources::State final : resources::GameResource
             throw resources::ResourceError("SimplePhysObject83A18609 cannot publish before the genuine DynModelB4B7D9C4 visual owner is bound");
     }
     resources::ResourceHandle Acquire(std::int32_t id) override {
-        RequireVisualOwner();
         if (!FindId(id)) resources.EnsureLoaded(id);
         auto* native=FindId(id);
         if (!native) return 0;
@@ -192,11 +192,12 @@ struct GameProcessSimplePhysicalResources::State final : resources::GameResource
     void CreateResource(std::int32_t id,std::int32_t canonical,
         const std::int32_t* refs,std::int32_t count) override {
         if (FindId(id)) return;
-        RequireVisualOwner(); //host boundary before allocation/publication
+        if (count < 0 || (count > 0 && (!refs || refs[0] < -1)))
+            throw resources::ResourceError("SimplePhysObject invalid reference table");
+        const bool hasVisual = count > 0 && refs[0] >= 0;
+        if (hasVisual) RequireVisualOwner();
         auto* source=FindData(canonical);
         if (!source) throw resources::ResourceError("SimplePhysObject canonical definition is not loaded");
-        if (!refs || count<=0 || refs[0]<0)
-            throw resources::ResourceError("SimplePhysObject requires its actual primary visual reference");
         auto* native=static_cast<NativeSimplePhysicalResource*>(objects.methods->allocate(&objects,0x18));
         if (!native) throw std::bad_alloc(); //00546ad9, actual009b6a38
         *native={&resourceMethods,id,canonical,source,0,nullptr};
@@ -205,7 +206,7 @@ struct GameProcessSimplePhysicalResources::State final : resources::GameResource
         catch (...) { native->methods->destroy(native,1);throw; }
         contexts().emplace(native,InstanceContext{&resources,visualOwner});
         native->methods->initialize(native,refs,count);
-        if (!native->visual) throw resources::ResourceError("SimplePhysObject native primary visual was not constructed");
+        if (hasVisual && !native->visual) throw resources::ResourceError("SimplePhysObject native primary visual was not constructed");
         instances.push_back(std::move(owner));
         ++source->instances; //exception-safe equivalent of original pre-increment
     }
@@ -236,7 +237,7 @@ void GameProcessSimplePhysicalResources::BindVisualOwner(GameSimplePhysicalVisua
     current=value;
 }
 bool GameProcessSimplePhysicalResources::VisualOwnerBound() const noexcept {return state_->visualOwner.requireOwnedVisual!=nullptr;}
-void GameProcessSimplePhysicalResources::Register() {state_->RequireVisualOwner();state_->resources.RegisterFactory(state_.get());}
+void GameProcessSimplePhysicalResources::Register() {state_->resources.RegisterFactory(state_.get());}
 resources::GameResourceFactory& GameProcessSimplePhysicalResources::Factory() noexcept {return *state_;}
 std::unique_ptr<SimplePhysicalPreparedData> GameProcessSimplePhysicalResources::PrepareCpuData(
     std::int32_t id,std::int32_t canonical,resources::ResourcePackInput& input,

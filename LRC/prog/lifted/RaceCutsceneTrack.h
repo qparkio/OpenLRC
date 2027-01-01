@@ -102,7 +102,7 @@ struct EditorPoint final : lrc::cutscene::EditorPointSource {
 };
 struct EditorLines final : lrc::cutscene::EditorLineSink {
     void line(Vec3 a, Vec3 b, std::uint32_t color) override {
-        lrc::game::flares::drawRaceLine(a.x, a.y, a.z, b.x, b.y, b.z, color);
+        lrc::game::lens::drawRaceLine(a.x, a.y, a.z, b.x, b.y, b.z, color);
     }
 };
 

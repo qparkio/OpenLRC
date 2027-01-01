@@ -50,7 +50,7 @@ void __fastcall DrawNativeGameSceneDiagnosticEnvironment(
     }
 }
 void DrawNativeGameSceneAdditionalGeometryPrefix(const NativeGameSceneAdditionalGeometryState& state){
-    flares::draw(state.lensFlareCount, state.lensFlareRenderer);
+    lens::draw(state.lensFlareCount, state.lensFlareRenderer);
 }
 
 struct GameProcessApplicationSceneEngine::State {

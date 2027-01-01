@@ -1,6 +1,5 @@
 #include "PoliceVehicle.h"
 #include "TrafficLog.h"
-#include "TrafficNavigation.h"
 #include <algorithm>
 #include <cmath>
 
@@ -38,8 +37,8 @@ const char* const kLights[] = {
 };
 }
 
-PoliceVehicle::PoliceVehicle(ITrafficEngineHost* host, const TrafficPoliceModelConfig& model,const CRoadNetwork* roads)
-    : m_host(host), m_model(model), m_roads(roads) {}
+PoliceVehicle::PoliceVehicle(ITrafficEngineHost* host, const TrafficPoliceModelConfig& model, const TrafficWallMap* walls)
+    : m_host(host), m_model(model), m_walls(walls) {}
 
 PoliceVehicle::~PoliceVehicle() { Deactivate(); }
 
@@ -123,11 +122,8 @@ bool PoliceVehicle::Spawn(const Vector3D& position, const Vector3D& forward, int
     m_pendingTime = m_flashTimer = m_logTime = 0.0f;
     m_flashPhase = false;
     m_mode = mode;
-    m_driveState=mode;
-    m_route.clear(); m_routeIndex=0;
-    m_routeTimer=m_stuckTime=m_reverseTime=m_lastThrottle=0;
-    m_reversing=false; m_lastProgress=m_position;
-    m_haveHeading=false; m_yawRate=0;
+    m_driver.Reset(mode);
+    m_driveTime = 0;
     TrafficLog("police spawn-pending model=%s mode=%d pos=(%.2f,%.2f,%.2f) forward=(%.3f,%.3f,%.3f) clearance=%.3f handle=%p",
         m_model.scene.c_str(), mode, m_position.x, m_position.y, m_position.z,
         direction.x, direction.y, direction.z, clearance, m_car);
@@ -233,259 +229,43 @@ void PoliceVehicle::Update(float dt, const Vector3D& playerPosition, const Vecto
     m_position = {nativePosition.x, nativePosition.y, nativePosition.z};
     if (!m_car->IsSimulationEnabled()) m_car->SetSimulationEnabled(true);
     UpdateLights(elapsed);
-    if (!m_pursuit || !Finite(playerPosition) || !Finite(playerVelocity)) {
-        m_driveState=6; m_stuckTime=0; m_reversing=false;
-        BrakeAndHold(); return;
+    constexpr float step = 0.05f; // fixed AIOpponentCar tick (100281a0 / 10029260)
+    m_driveTime += elapsed;
+    while (m_driveTime + 1e-6f >= step) {
+        m_driveTime = (std::max)(m_driveTime - step, 0.0f);
+        Drive(step, nativeMatrix, nativeVelocity, playerPosition, playerVelocity, playerForward, obstacles);
     }
-    Drive(elapsed,nativeMatrix,nativeVelocity,playerPosition,playerVelocity,playerForward,obstacles);
 }
 
-void PoliceVehicle::Drive(float dt,const TrafficMatrix& matrix,const Point3& nativeVelocity,
-    Vector3D playerPosition,Vector3D playerVelocity,Vector3D playerForward,
-    const std::vector<TrafficObstacle>* obstacles) {
-    namespace G=TrafficDrivingGeometry;
-    const auto& settings=m_model.steering;
-    const float speed = PlanarSpeed(nativeVelocity);
-    const float playerSpeed = std::hypot(playerVelocity.x, playerVelocity.z);
-    const float distance = std::hypot(playerPosition.x-m_position.x, playerPosition.z-m_position.z);
-    if (!std::isfinite(speed) || !std::isfinite(playerSpeed) || !std::isfinite(distance)) {
-        BrakeAndHold(); return;
+void PoliceVehicle::Drive(float dt, const TrafficMatrix& matrix, const Point3& velocity,
+                          Vector3D playerPosition, Vector3D playerVelocity, Vector3D playerForward,
+                          const std::vector<TrafficObstacle>* obstacles) {
+    Vector3D heading{matrix.m[2][0], 0, matrix.m[2][2]};
+    if (!Normalize(heading) || matrix.m[1][1] < 0.6f) { BrakeAndHold(); return; }
+    playerForward.y = 0;
+    if (!Finite(playerForward) || !Normalize(playerForward)) {
+        playerForward = {playerVelocity.x, 0, playerVelocity.z};
+        if (!Normalize(playerForward)) playerForward = heading;
     }
-    Vector3D forward{matrix.m[2][0],0,matrix.m[2][2]};
-    if (!Normalize(forward) || matrix.m[1][1]<0.6f) { BrakeAndHold(); return; }
-    const auto right=G::Right(forward);
-    if (m_haveHeading) {
-        const float rotation=std::atan2(G::Dot(forward,G::Right(m_previousForward)),G::Dot(forward,m_previousForward));
-        const float measured=rotation/std::max(dt,0.001f);
-        m_yawRate+=(std::clamp(measured,-10.0f,10.0f)-m_yawRate)*dt/(0.06f+dt);
-    }
-    m_previousForward=forward; m_haveHeading=true;
-    const float forwardSpeed=nativeVelocity.x*forward.x+nativeVelocity.z*forward.z;
-    const float slipAngle=speed>2 ?
-        std::atan2(nativeVelocity.x*right.x+nativeVelocity.z*right.z,forwardSpeed) : 0;
-    if (!Normalize(playerForward)) {
-        playerForward=playerSpeed>0.1f ? G::Forward(playerVelocity) : forward;
-    }
-    const float leadTime = std::clamp(distance/(speed+playerSpeed+5.0f), 0.0f, 1.0f);
-    Vector3D target{playerPosition.x+playerVelocity.x*leadTime, playerPosition.y,
-        playerPosition.z+playerVelocity.z*leadTime};
-    // Original 10029CF0 writes these BhPursuit local zones for modes 1..5.
-    // Retain their distinction; do not alias every police mode to one target.
-    const float zones[5][4]={{-1,-2,1,-2},{-2,5,2,5},{-2,2,2,2},{-2,2,-2,2},{2,2,2,2}};
-    const auto& zone=zones[std::clamp(m_mode,1,5)-1];
-    const auto playerRight=G::Right(playerForward);
-    const float side=std::clamp(G::Dot(G::Difference(m_position,playerPosition),playerRight),zone[0],zone[2]);
-    target.x+=playerRight.x*side+playerForward.x*zone[1];
-    target.z+=playerRight.z*side+playerForward.z*zone[1];
-    float bounds[6]{}; m_car->GetBounds(bounds);
-    const float length=bounds[5]-bounds[2]>0.1f ? bounds[5]-bounds[2] : 4.5f;
-    const float width=bounds[3]-bounds[0]>0.1f ? bounds[3]-bounds[0] : 2.0f;
-    const auto playerDelta=G::Difference(playerPosition,m_position);
-    // Close, aligned interception targets the player's path instead of holding
-    // the flank formation two metres away forever. Keep a forward lookahead so
-    // crossing the front bumper cannot flip the aim point behind the wheels.
-    const bool contactRun=playerSpeed>2 && distance<28 && G::Dot(forward,playerForward)>0.7f &&
-        G::Dot(playerDelta,forward)>-length && std::fabs(G::Dot(playerDelta,right))<6;
-    if (contactRun) {
-        const float lead=std::max(playerSpeed*0.55f,8.0f-G::Dot(playerDelta,playerForward));
-        target={playerPosition.x+playerForward.x*lead,playerPosition.y,
-            playerPosition.z+playerForward.z*lead};
-    }
-    const float nativeWheelbase=m_car->Slot40()+m_car->Slot44();
-    const float wheelbase=std::isfinite(nativeWheelbase) && nativeWheelbase>1 && nativeWheelbase<length ? nativeWheelbase : 2.5f;
-    const float deceleration=std::max(3.0f,settings.brake.scale/std::max(settings.mass,0.1f)*2);
-    const float probeDistance=std::clamp(speed*settings.avoid.decelTime+speed*speed/(2*deceleration),8.0f,65.0f);
-    unsigned wallRejects=0,vehicleRejects=0;
-    const void* blockingVehicle=nullptr;
-    auto wallClear=[&](Vector3D dir,float range) {
-        const auto cross=G::Right(dir);
-        const Point3 ray{dir.x,0,dir.z};
-        for (float lateral : {-width*0.45f,0.0f,width*0.45f}) {
-            const Point3 origin{m_position.x+dir.x*(length*0.5f+0.1f)+cross.x*lateral,
-                m_position.y+0.4f,m_position.z+dir.z*(length*0.5f+0.1f)+cross.z*lateral};
-            if (m_host->RaycastWorld(&origin,&ray,range)) { ++wallRejects; return false; }
-        }
-        return true;
+    const PoliceFrame frame{
+        {matrix.m[3][0], matrix.m[3][2]}, {heading.x, heading.z}, {velocity.x, velocity.z},
+        {playerPosition.x, playerPosition.z}, {playerForward.x, playerForward.z},
+        {playerVelocity.x, playerVelocity.z}, 0.5f * m_visibilityRadius, matrix.m[3][1],
+        m_car, m_target, obstacles, m_walls
     };
-    auto corridor=[&](Vector3D dir,float range) {
-        if (settings.wall.scale>0 && !wallClear(dir,range)) return false;
-        if (obstacles && settings.avoid.scale>0) for (const auto& other : *obstacles) {
-            if (other.identity==m_car) continue;
-            // Escape an existing overlap, never accelerate farther into it.
-            const auto delta=G::Difference(other.position,m_position);
-            if (G::Dot(delta,dir)<-(length+other.length)*0.5f) continue;
-            const float travelSpeed=std::max(3.0f,speed);
-            const Vector3D velocity{dir.x*travelSpeed,0,dir.z*travelSpeed};
-            const float horizon=range/travelSpeed;
-            if (G::ContactTime(m_position,dir,length,width,velocity,other.position,other.forward,
-                other.length,other.width,other.velocity,horizon,0.5f)<=horizon) {
-                ++vehicleRejects; blockingVehicle=other.identity; return false;
-            }
-        }
-        return true;
-    };
-
-    Vector3D toward=G::Forward(G::Difference(target,m_position));
-    m_routeTimer-=dt;
-    const bool blocked=!wallClear(toward,std::min(distance,150.0f));
-    const bool turnBack=!blocked && G::Dot(toward,forward)<-0.35f;
-    if (m_roads && settings.path.scale>0 && blocked && !turnBack) {
-        if (m_routeTimer<=0 || m_route.empty() || std::hypot(m_routeGoal.x-target.x,m_routeGoal.z-target.z)>20) {
-            m_route=TrafficNavigation::Route(*m_roads,m_position,forward,target);
-            m_routeIndex=0; m_routeGoal=target; m_routeTimer=2;
-        }
-        if (!m_route.empty()) {
-            auto* lane=m_route[m_routeIndex];
-            float along=G::ProjectDistance(*lane,m_position);
-            if (along>lane->lengthMeters-2 && m_routeIndex+1<m_route.size()) {
-                lane=m_route[++m_routeIndex]; along=G::ProjectDistance(*lane,m_position);
-            }
-            if (m_routeIndex+1<m_route.size() || distance>15) {
-                float ahead=along+std::clamp(6.0f+speed*0.65f,6.0f,40.0f);
-                size_t lookIndex=m_routeIndex;
-                while (ahead>lane->lengthMeters && lookIndex+1<m_route.size()) {
-                    ahead-=lane->lengthMeters; lane=m_route[++lookIndex];
-                }
-                target=lane->GetPointAtDistance(std::min(lane->lengthMeters,ahead));
-                toward=G::Forward(G::Difference(target,m_position));
-                m_driveState=7;
-            }
-        }
-    } else { m_route.clear(); m_driveState=std::clamp(m_mode,1,5); }
-
-    // The authored wall rays participate in decisions, in addition to a full
-    // car-width corridor. Dynamic obstacles come from the shared frame snapshot.
-    bool sensorBlocked=false;
-    if (settings.wall.scale>0) for (const auto& sensor : settings.sensors) {
-        const Vector3D delta{right.x*(sensor.bx-sensor.ax)+forward.x*(sensor.bz-sensor.az),0,
-            right.z*(sensor.bx-sensor.ax)+forward.z*(sensor.bz-sensor.az)};
-        const float range=std::hypot(delta.x,delta.z);
-        if (range<0.001f) continue;
-        const Point3 origin{m_position.x+right.x*sensor.ax+forward.x*(sensor.az+length*0.5f+0.1f),
-            m_position.y+0.4f,m_position.z+right.z*sensor.ax+forward.z*(sensor.az+length*0.5f+0.1f)};
-        const Point3 ray{delta.x/range,0,delta.z/range};
-        if (m_host->RaycastWorld(&origin,&ray,range)) sensorBlocked=true;
-    }
-
-    if (obstacles && settings.separation.scale>0) for (const auto& other : *obstacles) {
-        if (!other.police || other.identity==m_car) continue;
-        const auto delta=G::Difference(m_position,other.position);
-        const float separation=std::hypot(delta.x,delta.z);
-        if (separation>0.1f && separation<settings.radius) {
-            const float gap=separation-(width+other.width)*0.5f;
-            if (gap<settings.separation.minDistance) {
-                const float weight=settings.separation.scale*(settings.separation.minDistance-gap)/std::max(1.0f,separation);
-                toward.x+=delta.x*weight; toward.z+=delta.z*weight;
-            }
-        }
-    }
-    toward=G::Forward(toward);
-    float bestScore=-1e20f; Vector3D selected=forward; bool clear=false;
-    // Keep the turn side stable while the target is directly behind; atan2's
-    // +/-pi seam must not flip the wheels left/right every update.
-    const float desiredAngle=G::Dot(toward,forward)<-0.8f ? m_avoidSide*1.4f :
-        std::atan2(G::Dot(toward,right),G::Dot(toward,forward));
-    for (float offset : {0.0f,0.35f,-0.35f,0.7f,-0.7f,1.05f,-1.05f}) {
-        const float angle=std::clamp(desiredAngle+offset,-1.4f,1.4f);
-        const Vector3D dir{forward.x*std::cos(angle)+right.x*std::sin(angle),0,
-            forward.z*std::cos(angle)+right.z*std::sin(angle)};
-        if (!corridor(dir,probeDistance)) continue;
-        const float score=G::Dot(dir,toward)*3-std::fabs(angle)*0.2f+
-            ((angle*m_avoidSide>0) ? 0.05f : 0);
-        if (score>bestScore) { bestScore=score; selected=dir; clear=true; }
-    }
-    if (clear && std::fabs(G::Dot(selected,right))>0.1f)
-        m_avoidSide=G::Dot(selected,right)>0 ? 1.0f : -1.0f;
-    const float progress=std::hypot(m_position.x-m_lastProgress.x,m_position.z-m_lastProgress.z);
-    if (progress>1 || speed>1 || distance<8) { m_stuckTime=0; m_lastProgress=m_position; }
-    else if (!clear || sensorBlocked || m_lastThrottle>0.2f) m_stuckTime+=dt;
-    const Vector3D backward{-forward.x,0,-forward.z};
-    if (!m_reversing && m_stuckTime>=2 && speed<0.5f && corridor(backward,5)) {
-        m_reversing=true; m_reverseTime=1.5f; m_stuckTime=0;
-        // In reverse, wheel sign must change to keep rotating the body in the
-        // intended turn direction. The old same-sign command undid the forward
-        // turn, causing repeated back-and-forth attempts in narrow streets.
-        m_reverseSteering=-m_avoidSide*0.55f;
-    }
-    if (m_reversing) {
-        m_driveState=8; // Additional recovery state; original public modes remain 1..7.
-        m_reverseTime-=dt;
-        const bool reversingClear=m_reverseTime>0 && corridor(backward,5);
-        if (!reversingClear && speed<0.4f) {
-            m_reversing=false; m_car->SetReverse(false); m_routeTimer=0; m_lastThrottle=0;
-        } else {
-            m_car->SetReverse(true); m_car->SetHandbrake(false);
-            m_car->SetLight("backsignal",true);
-            m_car->SetLight("stopsignal",!reversingClear);
-            m_car->DriveSteering(m_reverseSteering,reversingClear && speed<3 ? 0.5f : 0,
-                reversingClear && speed<3 ? 0.0f : 1.0f);
-            return;
-        }
-    }
-    m_car->SetLight("backsignal",false);
-    toward=selected;
-    const float headingError = std::acos(std::clamp(Dot(forward, toward), -1.0f, 1.0f));
-    // Active interception must keep closing to physical contact with a moving
-    // offender. The previous following-distance controller converged to a 6m
-    // gap, then deliberately drove slower than the player: it could never ram.
-    const bool contactPursuit=playerSpeed>2.0f;
-    const float closingSpeed=contactPursuit ? std::clamp(distance*0.7f,4.0f,25.0f) :
-        std::max(0.0f,distance-5.0f)*0.7f;
-    float desiredSpeed = std::min(m_model.maxSpeed,playerSpeed+closingSpeed);
-    // Native 401B02..401B62 turns heading error directly into wheel angle.
-    // A far offset target therefore used to oversteer and invoke an excessive
-    // speed penalty even on gentle bends. Pure-pursuit curvature provides the
-    // actual wheel command; speed is bounded by lateral acceleration instead.
-    // 7.5 m/s^2 is deliberate pursuit tuning, not an original ODE constant.
-    const float targetDistance=std::hypot(target.x-m_position.x,target.z-m_position.z);
-    const float steeringLookahead=std::max(5.0f,std::min(targetDistance,6.0f+speed*0.65f));
-    const float curvature=2*G::Dot(toward,right)/steeringLookahead;
-    float wheelAngle=std::clamp(std::atan(wheelbase*curvature),-0.55f,0.55f);
-    if (contactRun && clear) {
-        // At a moving contact target, limit steering to the speed we need to
-        // retain rather than braking every time the target crosses our nose.
-        // Walls and unrelated cars can still cancel the approach below.
-        const float contactSpeed=std::min(m_model.maxSpeed,std::max(speed,playerSpeed+6));
-        const float contactWheel=std::atan(wheelbase*7.5f/std::max(1.0f,contactSpeed*contactSpeed));
-        wheelAngle=std::clamp(wheelAngle,-contactWheel,contactWheel);
-    }
-    const float turnLimit=std::sqrt(7.5f/std::max(0.0001f,std::fabs(std::tan(wheelAngle)/wheelbase)));
-    desiredSpeed=std::min(desiredSpeed,turnLimit);
-    if (!contactPursuit && distance<6) desiredSpeed=std::min(desiredSpeed,playerSpeed);
-    if (!clear) desiredSpeed=0;
-    if (distance < 5.5f && playerSpeed < 0.5f && speed < 0.5f) { m_driveState=6; BrakeAndHold(); return; }
-
-    const float speedError = desiredSpeed-speed;
-    const float acceleration=std::max(0.1f,settings.maxForce/settings.mass);
-    float throttle = std::clamp(speedError/(acceleration*std::max(0.1f,settings.arrival.decelTime))*
-        settings.thrust.scale/5, 0.0f, 1.0f);
-    const float brake = clear ? std::clamp(-speedError*settings.brake.scale/50, 0.0f, 1.0f) : 1.0f;
-    // Native telemetry showed ~3 rad/s yaw while still requesting full lock
-    // and more gas as translational speed fell. Feed back actual rotation and
-    // sideslip: countersteer and release gas instead of powering a spin.
-    const float plannedWheel=wheelAngle;
-    const float desiredYaw=std::max(0.0f,forwardSpeed)*std::tan(plannedWheel)/wheelbase;
-    wheelAngle=std::clamp(plannedWheel-0.28f*(m_yawRate-desiredYaw)+0.45f*slipAngle,-0.55f,0.55f);
-    if (speed>2) throttle=std::min(throttle,std::clamp(1.0f-(std::fabs(slipAngle)-0.2f)*1.6f,0.0f,1.0f));
-    throttle=std::min(throttle,std::clamp(1.0f-0.7f*(std::fabs(m_yawRate)-std::fabs(desiredYaw)-0.4f),0.0f,1.0f));
-    m_lastThrottle=throttle;
-    m_car->SetReverse(false);
-    m_car->SetHandbrake(false);
-    m_car->SetLight("stopsignal", brake > 0.05f);
-    const float lookahead=std::max(5.0f,std::min(distance,probeDistance));
-    // Encode the wheel angle as a nearby aim point for the verified +28 host
-    // command. The native car still owns steering, acceleration and collisions.
-    Point3 driveTarget{target.x,target.y,target.z};
-    if (std::fabs(wheelAngle)>0.0001f || headingError>0.001f || G::Dot(toward,G::Forward(G::Difference(target,m_position)))<0.999f)
-        driveTarget={m_position.x+(forward.x*std::cos(wheelAngle)+right.x*std::sin(wheelAngle))*lookahead,
-            m_position.y,m_position.z+(forward.z*std::cos(wheelAngle)+right.z*std::sin(wheelAngle))*lookahead};
-    m_car->DriveToPoint(&driveTarget, throttle, brake);
-
+    const int before = m_driver.CurrentMode();
+    const auto command = m_driver.Step(m_model, frame, m_pursuit, dt);
+    const Point3 point{command.target.x, matrix.m[3][1], command.target.z};
+    m_car->SetHandbrake(command.handbrake);
+    m_car->SetLight("stopsignal", command.handbrake);
+    m_car->DriveToPoint(&point, command.throttle, command.brake);
     m_logTime += dt;
-    if (m_logTime >= 2.0f) {
-        m_logTime = 0.0f;
-        TrafficLog("police drive handle=%p mode=%d state=%d pos=(%.2f,%.2f,%.2f) speed=%.2f wanted=%.2f distance=%.2f throttle=%.3f brake=%.3f clear=%d wheel=%.3f contact=%d wallRejects=%u vehicleRejects=%u blocker=%p yaw=%.3f slip=%.3f",
-            m_car, m_mode,m_driveState, m_position.x, m_position.y, m_position.z, speed, desiredSpeed, distance, throttle, brake,clear,wheelAngle,contactRun,wallRejects,vehicleRejects,blockingVehicle,m_yawRate,slipAngle);
+    if (m_logTime >= 2.0f || before != m_driver.CurrentMode()) {
+        m_logTime = 0;
+        TrafficLog("police drive handle=%p mode=%d state=%d pos=(%.2f,%.2f,%.2f) speed=%.2f "
+                   "target=(%.2f,%.2f) gas=%.3f brake=%.3f hold=%d",
+            m_car, m_mode, m_driver.CurrentMode(), m_position.x, m_position.y, m_position.z,
+            PlanarSpeed(velocity), point.x, point.z, command.throttle, command.brake, command.handbrake);
     }
 }
 

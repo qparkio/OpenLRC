@@ -205,6 +205,7 @@ add_library(lrc_engine_recovered STATIC
     gui/GuiDistanceLua.cpp
     gui/GuiStartupBindings.cpp
     gui/StdGuiBoxVisualLua.cpp
+    gui/StdGuiGraphVisualLua.cpp
     gui/GuiSliderRendererLua.cpp
     gui/GuiEventLua.cpp
     gui/GuiEventHandlerLua.cpp

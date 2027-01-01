@@ -5,12 +5,15 @@
 #include "GameProcessEnvironmentSceneData.h"
 #include <memory>
 
+namespace lrc::foundation { struct IniSection; }
 namespace lrc::game {
+void ApplySceneTransparency(NativeCityShaderSceneMemberData&, const foundation::IniSection&);
+
 
 //A genuine input borrow with the information that generic ByteInput lacks.
 //Used by SceneRegistry::Load only when a caller owns this explicit DBLD family;
 //the leading World/DBLD path calls LoadScene then Registry.Add directly.
-//No filename0065D060 resolver or nativeReadFlag is guessed for foreign inputs.
+//Standalone scene.scn input is handled separately by LoadFile.
 class CityDbldSceneInput final:public foundation::ByteInput {
 public:
     CityDbldSceneInput(resources::ResourcePackInput&,const NativeCityDbldBlock&,
@@ -56,6 +59,9 @@ public:
     NativeGameShaderScene* LoadScene(resources::ResourcePackInput&,const NativeCityDbldBlock&,
         dagor_native::shaders::MaterialTextureResolver&,bool loadTextures,std::int32_t targetMode,
         NativeGameMaterialElementProgress*,std::uint8_t nativeReadFlag,const char*)override;
+    void ConstructFileSky(void* storage);
+    NativeGameShaderScene* LoadFile(const char* filename, void* sky, bool loadTextures, std::int32_t mode);
+    void ConfigureTransparency(streaming::StreamingScene&, const foundation::IniSection&);
     void RemoveShadows(NativeGameShaderScene&)override;
     streaming::StreamingScene& SemanticIdentity(NativeGameShaderScene&)override;
     void DestroyScene(NativeGameShaderScene*,std::uint32_t flags)override;

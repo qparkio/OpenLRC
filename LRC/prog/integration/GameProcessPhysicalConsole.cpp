@@ -1,5 +1,18 @@
 #include "GameProcessPhysicalConsole.h"
 #include "GameProcessPhysics.h"
+#include "GameApplicationStartup.h"
+#include "GameReplayLua.h"
+#include "GameSceneDiagnostics.h"
+#include "GameVehicleConsoleCustomization.h"
+#include "game/GameAISourceBindings.h"
+#include "game/GameCubemap.h"
+#include "game/GameParticles.h"
+#include "game/GamePlayerCar.h"
+#include "game/GameSavedProfiles.h"
+#include "game/GameVehiclePhysicalDamage.h"
+#include "game/GameVehicleFactoryEffects.h"
+#include "SparkTrails.h"
+#include <cmath>
 #include "GameProcessPhysicalControls.h"
 #include "game/GameCarPlayer.h"
 #include "game/GameVehiclePhysicalRuntime.h"
@@ -19,8 +32,9 @@ namespace lrc::game {
 namespace {
 GameProcessPhysicalConsole* activePhysicalConsole;
 const char* const commandNames[]={
-    "brakecar","headlights","sidelights","tile","ph","cubtex","tdv","expl","kill",
-    "dpr","l2d","breakwin","timescale","vehdebug","ai_enable","transport","tuner"};
+    "brakecar", "headlights", "sidelights", "ph", "cubtex", "expl", "kill", "kick_ai",
+    "dpr", "l2d", "breakwin", "timescale", "vehdebug", "ai_enable", "tp", "transport",
+    "tune", "tuner", "paint", "visclipmesh", "alarm", "reloadtrash", "reloadsparks", "reloadexplodefx"};
 
 [[noreturn]] void unavailable(const char* dependency) {throw std::logic_error(dependency);}
 GameProcessPhysicalConsole& ownerFor(NativeGameConsoleProcessor* record) {
@@ -119,6 +133,7 @@ void kickFirstBody(GameVehiclePhysicsWorld& world,char* const* arguments,std::in
     } else if(count>=3) kick.y=static_cast<float>(console::ParseReal(argument(arguments,2)));
     const auto wrapped=static_cast<std::uint32_t>(world.state.substepCount)*100u;
     std::int32_t divisor;std::memcpy(&divisor,&wrapped,4); //native32-bit multiply wraps
+    if (!divisor) return;
     kick={kickCoordinate(kick.x,divisor),kickCoordinate(kick.y,divisor),kickCoordinate(kick.z,divisor)};
     auto& registered=world.state.vehicles93130c;
     if(!registered.count) return;
@@ -130,15 +145,90 @@ void kickFirstBody(GameVehiclePhysicsWorld& world,char* const* arguments,std::in
         point.x+=kick.x;point.y+=kick.y;point.z+=kick.z;
     }
 }
-void requireNoOtherPlayerVehicle(const char* dependency) {
-    //Both original kick_ai and tp skip null entries, the local player and
-    //players without a real physical car. Preserve those genuine guards;
-    //do not manufacture a successful live AI-car operation.
-    for(std::int32_t at=0;at<lrc_score_players::getActivePlayerCount();++at) {
-        auto* player=lrc_score_players::getActivePlayer(at);
-        if(!player || player==lrc_score_players::getLocalPlayer()) continue;
-        if(PhysicalPlayerVehicle(player)) unavailable(dependency);
+template<class... Args>
+void report(const char* format, Args... args) {
+    auto& host = GameApplicationStartupServices::Required();
+    console::PrintConsole(host.console, host.consoleFormatting, format, args...);
+}
+
+NativeScoreVehicle* playerCar() {
+    auto* player = lrc_score_players::getLocalPlayer();
+    return player ? PhysicalPlayerVehicle(player) : nullptr;
+}
+
+template<class Action>
+int forOpponents(Action action) {
+    int changed = 0;
+    auto* local = lrc_score_players::getLocalPlayer();
+    for (int i = 0; i < lrc_score_players::getActivePlayerCount(); ++i) {
+        auto* player = lrc_score_players::getActivePlayer(i);
+        if (!player || player == local) continue;
+        auto* car = PhysicalPlayerVehicle(player);
+        if (!car || !car->bodies || !car->bodyCount || car == playerCar()) continue;
+        action(*car);
+        ++changed;
     }
+    return changed;
+}
+
+void kickOpponent(NativeScoreVehicle& car) {
+    auto& seed = GameVehicleFactory::Required().state.indicatorRandom;
+    auto random = [&] {
+        seed = 0x41c64e6du * seed + 12345u;
+        return float((seed >> 16) & 0x7fff) / 32768.f;
+    };
+    const float sideways = (2 * random() - 1) * .03f;
+    const float lift = (8 * random() + 1) * .03f;
+    const auto spin = [&] { return (2 * random() - 1) * .05f; };
+    const NativeScoreVector angular{spin(), spin(), spin()};
+    NativeScoreVector center{};
+    aiVehiclePosition(&car, nullptr, &center);
+    // Verlet integration stores velocity as the difference between samples.
+    // Add linear and angular velocity without moving the current body.
+    car.methods->activate(&car);
+    for (int i = 0; i < car.bodyCount; ++i) {
+        auto& body = car.bodies[i];
+        const auto x = body.position.x - center.x, y = body.position.y - center.y;
+        const auto z = body.position.z - center.z;
+        body.previous.x -= sideways + angular.y * z - angular.z * y;
+        body.previous.y -= lift + angular.z * x - angular.x * z;
+        body.previous.z -= angular.x * y - angular.y * x;
+    }
+}
+
+void transport(NativeScoreVehicle& car, const NativeScoreTransform& pose) {
+    const NativeScoreVector stopped{};
+    car.resetValue = 0;
+    std::fill_n(car.resetRates, 8, 0.f);
+    car.methods->activate(&car);
+    SetPhysicalVehicleTransformAndVelocity(&car, &pose, &stopped);
+    for (int i = 0; i < car.wheelCount; ++i) car.wheels[i].replayValueD4 = 0;
+    car.speedLimitWarning = 0;
+    car.flags250 |= 0x10000;
+    RecomputePhysicalVehicle(&car);
+}
+
+void showVehicle(NativeScoreVehicle& vehicle) {
+    auto& car = reinterpret_cast<NativePhysicalCarStorage&>(vehicle).base;
+    float engine = 0;
+    if (unsigned(car.transferNode) < unsigned(car.transferNodes.count) && car.transferNodes.entries)
+        engine = float(VehicleTransferValue(&vehicle, nullptr, car.transferNode) * vehicle.replayMultiplier);
+    auto* owner = vehicle.gameOwner;
+    const auto road = owner && owner->methods->roadParameter ? owner->methods->roadParameter(owner) : 0.f;
+    report("\npos=(%.1f, %.1f, %.1f) road=%.2f progress=%.1f gas=%.2f brake=%.2f steering=%.1f"
+           " rpm=%.0f torque=%.1f gear=%d energy=%.1f\n",
+           vehicle.position.x, vehicle.position.y, vehicle.position.z, road, owner ? owner->progress94 : 0.f,
+           car.resetValue, car.resetRates[0], car.turning.steeringAngle * 57.29578f,
+           engine * 9.549297f, PhysicalVehicleTorque(&vehicle, nullptr, engine), vehicle.gearIndex, vehicle.energy);
+}
+
+bool reloadTrash(NativeScoreVehicle* vehicle) {
+    auto* effects = vehicle ? vehicle->methods->impactEffects(vehicle) : nullptr;
+    if (!effects) return false;
+    foundation::DataBlock settings;
+    if (!LoadGameDataBlockFile(settings, "resources/game/fx.blk")) return false;
+    auto* block = settings.GetBlockByName("crushTrash");
+    return block && ConfigurePhysicalAttachedTrash(effects, *block);
 }
 }
 
@@ -150,6 +240,8 @@ struct GameProcessPhysicalConsole::State {
     GameNativeConsoleProcessorBindings& bindings;
     NativeGameConsoleProcessor processor{};
     bool active=false,registered=false,exitRegistered=false;
+    float wakeRadius = 5.f;
+    std::uint8_t wheelDebug = 0;
     State(GameProcessPhysicalConsole& owner,GameProcessFoundation& foundation,GameProcessPhysics& physics,
         GameProcessPhysicalControls& controls,GameNativeConsoleProcessorBindings& bindings)
         :owner(owner),foundation(foundation),physics(physics),controls(controls),bindings(bindings) {
@@ -162,7 +254,10 @@ struct GameProcessPhysicalConsole::State {
             bindings.registry.RemoveAndNotify(bindings.Binding(&processor));
             registered=false;
         }
-        if(activePhysicalConsole==&owner) activePhysicalConsole=nullptr;
+        if (activePhysicalConsole == &owner) {
+            SetWheelOverlay(false);
+            activePhysicalConsole = nullptr;
+        }
         if(active) {
             DestroyGameNativeConsoleProcessorBase(&processor); //0048f184,static flag0
             active=false;
@@ -222,6 +317,10 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
     const auto* name=argument(arguments,0);
     auto* current=state_->controls.CurrentVehicle(); //one00931818 cell
     auto& world=state_->physics.World();
+    if (!std::strcmp(name, "visclipmesh")) {
+        GroundOverlayCommand(arguments, count);
+        return 1;
+    }
     if(!std::strcmp(name,"brakecar")) {
         if(current) {
             //004989f5..00498a83 constants0 compare equal, so the wake branch
@@ -241,12 +340,22 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
         sink->methods->emit(sink,2,flag); //both original branches use event2
         return 1;
     }
-    if(!std::strcmp(name,"reloadtrash"))
-        unavailable("Physical console reloadtrash requires genuine attached-trash00466ab8 configuration/vehicle+790 owner");
-    if(!std::strcmp(name,"reloadsparks"))
-        unavailable("Physical console reloadsparks requires genuine sparks00419c80 owner");
-    if(!std::strcmp(name,"reloadexplodefx"))
-        unavailable("Physical console reloadexplodefx requires genuine explosion-effects00417328 owner");
+    if (!std::strcmp(name, "reloadtrash") || !std::strcmp(name, "reloadsparks") ||
+        !std::strcmp(name, "reloadexplodefx")) {
+        try {
+            const bool ok = !std::strcmp(name, "reloadtrash") ? reloadTrash(current ? current : playerCar()) :
+                !std::strcmp(name, "reloadsparks") ? ReloadGameSparkTrailsConfiguration() :
+                ReloadGameParticlesConfiguration();
+            report("\n%s: %s\n", name, ok ? "reloaded" : "missing effect, car or configuration");
+        } catch (const std::exception& error) {
+            report("\n%s: %s\n", name, error.what());
+        }
+        return 1;
+    }
+    if (!std::strcmp(name, "ph") && count == 1) {
+        report("\nph {d|hide|lod_range|lod_force|p|wheel|a [radius]|s|kick}\n");
+        return 1;
+    }
     if(!std::strcmp(name,"ph") && count>=2) {
         const auto* operation=argument(arguments,1);
         if (!std::strcmp(operation, "d")) {
@@ -263,8 +372,24 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
         }
         if(!std::strcmp(operation,"lod_force")) {toggleOrParse(world.state.flag9312fc,arguments,count);return 1;}
         if(!std::strcmp(operation,"p")) {toggleOrParse(world.state.stepSuppressed,arguments,count);return 1;}
-        if(!std::strcmp(operation,"wheel")) unavailable("Physical console ph wheel requires canonical wheelDebug009317e8 owner");
-        if(!std::strcmp(operation,"a")) unavailable("Physical console ph a requires canonical wakeRadius0092a7a4 owner before genuine00487618");
+        if (!std::strcmp(operation, "wheel")) {
+            toggleOrParse(state_->wheelDebug, arguments, count);
+            SetWheelOverlay(state_->wheelDebug != 0);
+            report("\nWheel diagnostics %s\n", state_->wheelDebug ? "ON" : "OFF");
+            return 1;
+        }
+        if (!std::strcmp(operation, "a")) {
+            const float radius = count >= 3 ? float(console::ParseReal(argument(arguments, 2))) : state_->wakeRadius;
+            if (!(radius > 0) || !std::isfinite(radius) || radius > 10000.f) {
+                report("\nInvalid activation radius\n");
+                return 1;
+            }
+            state_->wakeRadius = radius;
+            if (world.state.vehicles93130c.count > 0 && world.spatial.cellSize > 0)
+                WakePhysicalVehiclesInRadius(&GameCubemapServices::Required().state.camera.position, nullptr, radius);
+            report("\nActivation radius: %.2f\n", radius);
+            return 1;
+        }
         if(!std::strcmp(operation,"s")) {
             if(count>=3) world.state.stepInterval=console::ParseInteger(argument(arguments,2));
             if(world.state.stepInterval<1) world.state.stepInterval=1;
@@ -273,44 +398,103 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
         if(!std::strcmp(operation,"kick")) kickFirstBody(world,arguments,count);
         return 1; //native consumes unknown ph subcommands at00498e01
     }
-    if(!std::strcmp(name,"kick_ai")) {
-        requireNoOtherPlayerVehicle("Physical console kick_ai requires genuine AI car/native body lifetime before00498f3a");
+    if (!std::strcmp(name, "kick_ai") || !std::strcmp(name, "tp")) {
+        if (SavedProfileNetworkActive()) {
+            report("\nOpponent commands are local only\n");
+            return 1;
+        }
+        const int changed = !std::strcmp(name, "kick_ai") ? forOpponents(kickOpponent) :
+            forOpponents([](NativeScoreVehicle& car) {
+                // The original diagnostic target is independent of the camera.
+                const NativeScoreTransform target{{1,0,0, 0,0,1, 0,1,0, 100,100,100}};
+                transport(car, target);
+            });
+        report("\n%s: %d opponent(s)\n", name, changed);
         return 1;
     }
-    if(!std::strcmp(name,"cubtex")) unavailable("Physical console cubtex requires GameCubemap00931970 and genuine GUI console output005c06ac");
-    if(!std::strcmp(name,"expl")) unavailable("Physical console expl requires real local player physical car/position0048297c");
-    if(!std::strcmp(name,"kill")) unavailable("Physical console kill requires real local physical car and damage004c76f4 owner");
-    if(!std::strcmp(name,"dpr")) unavailable("Physical console dpr requires genuine physical car visual/controller0041bb58 and console output0067c0f0");
+    if (!std::strcmp(name, "cubtex")) {
+        auto& debug = GameCubemapServices::Required().state.debug;
+        debug = !debug;
+        report("\nCubTex change msg %s\n", debug ? "ON" : "OFF");
+        return 1;
+    }
+    if (!std::strcmp(name, "expl") || !std::strcmp(name, "kill")) {
+        auto* car = playerCar();
+        if (!car || !car->bodies || SavedProfileNetworkActive()) {
+            report("\nRequires a local player car\n");
+            return 1;
+        }
+        NativeScoreVector position{};
+        aiVehiclePosition(car, nullptr, &position);
+        const NativeScoreVector normal{0,1,0};
+        if (!std::strcmp(name, "expl")) {
+            auto* effects = car->methods->impactEffects(car);
+            if (effects && effects->data && effects->source)
+                ExplodePhysicalCar(effects, nullptr, &position, &normal);
+            else report("\nVehicle effects are not loaded\n");
+        } else if (car->scoreDamage && car->scoreDamage->owner && car->scoreDamage->contactCount > 0) {
+            std::uint8_t destroyed = 0;
+            const NativeScoreVector impact{1e6f,1e6f,1e6f};
+            car->scoreDamage->process(nullptr, 0, 1e6f, 1e6f, 0, 0, &impact, &impact, 1,
+                                      &destroyed, &position, &normal);
+            report("\nDamage %.1f, destroyed %d\n", car->scoreDamage->totalDamage, int(destroyed));
+        } else report("\nCar has no damage controller\n");
+        return 1;
+    }
     if (!std::strcmp(name, "l2d")) {
         auto& enabled = GameVehicleSceneServices::Required().state.interpolateLighting;
         enabled = count > 1 ? console::ParseBoolean(argument(arguments, 1)) : !enabled;
         return 1;
     }
-    if(!std::strcmp(name,"tp")) {
-        requireNoOtherPlayerVehicle("Physical console tp requires genuine AI physical cars/transform004864e8/full native camera state");
+    if (!std::strcmp(name, "transport")) {
+        auto* car = playerCar();
+        if (!car || SavedProfileNetworkActive()) report("\nRequires a local player car\n");
+        else transport(*car, GameEditorEnvironmentCameraServices::Required().state.camera.inverse);
         return 1;
     }
-    if(!std::strcmp(name,"transport")) {
-        if(!current) return 1;
-        const auto pose = GameEditorEnvironmentCameraServices::Required().state.camera.inverse;
-        const NativeScoreVector stopped{};
-        SetPhysicalVehicleTransformAndVelocity(current, &pose, &stopped);
+    if (!std::strcmp(name, "timescale")) {
+        if (SavedProfileNetworkActive()) {
+            report("\nNetwork game controls the time scale\n");
+            return 1;
+        }
+        auto& clock = GameReplayLuaServices::Required().state;
+        auto& scale = clock.timeScale;
+        if (clock.paused && count > 1) {
+            report("\nResume playback before changing the time scale\n");
+            return 1;
+        }
+        if (count > 1) {
+            const float proposed = float(console::ParseReal(argument(arguments, 1)));
+            if (std::isfinite(proposed) && proposed >= 0.f && proposed <= 16.f) scale = proposed;
+            else report("\nExpected a time scale between 0 and 16\n");
+        }
+        report("\nWorld time scale is '%g'\n", scale);
         return 1;
     }
-    if(!std::strcmp(name,"breakwin")) {
-        std::int32_t mode=1;
-        if(count>1) {const auto parsed=console::ParseInteger(argument(arguments,1));if(parsed>=0 && parsed<3) mode=parsed;}
-        if(!current) return 1;
-        void* windows=nullptr;std::memcpy(&windows,&current->unknown780[4],sizeof(windows)); //+784
-        if(!windows) return 1;
-        (void)mode;
-        unavailable("Physical console breakwin requires genuine vehicle window controller+784/004c996c owner");
+    if (!std::strcmp(name, "ai_enable")) {
+        auto& enabled = GameAIPlayerServices::Required().state.enabled;
+        if (!SavedProfileNetworkActive()) enabled = count == 1 || console::ParseBoolean(argument(arguments, 1));
+        report("\nAI %s\n", enabled ? "ON" : "OFF");
+        return 1;
     }
-    if(!std::strcmp(name,"timescale")) unavailable("Physical console timescale requires canonical renderModules.timeScale009a14a0/network0053ea18/console0067c9cc bindings");
-    if(!std::strcmp(name,"vehdebug")) unavailable("Physical console vehdebug requires native debug output005c06ac/current-vehicle0049ce70 owner");
-    if(!std::strcmp(name,"ai_enable")) unavailable("Physical console ai_enable requires genuine AI00450e40 owner");
-    if(!std::strcmp(name,"tune")) unavailable("Physical console tune requires genuine current vehicle tuner0049ae28 owner");
-    if(!std::strcmp(name,"paint")) unavailable("Physical console paint requires genuine current physical car/model/palette00499c50 owner");
+    if (!std::strcmp(name, "breakwin") || !std::strcmp(name, "vehdebug") ||
+        !std::strcmp(name, "tune") || !std::strcmp(name, "tuner") ||
+        !std::strcmp(name, "paint") || !std::strcmp(name, "dpr")) {
+        if (!current) current = playerCar();
+        if (!current || current->methods->isPhysicalObject(current)) {
+            report("\nNo car selected\n");
+            return 1;
+        }
+        auto& car = reinterpret_cast<NativePhysicalCarStorage&>(*current);
+        if (!std::strcmp(name, "vehdebug")) showVehicle(*current);
+        else if (!std::strcmp(name, "breakwin")) {
+            const int mode = count > 1 ? console::ParseInteger(argument(arguments, 1)) : 1;
+            if (unsigned(mode) > 2 || !car.property) report("\nbreakwin 0 (intact), 1 (broken), 2 (removed)\n");
+            else for (int i = 0; i < 4; ++i) SetPhysicalWindow(car.property, nullptr, i, mode);
+        } else if (SavedProfileNetworkActive()) report("\nCustomization requires a local game\n");
+        else CustomizePhysicalVehicle(car, arguments, count);
+        return 1;
+    }
     if (!std::strcmp(name, "alarm")) {
         if (current) {
             const bool enabled = count > 1 ? console::ParseBoolean(argument(arguments, 1))
@@ -319,7 +503,7 @@ std::uint32_t GameProcessPhysicalConsole::Dispatch(char* const* arguments,std::i
         }
         return 1;
     }
-    return 0; //also native advertised tile/tdv/tuner and bare ph
+    return 0;
 }
 const NativePhysicalConsoleProcessorMethods& PhysicalConsoleProcessorMethods() noexcept {return methods;}
 }

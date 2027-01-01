@@ -1,4 +1,8 @@
+#include "GameProcessCityScenes.h"
+#include "GameApplicationScene.h"
+#include "GameEffectPlugins.h"
 #include "GameStaticScene.h"
+#include "game/GameLegacyMaterialTextures.h"
 #include "GameSceneFileServices.h"
 #include "GamePortalVisibility.h"
 #include "GameFoundationBridge.h"
@@ -10,22 +14,18 @@
 #include "GameProcessStreamingEnvironment.h"
 #include "GameProcessPhysicalObjects.h"
 #include "GameSceneFlareServices.h"
+#include "GameLensFlareData.h"
+#include "GameActorEngine.h"
 #include <stdexcept>
 #include <string>
 
 namespace lrc::game {
-namespace {
-[[noreturn]] void NotOnMoscowPath(const char* name,const char* address) {
-    throw std::logic_error(std::string("Scene loading endpoint ")+name+" ("+address+
-        ") is not restored: the original never calls it while loading the Moscow streaming scene");
-}
-}
-
 GameProcessSceneLoadingEngine::GameProcessSceneLoadingEngine(GameProcessBinaryDumpResources& dumps,
+    GameProcessCityScenes& scenes,
     GameProcessStreamingEnvironmentData& data,GameProcessStreamingEnvironment& environment,
     GameProcessPhysicalObjects& objects,GameSceneEffectResources& effects,float& farPlane,std::int32_t& lensFlareCount,
     void*& lensFlareRenderer) noexcept
-    :dumps_(dumps),environmentData_(data),environment_(environment),objects_(objects),effects_(effects),
+    :dumps_(dumps),scenes_(scenes),environmentData_(data),environment_(environment),objects_(objects),effects_(effects),
      farPlane_(farPlane),lensFlareCount_(lensFlareCount),lensFlareRenderer_(lensFlareRenderer) {}
 
 void* GameProcessSceneLoadingEngine::LoadBinaryDump(const char* name, GameApplicationBinaryDumpListener& listener,
@@ -50,37 +50,62 @@ void GameProcessSceneLoadingEngine::ConstructEnvironment(void* storage,void* con
         configuration,sceneDirectory,NativeSceneFlareTextureMap{pack->entries,pack->count});
     environment_.ActivatePreparedConfiguration();
 }
-void GameProcessSceneLoadingEngine::ConstructDiagnosticEffects(void*,foundation::DataBlock&) {
-    NotOnMoscowPath("ConstructDiagnosticEffects","006a8094");
+void GameProcessSceneLoadingEngine::ConstructDiagnosticEffects(void* storage, foundation::DataBlock& blocks) {
+    ConstructSceneDiagnosticEffects(storage, blocks, effects_.Resources(),
+        GameApplicationSceneServices::Required().state.diagnosticEnvironment);
 }
 void GameProcessSceneLoadingEngine::RegisterBuiltinEffects() {
     effects_.RegisterBuiltinEffects();
 }
-void GameProcessSceneLoadingEngine::LoadEffectPlugins(resources::EffectPrototypeRegistry&,const char*) {
-    NotOnMoscowPath("LoadEffectPlugins","00584094");
+void GameProcessSceneLoadingEngine::LoadEffectPlugins(resources::EffectPrototypeRegistry& registry, const char* mask) {
+    effects_.Plugins().Load(registry, mask);
 }
-void GameProcessSceneLoadingEngine::BindEffectPlugins(resources::EffectPrototypeRegistry&,physics::CollisionFxInterface&) {
-    NotOnMoscowPath("BindEffectPlugins","00584904");
+void GameProcessSceneLoadingEngine::BindEffectPlugins(resources::EffectPrototypeRegistry& registry,
+    physics::CollisionFxInterface& collision) {
+    effects_.Plugins().Bind(registry, collision);
 }
-std::int32_t GameProcessSceneLoadingEngine::LoadSceneFile(streaming::SceneRegistry&,const char*,std::int32_t) {
-    NotOnMoscowPath("LoadSceneFile","006a64a4");
+std::int32_t GameProcessSceneLoadingEngine::LoadSceneFile(streaming::SceneRegistry& registry,
+    const char* filename, std::int32_t resourceId) {
+    auto* scene = scenes_.LoadFile(filename, nullptr, true, 2);
+    try {
+        return registry.Add(&scenes_.SemanticIdentity(*scene), resourceId);
+    } catch (...) {
+        scenes_.DestroyScene(scene, 1);
+        throw;
+    }
 }
 void GameProcessSceneLoadingEngine::SetFarClip(float value) {farPlane_=value;} //0067e4f0: MOV [0092cfec],arg
-void GameProcessSceneLoadingEngine::ConstructSky(void*) {NotOnMoscowPath("ConstructSky","0065c884 outside the dump loader");}
-void GameProcessSceneLoadingEngine::LoadSky(void*,const char*,std::uint32_t,std::int32_t) {NotOnMoscowPath("LoadSky","0065d060");}
+void GameProcessSceneLoadingEngine::ConstructSky(void* storage) {
+    scenes_.ConstructFileSky(storage);
+}
+void GameProcessSceneLoadingEngine::LoadSky(void* storage, const char* filename, std::uint32_t textures,
+    std::int32_t targetMode) {
+    if (!storage) throw std::bad_alloc();
+    scenes_.LoadFile(filename, storage, textures != 0, targetMode);
+}
 void GameProcessSceneLoadingEngine::ConfigureSceneEnvironment(const foundation::IniSection& section) {
     ConfigureGameSceneFlares(&section); //006a1544; the original never reaches it on Moscow
 }
-void GameProcessSceneLoadingEngine::LoadSunFlareTextures(const char*,std::uint32_t) {NotOnMoscowPath("LoadSunFlareTextures","006a76d8");}
-void GameProcessSceneLoadingEngine::ConfigureSceneTransparency(streaming::StreamingScene*,const foundation::IniSection&) {
-    NotOnMoscowPath("ConfigureSceneTransparency","00664210");
+void GameProcessSceneLoadingEngine::LoadSunFlareTextures(const char* path, std::uint32_t optional) {
+    lens::Definitions definitions;
+    if (path && *path) {
+        foundation::DataBlock file;
+        if (LoadActorDataBlock(file, path)) definitions = lens::ReadDefinitions(file);
+        else if (!optional) throw std::runtime_error(std::string("Cannot open lens-flare file: ") + path);
+    }
+    lens::ReplaceResources(std::move(definitions), lensFlareCount_, lensFlareRenderer_);
+}
+void GameProcessSceneLoadingEngine::ConfigureSceneTransparency(streaming::StreamingScene* scene,
+    const foundation::IniSection& section) {
+    if (scene) scenes_.ConfigureTransparency(*scene, section);
 }
 void GameProcessSceneLoadingEngine::LoadVisibilityClipMeshes(foundation::IniReader& reader) { //006c4394
     reader.SelectSection("visclipmesh");
     const bool use = reader.GetBool("visclipmesh_use", true);
     const bool enabled = use && reader.GetBool("visclipmesh_enable", false);
     ConfigureGroundOverlay(enabled, reader.GetBool("visclipmesh_ztest", true),
-        reader.GetReal("visclipmesh_radius", 50.0f), reader.GetReal("visclipmesh_ground", 0.01f));
+        reader.GetReal("visclipmesh_radius", 50.0f), reader.GetReal("visclipmesh_ground", 0.01f),
+        !_stricmp(reader.GetString("visclipmesh_mode", "trans"), "wire"));
 }
 void GameProcessSceneLoadingEngine::ReleaseVisibilityClipMeshes() {
     ConfigureGroundOverlay(false, true, 0, 0);
@@ -88,15 +113,12 @@ void GameProcessSceneLoadingEngine::ReleaseVisibilityClipMeshes() {
 void GameProcessSceneLoadingEngine::SelectSunFlarePass(std::uint32_t value) {sunFlarePass_=value;} //006a7158
 void GameProcessSceneLoadingEngine::ReleaseResourceCache() {ClearGameSceneFlares();} //006a088c
 void GameProcessSceneLoadingEngine::ShutdownSceneResources() { //006a69a0
-    if(lensFlareCount_!=0||lensFlareRenderer_)
-        throw std::logic_error("Populated lens flare resources need the unrestored per-flare destructors of 006a69a0");
-    //Empty table, null storage and null renderer: the native body only writes
-    //zeros into cells that are already zero.
+    ReleaseSceneDiagnosticEffects(GameApplicationSceneServices::Required().state.diagnosticEnvironment);
+    lens::ReleaseResources(lensFlareCount_, lensFlareRenderer_);
 }
 namespace {
 void __fastcall deleteStaticTree(NativeGameSectorTree* tree, void*, std::uint32_t flags) {
-    ReleaseStaticScene(tree->root);
-    tree->root = nullptr;
+    ReplaceStaticScene(*tree, nullptr);
     if (flags & 1u) lrc_score_host::releaseAnyMemory(tree);
 }
 const NativeGameSectorTreeMethods staticTreeMethods{
@@ -126,7 +148,7 @@ void GameProcessSceneLoadingEngine::InitializeSectorTree(NativeGameSectorTree& t
 }
 
 std::int32_t GameProcessSceneLoadingEngine::LoadSectorTree(const char* path, NativeGameSectorTree& tree,
-    std::uint32_t /*flags*/, std::uint32_t fatal) {
+    std::uint32_t flags, std::uint32_t fatal) {
     auto& files = GameFoundationBridge::Required().Files();
     auto* file = path ? files.Open(path, 0x11) : nullptr;
     if (!file) {
@@ -140,9 +162,8 @@ std::int32_t GameProcessSceneLoadingEngine::LoadSectorTree(const char* path, Nat
     } close{files, file};
     try {
         foundation::FileInput input(file);
-        auto* root = ReadStaticScene(input, files.GetSize(*file));
-        ReleaseStaticScene(tree.root);
-        tree.root = root;
+        const StaticSceneOptions options{(flags & 2u) != 0, &LegacyMaterialTextureId};
+        ReplaceStaticScene(tree, ReadStaticScene(input, files.GetSize(*file), options));
         return 1;
     } catch (const foundation::StreamError&) {
         if (fatal) throw;
@@ -170,8 +191,9 @@ void GameProcessSceneLoadingEngine::DestroySectors(void* value) {
 std::uint32_t GameProcessSceneLoadingEngine::LoadObjectPlacements(foundation::ByteInput& input) {
     return objects_.LoadObjectPlacements(input);
 }
-void GameProcessSceneLoadingEngine::LoadFlareResources(foundation::ByteInput&,const NativeSceneFlareTextureMap&) {
-    NotOnMoscowPath("LoadFlareResources","006a7160");
+void GameProcessSceneLoadingEngine::LoadFlareResources(foundation::ByteInput& input,
+    const NativeSceneFlareTextureMap& textures) {
+    lens::ReplaceResources(lens::ReadDefinitions(input, textures), lensFlareCount_, lensFlareRenderer_);
 }
 std::uint32_t GameProcessSceneLoadingEngine::LoadDefinitions(foundation::DataBlock& definitions,
     foundation::ByteInput& input, const char*) {

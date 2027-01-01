@@ -352,10 +352,16 @@ void ReleaseGameSparkTrails() {
     particle::release(s.element);
     particle::release(s.material);
 }
-void ReloadGameSparkTrailsConfiguration() {
+bool ReloadGameSparkTrailsConfiguration() {
     Block document;
-    LoadGameDataBlockFile(document, effectFile);
-    configure(GameSparkTrailsServices::Required().state.storage, document.GetOrAddBlock("sparkTrails"));
+    if (!LoadGameDataBlockFile(document, effectFile)) return false;
+    auto* block = document.GetBlockByName("sparkTrails");
+    if (!block) return false;
+    auto& storage = GameSparkTrailsServices::Required().state.storage;
+    auto candidate = storage; // Non-owning snapshot. configure only writes presets.
+    configure(candidate, *block);
+    storage = candidate;
+    return true;
 }
 void InitializeGameSparkTrails() {
     Block document;

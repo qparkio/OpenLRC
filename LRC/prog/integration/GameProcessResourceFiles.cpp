@@ -49,6 +49,19 @@ std::unique_ptr<resources::ResourcePackInput> GameProcessResourceFiles::OpenPack
     try { return std::make_unique<PackFileInput>(files, handle); }
     catch (...) { files.Close(handle); throw; }
 }
+std::unique_ptr<resources::ResourcePackInput> GameProcessResourceFiles::OpenSizedPack(
+    const char* name, std::int32_t& size) {
+    auto& files = state_->files;
+    auto* handle = files.Open(name, 1);
+    if (!handle) return nullptr;
+    try {
+        size = files.GetSize(*handle);
+        return std::make_unique<PackFileInput>(files, handle);
+    } catch (...) {
+        files.Close(handle);
+        throw;
+    }
+}
 bool GameProcessResourceFiles::FindFirst(const char* pattern, std::uint32_t attributes,
     resources::ResourceSearchHandle& handle, resources::ResourceDirectoryEntry& entry) {
     auto& state = *state_;

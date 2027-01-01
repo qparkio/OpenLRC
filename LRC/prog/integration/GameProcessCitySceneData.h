@@ -33,6 +33,7 @@ struct CitySceneLightmapData {
 struct CityShaderSceneData {
     std::uint32_t inputVersion, version, lightmapFormat, reservedWord;
     bool legacyLayout; //version<0x20051221 (water, version 0): no lightmap-count word, raw vertex sources, no lightmaps
+    std::vector<std::string> textureNames; // loose scn1 files carry a byte-length name per slot
     std::vector<std::uint32_t> textureIndices; //indices into DBLD's sTXP table
     std::vector<CarModelMaterialData> materials; //exact006514A4 bytes
     std::vector<CarModelVertexData> vertices; //exact inflated00647B9C bytes
@@ -49,12 +50,10 @@ struct CityShaderSceneData {
     std::uint64_t FaceCount() const noexcept;
 };
 
-//Actual binary scene format used by DBLD0SCN/SCNH, not0065D060's filename
-//scn1 loader. This finite stage admits the shipped20051221 DDS/HDR branches.
-//Unsupported versions/formats throw. All bytes remain inside the supplied
-//payload. The same workspace must be borrowed by sequential city readers.
+// Standalone scene.scn and DBLD 0SCN/SCNH share the material, vertex,
+// object and shadow formats. Their prologues and texture tables differ.
 CityShaderSceneData ReadNativeCityShaderSceneData(resources::ResourcePackInput&,
-    std::int32_t payloadBytes,foundation::ZlibWorkspace&);
+    std::int32_t payloadBytes,foundation::ZlibWorkspace&, bool standalone = false);
 
 //Single DATA owner. It reuses the existing real shader-library/material,
 //native vertex and mesh services. Native prepared objects retain their real

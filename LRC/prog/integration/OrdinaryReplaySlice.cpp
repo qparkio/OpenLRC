@@ -110,6 +110,37 @@ bool RestoreLapPrefix(NativeReplayStorage& storage, float playbackStart) {
 }
 }
 
+bool CanPlayRecordedRace(const NativeReplayStorage& storage) noexcept {
+    const auto players = storage.playerCount, samples = storage.vehicleSampleCount;
+    if (players <= 0 || players > 256 || samples <= 0 || !ValidFrame(storage, 0) ||
+        players > storage.registeredVehicles.count || !storage.registeredVehicles.entries ||
+        players > storage.playerFlags74.count || !storage.playerFlags74.entries ||
+        samples > storage.keys.count || !storage.keys.entries ||
+        storage.eventCount < 0 || storage.eventCount > storage.eventIndex.count ||
+        (storage.eventCount && !storage.eventIndex.entries)) return false;
+    const auto complete = [&](const NativeReplayWriter* writer, int count, int size) {
+        return writer && writer->data && writer->length > 0 &&
+            std::int64_t(storage.frameCount) * count == writer->length / size && !(writer->length % size);
+    };
+    if (!complete(storage.vehicleWriter, samples, sizeof(NativeReplaySample)) ||
+        !complete(storage.playerWriter, players, 8)) return false;
+    float previous = 0;
+    for (int i = 0; i < storage.frameCount; ++i) {
+        const auto& frame = storage.frameIndex.entries[i];
+        if (!std::isfinite(frame.time) || (i && frame.time <= previous) ||
+            frame.byteOffset != float(i * samples * sizeof(NativeReplaySample))) return false;
+        previous = frame.time;
+    }
+    for (int i = 0; i < storage.eventCount; ++i) {
+        EventHeader header{};
+        const void* data;
+        const auto time = storage.eventIndex.entries[i].time;
+        if (!std::isfinite(time) || (i && time < previous) || !ReadEvent(storage, i, header, data)) return false;
+        previous = time;
+    }
+    return true;
+}
+
 OrdinaryReplayAdvance AdvanceOrdinaryReplayClock(const NativeReplayStorage& storage,
                                                 OrdinaryReplayPosition position) {
     if (!ValidFrame(storage,position.frame) || !std::isfinite(position.elapsedTime) ||

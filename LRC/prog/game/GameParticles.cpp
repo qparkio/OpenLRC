@@ -232,10 +232,16 @@ void ReleaseGameParticles() {
     particle::release(s.smokeMaterial);
 }
 
-void ReloadGameParticlesConfiguration() {
+bool ReloadGameParticlesConfiguration() {
     foundation::DataBlock document;
-    LoadGameDataBlockFile(document, effectFile);
+    if (!LoadGameDataBlockFile(document, effectFile)) return false;
+    auto* block = document.GetBlockByName("ExplodeFx");
+    if (!block || !*block->GetStr("flameTexture", "") || !*block->GetStr("smokeTexture", ""))
+        return false;
+    const int x = block->GetInt("xFrames", 1), y = block->GetInt("yFrames", 1);
+    if (x < 1 || y < 1 || x > INT32_MAX / y) return false;
     ConfigureGameParticles(&document);
+    return true;
 }
 
 void __fastcall ConfigureGameParticles(Block* document) {
@@ -243,11 +249,14 @@ void __fastcall ConfigureGameParticles(Block* document) {
     auto& state = owner.state;
     auto& s = state.storage;
     auto& block = document->GetOrAddBlock("ExplodeFx");
+    // Parse all scalar fields before updating the live texture bindings.
+    auto candidate = s;
+    configure(candidate, block);
     particle::setTexture(owner.textures, s.flameMaterial, s.textureVariable, state.flameTexture,
                          block.GetStr("flameTexture", nullptr));
     particle::setTexture(owner.textures, s.smokeMaterial, s.textureVariable, state.smokeTexture,
                          block.GetStr("smokeTexture", nullptr));
-    configure(s, block);
+    s = candidate;
 }
 void __fastcall ConfigureGameParticleContinuousFlame(Block* block) {
     configurePreset(GameParticleServices::Required().state.storage.continuousFlame, *block);

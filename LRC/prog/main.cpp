@@ -1008,7 +1008,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
         if (carDataResources) carDataResources->Shutdown();
         if (tunerResources) tunerResources->Shutdown();
         if (paintResources) paintResources->Shutdown();
-        if (sceneEffects) sceneEffects->CollisionEffects().Shutdown();
+        if (sceneEffects) sceneEffects->Shutdown();
         if (shaderMaterials) shaderMaterials->Shutdown();
         if (cityTextures) cityTextures->Shutdown();
         if (asyncFiles) asyncFiles->Shutdown();
@@ -1104,7 +1104,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     // Lifted playback and native recording share the original replay cells.
     static auto& s_replayRecording = raceReplayRecording;
     static auto& s_replayPlayback = raceReplayPlayback;
-    static auto& s_replayPlaybackMode = raceReplay.get<std::int32_t, 0x44>();
+    static auto& s_replayCamera = raceReplay.get<NativeReplaySceneActivation*, 0x44>();
     static auto& s_replayCurrentFrame = raceReplay.get<std::int32_t, 0x48>();
     static auto& s_replayEventCursor = raceReplay.get<std::int32_t, 0x4c>();
     static auto& s_replayInterpolation = raceReplay.get<float, 0x54>();
@@ -1125,7 +1125,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     NativeReplayState replayState{
         s_replayRecording,
         s_replayPlayback,
-        s_replayPlaybackMode,
+        s_replayCamera,
         s_replayCurrentFrame,
         s_replayEventCursor,
         s_replayInterpolation,
@@ -1917,7 +1917,7 @@ int lrc_main(HINSTANCE instance, HINSTANCE previousInstance, LPSTR commandLine, 
     static GameSceneEffectResources s_effectOwners(s_resources, s_textureResources,
         s_actorEngine, s_carModelVisual, s_shaderLibrary);
     sceneEffects = &s_effectOwners;
-    static GameProcessSceneLoadingEngine s_sceneLoadingEngine(s_binaryDumpResources, s_streamingEnvironmentData,
+    static GameProcessSceneLoadingEngine s_sceneLoadingEngine(s_binaryDumpResources, s_cityScenes, s_streamingEnvironmentData,
         s_streamingEnvironment, s_physicalObjects, s_effectOwners, s_farPlane, s_lensFlareCount, s_lensFlareRenderer);
     static GameApplicationSceneLoadingServices s_sceneLoading(
         GameApplicationSceneLoadingState{

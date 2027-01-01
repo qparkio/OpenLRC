@@ -1111,7 +1111,7 @@ using lrc::game::track_catalog::bindTrackCameraPlayer;
 using lrc::game::track_catalog::sampleTrackCamera;
 using lrc::game::track_catalog::cameraIdentifier;
 #include "integration/GameLensFlares.h"
-using lrc::game::flares::drawRaceLine;
+using lrc::game::lens::drawRaceLine;
 #include "integration/GameApplicationStartup.h"
 #include "integration/GameApplicationWorld.h"
 #include "integration/GameSceneSelection.h"

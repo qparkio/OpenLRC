@@ -221,6 +221,8 @@ set(LRC_SOURCES
     integration/GameSceneFileOwner.cpp
     integration/GameSceneFileNode.cpp
     integration/GameStaticScene.cpp
+    integration/GameDagSceneData.cpp
+    integration/GameDagAnimation.cpp
     integration/GameSceneFileTables.cpp
     integration/GameTrackCamera.cpp
     integration/GameTrackCameraLoading.cpp
@@ -315,6 +317,7 @@ set(LRC_SOURCES
     integration/GameEditorEnvironmentFrame.cpp
     integration/GameProcessSceneLoadingEngine.cpp
     integration/GameSceneEffectResources.cpp
+    integration/GameEffectPlugins.cpp
     integration/GameProcessHostMath.cpp
     integration/GameState.cpp
     integration/GameLiftedGlobalNames.cpp
@@ -338,6 +341,7 @@ set(LRC_SOURCES
     integration/GameProcessCarModelParameters.cpp
     integration/GameProcessShaderMaterials.cpp
     integration/GameProcessPhysicalConsole.cpp
+    integration/GameVehicleConsoleCustomization.cpp
     integration/GameProcessTextureResources.cpp
     integration/GameProcessLegacyMaterialTextures.cpp
     integration/GameProcessPaintResources.cpp
@@ -420,6 +424,8 @@ set(LRC_SOURCES
     integration/GameSceneFlareServices.cpp
     integration/GameSceneFlareRender.cpp
     integration/GameSceneFlareLoading.cpp
+    integration/GameLensFlareData.cpp
+    integration/GameLensFlareResources.cpp
     integration/GamePortalVisibility.cpp
     integration/GamePortalSectors.cpp
     integration/GamePortalCamera.cpp

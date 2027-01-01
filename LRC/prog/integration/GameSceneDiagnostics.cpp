@@ -5,6 +5,12 @@
 #include "GameState.h"
 #include "game/GameCarPlayerPaths.h"
 #include "game/GameCubemap.h"
+#include "game/GameVehiclePhysicalRuntime.h"
+#include "game/GameVehicleFactoryLoaders.h"
+#include "GameApplicationStartup.h"
+#include "core/ConsoleValues.h"
+#include <algorithm>
+#include <cstring>
 #include <cmath>
 
 namespace lrc::game {
@@ -48,8 +54,10 @@ NativeScoreVector transformedPoint(const NativeScoreTransform& basis, const Nati
 struct GroundOverlay {
     bool enabled = false, depth = true;
     float radius = 50, lift = 0.01f;
+    bool wire = false, info = false;
 };
 GroundOverlay ground;
+bool wheelOverlay = false;
 
 void debugLine(const NativeScoreVector& p, const NativeScoreVector& q, std::uint32_t color) {
     EngineDrawDebugLine0067f8e8(p.x, p.y, p.z, q.x, q.y, q.z, color);
@@ -182,35 +190,170 @@ void DrawGameRoadDiagnostics() { // 0043c6ac, ai_show_new_road
     }
 }
 
-void ConfigureGroundOverlay(bool enabled, bool depth, float radius, float lift) {
-    ground = {enabled, depth, radius, lift};
+void SetWheelOverlay(bool enabled) { wheelOverlay = enabled; }
+
+void ConfigureGroundOverlay(bool enabled, bool depth, float radius, float lift, bool wire) {
+    ground = {enabled, depth, radius, lift, wire};
 }
 
-void DrawGamePhysicalDebugGeometry() { // 0049ce60
+void GroundOverlayCommand(char* const* args, int count) {
+    auto& host = GameApplicationStartupServices::Required();
+    const auto print = [&](const char* format, auto... values) {
+        console::PrintConsole(host.console, host.consoleFormatting, format, values...);
+    };
+    const auto is = [&](const char* op) { return count > 1 && !_stricmp(args[1], op); };
+    if (count == 1) ground.enabled = !ground.enabled;
+    else if (is("wire") || is("trans")) ground.wire = is("wire");
+    else if (is("ztest")) ground.depth = count < 3 ? !ground.depth : console::ParseBoolean(args[2]);
+    else if (is("info")) {
+        ground.info = !ground.info;
+        if (ground.info) {
+            auto& views = GameVehiclePhysicalRuntime::Required().materialViews;
+            for (int i = 0; i < views.MaterialCount(); ++i) {
+                if (auto* mat = views.Material(i))
+                    print("\n%3d #%02X%02X%02X %s (physics %d, camera %d)", i,
+                        mat->color.r, mat->color.g, mat->color.b, mat->name.characters ? mat->name.characters : "",
+                        mat->physicsCollision, mat->cameraCollision);
+            }
+        }
+    } else if (count >= 3 && (is("rad") || is("gnd"))) {
+        const float value = float(console::ParseReal(args[2]));
+        if (!std::isfinite(value) || (is("rad") && value < 0)) {
+            print("\nInvalid clip mesh value\n");
+            return;
+        }
+        (is("rad") ? ground.radius : ground.lift) = value;
+    } else if (is("1") || is("0") || is("on") || is("off")) ground.enabled = console::ParseBoolean(args[1]);
+    else {
+        print("\nvisclipmesh [1|0|wire|trans|ztest [1|0]|gnd offset|rad radius|info]\n");
+        return;
+    }
+    print("\nvisclipmesh %s %s ztest=%d rad=%.2f gnd=%.3f info=%d\n",
+          ground.enabled ? "ON" : "OFF", ground.wire ? "wire" : "trans",
+          int(ground.depth), ground.radius, ground.lift, int(ground.info));
+}
+
+namespace {
+void drawSuspension() {
+    auto& runtime = GameVehiclePhysicalRuntime::Required();
+    auto* car = runtime.state.selectedVehicle;
+    if (!car || !car->bodies || !car->wheels || car->methods->isPhysicalObject(car)) return;
+    BeginSceneLines(false, false);
+    const auto* wheels = reinterpret_cast<const NativePhysicalFactoryWheel*>(car->wheels);
+    for (int i = 0; i < car->wheelCount; ++i) {
+        const auto& w = wheels[i];
+        const auto link = [&](int from, int to, std::uint32_t color) {
+            const int a = w.bodyIndices[from], b = w.bodyIndices[to];
+            if (unsigned(a) >= unsigned(car->bodyCount) || unsigned(b) >= unsigned(car->bodyCount)) return;
+            AddSceneLine(&car->bodies[a].position, &car->bodies[b].position, color);
+        };
+        link(0, 1, 0xff40c0ffu);
+        link(2, 3, 0xffffff40u);
+        link(0, 2, 0xfff0f0f0u);
+        link(1, 3, 0xfff0f0f0u);
+        const auto contact = w.contact >= 0.f ? 0xff40ff40u : 0xffff4040u;
+        link(2, 4, contact);
+        link(3, 4, contact);
+    }
+    EndSceneLines();
+}
+
+bool intersectsSphere(const NativeScoreVector& p, float radius, const NativeScoreVector (&v)[3],
+                      const NativeScoreVector& normal) {
+    auto difference = [](const auto& a, const auto& b) -> NativeScoreVector {
+        return {a.x-b.x, a.y-b.y, a.z-b.z};
+    };
+    auto dot = [](const auto& a, const auto& b) { return a.x*b.x + a.y*b.y + a.z*b.z; };
+    const float r2 = radius * radius;
+    const auto plane = dot(normal, difference(p, v[0]));
+    if (plane*plane > r2 * dot(normal, normal)) return false;
+    bool positive = false, negative = false;
+    for (int i = 0; i < 3; ++i) {
+        const auto edge = difference(v[(i+1)%3], v[i]), offset = difference(p, v[i]);
+        const float len = dot(edge, edge);
+        const auto k = len > 0 ? std::clamp(dot(offset, edge)/len, 0.f, 1.f) : 0.f;
+        const NativeScoreVector delta{offset.x-k*edge.x, offset.y-k*edge.y, offset.z-k*edge.z};
+        if (dot(delta, delta) <= r2) return true;
+        const NativeScoreVector cross{edge.y*offset.z-edge.z*offset.y, edge.z*offset.x-edge.x*offset.z,
+                                      edge.x*offset.y-edge.y*offset.x};
+        const auto side = dot(normal, cross);
+        positive |= side > 0;
+        negative |= side < 0;
+    }
+    return positive != negative;
+}
+}
+
+void DrawGamePhysicalDebugGeometry() {
+    if (wheelOverlay) drawSuspension();
     if (!ground.enabled || !(ground.radius > 0)) return;
     auto& registry = GameApplicationWorldServices::Required().state.groundMeshes;
-    const auto& eye = GameCubemapServices::Required().state.camera.position;
-    if (registry.count <= 0) return;
+    if (!registry.entries || registry.count <= 0) return;
+    auto& scene = GameCubemapServices::Required().state;
+    const auto& eye = scene.camera.position;
+    auto& views = GameVehiclePhysicalRuntime::Required().materialViews;
+    const int count = views.MaterialCount();
+    std::vector<std::uint32_t> colors(count, 0);
+    auto* driver = scene.driver;
+    auto& api = dx::Methods(*driver);
     BeginSceneLines(ground.depth, false);
+    // Keep batches small even on dense streaming sectors. DrawUP consumes
+    // the vertices immediately and no mesh pointer survives the frame.
+    NativeDebugColoredVertex vertices[3 * 256];
+    int used = 0;
+    auto flush = [&] {
+        if (used) api.DrawUP(driver, 4, used / 3, vertices, sizeof(NativeDebugColoredVertex));
+        used = 0;
+    };
+    if (!ground.wire) {
+        api.SetCullMode(driver, 1);
+        api.EnableAlphaBlend(driver, 1);
+        api.SetAlphaBlend(driver, 5, 6);
+    }
     for (int i = 0; i < registry.count; ++i) {
-        const auto* mesh = registry.entries[i].mesh;
-        if (!mesh || !mesh->vertices || !mesh->triangles || !mesh->triangleBounds) continue;
+        const auto& entry = registry.entries[i];
+        const auto* mesh = entry.mesh;
+        if (!mesh || !mesh->vertices || !mesh->triangles || !mesh->triangleBounds || mesh->vertexCount <= 0) continue;
+        const auto outside = [&](float p, float lo, float hi) {
+            return p + ground.radius < lo || p - ground.radius > hi;
+        };
+        if (outside(eye.x, mesh->minimum.x, mesh->maximum.x) ||
+            outside(eye.y, mesh->minimum.y, mesh->maximum.y) ||
+            outside(eye.z, mesh->minimum.z, mesh->maximum.z)) continue;
         for (int n = 0; n < mesh->triangleCount; ++n) {
             const auto& bound = mesh->triangleBounds[n];
             const float x = eye.x - bound.center.x, y = eye.y - bound.center.y, z = eye.z - bound.center.z;
-            const float distance = x*x + y*y + z*z;
-            if (distance > 2 * (ground.radius * ground.radius + bound.radiusSquared)) continue;
-            const float range = ground.radius + std::sqrt(bound.radiusSquared);
-            if (distance > range * range) continue;
-            const auto& face = mesh->triangles[n];
-            NativeScoreVector points[3];
-            for (unsigned k = 0; k < 3; ++k) {
-                points[k] = mesh->vertices[face.vertices[k]];
-                points[k].y += ground.lift;
+            if (x*x + y*y + z*z > 2 * (ground.radius * ground.radius + bound.radiusSquared)) continue;
+            const auto& indices = mesh->triangles[n].vertices;
+            const auto total = unsigned(mesh->vertexCount);
+            if (unsigned(indices[0]) >= total || unsigned(indices[1]) >= total || unsigned(indices[2]) >= total) continue;
+            NativeScoreVector points[]{mesh->vertices[indices[0]], mesh->vertices[indices[1]], mesh->vertices[indices[2]]};
+            if (!intersectsSphere(eye, ground.radius, points, bound.normal)) continue;
+            const int id = entry.triangleMaterials ? entry.triangleMaterials[n] : -1;
+            std::uint32_t color = 0x8000cc80u;
+            if (id >= 0 && id < count) {
+                if (!colors[id]) {
+                    if (const auto* material = views.Material(id)) {
+                        const auto c = material->color;
+                        colors[id] = ((c.a ? unsigned(c.a) : 128u) << 24) | (c.r << 16) | (c.g << 8) | c.b;
+                    }
+                }
+                if (colors[id]) color = colors[id];
             }
-            for (unsigned k = 0; k < 3; ++k)
-                AddSceneLine(&points[k], &points[(k+1)%3], 0xff00cc80u);
+            for (auto& point : points) point.y += ground.lift;
+            if (ground.wire) {
+                for (int k = 0; k < 3; ++k)
+                    AddSceneLine(&points[k], &points[(k+1)%3], color | 0xff000000u);
+            } else {
+                for (auto point : points) vertices[used++] = {point, color};
+                if (used == 3*256) flush();
+            }
         }
+    }
+    flush();
+    if (!ground.wire) {
+        api.SetCullMode(driver, 3);
+        api.EnableAlphaBlend(driver, 0);
     }
     EndSceneLines();
 }

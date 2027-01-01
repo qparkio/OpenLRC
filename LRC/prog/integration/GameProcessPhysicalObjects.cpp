@@ -30,11 +30,29 @@ void __fastcall destroyClass(NativePlacementObjectClass* value,void*) { //004ad4
 std::uint32_t __fastcall zeroClassQuery(NativePlacementObjectClass*,void*,void*,void*,void*) {
     return 0; //actual00492ed0; consumes exactly three stack arguments
 }
+PhysicalPlacement readPlacement(const NativeSharedPhysicalObjectClass& definition,
+    const foundation::IniSection* section) {
+    PhysicalPlacement p{nativeText(definition.configuration), definition.active != 0, definition.traceClip != 0,
+        definition.subtype == 1, definition.minimumImpulse, definition.firstMinimumImpulse, definition.touchActivationRadius};
+    if (!section) return p;
+    p.active = PhysicalIniSectionBool(section, nullptr, "active", p.active) != 0;
+    p.traceClip = PhysicalIniSectionBool(section, nullptr, "traceclip", p.traceClip) != 0;
+    p.minimumImpulse = float(PhysicalIniSectionReal(section, nullptr, "min_imp", p.minimumImpulse));
+    p.firstMinimumImpulse = float(PhysicalIniSectionReal(section, nullptr, "first_min_imp", p.firstMinimumImpulse));
+    p.touchRadius = float(PhysicalIniSectionReal(section, nullptr, "touch_activate_radius", p.touchRadius));
+    if (p.grenade) {
+        foundation::Vector3 v{}, zero{};
+        PhysicalIniSectionPoint3(section, nullptr, &v, "vel", &zero);
+        p.velocity = {v.x, v.y, v.z};
+    }
+    return p;
+}
 NativeScoreVehicle* __fastcall instantiatePhysicalObject(NativePlacementObjectClass* instance, void*,
-        const NativeScoreTransform* transform, const foundation::IniSection*, const char* name, std::uint32_t) {
+        const NativeScoreTransform* transform, const foundation::IniSection* section, const char* name, std::uint32_t) {
     if (!instance || !transform) return nullptr;
     const auto& definition = *static_cast<NativeSharedPhysicalObjectClass*>(instance);
-    return PlaceSimplePhysicalObject(nativeText(definition.visualResource), *transform, name, false);
+    const auto placement = readPlacement(definition, section);
+    return PlaceSimplePhysicalObject(nativeText(definition.visualResource), *transform, name, false, &placement);
 }
 std::uint32_t __fastcall unsupportedClassQuery(NativePlacementObjectClass*,void*,void*,void*,void*) {
     //0069a658 is a fatal operation, not a successful optional class callback.
@@ -254,8 +272,8 @@ NativeSharedPhysicalObjectClass* GameProcessPhysicalObjects::Query(const char* t
     if(!cfg) return nullptr;
     assignRequired(value->configuration,cfg);
     const auto* div=PhysicalIniSectionString(&section,nullptr,"div",nullptr);
-    if(!div) return nullptr;
-    assignRequired(value->visualResource,div);
+    if (div && *div) assignRequired(value->visualResource, div);
+    else if (!*cfg) return nullptr;
     value->active=PhysicalIniSectionBool(&section,nullptr,"active",1) ? 1 : 0;
     value->traceClip=PhysicalIniSectionBool(&section,nullptr,"traceclip",0) ? 1 : 0;
     value->minimumImpulse=static_cast<float>(definitionReal(section,"min_imp",0));

@@ -201,27 +201,28 @@ void ConfigurePhysicalTrashContainer(NativeVehicleImpactEffectData* self, founda
     ConfigurePhysicalTrashParameters(&self->kill, block.GetOrAddBlock("kill"));
     ConfigurePhysicalTrashParameters(&self->windows, block.GetOrAddBlock("windows"));
 }
-void ConfigurePhysicalAttachedTrash(NativeVehicleImpactEffects* self, foundation::DataBlock& block) {
-    ReleaseVehicleAttachedTrash(self);
+bool ConfigurePhysicalAttachedTrash(NativeVehicleImpactEffects* self, foundation::DataBlock& block) {
+    // Build the replacement first. The live effect may still be referenced
+    // by the render pass and by the per-car damage dispatcher.
+    NativeVehicleImpactEffectData parameters{};
+    ConfigurePhysicalTrashContainer(&parameters, block);
     const auto* prototype = block.GetStr("classname", "FlyingTrashEntity");
     const auto* texture = block.GetStr("file", "resources/ps/trash.ps");
-    self->source = reinterpret_cast<NativeTrashSource*>(GameVehicleEffectServices::Required().Create(
+    auto* source = reinterpret_cast<NativeTrashSource*>(GameVehicleEffectServices::Required().Create(
         prototype, texture, "JeepTrashFX", 1));
+    if (!source && self->source) return false;
     auto* allocator = lrc_score_host::temporaryAllocator;
-    auto* data = static_cast<NativeVehicleImpactEffectData*>(allocator->methods->allocate(allocator, 0x1c0));
-    if (data) {
-        auto* words = reinterpret_cast<std::uint32_t*>(data);
-        for (std::int32_t record = 0; record < 4; ++record) {
-            const auto at = record * 0x70 / 4;
-            words[at + 0x64/4] = 0;
-            words[at + 0x54/4] = 0;
-            words[at + 0x50/4] = 0;
-            words[at + 0x68/4] = 0;
-            words[at + 0x6c/4] = 0;
-        }
+    auto* data = static_cast<NativeVehicleImpactEffectData*>(
+        allocator->methods->allocate(allocator, sizeof(parameters)));
+    if (!data) {
+        if (source) source->methods->release(source);
+        throw std::bad_alloc();
     }
+    new (data) NativeVehicleImpactEffectData(parameters);
+    ReleaseVehicleAttachedTrash(self);
+    self->activeTrash = self->source = source;
     self->data = data;
-    ConfigurePhysicalTrashContainer(data, block); //native also calls through after a null allocation
+    return source != nullptr;
 }
 void ConfigureGameEffectValueVariation(float* values, const foundation::DataBlock& block,
     float defaultValue, float defaultVariation) {

@@ -17,6 +17,9 @@ extern "C" {
 }
 
 #include "GameRaceGuiDialog.h"
+#include "GameReplaySceneTable.h"
+#include "OrdinaryReplaySlice.h"
+#include "LrcLog.h"
 #include "GameAudioScene.h"
 #include "game/GameModeRoutines.h"
 #include "game/GameCarPlayer.h"
@@ -30,7 +33,50 @@ extern "C" {
 namespace lrc::game {
 bool CanShowSmartReplay() {
     const auto* recording = raceReplay.get<NativeReplayStorage*, 0x94>();
-    return recording && recording->frameCount > 100;
+    return recording && recording->frameCount > 100 && CanPlayRecordedRace(*recording);
+}
+
+void AddRecordedRaceActions(lua_State* vm) {
+    // The distributed menu retains both handlers but some versions omit
+    // their list items. Use its own font, localisation and item constructor.
+    auto* recording = raceReplay.get<NativeReplayStorage*, 0x94>();
+    if (!recording || SavedProfileNetworkActive() || raceShop.get<std::uint8_t, 0x138>()) return;
+    if (!CanPlayRecordedRace(*recording) || recording->frameCount < 2) {
+        LrcLog("[REPLAY] Results have no complete recording (%d frames, %d players, %d samples)\n",
+            recording->frameCount, recording->playerCount, recording->vehicleSampleCount);
+        return;
+    }
+    constexpr char addItems[] = R"lua(
+        local smart = endrace.canShowSmartReplay()
+        if not root or not menuItem or not items or not handleItem then return end
+        local list = root:findNode("gameMenuList")
+        if not list then return end
+        local initial = list:itemCount()
+        local function add(name, key)
+            for i = 1, list:itemCount() do
+                local item = list:getItem(i)
+                if item and item.name == name then return end
+            end
+            list:addItemLast(menuItem(name, dagor.getLocText(key)))
+        end
+        add("replay", "endrace_replay")
+        if smart then add("smartreplay", "endrace_smartreplay") end
+        local extra = list:itemCount() - initial
+        if extra > 0 and itemH and listH and listH > 0 then
+            local unit = list.rect.height / listH
+            list.rect.ySize.pixels = list.rect.ySize.pixels + unit * itemH * extra
+            if initial < 4 and list:itemCount() >= 4 then
+                list.rect.yOffset.pixels = list.rect.yOffset.pixels - unit * 60
+            end
+            list:recalcRect()
+        end
+    )lua";
+    const auto top = lua_gettop(vm);
+    if (luaL_loadbuffer(vm, addItems, sizeof(addItems)-1, "OpenLRC replay menu") == 0 &&
+        lua_pcall(vm, 0, 0, 0) == 0) {
+        LrcLog("[REPLAY] Results: %d frames, %d events\n", recording->frameCount, recording->eventCount);
+    } else LrcLog("[REPLAY] Menu extension: %s\n", lua_tostring(vm, -1));
+    lua_settop(vm, top);
 }
 }
 
@@ -83,12 +129,15 @@ void openResults() {
 template<bool Smart>
 void playRecordedRace() {
     using namespace lrc::game;
-    if (Smart && !CanShowSmartReplay()) return;
+    auto* storage = raceReplay.get<NativeReplayStorage*, 0x94>();
+    auto* local = lrc_score_players::getLocalPlayer();
+    auto& scene = OrdinaryReplayScene();
+    if (GameCurrentScene() != &raceReplay.get<NativeReplaySceneActivation, 0x1a0>() ||
+        !IsOrdinaryReplayScene(&scene) || !storage || !CanPlayRecordedRace(*storage) ||
+        (Smart && storage->frameCount <= 100) || !local || !PhysicalPlayerVehicle(local)) return;
     StopGameAudio(0);
-    if (!raceReplay.get<NativeReplayStorage*, 0x94>() ||
-        !PhysicalPlayerVehicle(lrc_score_players::getLocalPlayer())) return;
     raceSmartMode = Smart;
-    SetGameSceneActivation(&raceReplay.get<NativeReplaySceneActivation, 0x20>());
+    SetGameSceneActivation(&scene);
 }
 int queueReplay(lua_State* vm) {
     return lua_toboolean(vm, 1)

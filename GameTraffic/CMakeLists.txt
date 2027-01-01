@@ -8,6 +8,7 @@ add_library(GameTraffic SHARED
     TrafficVehicle.cpp
     NativeTrafficAudio.cpp
     PoliceVehicle.cpp
+    PoliceDriver.cpp
     PoliceController.cpp
     TrafficViolations.cpp
     TrafficViolationZones.cpp

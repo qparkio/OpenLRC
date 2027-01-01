@@ -1,5 +1,6 @@
 #include "GameApplicationSceneLoadingCalls.h"
 #include "GameFoundationBridge.h"
+#include "GameActorEngine.h"
 #include "GameProcessSimplePhysicalResources.h"
 #include "game/GameVehicleFactoryLoaders.h"
 #include "game/GameVehicleFactoryParameters.h"
@@ -16,8 +17,8 @@
 namespace lrc::game {
 
 namespace {
-// Unlike a drivable car, a simple object owns a single scene instance
-// and keeps its SimplePhysObject resource until the physics world drops it.
+// A simple object can be collision-only. A borrowed SimplePhysObject stays
+// alive until the physics world releases this body.
 struct SimpleBody {
     NativePhysicalObjectStorage object;
     NativeSimplePhysicalResource* resource;
@@ -46,19 +47,20 @@ const NativeScoreVehicleMethods& simpleMethods() {
 }
 
 void configureSimpleBody(NativePhysicalObjectStorage& object,
-                         const foundation::DataBlock& document, const foundation::DataBlock& property) {
-    if (property.GetBool("TraceClip", false)) object.flags |= 0x80;
-    const auto minimum = property.GetReal("MinimalImpulse", 0);
-    const auto first = property.GetReal("FirstMinimalImpulse", 0);
+    const foundation::DataBlock& document, const foundation::DataBlock& property,
+    const PhysicalPlacement* placement) {
+    if (placement ? placement->traceClip : property.GetBool("TraceClip", false)) object.flags |= 0x80;
+    const auto minimum = placement ? placement->minimumImpulse : property.GetReal("MinimalImpulse", 0);
+    const auto first = placement ? placement->firstMinimumImpulse : property.GetReal("FirstMinimalImpulse", 0);
     object.wakeDuration = minimum * minimum;
     object.wakeTimer = first * first;
-    object.wakeRadius = property.GetReal("TouchActivateRadius", 0);
+    object.wakeRadius = placement ? placement->touchRadius : property.GetReal("TouchActivateRadius", 0);
     ConfigurePhysicalBody(object, document, property, document);
     object.remainingLife = object.initialLife;
     LoadSimplePhysicalGeometry(object, document, property);
     auto* vehicle = reinterpret_cast<NativeScoreVehicle*>(&object);
     vehicle->methods->activate(vehicle);
-    object.initiallyActive = property.GetBool("Active", false);
+    object.initiallyActive = placement ? placement->active : property.GetBool("Active", false);
 }
 
 void refreshPose(NativeScoreVehicle* vehicle, const NativeScoreVector* velocity = nullptr) {
@@ -101,24 +103,17 @@ void __fastcall SetSceneVehicleTransform00486438(
     refreshPose(vehicle);
 }
 
-NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const NativeScoreTransform& matrix,
-                                               const char* instanceName, bool forceActive) {
-    if (!resource || !*resource) return nullptr;
+namespace {
+NativeScoreVehicle* placeBody(NativeSimplePhysicalResource* asset,
+    const foundation::DataBlock& document, const NativeScoreTransform& matrix,
+    const char* instanceName, bool forceActive, const PhysicalPlacement* placement) {
     auto& resources = GameVehicleFactory::Required().Resources();
-    if (resources.ClassId(resource) != 0x83a18609u) return nullptr;
-    const auto lease = resources.Acquire(resource, true);
-    if (!lease) return nullptr;
-    auto* asset = reinterpret_cast<NativeSimplePhysicalResource*>(lease);
+    const auto lease = reinterpret_cast<resources::ResourceHandle>(asset);
     SimpleBody* body = nullptr;
     try {
-        if (!asset->definition || !asset->definition->block || !asset->visual) {
-            resources.Release(lease);
-            return nullptr;
-        }
-        const auto& document = ProfileObject(*asset->definition->block);
         const auto* property = document.GetBlockByName("Property");
         if (!property) {
-            resources.Release(lease);
+            if (lease) resources.Release(lease);
             return nullptr;
         }
         auto* allocator = lrc_score_host::requiredScoreAllocator();
@@ -128,16 +123,20 @@ NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const Native
         body->resource = asset;
         auto& object = body->object;
         ConstructPhysicalObjectStorage(&object, simpleMethods());
-        auto* scene = CreateActorSceneInstance(asset->visual);
-        if (!scene) throw std::bad_alloc();
-        object.setup = scene;
-        scene->renderOwner = VehicleProjectorRenderer();
+        if (asset && asset->visual) {
+            auto* scene = CreateActorSceneInstance(asset->visual);
+            if (!scene) throw std::bad_alloc();
+            object.setup = scene;
+            scene->renderOwner = VehicleProjectorRenderer();
+        }
         object.ground = CreatePhysicalGroundCache();
         if (!object.ground) throw std::bad_alloc();
-        configureSimpleBody(object, document, *property);
+        configureSimpleBody(object, document, *property, placement);
 
         auto* vehicle = reinterpret_cast<NativeScoreVehicle*>(body);
-        SetSceneVehicleTransform00486438(vehicle, nullptr, &matrix);
+        if (placement && placement->grenade)
+            SetPhysicalVehicleTransformAndVelocity(vehicle, &matrix, &placement->velocity);
+        else SetSceneVehicleTransform00486438(vehicle, nullptr, &matrix);
         if (instanceName) lrc_score_host::assignString(&object.name, instanceName);
         auto& world = GamePlayerCarServices::Required();
         if (forceActive || object.initiallyActive) world.RegisterActiveVehicle(vehicle);
@@ -145,9 +144,35 @@ NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const Native
         return vehicle;
     } catch (...) {
         if (body) destroySimpleBody(reinterpret_cast<NativeScoreVehicle*>(body), nullptr, 1);
-        else resources.Release(lease);
+        else if (lease) resources.Release(lease);
         throw;
     }
 }
+}
 
+NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const NativeScoreTransform& matrix,
+    const char* instanceName, bool forceActive, const PhysicalPlacement* placement) {
+    auto& resources = GameVehicleFactory::Required().Resources();
+    constexpr auto simpleClass = 0x83a18609u;
+    const auto* cfg = placement ? placement->configuration : nullptr;
+    if (!resource || !*resource || resources.ClassId(resource) != simpleClass) {
+        // A shared definition may refer to a physics-only pack entry or a
+        // standalone BLK. Neither requires manufacturing an empty actor scene.
+        if (!cfg || !*cfg) return nullptr;
+        if (resources.ClassId(cfg) != simpleClass) {
+            foundation::DataBlock document;
+            if (!LoadActorDataBlock(document, cfg)) return nullptr;
+            return placeBody(nullptr, document, matrix, instanceName, forceActive, placement);
+        }
+        resource = cfg;
+    }
+    const auto lease = resources.Acquire(resource, true);
+    if (!lease) return nullptr;
+    auto* asset = reinterpret_cast<NativeSimplePhysicalResource*>(lease);
+    if (!asset->definition || !asset->definition->block) {
+        resources.Release(lease);
+        return nullptr;
+    }
+    return placeBody(asset, ProfileObject(*asset->definition->block), matrix, instanceName, forceActive, placement);
+}
 }

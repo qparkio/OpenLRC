@@ -5,6 +5,7 @@
 
 namespace lrc::gui {
 class GuiVisual;
+struct GuiGraph;
 struct GuiVisualLuaContext {
     WidgetVisualRuntime& visual;
     dagor::script::LuaPropertyCodec& codec;
@@ -15,6 +16,7 @@ struct GuiVisualLuaContext {
                     std::uint32_t, float);
     GuiVisual* (*visualForLayout)(void*, WidgetLayoutNode*) = nullptr;
     dagor::script::PropertyAccess* (*childProperties)(void*, GuiVisual&) = nullptr;
+    void (*drawGraph)(void*, const WidgetGeometryRectangle&, const GuiGraph&) = nullptr;
 };
 
 // Semantic facade, NOT a native vtable overlay or DObject. Native visuals use

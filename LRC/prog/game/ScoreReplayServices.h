@@ -171,10 +171,11 @@ struct NativeReplayTagStatistic {
 // These are references to the actual, discontiguous game globals. In
 // particular the vehicle registry must be the game owner's 0093130c table.
 // The replay lifecycle supplies frames/indices; no synthetic frame is added.
+struct NativeReplaySceneActivation;
 struct NativeReplayState {
     std::uint8_t& recording;           // 0092ab68
     std::uint8_t& playback;            // 0092ab69
-    std::int32_t& playbackMode;        // 009320e4
+    NativeReplaySceneActivation*& wrappedScene; // 009320e4, optional fly camera
     std::int32_t& currentFrame;        // 009320e8
     std::int32_t& eventCursor;         // 009320ec
     float& interpolation;             // 009320f4
@@ -191,7 +192,6 @@ struct NativeReplayState {
     const char**& arguments;           //009a1200
 };
 
-struct NativeReplaySceneActivation;
 struct NativeReplaySceneActivationMethods {
     std::uintptr_t unknown00[2];
     void (__thiscall* activate)(NativeReplaySceneActivation*);   // +08

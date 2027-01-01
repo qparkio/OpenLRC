@@ -828,6 +828,20 @@ struct TunerInstance {
 };
 }
 
+NativePaintModelTuner* VehicleTuner(void* source) noexcept {
+    const auto at = liveTunerAllocations.find(static_cast<NativeGarageUpgradeResource*>(source));
+    return at == liveTunerAllocations.end() ? nullptr : &at->second->native;
+}
+void ResetVehicleTuner(NativePaintModelTuner& tuner) {
+    resetTunerUpgrades(&tuner.resource, nullptr);
+}
+void SetVehicleTunerView(NativePaintModelTuner& tuner, bool internal) {
+    setTunerVisibility(&tuner.resource, internal ? 1 : 2);
+}
+void SelectVehicleUpgrade(NativePaintModelTuner& tuner, int part, int upgrade, float damage) {
+    selectTunerUpgrade(&tuner.resource, nullptr, part, upgrade, damage);
+}
+
 struct GameProcessTunerResources::State final : resources::GameResourceFactory {
     resources::GameResources& resources;
     NativeScoreAllocator &tables, &objects, &strings;

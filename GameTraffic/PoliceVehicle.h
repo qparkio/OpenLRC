@@ -3,15 +3,12 @@
 #include "ITrafficEngineHost.h"
 #include "RoadNetwork.h"
 #include "TrafficConfig.h"
-#include "TrafficPerception.h"
+#include "PoliceDriver.h"
 
 // An engine-owned physical police car, independent of the ambient spline pool.
-// Native factory/control/lights are reversed; the original seven-state steering
-// force graph is not fully reconstructed. This actor supplies bounded pursuit
-// commands to the native controller rather than simulating/teleporting a car.
 class PoliceVehicle {
 public:
-    PoliceVehicle(ITrafficEngineHost* host, const TrafficPoliceModelConfig& model, const CRoadNetwork* roads=nullptr);
+    PoliceVehicle(ITrafficEngineHost* host, const TrafficPoliceModelConfig& model, const TrafficWallMap* walls=nullptr);
     ~PoliceVehicle();
     PoliceVehicle(const PoliceVehicle&) = delete;
     PoliceVehicle& operator=(const PoliceVehicle&) = delete;
@@ -19,6 +16,7 @@ public:
     bool Spawn(const Vector3D& position, const Vector3D& forward, int mode);
     void Update(float dt, const Vector3D& playerPosition, const Vector3D& playerVelocity,
         const std::vector<TrafficObstacle>* obstacles=nullptr, Vector3D playerForward={0,0,0});
+    void SetTarget(const void* target) { m_target = target; }
     void SetPursuit(bool pursuit) { m_pursuit = pursuit; }
     void Deactivate();
 
@@ -27,7 +25,7 @@ public:
     ITrafficCar* GetHandle() const { return m_car; }
     const Vector3D& GetPosition() const { return m_position; }
     float GetVisibilityRadius() const { return m_visibilityRadius; }
-    int GetDrivingState() const { return m_driveState; }
+    int GetDrivingState() const { return m_driver.CurrentMode(); }
 
 private:
     bool FindGround(const Vector3D& position, float& height, Vector3D& normal) const;
@@ -56,15 +54,8 @@ private:
     float m_logTime = 0.0f;
     float m_visibilityRadius = 6.0f;
     int m_mode = 0;
-    int m_driveState = 2;
-    const CRoadNetwork* m_roads=nullptr;
-    std::vector<AIBSplineLane*> m_route;
-    size_t m_routeIndex=0;
-    Vector3D m_routeGoal{},m_lastProgress{};
-    float m_routeTimer=0,m_stuckTime=0,m_reverseTime=0,m_lastThrottle=0,m_avoidSide=1;
-    bool m_reversing=false;
-    float m_reverseSteering=0;
-    Vector3D m_previousForward{};
-    float m_yawRate=0;
-    bool m_haveHeading=false;
+    const TrafficWallMap* m_walls = nullptr;
+    const void* m_target = nullptr;
+    PoliceDriver m_driver;
+    float m_driveTime = 0;
 };

@@ -526,6 +526,10 @@ bool LoadTrafficPoliceConfig(const char* rootConfigPath, TrafficPoliceConfig& ou
         loaded.raceMode = Integer(Child(block, "settings"), "RaceMode");
         loaded.minImpulse = Real(Child(controller, "settings"), "MinImpulse");
         if (loaded.minImpulse < 0) throw std::runtime_error("invalid police collision threshold");
+        if (const auto* walls = OptionalField(Child(controller, "settings"), "Walls")) {
+            if (walls->type != "t") throw std::runtime_error("invalid police wall filename");
+            if (!walls->value.empty()) loaded.wallFile = Resolve(root, walls->value).string();
+        }
         loaded.zoneFiles = StaticFiles(controller, root);
         for (const auto& entry : police.params) {
             if (entry.name != "name" || entry.type != "t")

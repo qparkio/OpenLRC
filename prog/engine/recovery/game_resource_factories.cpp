@@ -139,11 +139,25 @@ void EffectResourceFactory::CreateResource(std::int32_t id, std::int32_t canonic
     entries_.push_back({id, nullptr, 0});
     if (!data->prototype) return;
     auto* effect = data->prototype->Create();
-    entries_[index].effect = effect;
     if (!effect) return;
     EffectReferenceResolver resolver(resources_, references, count);
-    effect->LoadParameters(data->parameters.empty() ? nullptr : data->parameters.data(),
-        static_cast<std::int32_t>(data->parameters.size()), resolver);
+    try {
+        effect->LoadParameters(data->parameters.empty() ? nullptr : data->parameters.data(),
+            static_cast<std::int32_t>(data->parameters.size()), resolver);
+        entries_[index].effect = effect;
+    } catch (...) {
+        effect->Destroy();
+        entries_.erase(entries_.begin() + index);
+        throw;
+    }
+}
+void EffectResourceFactory::ClearCache() {
+    for (auto& entry : entries_) if (entry.effect) entry.effect->Destroy();
+    entries_.clear();
+    classData_.clear();
+}
+void DefaultResourceFactories::ClearEffects() {
+    if (effectFactory_) effectFactory_->ClearCache();
 }
 TextureResourceFactory& DefaultResourceFactories::RegisterTexture() {
     // The game already registered this factory during engine startup.

@@ -1,5 +1,6 @@
 #pragma once
 #include "GameApplicationScene.h"
+#include "GameEffectPlugins.h"
 #include "GameWorldRendering.h"
 #include <memory>
 
@@ -13,21 +14,6 @@ class GameProcessSceneController;
 class GameProcessStreamingEnvironment;
 class GameProcessVehicleLighting;
 
-//Borrowed native prefixes ONLY. This component never constructs a diagnostic
-//environment, invents its method table, or overlays a semantic Engine object.
-struct NativeGameSceneDiagnosticObject;
-struct NativeGameSceneDiagnosticObjectMethods {
-    std::uintptr_t original00To14[6];
-    void (__thiscall* advance)(NativeGameSceneDiagnosticObject*,float); //+18
-    void (__thiscall* draw)(NativeGameSceneDiagnosticObject*,std::int32_t); //+1c
-};
-struct NativeGameSceneDiagnosticObject {
-    const NativeGameSceneDiagnosticObjectMethods* methods;
-};
-struct NativeGameSceneDiagnosticEnvironment {
-    const void* actualMethods; //+00,not called by these two original endpoints
-    ScoreNativeTable<NativeGameSceneDiagnosticObject*> objects; //+04
-};
 void __fastcall AdvanceNativeGameSceneDiagnosticEnvironment(
     NativeGameSceneDiagnosticEnvironment*,void*,float); //006a86bc,RET4
 void __fastcall DrawNativeGameSceneDiagnosticEnvironment(

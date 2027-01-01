@@ -43,6 +43,7 @@
 #include "gui/StdGuiTextEditRenderer.h"
 #include "gui/StdGuiPictureVisualLua.h"
 #include "gui/StdGuiBoxVisualLua.h"
+#include "gui/StdGuiGraphVisualLua.h"
 #include "gui/GuiHLSwitchVisualLua.h"
 #include "gui/GuiMorphingVisualLua.h"
 #include "gui/GuiBitmapFontLua.h"
@@ -714,7 +715,10 @@ void GameProcessGui::State::Compose() {
     visualRuntime=std::make_unique<gui::WidgetVisualRuntime>(gui::WidgetVisualRuntime{
         names,records,strings,objectsCell,objects,process.Bridge().FormatWorkspace(),layout,this,DeleteVisualChild,this,FreeObject});
     visuals=std::make_unique<gui::GuiVisualLuaContext>(gui::GuiVisualLuaContext{
-        *visualRuntime,codec,this,OverrideResolution,BoxDraw,VisualOwner,VisualChildren});
+        *visualRuntime,codec,this,OverrideResolution,BoxDraw,VisualOwner,VisualChildren,
+        [](void* p, const gui::WidgetGeometryRectangle& rect, const gui::GuiGraph& graph) {
+            static_cast<State*>(p)->drawing.DrawGraph(rect, graph);
+        }});
     {
         gui::GuiVisual probe(*visuals);
         visualLayoutOffset=reinterpret_cast<unsigned char*>(&probe.layout())-reinterpret_cast<unsigned char*>(&probe);
@@ -846,7 +850,8 @@ void GameProcessGui::State::Compose() {
         {0x008713a0,gui::registerStdGuiBoxVisualLuaBindings},{0x00871e1c,gui::registerStdGuiSimpleTextVisualLuaBindings},
         {0x0087288c,GameProcessGuiExtensionServices::RegisterTextVisual},{0x008732d4,gui::registerGuiHLSwitchVisualLuaBindings},
         {0x00873d68,gui::registerStdGuiPictureVisualLuaBindings},
-        {0x0088d2c0,gui::registerGuiBitmapFontLuaBindings},{0x008747f4,gui::registerGuiTextureTextVisualLuaBindings},{0x0087524c,gui::registerGuiMorphingVisualLuaBindings},{0x00876774,RegisterRaceTiler}};
+        {0x0088d2c0,gui::registerGuiBitmapFontLuaBindings},{0x008747f4,gui::registerGuiTextureTextVisualLuaBindings},{0x0087524c,gui::registerGuiMorphingVisualLuaBindings},
+        {0x00875ce0,gui::registerStdGuiGraphVisualLuaBindings},{0x00876774,RegisterRaceTiler}};
     functionBindings={{"addRenderer",gui::guiAddRendererLua},{"removeRenderer",gui::guiRemoveRendererLua},
         {"getMainWindowRoot",gui::guiGetMainWindowRootLua},{"getMouseCapture",gui::guiGetMouseCaptureLua},
         {"setMouseCapture",gui::guiSetMouseCaptureLua},{"getKeyboardFocus",gui::guiGetKeyboardFocusLua},

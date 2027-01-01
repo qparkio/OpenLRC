@@ -32,8 +32,12 @@ PoliceController::PoliceController(ITrafficEngineHost* host, CRoadNetwork* roads
     else TrafficLog("police zones loaded files=%zu single=%zu double=%zu stop=%zu stopPhaseAdapter=0",
         config.zoneFiles.size(),m_zoneViolations.GetZoneCount(9),
         m_zoneViolations.GetZoneCount(10),m_zoneViolations.GetZoneCount(8));
+    if (!config.wallFile.empty()) {
+        if (m_walls.Load(config.wallFile)) TrafficLog("police walls segments=%zu",m_walls.SegmentCount());
+        else TrafficLog("police walls not loaded: %s",config.wallFile.c_str());
+    }
     for (const auto& model : config.models)
-        m_pool.push_back({std::make_unique<PoliceVehicle>(host, model, roads), false});
+        m_pool.push_back({std::make_unique<PoliceVehicle>(host, model, &m_walls), false});
     QueryPlayer();
     m_host->RegisterCollision(config.minImpulse, static_cast<ITrafficCollisionListener*>(this));
     TrafficLog("police init pool=%zu raceMode=%d minImpulse=%.2f player=%p",
@@ -78,7 +82,10 @@ std::vector<TrafficObstacle> PoliceController::GetObstacles() const {
             car.identity=entry.actor->GetHandle(); car.police=true;
             car.position=entry.actor->GetPosition(); car.length=car.width=8;
             result.push_back(car);
-        } else if (ReadTrafficObstacle(entry.actor->GetHandle(),car,true)) result.push_back(car);
+        } else if (ReadTrafficObstacle(entry.actor->GetHandle(),car,true)) {
+            car.drivingRadius = 0.5f * entry.actor->GetVisibilityRadius();
+            result.push_back(car);
+        }
     }
     // Racers use the player-shaped wrapper, not ITrafficCar. Only the verified
     // common getters are used; its +18 is a violation callback, not physics.
@@ -300,6 +307,7 @@ bool PoliceController::Spawn(int mode, const Vector3D* explicitPosition) {
             m_player->GetTransform(&playerTm);
             forward = {-playerTm.m[2][0],0,-playerTm.m[2][2]};
         } else if (!FindSpawnPoint(position,forward)) return false;
+        entry.actor->SetTarget(m_player);
         if (!entry.actor->Spawn(position,forward,mode)) return false;
         entry.retiring = false;
         entry.preparationTime = 0;
@@ -390,7 +398,7 @@ void PoliceController::Update(float dt, const Vector3D& playerPosition, float re
     for (auto& entry : m_pool) {
         if (!entry.actor->IsActive()) continue;
         entry.actor->SetPursuit(!entry.retiring && (m_state == Pursuit || m_state == Stopping));
-        entry.actor->Update(dt,playerPosition,velocity,&obstacles,playerForward);
+        entry.actor->Update(dt,origin,velocity,&obstacles,playerForward);
         if (!entry.actor->IsActive()) continue;
         if (!entry.actor->IsReady()) {
             entry.preparationTime += dt;
@@ -469,6 +477,7 @@ bool PoliceController::ProcessConsoleCommand(int argc, const char* const* argv) 
     if (argc >= 2 && argv[1] && *argv[1]) switch (*argv[1]) {
         case 's': mode=3; break; case 'l': mode=4; break;
         case 'r': mode=5; break; case 'b': mode=1; break;
+        case 'p': mode=PoliceDriver::Path; break;
     }
     Vector3D position;
     if (argc == 5) {

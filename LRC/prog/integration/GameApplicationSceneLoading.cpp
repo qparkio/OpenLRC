@@ -102,7 +102,9 @@ void bindLoadedScene(GameApplicationSceneLoadingServices& services, const char* 
     std::int32_t resourceId) {
     auto& scenes = services.world.state.scenes;
     const auto index = services.engine.LoadSceneFile(scenes,filename,resourceId);
-    auto* entries = scenes.Scenes().data(); //native captures the array before the physical getter
+    if (index < 0 || static_cast<std::size_t>(index) >= scenes.Scenes().size() || !scenes.Scenes()[index])
+        throw foundation::StreamError("Scene loader returned an invalid scene index");
+    auto* entries = scenes.Scenes().data();
     auto* renderer = VehicleProjectorRenderer(); //00420b5c,same00930678
     AttachGameSceneProjectorRenderer(entries[index],nullptr,renderer);
 }
@@ -184,11 +186,11 @@ void loadStandardScene(GameApplicationSceneLoadingServices& services, foundation
     if (const auto* filename = reader.GetString("envi",nullptr)) {
         auto* allocator = services.startup.foundation.ScoreAllocator(); //direct009b6a30 capture
         void* sky = allocator->methods->allocate(allocator,0xdc);
-        if (sky) {
-            try { services.engine.ConstructSky(sky); }
-            catch (...) { allocator->methods->release(allocator,sky); throw; }
-        }
-        services.engine.LoadSky(sky,filename,0,2); //native invokes this even after allocation returnsNULL
+        if (!sky) throw std::bad_alloc();
+        try { services.engine.ConstructSky(sky); }
+        catch (...) { allocator->methods->release(allocator,sky); throw; }
+        // The scene provider owns the allocation from here on, including read failures.
+        services.engine.LoadSky(sky,filename,0,2);
         world.state.identity.methods->publishSky(&world.state.identity,-1,sky);
     }
     const auto skyPosition = reader.GetPoint3("envi_pos",{0,0,0});
@@ -239,10 +241,9 @@ void loadSingleDump(GameApplicationSceneLoadingServices& services,const char* fi
     }
     auto* allocator = services.startup.foundation.TemporaryAllocator(); //direct009b6a38
     void* effects = allocator->methods->allocate(allocator,0x14);
-    if (effects) {
-        try { services.engine.ConstructDiagnosticEffects(effects,listener.definitions); }
-        catch (...) { allocator->methods->release(allocator,effects); throw; }
-    }
+    if (!effects) throw std::bad_alloc();
+    try { services.engine.ConstructDiagnosticEffects(effects,listener.definitions); }
+    catch (...) { allocator->methods->release(allocator,effects); throw; }
     //006a8094 publishes the diagnostic-effects owner00930b80. The allocation
     //is retained by that owner; this local does not delete it at scope exit.
     for (std::int32_t index=0;;++index) {
@@ -713,8 +714,14 @@ std::uint32_t GameApplicationBinaryDumpListener::ExtraBlock(std::int32_t,std::ui
     if (tag==0x4d414361u) return LoadTrackCameraBlock004c4eb8(input); //aCAM
     if (tag==0x53495650u) return LoadGameSectorsBlock(input); //PVIS
     if (tag==0x52414c46u) { //FLAR
+        if (!textures) throw foundation::StreamError("FLAR has no texture map");
         LoadGameSceneFlares(input,*textures);
-        services.engine.LoadFlareResources(input,*textures);
+        try {
+            services.engine.LoadFlareResources(input,*textures);
+        } catch (...) {
+            ClearGameSceneFlares();
+            throw;
+        }
         return 1;
     }
     if (tag==0x534c504fu) return services.engine.LoadObjectPlacements(input); //OPLS

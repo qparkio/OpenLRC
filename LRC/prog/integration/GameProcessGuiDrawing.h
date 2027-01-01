@@ -40,6 +40,7 @@ public:
     void End();
     void DrawBox(const gui::WidgetGeometryRectangle&,std::uint32_t color,
         std::uint32_t border,float thickness);
+    void DrawGraph(const gui::WidgetGeometryRectangle&, const gui::GuiGraph&);
     void DrawMovie(dagor_native::dx9::Texture2DRecord*,const gui::WidgetGeometryRectangle&);
     void DrawTextureQuad(dagor_native::dx9::Texture2DRecord*,float left,float top,float right,float bottom,
         float baseU,float baseV,float axisXU,float axisXV,float axisYU,float axisYV);

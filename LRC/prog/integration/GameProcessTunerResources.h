@@ -67,6 +67,13 @@ struct NativePaintModelTuner {
     ScoreNativeTable<NativeTunerPart> parts;
 };
 
+// All three in-race resource views refer to the same live tuner allocation.
+// A borrowed visual with no tuner (for instance, a traffic model) returns null.
+NativePaintModelTuner* VehicleTuner(void* source) noexcept;
+void ResetVehicleTuner(NativePaintModelTuner&);
+void SetVehicleTunerView(NativePaintModelTuner&, bool internal);
+void SelectVehicleUpgrade(NativePaintModelTuner&, int part, int upgrade, float damage);
+
 // PaintModelTuner class 13BC4DBE, backed by the installed tuners.grp BLK 1.1
 // payloads. GameResources borrows this factory. Catalog registration belongs
 // to the caller; this owner neither substitutes nor filters the game's packs.

@@ -62,6 +62,7 @@ public:
     // Exact bytes/ranges and native inputs replace the previous instance only
     // after all required DATA/refs succeed. Failure restores the input cursor
     // and preserves the old instance; new cache-only refs are Collect'ed.
+    void ReadStandalone(resources::ResourcePackInput&, std::int32_t bytes, const char* filename);
     void ReadAndPrepareNativeMembers(resources::ResourcePackInput&,std::int32_t payloadBytes,
         dagor_native::shaders::MaterialTextureResolver& sTXP,const char* diagnosticName);
     // Callable existing DBLD envelope backend: block.payloadOffset is absolute

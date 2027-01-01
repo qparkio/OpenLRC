@@ -3,6 +3,7 @@
 #include "GameLuaDataBlock.h"
 #include "GameLuaStrings.h"
 #include "game/GameCarDynamics.h"
+#include "gui/StdGuiGraphVisualLua.h"
 #include <cmath>
 #include <cstdio>
 #include "game/GamePlayerCar.h"
@@ -100,16 +101,30 @@ int shop_testGearBox(lua_State* lua) { // 0052871c
     auto* vehicle = car->resource.vehicle;
     if (!vehicle && car->equipment) vehicle = car->equipment->resource.vehicle;
     if (!vehicle) return 0;
+    gui::StdGuiGraphVisual* visual[3]{};
+    for (int i = 0; i < 3; ++i) {
+        if (lua_isuserdata(lua, i + 1)) visual[i] = gui::readStdGuiGraphVisualLua(lua, i + 1);
+    }
     NativeGarageDynamicData result{};
     foundation::DataBlock shifts;
     {
         GraphSession capture;
         if (!MeasureCarDynamics(vehicle, &result, 0)) return 0;
         auto** graphs = GetDynamicsGraphs();
-        for (int index = 0; index < 3; ++index)
-            if (graphs[index]) copySamples(lua, index + 1, *graphs[index]);
         const auto* changes = GetDynamicsGearChanges();
         const int count = changes ? changes->count : 0;
+        for (int i = 0; i < 3; ++i) {
+            if (!visual[i]) {
+                if (graphs[i]) copySamples(lua, i + 1, *graphs[i]);
+                continue;
+            }
+            auto& target = visual[i]->graph;
+            target.samples.clear();
+            target.markers.clear();
+            if (!graphs[i] || graphs[i]->count <= 0) continue;
+            target.samples.assign(graphs[i]->entries, graphs[i]->entries + graphs[i]->count);
+            for (int j = 0; j < count; ++j) target.markers.push_back(changes->entries[j].sample);
+        }
         for (int index = 0; index < count; ++index) {
             const auto& shift = changes->entries[index];
             char key[24], value[96];

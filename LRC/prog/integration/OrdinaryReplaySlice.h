@@ -6,6 +6,9 @@ namespace lrc::game {
 
 struct NativeReplaySmartStep;
 
+// Inspect the live recording without seeking or changing any of its cursors.
+bool CanPlayRecordedRace(const NativeReplayStorage&) noexcept;
+
 struct OrdinaryReplayPosition {
     std::int32_t& frame;               // 009320E8, ReplayScene+28
     std::int32_t& eventCursor;         // 009320EC, ReplayScene+2c

@@ -19,34 +19,41 @@ float Clamp01(float t) {
 float Distance(Vector2D a, Vector2D b) {
     return std::hypot(a.x - b.x, a.z - b.z);
 }
-Vector2D DeBoor(float t, int degree, const std::vector<Vector2D>& points,
-               const std::vector<float>& knots) {
-    t = Clamp01(t);
-    if (t == 0.0f) return points.front();
-    if (t == 1.0f) return points.back();
-    const int n = static_cast<int>(points.size());
-    int span = static_cast<int>(std::upper_bound(knots.begin(), knots.end(), t) - knots.begin()) - 1;
-    span = std::max(degree, std::min(n - 1, span));
-    // Native curve degree is three, so no per-frame heap allocation is needed.
-    Vector2D d[4] = {};
-    for (int j = 0; j <= degree; ++j) d[j] = points[span - degree + j];
-    for (int r = 1; r <= degree; ++r) {
-        for (int j = degree; j >= r; --j) {
-            const int i = span - degree + j;
-            const float denominator = knots[i + degree - r + 1] - knots[i];
-            const float alpha = denominator > 0.0f ? (t - knots[i]) / denominator : 0.0f;
-            d[j] = { (1.0f - alpha) * d[j - 1].x + alpha * d[j].x,
-                     (1.0f - alpha) * d[j - 1].z + alpha * d[j].z };
+// Evaluate the four nonzero cubic basis functions (10002270). Keep the
+// intermediate basis rows in single precision as in the traffic data model.
+template<bool derivative>
+Vector2D CubicSample(float t, const std::vector<Vector2D>& points, const std::vector<float>& knots) {
+    const int spans = static_cast<int>(points.size()) - 3;
+    const int span = (std::min)(spans - 1, static_cast<int>(double(t) * spans)) + 3;
+    float basis[5] = {0, 0, 0, 1, 0}, slopes[5]{};
+    for (int degree = 1; degree <= 3; ++degree) {
+        for (int j = 3 - degree; j <= 3; ++j) {
+            const int i = span - 3 + j;
+            double value = 0, slope = 0;
+            if (j != 3 - degree) {
+                const float delta = t - knots[i];
+                const float inv = static_cast<float>(1.0 / (double(knots[i + degree]) - knots[i]));
+                value = double(basis[j]) * inv * delta;
+                if constexpr (derivative) slope = (double(slopes[j]) * delta + basis[j]) * inv;
+            }
+            if (j != 3) {
+                const float delta = knots[i + degree + 1] - t;
+                const float inv = static_cast<float>(1.0 / (double(knots[i + degree + 1]) - knots[i + 1]));
+                value += double(basis[j + 1]) * inv * delta;
+                if constexpr (derivative) slope += (double(slopes[j + 1]) * delta - basis[j + 1]) * inv;
+            }
+            basis[j] = static_cast<float>(value);
+            if constexpr (derivative) slopes[j] = static_cast<float>(slope);
         }
     }
-    return d[degree];
-}
-float InterpolateTable(float query, const std::vector<float>& keys, const std::vector<float>& values) {
-    if (query <= keys.front()) return values.front();
-    if (query >= keys.back()) return values.back();
-    const size_t hi = static_cast<size_t>(std::upper_bound(keys.begin(), keys.end(), query) - keys.begin());
-    const float fraction = (query - keys[hi - 1]) / (keys[hi] - keys[hi - 1]);
-    return values[hi - 1] + fraction * (values[hi] - values[hi - 1]);
+    double x = 0, z = 0;
+    for (int i = 0; i < 4; ++i) {
+        const auto& point = points[span - 3 + i];
+        const float weight = derivative ? slopes[i] : basis[i];
+        x += weight * point.x;
+        z += double(weight) * point.z;
+    }
+    return {static_cast<float>(x), static_cast<float>(z)};
 }
 std::ifstream OpenTrafficFile(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
@@ -98,6 +105,20 @@ private:
     const std::vector<unsigned char>& data;
     size_t pos = 0;
 };
+AIRoad ReadRoadHeader(RffReader& reader) {
+    AIRoad road;
+    road.version = reader.Version(); road.name = reader.Name();
+    for (int k = 0; k < 3; ++k) road.rawFields[k] = reader.U32();
+    std::memcpy(&road.firstDirectionCount, &road.rawFields[2], 4);
+    road.startIntersection = reader.Name(); road.endIntersection = reader.Name();
+    road.startPos.x=reader.Float(); road.startPos.y=reader.Float(); road.startPos.z=reader.Float();
+    road.endPos.x=reader.Float(); road.endPos.y=reader.Float(); road.endPos.z=reader.Float();
+    road.rawFields[3]=reader.U32(); road.rawFields[4]=reader.U32();
+    // Native loader transfers raw +30 into road+28 (maximum speed).
+    float maximumSpeed; std::memcpy(&maximumSpeed,&road.rawFields[1],4);
+    road.speedLimit = std::isfinite(maximumSpeed) && maximumSpeed > 0.0f ? maximumSpeed : 16.6f;
+    return road;
+}
 void ReadLanes(RffReader& reader, AIRoad& road) {
     const uint32_t count = reader.Count(9);
     road.numLanes = static_cast<int>(count);
@@ -199,36 +220,16 @@ void BSpline2::SetControlPoints(const std::vector<Vector2D>& points) {
     const float interval = 1.0f / static_cast<float>(spans);
     for (size_t i = 0; i < m_knots.size(); ++i)
         m_knots[i] = i <= 3 ? 0.0f : i >= count ? 1.0f : (i - 3) * interval;
-    m_derivativePoints.resize(count - 1);
-    for (size_t i = 0; i + 1 < count; ++i) {
-        const float scale = 3.0f / (m_knots[i + 4] - m_knots[i + 1]);
-        m_derivativePoints[i] = {(points[i + 1].x - points[i].x) * scale,
-                                 (points[i + 1].z - points[i].z) * scale};
-    }
-    m_derivativeKnots.assign(m_knots.begin() + 1, m_knots.end() - 1);
     m_min = m_max = points.front();
     for (const auto& point : points) {
         m_min.x = std::min(m_min.x, point.x); m_min.z = std::min(m_min.z, point.z);
         m_max.x = std::max(m_max.x, point.x); m_max.z = std::max(m_max.z, point.z);
     }
-    // Integrate speed, not chords, at 64 intervals per polynomial span with
-    // Simpson's rule. This is a deterministic approximation to native Romberg
-    // length (10002e20/10002fb0), with a matching monotone inverse-distance LUT.
-    const size_t steps = spans * 64;
-    m_arcParameters.resize(steps + 1); m_arcDistances.resize(steps + 1);
-    m_arcParameters[0] = m_arcDistances[0] = 0.0f;
-    double distance = 0.0;
-    for (size_t i = 1; i <= steps; ++i) {
-        const float t0 = static_cast<float>(i - 1) / static_cast<float>(steps);
-        const float t1 = static_cast<float>(i) / static_cast<float>(steps);
-        const auto a = Derivative(t0), b = Derivative((t0 + t1) * 0.5f), c = Derivative(t1);
-        distance += (t1 - t0) * (std::hypot(a.x, a.z) + 4.0 * std::hypot(b.x, b.z) + std::hypot(c.x, c.z)) / 6.0;
-        m_arcParameters[i] = t1; m_arcDistances[i] = static_cast<float>(distance);
-    }
+    m_length = Integrate(0.0f, 1.0f);
 }
 Vector2D BSpline2::Evaluate(float t) const {
     t = Clamp01(t);
-    if (!m_points.empty()) return DeBoor(t, 3, m_points, m_knots);
+    if (!m_points.empty()) return CubicSample<false>(t, m_points, m_knots);
     const float u = 1.0f - t;
     const float b0 = u*u*u, b1 = 3*u*u*t, b2 = 3*u*t*t, b3 = t*t*t;
     return {b0*p[0].x+b1*p[1].x+b2*p[2].x+b3*p[3].x,
@@ -236,7 +237,7 @@ Vector2D BSpline2::Evaluate(float t) const {
 }
 Vector2D BSpline2::Derivative(float t) const {
     t = Clamp01(t);
-    if (!m_points.empty()) return DeBoor(t, 2, m_derivativePoints, m_derivativeKnots);
+    if (!m_points.empty()) return CubicSample<true>(t, m_points, m_knots);
     const float u = 1.0f - t;
     return {3*u*u*(p[1].x-p[0].x)+6*u*t*(p[2].x-p[1].x)+3*t*t*(p[3].x-p[2].x),
             3*u*u*(p[1].z-p[0].z)+6*u*t*(p[2].z-p[1].z)+3*t*t*(p[3].z-p[2].z)};
@@ -252,24 +253,83 @@ Vector2D BSpline2::Tangent(float t) const {
     }
     return length > 0.00001f ? Vector2D{direction.x/length,direction.z/length} : Vector2D{0.0f,1.0f};
 }
+double BSpline2::Speed(float t) const {
+    const auto v = Derivative(t);
+    return std::sqrt(double(v.x) * v.x + double(v.z) * v.z);
+}
+
+float BSpline2::Integrate(float begin, float end) const {
+    // 10002e20/10002fb0, order 5 set at 1005f330. The native integrator
+    // samples the requested interval as a whole, including across knots.
+    // Local rows also allow concurrent queries on different traffic paths.
+    constexpr int order = 5;
+    float row[order];
+    float width = end - begin;
+    row[0] = static_cast<float>(0.5 * width * (static_cast<float>(Speed(begin)) + Speed(end)));
+    for (int depth = 1; depth < order; ++depth) {
+        const int half = 1 << (depth - 1);
+        float sum = 0;
+        for (int i = 0; i < half; ++i) {
+            const float t = static_cast<float>(begin + (i + 0.5) * width);
+            sum = static_cast<float>(sum + Speed(t));
+        }
+        double estimate = (row[0] + double(width) * sum) * 0.5;
+        int factor = 4;
+        for (int column = 0; column < depth; ++column, factor *= 4) {
+            const float previous = row[column];
+            row[column] = static_cast<float>(estimate);
+            estimate = (double(row[column]) * factor - previous) / (factor - 1);
+        }
+        row[depth] = static_cast<float>(estimate);
+        width *= 0.5f;
+    }
+    return row[order - 1];
+}
+
 float BSpline2::Length() const {
-    if (!m_arcDistances.empty()) return m_arcDistances.back();
-    BSpline2 temporary; temporary.SetControlPoints(std::vector<Vector2D>(p,p+4)); return temporary.Length();
+    return m_points.empty() ? Integrate(0, 1) : m_length;
 }
+
 float BSpline2::DistanceToParameter(float distance) const {
-    if (!std::isfinite(distance)) return 0.0f;
-    if (m_arcDistances.empty()) {
-        BSpline2 temporary; temporary.SetControlPoints(std::vector<Vector2D>(p,p+4));
-        return temporary.DistanceToParameter(distance);
+    if (!std::isfinite(distance) || distance <= 0.0f) return 0.0f;
+    const float total = Length();
+    if (distance >= total) return 1.0f;
+    // 10002e40: Newton iteration on the arc integral, clamped to the lane.
+    // Retain a bracket so a flat derivative or iteration limit cannot leak
+    // the old FLT_MAX failure value into a vehicle's world position.
+    float lo = 0, hi = 1, t = distance / total;
+    float best = t, minimumError = total;
+    bool bisect = false;
+    for (int i = 0; i < 56; ++i) {
+        const float delta = Integrate(0, t) - distance;
+        if (std::abs(delta) < 0.001f) return t;
+        if (std::abs(delta) < minimumError) {
+            minimumError = std::abs(delta);
+            best = t;
+        }
+        if (delta < 0) lo = t;
+        else hi = t;
+        if (!bisect && i < 32) {
+            const double speed = Speed(t);
+            if (speed > 1e-8) {
+                const auto next = Clamp01(static_cast<float>(t - delta / speed));
+                if (next != t) {
+                    t = next;
+                    continue;
+                }
+            }
+        }
+        bisect = true;
+        t = (lo + hi) * 0.5f;
+        if (t <= lo || t >= hi) break;
     }
-    return InterpolateTable(distance, m_arcDistances, m_arcParameters);
+    return best;
 }
+
 float BSpline2::ParameterToDistance(float t) const {
-    if (m_arcParameters.empty()) {
-        BSpline2 temporary; temporary.SetControlPoints(std::vector<Vector2D>(p,p+4));
-        return temporary.ParameterToDistance(t);
-    }
-    return InterpolateTable(Clamp01(t), m_arcParameters, m_arcDistances);
+    t = Clamp01(t);
+    if (t == 0) return 0;
+    return t == 1 ? Length() : Integrate(0, t);
 }
 Vector2D BSpline2::BoundsMin() const {
     if (!m_points.empty()) return m_min;
@@ -279,6 +339,103 @@ Vector2D BSpline2::BoundsMax() const {
     if (!m_points.empty()) return m_max;
     return {std::max({p[0].x,p[1].x,p[2].x,p[3].x}),std::max({p[0].z,p[1].z,p[2].z,p[3].z})};
 }
+bool TrafficWallMap::Load(const std::string& path) {
+    auto file = OpenTrafficFile(path);
+    if (!file) return false;
+    file.seekg(0, std::ios::end);
+    const auto length = file.tellg();
+    if (length < 12 || length > 64 * 1024 * 1024) return false;
+    file.seekg(0);
+    std::vector<unsigned char> data(static_cast<std::size_t>(length));
+    if (!file.read(reinterpret_cast<char*>(data.data()), data.size())) return false;
+    std::vector<Segment> segments;
+    try {
+        RffReader reader(data);
+        reader.Version();
+        const auto count = reader.Count(55);
+        for (std::uint32_t i = 0; i < count; ++i) {
+            ReadRoadHeader(reader);
+            const auto strips = reader.Count(9);
+            for (std::uint32_t side = 0; side < strips; ++side) {
+                reader.Version();
+                reader.Name();
+                const auto n = reader.Count(8);
+                if (n < 2) return false;
+                Vector2D previous{reader.Float(), reader.Float()};
+                for (std::uint32_t j = 1; j < n; ++j) {
+                    const Vector2D next{reader.Float(), reader.Float()};
+                    const float x = next.x - previous.x, z = next.z - previous.z;
+                    const float len = std::hypot(x, z);
+                    if (!std::isfinite(len)) return false;
+                    if (len > 1e-6f) {
+                        // 100257c0: the two edges of the road face inwards.
+                        const float sign = side == 0 ? -1.0f : 1.0f;
+                        segments.push_back({previous, next, {sign*z/len, -sign*x/len}});
+                    }
+                    previous = next;
+                }
+            }
+        }
+        // The wall layer has no junction lanes.
+        if (reader.U32() != 0 || !reader.AtEnd() || segments.empty()) return false;
+    } catch (const std::runtime_error&) { return false; }
+    m_segments.swap(segments);
+    return true;
+}
+
+bool TrafficWallMap::Trace(Vector2D from, Vector2D to, Vector2D& normal, float& fraction) const {
+    const auto xmin = std::min(from.x, to.x), xmax = std::max(from.x, to.x);
+    const auto zmin = std::min(from.z, to.z), zmax = std::max(from.z, to.z);
+    const float vx = to.x - from.x, vz = to.z - from.z;
+    bool found = false;
+    for (const auto& edge : m_segments) {
+        const auto a = edge.start, b = edge.end;
+        if ((a.x < xmin && b.x < xmin) || (a.x > xmax && b.x > xmax) ||
+            (a.z < zmin && b.z < zmin) || (a.z > zmax && b.z > zmax)) continue;
+        const float dx = b.x - a.x, dz = b.z - a.z;
+        const float det = vx * dz - vz * dx;
+        if (std::abs(det) < 1e-7f) continue;
+        const float x = a.x - from.x, z = a.z - from.z;
+        const float t = (x*dz - z*dx) / det;
+        if (t < 0 || t > 1 || (found && t >= fraction)) continue;
+        const float u = (x*vz - z*vx) / det;
+        if (u < 0 || u > 1) continue;
+        found = true;
+        fraction = t;
+        normal = edge.normal;
+    }
+    return found;
+}
+
+
+// Both ends behind the closest wall can occur after a collision. In this
+// case no segment crosses a sensor, so recover using the two nearest normals.
+bool TrafficWallMap::Outside(Vector2D from, Vector2D to, float range, Vector2D& normal) const {
+    auto behind = [&](Vector2D point, Vector2D& out) {
+        float nearest = range * range;
+        bool outside = false;
+        for (const auto& edge : m_segments) {
+            const float dx = edge.end.x - edge.start.x, dz = edge.end.z - edge.start.z;
+            const float px = point.x - edge.start.x, pz = point.z - edge.start.z;
+            if ((std::abs(px) > range + std::abs(dx)) || (std::abs(pz) > range + std::abs(dz))) continue;
+            const float t = std::clamp((px*dx + pz*dz)/(dx*dx + dz*dz), 0.f, 1.f);
+            const float x = px - t*dx, z = pz - t*dz;
+            const float d2 = x*x + z*z;
+            if (d2 >= nearest) continue;
+            nearest = d2;
+            out = edge.normal;
+            outside = x*out.x + z*out.z < 0;
+        }
+        return outside;
+    };
+    Vector2D first{}, last{};
+    if (!behind(from, first) || !behind(to, last)) return false;
+    const float len = std::hypot(first.x + last.x, first.z + last.z);
+    if (len < 1e-6f) return false;
+    normal = {(first.x + last.x)/len, (first.z + last.z)/len};
+    return true;
+}
+
 CRoadNetwork::CRoadNetwork() = default;
 CRoadNetwork::~CRoadNetwork() = default;
 
@@ -294,17 +451,7 @@ bool CRoadNetwork::LoadRoadsRFF(const std::string& path) {
         const uint32_t roadCount = reader.Count(55);
         roads.reserve(roadCount);
         for (uint32_t i = 0; i < roadCount; ++i) {
-            AIRoad road;
-            road.version = reader.Version(); road.name = reader.Name();
-            for (int k = 0; k < 3; ++k) road.rawFields[k] = reader.U32();
-            std::memcpy(&road.firstDirectionCount, &road.rawFields[2], 4);
-            road.startIntersection = reader.Name(); road.endIntersection = reader.Name();
-            road.startPos.x=reader.Float(); road.startPos.y=reader.Float(); road.startPos.z=reader.Float();
-            road.endPos.x=reader.Float(); road.endPos.y=reader.Float(); road.endPos.z=reader.Float();
-            road.rawFields[3]=reader.U32(); road.rawFields[4]=reader.U32();
-            // Native loader transfers raw +30 into road+28 (maximum speed).
-            float maximumSpeed; std::memcpy(&maximumSpeed,&road.rawFields[1],4);
-            road.speedLimit = std::isfinite(maximumSpeed) && maximumSpeed > 0.0f ? maximumSpeed : 16.6f;
+            auto road = ReadRoadHeader(reader);
             ReadLanes(reader,road); roads.push_back(std::move(road));
         }
         const uint32_t junctionCount = reader.Count(49);

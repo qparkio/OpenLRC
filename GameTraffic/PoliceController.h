@@ -43,6 +43,7 @@ private:
     ITrafficPlayer* m_player = nullptr;
     std::vector<void*> m_opponents;
     std::vector<TrafficObstacle> m_ambientObstacles;
+    TrafficWallMap m_walls;
     std::vector<Entry> m_pool;
     std::map<int, Violation> m_violations;
     TrafficViolations m_roadViolations;

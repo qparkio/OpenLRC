@@ -109,6 +109,7 @@ public:
     void ReadResourceData(std::int32_t canonicalId, ResourcePackInput&) override; // 006BF934
     void CreateResource(std::int32_t resourceId, std::int32_t canonicalId,
         const std::int32_t* references, std::int32_t referenceCount) override; // 006BFCF8
+    void ClearCache();
     EffectPrototypeRegistry& Prototypes() noexcept { return prototypes_; }
     const std::vector<EffectClassData>& ClassData() const noexcept { return classData_; }
     const std::vector<EffectResourceEntry>& Entries() const noexcept { return entries_; }
@@ -133,6 +134,7 @@ public:
         : resources_(resources), externalTexture_(&existing) {}
     TextureResourceFactory& RegisterTexture(); // 006BF36C
     EffectResourceFactory& RegisterEffects(); // 006C0044
+    void ClearEffects();
     EffectPrototypeRegistry* EffectPrototypes() noexcept; // 006C0034
 private:
     GameResources& resources_;

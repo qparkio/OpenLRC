@@ -1,5 +1,8 @@
 #pragma once
 #include "GameDebugDrawing.h"
+#include "GameLensFlareData.h"
+#include "game/GameCubemap.h"
+#include <algorithm>
 #include "GameState.h"
 #include "car/VehicleScoreDamage.h"
 #include "recovery/physical_materials.h"
@@ -9,7 +12,7 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace lrc::game::flares {
+namespace lrc::game::lens {
 namespace dx = dagor_native::dx9;
 using Vector = NativeScoreVector;
 using Vertex = NativeDebugBillboardVertex;
@@ -24,7 +27,7 @@ struct Sprite {
     float distance, radius;
 };
 struct Light {
-    void** methods;
+    const Definition* definition;
     float visibility;
     Vector position;
     Sprite sprite;
@@ -35,7 +38,7 @@ struct Light {
     float gain;
     float* samples;
     int capacity, cursor;
-    float total;
+    float total, radius, strength;
 };
 struct Flare {
     std::uint8_t reserved[0x14];
@@ -165,7 +168,7 @@ inline void __stdcall drawRaceLine(float x,float y,float z,float x2,float y2,flo
 inline Color tint(Color color, float intensity) {
     Color result = 0;
     for (unsigned shift = 0; shift < 32; shift += 8) {
-        const auto channel = static_cast<std::int64_t>(double(intensity) * ((color >> shift) & 255));
+        const auto channel = static_cast<std::int64_t>(double(std::clamp(intensity, 0.0f, 1.0f)) * ((color >> shift) & 255));
         result |= (Color(channel) & 255) << shift;
     }
     return result;
@@ -203,29 +206,47 @@ inline void update(Sprite& sprite, Vector origin, Vector delta, float radius, fl
         }
     }
 }
-inline float lightRadius(Light& light) {
-    return reinterpret_cast<float (__thiscall*)(Light*)>(light.methods[4])(&light);
-}
+inline float lightRadius(const Light& light) { return light.radius; }
 inline Vector difference(Vector a, Vector b) { return {a.x-b.x,a.y-b.y,a.z-b.z}; }
 inline void updateSprites(Flare& flare, const Basis& basis, bool debug) {
     auto* light = flare.light;
     if (!light) return;
-    reinterpret_cast<void (__thiscall*)(Light*)>(light->methods[2])(light);
-    light = flare.light;
-    Vector end;
-    reinterpret_cast<void (__thiscall*)(Light*,Vector*)>(light->methods[5])(light,&end);
-    auto delta = difference(end, light->position);
-    const auto radius = lightRadius(*light);
-    const auto strength = reinterpret_cast<float (__thiscall*)(Light*)>(light->methods[6])(light);
-    const auto intensity = strength * light->visibility;
-    if (debug) {
-        auto p = light->position;
-        drawRaceLine(0,0,0,p.x,p.y,p.z,0xffffffff);
-        drawRaceLine(p.x+delta.x,p.y+delta.y,p.z+delta.z,p.x,p.y,p.z,light->sprite.color);
-        drawRaceLine(0,0,0,p.x,p.y,p.z,0xffffffff);
+    const auto& spec = *light->definition;
+    const auto& camera = raceCamera.get<NativeGameCamera, 0>();
+    const auto& origin = camera.position;
+    if (spec.sun) {
+        light->position = {origin.x + spec.distance * spec.direction.x,
+                           origin.y + spec.distance * spec.direction.y,
+                           origin.z + spec.distance * spec.direction.z};
     }
+    const auto& p = light->position;
+    const auto* view = camera.view.columns;
+    const float z = p.x*view[2] + p.y*view[5] + p.z*view[8] + view[11];
+    const auto* inverse = camera.inverse.columns;
+    const Vector end{inverse[9] + z*inverse[6], inverse[10] + z*inverse[7], inverse[11] + z*inverse[8]};
+    const auto delta = difference(end, p);
+    float sourceRadius;
+    if (spec.sun) {
+        sourceRadius = light->radius = std::abs(std::tan(spec.angle) * z);
+        light->strength = 1;
+    } else {
+        const auto v = difference(p, origin);
+        const float distance = std::sqrt(v.x*v.x + v.y*v.y + v.z*v.z);
+        const auto span = spec.dimRange - spec.brightRange;
+        const float fade = span > 0 ? (distance - spec.brightRange) / span : 0;
+        light->strength = distance > spec.range ? 0 : std::clamp(1.0f - fade, 0.0f, 1.0f);
+        const float k = std::clamp(distance / spec.range, 0.0f, 1.0f);
+        sourceRadius = spec.nearRadius + k * (spec.farRadius - spec.nearRadius);
+    }
+    if (!(z > 0)) light->strength = 0;
+    const auto intensity = light->strength * light->visibility;
+    if (debug) {
+        drawRaceLine(0,0,0,p.x,p.y,p.z,0xffffffff);
+        drawRaceLine(end.x,end.y,end.z,p.x,p.y,p.z,light->sprite.color);
+    }
+    update(light->sprite, p, {}, sourceRadius, intensity, basis, debug);
     for (int i = 0; i < flare.count; ++i)
-        update(flare.sprites[i], light->position, delta, radius, intensity, basis, debug);
+        update(flare.sprites[i], p, delta, light->radius, intensity, basis, debug);
 }
 inline void measure(Driver* d, Light& light, const Basis& basis, bool debug) {
     const auto radius = lightRadius(light);
@@ -246,6 +267,7 @@ inline void measure(Driver* d, Light& light, const Basis& basis, bool debug) {
             }
         }
     }
+    if (!light.sampleArea) return;
     if (debug) {
         EngineDrawDebugPolyline0067f820(light.points, light.sampleArea, light.sprite.color);
     } else {
@@ -277,7 +299,7 @@ inline void traceVisibility(Light& light) {
     accumulate(light, blocked ? 0 : light.sampleArea);
 }
 inline void query(Driver* d, Flare& flare, const Basis& basis) {
-    if (!flare.light) return;
+    if (!flare.light || !flare.light->sampleArea || !(flare.light->strength > 0)) return;
     const auto& api = dx::Methods(*d);
     if (!flare.pending) {
         api.ExecuteDriverCommand(d, 3, &flare.query, nullptr, nullptr);
@@ -296,7 +318,7 @@ inline void query(Driver* d, Flare& flare, const Basis& basis) {
     }
 }
 inline void submitLight(Driver* driver, Batch& batch, const Flare& flare) {
-    if (!flare.light || !(flare.light->visibility > 0)) return;
+    if (!flare.light || !(flare.light->visibility > 0) || !(flare.light->strength > 0)) return;
     batch.submit(driver, flare.light->sprite);
     for (int i = 0; i < flare.count; ++i) batch.submit(driver, flare.sprites[i]);
 }
@@ -313,14 +335,17 @@ inline void draw(int count, void* renderer) {
     batch.texture = nullptr;
     prepare(driver);
     prepareQueries(driver);
-    batch.setTexture(driver, nullptr);
-    for (int i = 0; i < count; ++i) query(driver, entries[i], basis);
-    prepareSprites(driver);
+    dx::Methods(*driver).BindTexture(driver, 0, nullptr);
     try {
+        for (int i = 0; i < count; ++i) query(driver, entries[i], basis);
+        prepareSprites(driver);
         batch.bind(driver);
         for (int i = 0; i < count; ++i) submitLight(driver, batch, entries[i]);
         batch.flush(driver);
     } catch (...) {
+        if (batch.mapped) batch.buffers().Unlock(batch.vertices);
+        batch.mapped = nullptr;
+        batch.count = batch.used = 0;
         restoreDepth(driver);
         throw;
     }
@@ -329,4 +354,4 @@ inline void draw(int count, void* renderer) {
         for (int i = 0; i < count; ++i)
             if (entries[i].light) measure(driver, *entries[i].light, basis, true);
 }
-} // namespace lrc::game::flares
+} // namespace lrc::game::lens

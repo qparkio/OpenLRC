@@ -63,7 +63,13 @@ struct InformationStorage {
     }
     ~InformationStorage() noexcept(false) { records.release(); }
 };
-int stop(lua_State*) { GameReplayLuaServices::Required().state.stopRequested = 1; return 0; }
+int stop(lua_State*) {
+    auto& state = GameReplayLuaServices::Required().state;
+    state.stopRequested = 1;
+    // Resume the frame clock so the deferred stop can also run while paused.
+    if (state.paused) { state.paused = 0; state.timeScale = 1.f; }
+    return 0;
+}
 int getProgress(lua_State* state) {
     auto& services = GameReplayLuaServices::Required();
     const auto& replay = services.replay.NativeState();

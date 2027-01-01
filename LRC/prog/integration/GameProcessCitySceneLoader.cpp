@@ -265,9 +265,9 @@ struct GameProcessCitySceneLoader::State {
     Graph& RequiredGraph(){if(!graph)Fail("no independently prepared scene member data");return *graph;}
     void Step(const char* file,std::int32_t line){progress.methods->step(&progress,file,line);}
     void Pump(){resources::WaitForResourceLoading(loading,0);}
-    void Prepare(Graph& result,resources::ResourcePackInput& input,std::int32_t bytes,sh::MaterialTextureResolver& textures){
+    void Prepare(Graph& result,resources::ResourcePackInput& input,std::int32_t bytes,sh::MaterialTextureResolver* textures){
         Step(binaryPath,0xad);
-        result.serialized=ReadNativeCityShaderSceneData(input,bytes,workspace);
+        result.serialized=ReadNativeCityShaderSceneData(input,bytes,workspace, textures == nullptr);
         const auto& data=result.serialized;auto& cb=result.load;
         // Original full+50 Tab<int> resolves local material index through sTXP
         // BEFORE006750B8. The suffix's frozen raw byte pointer has the SAME
@@ -279,7 +279,12 @@ struct GameProcessCitySceneLoader::State {
             if(!ids.entries)throw std::bad_alloc();ids.capacity=ids.allocator->methods->blockSize(ids.allocator,ids.entries)/4;
             if(ids.capacity<static_cast<std::int32_t>(count))Fail("short captured texture-index mapping allocation");
             for(const auto packIndex:data.textureIndices){
-                const auto id=textures.Resolve(static_cast<std::int32_t>(packIndex));
+                std::int32_t id = -1;
+                if (textures) id = textures->Resolve(static_cast<int>(packIndex));
+                else {
+                    const auto& name = data.textureNames.at(packIndex);
+                    if (!name.empty()) id = resources::RegisterManagedTextureName(materials.Materials().textures, name.c_str());
+                }
                 std::memcpy(ids.entries+static_cast<std::size_t>(ids.count)*4,&id,4);++ids.count;
             }
         }
@@ -337,8 +342,21 @@ void GameProcessCitySceneLoader::ReadAndPrepareNativeMembers(resources::Resource
     sh::MaterialTextureResolver& resolver,const char* name){
     auto& s=*state_;s.RequireOwners();if(!name)Fail("diagnostic filename is absent");
     const auto begin=input.Tell();
-    try{auto next=std::make_unique<State::Graph>(s,name);s.Prepare(*next,input,bytes,resolver);s.graph=std::move(next);}
+    try{auto next=std::make_unique<State::Graph>(s,name);s.Prepare(*next,input,bytes,&resolver);s.graph=std::move(next);}
     catch(...){input.SeekTo(begin);throw;}
+}
+void GameProcessCitySceneLoader::ReadStandalone(resources::ResourcePackInput& input, std::int32_t bytes, const char* name) {
+    auto& s = *state_;
+    s.RequireOwners();
+    const auto begin = input.Tell();
+    try {
+        auto next = std::make_unique<State::Graph>(s, name);
+        s.Prepare(*next, input, bytes, nullptr);
+        s.graph = std::move(next);
+    } catch (...) {
+        input.SeekTo(begin);
+        throw;
+    }
 }
 void GameProcessCitySceneLoader::ReadDbldPayload(resources::ResourcePackInput& input,const NativeCityDbldBlock& block,
     sh::MaterialTextureResolver& resolver,const char* name){
@@ -375,7 +393,9 @@ void GameProcessCitySceneLoader::PreloadLocalTextures(){
     graph.preloadReferences.reserve(ids.count);
     try{for(std::int32_t at=0;at<ids.count;++at){
             std::int32_t id;std::memcpy(&id,ids.entries+static_cast<std::size_t>(at)*4,4);
-            s.Step(binaryPath,0xd0);resources::AcquireManagedTexture(s.materials.Materials().textures,id,0);
+            if (id < 0) continue;
+            s.Step(binaryPath,0xd0);
+            if (!resources::AcquireManagedTexture(s.materials.Materials().textures,id,0)) continue;
             graph.preloadReferences.push_back(id);s.Step(binaryPath,0xd3);
         }
     }catch(...){graph.ReleasePreloadReferences();throw;}
@@ -384,8 +404,8 @@ void GameProcessCitySceneLoader::PreloadLocalTextures(){
 void GameProcessCitySceneLoader::LoadEmbeddedLightmaps(){
     auto& s=*state_;auto& graph=s.RequiredGraph();auto& driver=s.RequireDriver();if(graph.lightmapsLoaded)return;
     const auto& data=graph.serialized;
-    //legacy (version 0, water) scenes carry zero lightmaps, so the driver leaf is never reached for them
-    if((data.version!=0x20051221u&&!(data.legacyLayout&&data.lightmaps.empty()))||(data.lightmapFormat!=ddsTag&&data.lightmapFormat!=hdrTag)||!dx::Methods(driver).CreateTextureDds)Fail("the genuine DDS/HDR20051221 driver leaf is required");
+    if (data.lightmaps.empty()) { graph.lightmapsLoaded = true; return; }
+    if (!dx::Methods(driver).CreateTextureDds) Fail("the driver has no DDS texture loader");
     struct Pending {std::vector<dx::TextureResourceRecord*> values;~Pending(){for(auto*& item:values)ReleaseTexture(item);}} pending;
     pending.values.reserve(data.lightmaps.size());s.Pump();s.Step(scenePath,0x3c8);
     for(const auto& from:data.lightmaps){

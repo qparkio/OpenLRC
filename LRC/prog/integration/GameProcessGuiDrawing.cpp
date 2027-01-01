@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "GameProcessGuiDrawing.h"
+#include "gui/StdGuiGraphVisualLua.h"
 #include "GameActorEngine.h"
 #include "GameState.h"
 #include "LrcLog.h"
@@ -389,6 +390,54 @@ void GameProcessGuiDrawing::DrawMovie(dx::Texture2DRecord* frame,const gui::Widg
     // Shared geometry submission applies the current GUI clip and restores
     // the DX9 state after drawing the native movie texture.
     s.DrawTriangles(points,4,order,2,static_cast<dx::TextureResourceRecord*>(frame),false);
+}
+void GameProcessGuiDrawing::DrawGraph(const gui::WidgetGeometryRectangle& r,
+    const gui::GuiGraph& graph) {
+    auto& s = *state_;
+    if (!s.active || graph.samples.empty() || !(r.width >= 1 && r.height >= 1) ||
+        !(graph.thickness > 0) || !(graph.color >> 24)) return;
+    const int width = static_cast<int>(std::min(r.width, 16384.0f));
+    std::vector<float> columns;
+    graph.normalizedColumns(width, columns);
+    std::vector<Vertex> vertices;
+    std::vector<std::int32_t> indices;
+    const auto capacity = columns.size() + graph.markers.size();
+    vertices.reserve(capacity * 4);
+    indices.reserve(capacity * 6);
+    auto segment = [&](float x0, float y0, float x1, float y1, float thickness, std::uint32_t color) {
+        const float dx = x1 - x0, dy = y1 - y0;
+        const float length = std::sqrt(dx*dx + dy*dy);
+        if (!(length > 0)) return;
+        const auto nx = -dy * (thickness * 0.5f / length);
+        const auto ny = dx * (thickness * 0.5f / length);
+        const auto start = static_cast<std::int32_t>(vertices.size());
+        const auto point = [&](float x, float y) {
+            vertices.push_back({(r.x + std::clamp(x, 0.0f, r.width)) * s.pixelScale.x - 0.5f,
+                (r.y + std::clamp(y, 0.0f, r.height)) * s.pixelScale.y - 0.5f, 0, 1, color, 0, 0});
+        };
+        point(x0 + nx, y0 + ny);
+        point(x0 - nx, y0 - ny);
+        point(x1 - nx, y1 - ny);
+        point(x1 + nx, y1 + ny);
+        indices.insert(indices.end(), {start, start+2, start+1, start+2, start, start+3});
+    };
+    const auto markerColor = (graph.color & 0x00ffffff) | (((graph.color >> 24) / 3) << 24);
+    for (int marker : graph.markers) {
+        if (marker < 0 || static_cast<std::size_t>(marker) >= graph.samples.size()) continue;
+        const float x = 0.5f + marker * (r.width - 1) / std::max<std::size_t>(1, graph.samples.size() - 1);
+        segment(x, 0, x, r.height, 1.0f, markerColor);
+    }
+    const auto y = [&](int i) { return 0.5f + (r.height - 1) * (1 - columns[i]); };
+    if (width == 1) segment(0, y(0), r.width, y(0), graph.thickness, graph.color);
+    for (int i = 1; i < width; ++i) {
+        const float step = (r.width - 1) / (width - 1);
+        segment(0.5f + (i - 1) * step, y(i-1), 0.5f + i * step, y(i), graph.thickness, graph.color);
+    }
+    if (!vertices.empty()) {
+        s.FlushText();
+        s.DrawTriangles(vertices.data(), static_cast<int>(vertices.size()), indices.data(),
+            static_cast<int>(indices.size() / 3), nullptr, true);
+    }
 }
 void GameProcessGuiDrawing::DrawBox(const gui::WidgetGeometryRectangle& rectangle,std::uint32_t color,
     std::uint32_t border,float thickness) {

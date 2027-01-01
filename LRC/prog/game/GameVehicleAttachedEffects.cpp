@@ -34,6 +34,7 @@ NativeVehicleImpactEffects* ConstructVehicleAttachedEffects(
 }
 
 void ReleaseVehicleAttachedTrash(NativeVehicleImpactEffects* self) {
+    self->activeTrash = nullptr;
     if (self->source) {
         self->source->methods->release(self->source);
         self->source = nullptr;

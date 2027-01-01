@@ -75,7 +75,7 @@ public:
     GameProcessSimplePhysicalResources& operator=(const GameProcessSimplePhysicalResources&) = delete;
     void BindVisualOwner(GameSimplePhysicalVisualBindings);
     bool VisualOwnerBound() const noexcept;
-    void Register(); //rejects before registration without genuine visual owner
+    void Register(); // the DynModel owner is required only for nonempty visual references
     resources::GameResourceFactory& Factory() noexcept;
     std::unique_ptr<SimplePhysicalPreparedData> PrepareCpuData(std::int32_t resourceId,
         std::int32_t canonicalId, resources::ResourcePackInput&,

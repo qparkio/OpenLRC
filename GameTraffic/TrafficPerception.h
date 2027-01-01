@@ -9,6 +9,7 @@ struct TrafficObstacle {
     Vector3D position{}, forward{0,0,1}, velocity{};
     float length=4.5f, width=2.0f;
     bool police=false;
+    float drivingRadius=0; // AIPhysVehicle radius, half the rear axle offset when available
 };
 
 // Conservative swept circles also cover a turning car before its first native

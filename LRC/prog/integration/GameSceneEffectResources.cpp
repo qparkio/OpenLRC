@@ -1,3 +1,4 @@
+#include "GameEffectPlugins.h"
 #include "GameProcessSceneLoadingEngine.h"
 #include "GameProcessActorEngine.h"
 #include "GameProcessShaderLibrary.h"
@@ -43,6 +44,7 @@ struct GameSceneEffectResources::Impl final : physics::CollisionFxRenderHost {
     GameProcessActorEngine& actors;
     GameProcessCarModelVisual& models;
     GameProcessShaderLibrary& library;
+    resources::GameResources& owner;
     resources::DefaultResourceFactories factories;
     physics::CollisionFxInterface effects;
     std::array<ShaderSlot, 3> slots{};
@@ -50,7 +52,7 @@ struct GameSceneEffectResources::Impl final : physics::CollisionFxRenderHost {
     Impl(resources::GameResources& resources, GameProcessTextureResources& t,
          GameProcessActorEngine& a, GameProcessCarModelVisual& m, GameProcessShaderLibrary& shaders)
         : textures(t), actors(a), models(m), library(shaders),
-          factories(resources, t.Factory()), effects(*this) {}
+          owner(resources), factories(resources, t.Factory()), effects(*this) {}
 
     physics::CollisionFxBuffer CreateBuffer(const Channel* input, int count, int vertices, int faces) override {
         const auto channels = convertChannels(input, count);
@@ -103,9 +105,24 @@ struct GameSceneEffectResources::Impl final : physics::CollisionFxRenderHost {
 GameSceneEffectResources::GameSceneEffectResources(resources::GameResources& resources,
     GameProcessTextureResources& textures, GameProcessActorEngine& actors,
     GameProcessCarModelVisual& models, GameProcessShaderLibrary& library)
-    : impl_(std::make_unique<Impl>(resources, textures, actors, models, library)) {}
+    : impl_(std::make_unique<Impl>(resources, textures, actors, models, library)),
+      plugins_(std::make_unique<GameEffectPlugins>(*this)) {}
 GameSceneEffectResources::~GameSceneEffectResources() = default;
 
+GameEffectPlugins& GameSceneEffectResources::Plugins() noexcept { return *plugins_; }
+resources::GameResources& GameSceneEffectResources::Resources() noexcept { return impl_->owner; }
+void GameSceneEffectResources::SelectShader(int index) {
+    auto* buffer = reinterpret_cast<NativeGameShaderBuffer*>(impl_->effects.Buffer());
+    if (buffer) SetNativeShaderBufferElement(buffer, impl_->slots.at(index).element);
+}
+void GameSceneEffectResources::SetTexture(int index, int textureId) {
+    auto* material = impl_->slots.at(index).material;
+    if (material) SetGameShaderMaterialTexture(material, nullptr, impl_->effects.TextureVariable(), textureId);
+}
+void GameSceneEffectResources::Shutdown() {
+    plugins_->Clear();
+    impl_->effects.Shutdown();
+}
 void GameSceneEffectResources::RegisterBuiltinEffects() {
     impl_->actors.RegisterSceneResourceFactories(impl_->models, impl_->textures);
 }

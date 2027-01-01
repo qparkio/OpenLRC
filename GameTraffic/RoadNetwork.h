@@ -32,12 +32,10 @@ public:
 private:
     Vector2D Derivative(float t) const;
     std::vector<Vector2D> m_points;
-    std::vector<Vector2D> m_derivativePoints;
+    double Speed(float t) const;
+    float Integrate(float begin, float end) const;
     std::vector<float> m_knots;
-    std::vector<float> m_derivativeKnots;
-    // Numerically integrated arc length, not the old t = distance / length.
-    std::vector<float> m_arcParameters;
-    std::vector<float> m_arcDistances;
+    float m_length = 0;
     Vector2D m_min = {}, m_max = {};
 };
 
@@ -91,6 +89,19 @@ struct AIRoad {
     uint32_t rawFields[5] = {};
     int32_t firstDirectionCount = 0;
     std::vector<std::pair<std::string, std::vector<std::string>>> groups;
+};
+
+// Collision-control walls use the same RFF envelope as roads, but each
+// sequence is a polyline. A two-point wall is a complete, valid segment.
+class TrafficWallMap {
+public:
+    bool Load(const std::string& path);
+    bool Trace(Vector2D from, Vector2D to, Vector2D& normal, float& fraction) const;
+    bool Outside(Vector2D from, Vector2D to, float range, Vector2D& normal) const;
+    size_t SegmentCount() const { return m_segments.size(); }
+private:
+    struct Segment { Vector2D start, end, normal; };
+    std::vector<Segment> m_segments;
 };
 
 class CRoadNetwork {

@@ -249,6 +249,8 @@ public:
     void Activate();
     void Deactivate() noexcept;
     static GameGarageVisualServices& Required();
+    void PaintResource(NativeGarageVisualResource&, const NativeScoreString&, const NativeGaragePaintPreset&); // 0049a748
+    bool SetResourceColor(NativeGarageVisualResource&, const char* parameter, const NativeGarageColor4&);
     void ApplyTrafficReflection(NativeGarageVisualResource&);
     void ApplyPaint(NativeScoreCar&, std::int32_t part, std::int32_t group, std::int32_t color); // 004f8c94
     void Tint(NativeGaragePaintableTexture&, const NativeScoreString&, std::uint32_t); // 0041f99c
@@ -273,7 +275,6 @@ public:
 
 private:
     void SetNodeColor(NativeGarageVisualResource&, int nodeId, int parameter, const NativeGarageColor4&);
-    void PaintResource(NativeGarageVisualResource&, const NativeScoreString&, const NativeGaragePaintPreset&); // 0049a748
     bool LoadVinylRegistry(NativeGarageVinylRegistry*); // 0043ab90
     void EnumerateVinyls(NativeGarageVinylRegistry&, const NativeGarageVinylDefinition (&defaults)[5]); // 00439d98
     GameFoundationBridge& foundation_;

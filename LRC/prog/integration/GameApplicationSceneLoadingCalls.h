@@ -7,8 +7,14 @@
 #include "game/GameParticles.h"
 
 namespace lrc::game {
+struct PhysicalPlacement {
+    const char* configuration;
+    bool active, traceClip, grenade;
+    float minimumImpulse, firstMinimumImpulse, touchRadius;
+    NativeScoreVector velocity{};
+};
 NativeScoreVehicle* PlaceSimplePhysicalObject(const char* resource, const NativeScoreTransform& matrix,
-    const char* instanceName, bool forceActive);
+    const char* instanceName, bool forceActive, const PhysicalPlacement* placement = nullptr);
 void __fastcall SetSceneVehicleTransform00486438(NativeScoreVehicle*, void*, const NativeScoreTransform*);
 void SetSceneVehicleMotion(NativeScoreVehicle&, const NativeScoreVector&, float step);
 void __fastcall InitializeGamePostFX(foundation::IniReader&); //0042a128,actual PostFX owner

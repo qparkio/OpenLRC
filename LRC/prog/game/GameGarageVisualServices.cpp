@@ -496,6 +496,16 @@ void GameGarageVisualServices::SetNodeColor(NativeGarageVisualResource& resource
     }
 }
 
+bool GameGarageVisualServices::SetResourceColor(NativeGarageVisualResource& resource,
+                                              const char* parameter, const NativeGarageColor4& color) {
+    if (!resource.names) return false;
+    const auto id = dagor_native::shaders::FindMaterialShaderName(shaderNames_, parameter);
+    if (id < 0) return false;
+    for (int node = 0; node < resource.names->count; ++node)
+        SetNodeColor(resource, node, id, color);
+    return true;
+}
+
 void GameGarageVisualServices::ApplyTrafficReflection(NativeGarageVisualResource& resource) {
     if (!resource.names) return;
     constexpr NativeGarageColor4 colors[] = {{.1f, .1f, .1f, 1}, {.5f, .5f, .5f, 1}};

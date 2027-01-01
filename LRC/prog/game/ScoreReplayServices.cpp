@@ -382,7 +382,8 @@ ScoreReplayServices& ScoreReplayServices::Required() {
     if (!activeReplay) {
         LrcLog("[WARN] ScoreReplayServices::Required() activeReplay is null - initializing default!\n");
         static std::uint8_t s_rec = 0, s_play = 0;
-        static std::int32_t s_mode = 0, s_frame = 0, s_cursor = 0;
+        static NativeReplaySceneActivation* s_fly = nullptr;
+        static std::int32_t s_frame = 0, s_cursor = 0;
         static float s_interp = 0.0f, s_recTime = 0.0f;
         static NativeReplayStorage* s_storage = nullptr;
         static ScoreNativeTable<NativeReplayTagStatistic> s_tags{};
@@ -396,7 +397,7 @@ ScoreReplayServices& ScoreReplayServices::Required() {
         static const char** s_argv = nullptr;
 
         NativeReplayState repState{
-            s_rec, s_play, s_mode, s_frame, s_cursor, s_interp,
+            s_rec, s_play, s_fly, s_frame, s_cursor, s_interp,
             s_storage, s_recTime, s_tags, s_vehs, s_histCap,
             s_fallbackSample, s_capCount, s_cmdInit, s_cmdEn,
             s_argc, s_argv
@@ -431,7 +432,7 @@ std::int32_t ScoreReplayServices::VehicleIndex(NativeScoreVehicle* vehicle) cons
 bool ScoreReplayServices::RecordingEnabled() const { return state_.recording != 0; }
 
 bool ScoreReplayServices::PlaybackEnabled() const noexcept {
-    return state_.playback != 0 || state_.playbackMode != 0;
+    return state_.playback != 0; // A camera delegate alone never authorizes reading samples.
 }
 
 bool ScoreReplayServices::PlaybackSceneActive() const noexcept {
